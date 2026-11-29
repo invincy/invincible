@@ -27,6 +27,7 @@ const server=http.createServer((req,res)=>{
    await author.click('#storyModeToggleOne');await author.click('#ctaForwardBtn');await author.click('#sceneTwoNextBtn');await author.click('#sceneTwoNextBtn');
    await author.fill('#policyExampleBsa','305000');assert.equal(await author.locator('[data-share-action="copy"]').isDisabled(),true);
    await author.fill('#policyExampleBsa','1000000');await author.click('[data-share-action="copy"]');
+   const videoButton=author.locator('[data-video="create"]');assert.equal(await videoButton.isEnabled(),true);const videoBounds=await videoButton.boundingBox();assert.ok(videoBounds.width>=44&&videoBounds.height>=44&&videoBounds.x>=0&&videoBounds.x+videoBounds.width<=width);
    const link=await author.evaluate(()=>window.copiedPlan);assert.equal(new URL(link).searchParams.get('view'),'shared');
    await author.click('[data-share-action="share"]');assert.equal(await author.evaluate(()=>window.sharedPlan.url),link);
    if(width===390)await author.locator('#policyShareTools').screenshot({path:`${out}/author-share.png`});
@@ -39,6 +40,7 @@ const server=http.createServer((req,res)=>{
    assert.match(await recipient.locator('#policyExampleSelection').innerText(),/10,00,000.*35.*12.*25.*1,46,650/s);
    assert.equal(await recipient.locator('#policyExampleSelection input,#policyExampleSelection select').count(),0);
    assert.equal(await recipient.locator('#policyShareTools').isVisible(),false);
+   assert.equal(await recipient.locator('#policyVideoTools').isVisible(),false);assert.equal(await recipient.locator('[data-video="create"]').count(),0);
    assert.equal(await recipient.locator('.desktop-tools-bar').isVisible(),false);
    const homes=await recipient.locator('a[aria-label="Restart presentation"]').evaluateAll(els=>els.map(el=>el.href));
    assert.ok(homes.length>0&&homes.every(url=>new URL(url).searchParams.get('view')==='shared'));

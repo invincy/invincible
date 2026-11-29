@@ -178,3 +178,12 @@ cold-session author-to-recipient integration at 320x480, 390x844, 844x390 and
 cancellation, invalid links, exact shared amounts, no input controls and no auth
 requests. Public-link screenshots are under `.test-output/lic-public-share`.
 Video file export is a separate next step; these controls share a live webpage.
+
+
+## Share the selected plan as a video
+
+The author controls on the product reveal and calculator offer Create video, a local MP4 preview, Download MP4, and Share video when the device supports sharing files. The public recipient view stays read-only. Changing any plan field clears the previous video and cancels work in progress; Cancel and leaving the page abort an export. Nothing is uploaded or sent automatically.
+
+The export reuses the native Creator Studio graphic compositor, manifest validation, audio mixer and H.264/AAC MP4 exporter. It uses the exact five supplied journey recordings at their decoded durations, without new narration, guessed word timing or playback-speed changes. The five scenes show the selected monetary amounts, existing progressively extended graph and original advisor artwork at 1080×1920, 30fps. Additions stay inside the premium period. The file covers the five recorded benefits; the separate booster-deferral page remains in the interactive link, since its device speech has no supplied exportable recording.
+
+Compatible AAC audio is required, so a browser with only Opus or no WebCodecs shows an actionable error instead of making a silent or less portable file. Mobile file sharing is capability-dependent; downloading the file is always offered after export. Physical phone share sheets and actual message delivery require device verification.
