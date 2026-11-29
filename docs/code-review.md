@@ -1,5 +1,17 @@
 # Cleanup review — 2026-10-03
 
+## Reminders add action — November 29, 2026
+
+Add now sits beside Notifications in the page heading at every screen width. On
+phones it no longer floats over reminder cards, and the compact header tightens
+to fit narrow screens. The responsive fixture mirrors the real three-panel page
+and shared workspace styles. Removed obsolete wide-screen two-column reminder
+rules and card-column overrides that the actual panel layout already superseded.
+
+The production build and site reference check passed. The responsive browser
+fixture was updated for the header action but not rerun in this pass. Its
+content is synthetic; account sync and production records were not changed.
+
 ## Task desktop utility controls — November 23, 2026
 
 Copy notes, Add image and Draw note use native shared SVG icons with accessible
