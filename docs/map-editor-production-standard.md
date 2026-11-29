@@ -2,6 +2,58 @@
 
 This is the standing production standard for **all** Invincible Map Editor work: geography, borders, country overlays, history, routes, explainers and future topics. It is not a Panipat-only brief. Apply it before planning, editing, importing, previewing or exporting map scenes. Explicit instructions for the current film override stylistic defaults; preserve the existing editor and source accuracy.
 
+## History documentary motion profile
+
+This is the standing creative baseline for historical map documentaries. Apply it without requiring the owner to repeat these preferences. Current film instructions override these defaults. This profile guides authored project data; it is not a new renderer mode or a promise that selecting a visual preset automatically creates choreography.
+
+### A moving, explanatory map
+
+- Keep the geographic map visible beneath the storytelling. Build purposeful moves from the recorded narration: establish the region, travel to the named port/capital/front, arrive on the spoken cue, explain the relationship, then widen or travel onward.
+- A readable hold normally retains subtle, bounded camera drift or sway. As starting authoring targets, use roughly 1–3% of the frame over 6–10 seconds, a small zoom change, and gentle pitch when it helps the terrain. These are creative targets, not fixed global camera settings. Shorter shots need smaller movement. Keep the focal location and its labels in the safe area.
+- Movement must remain smooth through shot boundaries. Avoid identical reset-and-push moves for every scene, random oscillation, spins, abrupt zoom reversals, bobbing portraits and moving geography away while it is being explained. A brief true hold is allowed when comprehension needs it.
+- Camera drift alone is not adequate animation. Reveal the relevant ports, forts, army units, commander artwork, treaty seals, revenue flows, arrows and small diagrams as the explanation introduces them. Prefer a causal visual action over another paragraph on a map.
+- Use the native camera/layer timelines and absolute-time evaluation. A style preset's entrance fade is not continuous map motion. Never invent unsupported JSON fields to claim this profile is implemented.
+
+### Date-appropriate political geography
+
+- Show the contemporary powers relevant to the passage, with reviewed geographic extents and clear boundary treatment. Name labels alone do not satisfy the dynasty-map requirement. Never show an otherwise empty India as a finished historical map.
+- Separate trading posts (point symbols), revenue rights (a distinct patterned/thematic treatment), indirect influence/protection (a distinct outline or fill treatment) and direct rule (territorial fill). Use a concise visual key when these coexist. They can overlap in time; do not imply strictly separate successive stages.
+- Maintain a source/date/precision and control-status record for each extent. A polity atlas may aggregate claims and dependencies; it cannot automatically establish direct administration or distinguish princely states. Check its coverage and interpretation before use.
+- For an uncertain edge, use an appropriate generalized or disputed treatment and retain the qualification. If a required area is missing, record it as pending and resolve it before claiming that passage's territorial coverage is complete. Do not manufacture a precise boundary or silently use a modern border.
+- Detailed sources and production notes belong in project metadata/credits. Keep only short qualifications necessary for the viewer to interpret the map, plus required provider attribution, on the picture.
+
+### Consistent faction identities
+
+Use one project-owned faction registry across extent fills, borders, military artwork, portrait plates, geographic labels and diagrams. Editorial colours identify powers; they are not evidence of historical uniforms or flags.
+
+| Power | Starting palette | Treatment |
+| --- | --- | --- |
+| Mughal | Emerald `#155A3D`, ivory `#F4EAD4`, muted gold `#C6AB65` | Green territory/force accents, ivory text, restrained royal plate |
+| Company / British | Navy `#18365A`, white `#F4F6FA`, red `#BA3042` | Navy/white labels and plates, selective red borders/routes/force accents |
+| Maratha | Saffron `#C57C28`, ivory `#F4EAD4`, dark brown `#4C2F1B` | Distinct territory and force identity with restrained royal treatment |
+| Other powers | A deliberately distinct, legible palette | Record the choice once in the same project registry; reuse it consistently |
+
+- Keep the typography system coherent while carrying each faction's identity through colour, plate background, border and artwork treatment. Prefer restrained royal serif headings/portrait names where the renderer supports them, with a clear Hindi-capable family for geographic text.
+- For a 1920×1080 landscape history review, start around 24–32 px for contextual regions and 28–40 px for important cities, then judge the actual encoded output at viewing size. These project defaults override the older large-card starting sizes below for this use case. A genuinely dominant chapter title or statistic can be larger; map labels should not compete with it.
+- De-conflict labels against other labels, leaders, routes and borders. Reveal fewer secondary names, reposition a label or use a short leader instead of allowing overlaps. Do not hide a named port to make a decorative polity label fit.
+- Avoid a collection of unrelated gold pills or giant text across the terrain. Use compact faction-aware plates or local halos; keep the map readable. Remove stale automatic plates when explicit layout overrides move their text.
+- Apply these choices through the supported native style/element settings. If per-faction geographic card backgrounds or font treatments are unsupported, extend and verify the shared renderer/schema once; a generic visual preset or unused JSON is not a completed implementation.
+
+### Leaders, armies and historical storytelling
+
+- Look for a relevant ruler or commander whenever the narration explains a political decision, alliance, battle, succession or annexation. Use their portrait/cutout when it improves that explanation; do not use decorative leaders in every shot.
+- Choose the person for the narrated year and role. Never represent an entire dynasty with its most famous ruler regardless of whether that person belongs in the period. Record person, faction, applicable dates, asset ID, source/rights and whether the likeness is historical or an artistic reconstruction.
+- Reuse the existing asset catalog before generating more. Use clean transparent PNGs, correct proportions and facing, a faction-matched nameplate and deliberate entrance/exit. Keep faces, map targets and troop routes clear of each other. Missing required artwork is pending work, not permission to replace the person with a large text badge and call it finished.
+- Army/cannon/fort/seal imagery should explain scale, confrontation, trade or authority. Do not imply exact deployments, troop counts or tactical movements without evidence. An illustrative force icon is not a surveyed military position.
+
+### Shared shot contract and review gate
+
+Extend the existing audio-derived cue sheet with: polity/control-status reference, dated extent reference, relevant leader/asset IDs, camera start/arrival/hold-drift/exit, layer reveal/action/exit, and review status. Store it with the existing project handoff so the next agent resumes the same direction.
+
+Before a longer render, review one continuous representative minute with the actual narration. Check the busy frame and transitions at output size and a smaller viewing size. Reject overlapping labels, conspicuous static stretches without an editorial reason, repeated aimless camera moves, missing required political extents, wrong-period leaders, empty decorative plates, or static icons standing in for a necessary explanatory action.
+
+All-stream decode, frame count, lack of black frames and a successful save are technical checks. They do not establish that the animation is good, the historical map is accurate or the speech/visual cues are aligned. Describe an unfinished sample as a review cut and list its actual remaining work.
+
 ## Built-in Creator Studio defaults
 
 New projects on the main Creator Studio page save a resolved default map immediately. The same defaults initialize a project's first map if it has none. Existing map JSON is not restyled or migrated.
