@@ -37,6 +37,7 @@ const JOURNEY_STEPS = [
   { id:'maturity', title:'Maturity', visual:'maturity', audio:'assets/audio/page6-step5.mp3', fallbackDuration:3900, script:'और policy के अंत में Basic Sum Assured के साथ accrued Guaranteed Additions मिलते हैं।' }
 ];
 const BENEFITS = globalThis.BimaPlatinumBenefits;
+const SHARING = globalThis.BimaSharing;
 
 document.addEventListener('DOMContentLoaded', () => {
   const stageContainer = document.getElementById('stageContainer');
@@ -111,8 +112,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle3DExploded = document.getElementById('toggle3DExploded');
   const toggleDeviceFrame = document.getElementById('toggleDeviceFrame');
   const layerCheckboxes = document.querySelectorAll('.layer-toggle-input');
-  let selectedPolicy = BENEFITS.calculate({...BENEFITS.defaults});
+  const shareView = SHARING.read(window.location.search);
+  document.body.dataset.shared=String(shareView.shared);
+  let selectedPolicy = shareView.shared ? shareView.result : BENEFITS.calculate({...BENEFITS.defaults});
   const exampleSelection = document.getElementById('policyExampleSelection');
+  const shareHost=document.getElementById('policyShareTools');
+  const shareTools=shareView.shared ? null : SHARING.mount(shareHost,()=>selectedPolicy);
+  if(shareView.shared) {
+    document.title='Your Bima Platinum plan';
+    for(const link of document.querySelectorAll('a[href="/invincible/"]')) {
+      link.href=selectedPolicy?SHARING.url(selectedPolicy):'index.html'+window.location.search;
+      link.setAttribute('aria-label','Restart presentation');
+    }
+  }
   let currentPage = 1;
   let automaticStory = true;
   let audioEvents = null;
@@ -422,6 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
     stageContainer.setAttribute('data-story-step', String(page));
     const isReveal = page === 4;
     exampleSelection.hidden = !isReveal;
+    shareHost.hidden = !isReveal || shareView.shared;
     document.getElementById('policyCalculatorLink').hidden = !isReveal || !selectedPolicy;
     const isJourney = page === 5;
     const isBooster = page === 6;
@@ -514,22 +527,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.hidden) { if (currentPage === 6) boosterStory.pause(); else if (currentPage === 5) pauseJourney(); else stopAllAudio(); }
   });
   window.addEventListener('pagehide', () => { stopAllAudio(); stopJourney(); boosterStory.stop(); });
-  window.mountBimaProfile(exampleSelection, result => {
+  function updatePolicy(result) {
     selectedPolicy = result;
+    shareTools?.update();
     if (currentPage === 4) journeyNext.disabled = !result;
     const link = document.getElementById('policyCalculatorLink');
     link.hidden = currentPage !== 4 || !result;
     if (result) {
       const params = new URLSearchParams();
       for (const key of ['age','ppt','term','bsa','mode','channel','existing']) params.set(key,String(result[key]));
-      link.href = `calculator.html?${params}`;
+      link.href = shareView.shared ? SHARING.url(result,'calculator.html') : `calculator.html?${params}`;
     }
-  });
-  showPage(1, false);
+  }
+  if(shareView.shared) {SHARING.summary(exampleSelection,selectedPolicy);updatePolicy(selectedPolicy);}
+  else window.mountBimaProfile(exampleSelection,updatePolicy);
+  showPage(shareView.shared?4:1, false);
 
   // Developer Tooling: Layer Inspector
   const urlParams = new URLSearchParams(window.location.search);
-  const isDevMode = urlParams.has('dev') || window.location.hash === '#dev';
+  const isDevMode = !shareView.shared && (urlParams.has('dev') || window.location.hash === '#dev');
   if (isDevMode) {
     document.body.classList.add('dev-mode');
   }
@@ -580,6 +596,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stageBadge = document.querySelector('.nav-stage-badge');
   if (stageBadge) {
     stageBadge.addEventListener('click', () => {
+      if(shareView.shared)return;
       clickCount++;
       if (clickCount >= 3) {
         document.body.classList.toggle('dev-mode');
@@ -606,7 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Spacebar toggles audio
       e.preventDefault();
       toggleAudioPlayback();
-    } else if (e.key === 'd' || e.key === 'D') {
+    } else if (!shareView.shared && (e.key === 'd' || e.key === 'D')) {
       // Toggle developer mode
       if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
         document.body.classList.toggle('dev-mode');
