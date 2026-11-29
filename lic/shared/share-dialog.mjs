@@ -19,6 +19,8 @@ function start(){
   label.append(input);form.append(label);
  }}
  form.addEventListener('submit',e=>e.preventDefault());dialog.querySelector('.lic-share-close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>videoTools.reset());
+ // Keep presentation shortcuts and its older focus trap outside the native modal.
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
  function open(){document.dispatchEvent(new Event('lic:share-open'));const current={...plan.defaults,...plan.current()},nextSource=JSON.stringify(current);if(nextSource!==sourceKey){profile=current;sourceKey=nextSource;}fields();update();dialog.showModal();}
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 12v8h14v-8"/></svg>';
  function button(){const b=document.createElement('button');b.type='button';b.className='lic-share-trigger';b.setAttribute('aria-label','Share '+plan.title);b.title='Share presentation';b.innerHTML=icon+'<span>Share</span>';b.addEventListener('click',open);return b;}
