@@ -11,7 +11,9 @@ const base=new URL('./',import.meta.url);
 const text=(id,value,x,y,width,fontSize=36,color='#ffffff')=>({id,type:'text',text:value,x,y,width,height:.1,fontSize,color,fontFamily:'system-ui',textAlign:'left'});
 export async function preparePlanVideo(profile,{signal,onStatus=()=>{}}={}) {
  const r=globalThis.BimaPlatinumBenefits.calculate(profile),files=new Map(),assets=[],audioClips=[],audioTracks=[],scenes=[];
- const encoding=await checkStudioEncoding({width:1080,height:1920,channels:2});
+ let encoding;
+ try{encoding=await checkStudioEncoding({width:1080,height:1920,channels:2});}
+ catch(error){throw Error(error.message+' Try current Chrome or Edge on a computer, or share the interactive link.');}
  if(encoding.audioCodec!=='aac')throw Error('This browser cannot create an MP4 with compatible AAC sound. Try current Chrome or Edge on a computer.');
  async function file(id,path){const response=await fetch(new URL(path,base),{signal});if(!response.ok)throw Error('Video asset could not load: '+path);const blob=await response.blob();files.set(id,blob);return blob;}
  for(const [id,path] of [['advisor','assets/advisor-anniversary.webp'],['logo','assets/lic-logo.svg']]){await file(id,path);assets.push({id,name:id,fileId:id});}

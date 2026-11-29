@@ -5,6 +5,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
  try{const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{Object.defineProperty(navigator,'canShare',{value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async data=>window.sharedVideo={size:data.files[0].size,type:data.files[0].type,text:data.text}});});
  await page.goto((process.env.LIC_PREVIEW_URL||`http://127.0.0.1:${server.address().port}`)+'/lic/bima-platinum/calculator.html?age=35&ppt=12&term=25&bsa=1000000&mode=yearly&channel=agent&existing=false');
+ if(process.env.LIC_FORCE_UNSUPPORTED)await page.evaluate(()=>{globalThis.VideoEncoder=undefined;});
  await page.evaluate(async()=>{window.videoModule=await import('./video.mjs?v=1');});
  const support=await page.evaluate(async()=>{try{const {checkStudioEncoding}=await import('../../creator/video-studio/export.js');return (await checkStudioEncoding({width:1080,height:1920,channels:2})).audioCodec==='aac';}catch{return false;}});
  if(!support){await page.click('[data-video="create"]');await page.waitForFunction(()=>/Chrome|Edge|AAC/.test(document.querySelector('.plan-video-status').textContent));assert.equal(await page.locator('.plan-video-result').isVisible(),false);console.log('PASS unsupported browser: actionable error, no silent video. Native MP4 verification skipped: H.264/AAC unavailable.');return;}
@@ -15,7 +16,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
  await page.evaluate(async()=>{const segment={...prepared,timeline:{...prepared.timeline,duration:1}};window.segment=await videoModule.exportPlanVideo(segment);});
  assert.ok(await page.evaluate(()=>segment.size)>10000);
  // Exercise the actual author button, preview and downloadable file.
- await page.click('[data-video="create"]');await page.waitForFunction(()=>document.querySelector('.plan-video-status').textContent.startsWith('Video ready'),{timeout:300000});
+ await page.click('[data-video="create"]');await page.waitForFunction(()=>document.querySelector('.plan-video-status').textContent.startsWith('Video ready'),null,{timeout:300000});
  await page.locator('.plan-video-result video').evaluate(video=>new Promise((resolve,reject)=>{if(video.readyState>=1)return resolve();video.onloadedmetadata=resolve;video.onerror=reject;}));
  const actual=await page.locator('.plan-video-result video').evaluate(v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration}));assert.equal(actual.width,1080);assert.equal(actual.height,1920);assert.ok(Math.abs(actual.duration-metadata.duration)<.1);
  const videoData=await page.locator('.plan-video-result video').evaluate(async v=>Array.from(new Uint8Array(await (await fetch(v.src)).arrayBuffer())));fs.writeFileSync(`${out}/plan.mp4`,Buffer.from(videoData));
