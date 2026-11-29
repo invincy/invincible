@@ -31,4 +31,3 @@ export async function prepareRecordedSlides({result:r,title,slides,artwork,profi
  const brand=validateBrand(PRESETS.find(b=>b.id==='lic')),timeline=compileTimeline(manifest,brand);
  return {result:r,manifest,brand,timeline,audioTracks,getFile:async id=>files.get(id)};
 }
-
