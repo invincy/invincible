@@ -46,6 +46,28 @@ Use one project-owned faction registry across extent fills, borders, military ar
 - Reuse the existing asset catalog before generating more. Use clean transparent PNGs, correct proportions and facing, a faction-matched nameplate and deliberate entrance/exit. Keep faces, map targets and troop routes clear of each other. Missing required artwork is pending work, not permission to replace the person with a large text badge and call it finished.
 - Army/cannon/fort/seal imagery should explain scale, confrontation, trade or authority. Do not imply exact deployments, troop counts or tactical movements without evidence. An illustrative force icon is not a surveyed military position.
 
+### Creative judgment across agents and sessions
+
+The owner expects agents to choose and execute polished visual storytelling without being prompted separately for artwork, motion, typography and composition in each chat. Treat this as standing direction for Codex, Gemini/Antigravity and other assistants that read this repository. Read this profile and the existing film handoff before proposing or changing shots. Preserve the latest project-specific choices; do not ask the owner to repeat them.
+
+References teach animation and composition; they are not instructions to install their frameworks, change renderers or create another production pipeline. Apply what is useful through the existing supported editor. A missing native capability should be identified precisely rather than answered with an unsolicited tool migration.
+
+- **Art direction:** simple vectors can be excellent when deliberately designed. Generic boxes, stock-looking human symbols and default arrows are not an acceptable substitute for the detailed historical artwork requested in this film. Use a coherent illustration treatment, clean alpha, consistent proportions, thoughtful lighting/shadow and faction identity. Depth must support hierarchy without hiding geography. Do not call a generated likeness an authentic portrait.
+- **Choreography:** compose an explanatory sequence, not a collection of entrances. Establish the subject, reveal the relationship, emphasize the consequence, then clear space for the next idea. Coordinate timing, acceleration, overlap and settling with the actual narration. Vary shot structure when the explanation changes; avoid making every scene a fade plus a zoom.
+- **Human and army scenes:** use relevant commander/soldier artwork when it adds meaning. Let a command diagram organize the relationship while the people and force imagery communicate its human scale. Keep diagrams compact and intentionally designed. Never invent an asset, deployment or numerical pictogram scale to make a scene appear finished.
+- **Motion vocabulary:** consider restrained layered depth, progressive route drawing, staged formation assembly, focal highlights, dated territory reveals and transitions between connected places. Choose only actions that clarify this passage; do not add all effects to every shot. Use subtle map motion during readable holds rather than bobbing every object.
+- **Self-review:** judge the actual moving result for hierarchy, rhythm, clean artwork, label collisions, meaningful action and visual continuity. Identify and fix prototype-looking treatment before presenting it as polished. A named preset, populated JSON, working save or successful render is not evidence of good art direction.
+- **Continuity:** record newly established owner preferences, the selected visual treatment and unresolved asset/capability gaps in the existing film handoff. Promote broadly applicable preferences into this guide; keep scripts, people, dates and individual shot layouts in project data. These instructions require an agent to load them; they do not imply automatic cross-service memory or guarantee another model's compliance.
+
+#### References to study, not dependencies to install
+
+| Reference | Transferable lesson |
+| --- | --- |
+| [Motion Canvas](https://github.com/motion-canvas/motion-canvas) and [animation flow](https://motioncanvas.io/docs/flow/) | Coordinate explanatory animation with voiceover and sequence actions rather than applying isolated effects. |
+| [GEOlayers guidance](https://github.com/GEOlayers/Help) | Preserve geographic anchoring and visual continuity through camera movement. |
+| [MapLibre line animation](https://maplibre.org/maplibre-gl-js/docs/examples/animate-a-line/) | Reveal a route progressively instead of displaying a completed arrow at once. |
+| [deck.gl transitions](https://deck.gl/docs/developer-guide/animations-and-transitions) | Study smooth geographic camera travel and layer transitions. |
+
 ### Shared shot contract and review gate
 
 Extend the existing audio-derived cue sheet with: polity/control-status reference, dated extent reference, relevant leader/asset IDs, camera start/arrival/hold-drift/exit, layer reveal/action/exit, and review status. Store it with the existing project handoff so the next agent resumes the same direction.
