@@ -22,6 +22,6 @@
   });
   find('cancel').addEventListener('click',()=>{clear();status.textContent='Video creation cancelled.';update();});
   find('share').addEventListener('click',async()=>{if(!blob)return;try{await navigator.share({files:[new File([blob],'Bima-Platinum-plan.mp4',{type:'video/mp4'})],title:'Bima Platinum',text:'Explore this plan: '+videoLink});status.textContent='Video shared.';}catch(error){status.textContent=error.name==='AbortError'?'Sharing cancelled.':'Use Download MP4, then attach the video in your messaging app.';}});
-  window.addEventListener('pagehide',clear);update();return {update};
+  window.addEventListener('pagehide',()=>{clear();status.textContent='Five narrated benefits · MP4 · selected amounts';update();});update();return {update};
  };
 })();
