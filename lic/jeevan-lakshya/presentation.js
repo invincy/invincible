@@ -1,5 +1,9 @@
 import {eligibleTerms,computePlan} from './benefits.mjs';
 import {createNarrator} from './narration.mjs?v=23';
+import {getPlan,sharingFor} from '../shared/plans.mjs';
+const sharing=sharingFor(getPlan('733')),shareView=sharing.read(location.search);
+document.body.dataset.shared=String(shareView.shared);
+if(shareView.shared&&!shareView.result){document.body.replaceChildren(Object.assign(document.createElement('p'),{textContent:'This shared plan link is incomplete or invalid. Ask the sender for a new link.'}));}else{
 const $=id=>document.getElementById(id),stage=$('stageContainer');
 const money=n=>n===null?'LIC quote required':'₹'+n.toLocaleString('en-IN');
 const shortMoney=n=>'₹'+Number((n/100000).toFixed(2)).toLocaleString('en-IN')+' lakh';
@@ -16,7 +20,9 @@ const copy={
  details:['Plan 733','Explore the <span class="gold">details</span>','તમારા પરિવાર માટે આયોજન કરો','Review the assumptions and full cash-flow calculation.']
 };
 let state='intro',age=30,term=25,sa=200000,goal='Education',goalSrc='assets/study.png',hasGoal=false;
-let goalKey='education';
+if(shareView.result){const r=shareView.result;age=r.age;term=r.term;sa=r.sa;goal=r.goal;goalSrc='assets/'+({Education:'study',Career:'career',Marriage:'marriage',Other:'goals'}[goal])+'.png';hasGoal=true;}
+let goalKey=goal.toLowerCase();
+globalThis.LICPlanContext={getProfile:()=>({age,term,sa,goal})};
 let timers=new Set(),generation=0,ready=true,capturing=false,flyer=null,flight=null;
 let paused=false,pausedAnimations=[],benefitIndex=-1,transitioning=false,beatMoving=false,exitAnimations=[];
 const BENEFIT_HOLD=4800;
@@ -92,7 +98,7 @@ function control(){
  stage.dataset.sequenceReady=String(ready);stage.dataset.paused=String(paused);stage.dataset.capturing=String(capturing);
 }
 function model(){return computePlan({age,term,sumAssured:sa});}
-function quote(){const valid=eligibleTerms(age);if(!valid.includes(term))term=[15,20,25].find(t=>valid.includes(t));for(const key of ['age','term','sa'])document.querySelectorAll('[data-'+key+']').forEach(b=>{const value={age,term,sa}[key];b.classList.toggle('active',Number(b.dataset[key])===value);b.setAttribute('aria-pressed',String(Number(b.dataset[key])===value));if(key==='term')b.disabled=!valid.includes(Number(b.dataset.term));});const p=model();$('previewPremium').textContent=money(p.annual);$('previewTerm').textContent='Pay '+p.ppt+' years · policy term '+p.term+' years';$('previewMaturity').textContent=shortMoney(p.guaranteedMaturity);$('previewMaturity').setAttribute('aria-label',money(p.guaranteedMaturity));$('incomeAmount').textContent=money(p.annualIncome)+' / year';$('deathMaturityAmount').textContent=shortMoney(p.deathMaturity);$('deathMaturityAmount').setAttribute('aria-label',money(p.deathMaturity));$('riderAmount').textContent=money(sa);$('riderScenarioAmount').textContent=money(sa)+' cover · equal to BSA';const url='calculator.html?'+new URLSearchParams({age,term,sa,goal});document.querySelectorAll('a[href^="calculator.html"]').forEach(a=>a.href=url);}
+function quote(){const valid=eligibleTerms(age);if(!valid.includes(term))term=[15,20,25].find(t=>valid.includes(t));for(const key of ['age','term','sa'])document.querySelectorAll('[data-'+key+']').forEach(b=>{const value={age,term,sa}[key];b.classList.toggle('active',Number(b.dataset[key])===value);b.setAttribute('aria-pressed',String(Number(b.dataset[key])===value));if(key==='term')b.disabled=!valid.includes(Number(b.dataset.term));});const p=model();$('previewPremium').textContent=money(p.annual);$('previewTerm').textContent='Pay '+p.ppt+' years · policy term '+p.term+' years';$('previewMaturity').textContent=shortMoney(p.guaranteedMaturity);$('previewMaturity').setAttribute('aria-label',money(p.guaranteedMaturity));$('incomeAmount').textContent=money(p.annualIncome)+' / year';$('deathMaturityAmount').textContent=shortMoney(p.deathMaturity);$('deathMaturityAmount').setAttribute('aria-label',money(p.deathMaturity));$('riderAmount').textContent=money(sa);$('riderScenarioAmount').textContent=money(sa)+' cover · equal to BSA';const url=shareView.shared?sharing.url(shareView.result,'calculator.html'):'calculator.html?'+new URLSearchParams({age,term,sa,goal});document.querySelectorAll('a[href^="calculator.html"]').forEach(a=>a.href=url);}
 function reveal(id){
  $(id).hidden=false;
  stage.dataset.reveal=id;
@@ -103,6 +109,7 @@ function reveal(id){
 }
 function alignMaturity(){const goal=$('storyGoal').getBoundingClientRect(),body=$('sceneStageContent').getBoundingClientRect();const left=goal.left+goal.width*(goalSrc.includes('marriage')?.90:.84)-body.left+7;stage.style.setProperty('--maturity-left',left+'px');stage.style.setProperty('--maturity-top',Math.max(8,goal.top+goal.height*.24-body.top)+'px');stage.style.setProperty('--maturity-width',Math.max(55,body.width-left)+'px');}
 function setState(next,options={}){
+ if(shareView.shared&&['intro','selected','configure'].includes(next))next='preview';
  if(reduced()||options.immediate||!stage.dataset.ready||next==='whatif'){renderState(next,options);return;}
  cancelSequence();paused=false;transitioning=true;stage.dataset.transitioning='true';control();
  for(const id of panels){const el=$(id);if(!el.hidden&&id!=='scene1')exitAnimations.push(el.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -6px'}],{duration:180,easing:'ease-out',fill:'forwards'}));}
@@ -235,4 +242,8 @@ const wrapper=document.querySelector('.app-viewport-wrapper');function fit(){con
 addEventListener('pagehide',()=>{cancelSequence();stopVoice();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTimeline();});
 const debug=new URLSearchParams(location.search).get('debug')==='1';$('inspectorFab').hidden=!debug;$('inspectorFab').addEventListener('click',()=>$('inspectorPanel').classList.toggle('open'));$('toggle3DExploded').addEventListener('click',()=>stage.classList.toggle('exploded-view'));$('toggleDeviceFrame').addEventListener('click',()=>$('deviceFrame').classList.toggle('mode-fullscreen'));document.querySelectorAll('.layer-toggle-input').forEach(input=>input.addEventListener('change',()=>{const target=$(input.dataset.target);if(target){target.style.opacity=input.checked?'1':'0';target.style.pointerEvents=input.checked?'':'none';}}));
 addEventListener('pageshow',e=>{if(e.persisted)setState(state,{focus:false});});
-setState('intro',{focus:false});stage.dataset.ready='true';document.fonts?.ready.then(alignMaturity);coin.addEventListener('transitionend',e=>{if(['width','height'].includes(e.propertyName))alignMaturity();});
+if(shareView.shared){document.querySelectorAll('[data-age],[data-term],[data-sa],[data-goal]').forEach(b=>{b.disabled=true;});document.querySelectorAll('a[href="/invincible/"],a[href="../agent/"]').forEach(a=>a.href=sharing.url(shareView.result));}
+document.addEventListener('lic:share-open',pauseTimeline);
+setState(shareView.shared?'preview':'intro',{focus:false});stage.dataset.ready='true';document.fonts?.ready.then(alignMaturity);coin.addEventListener('transitionend',e=>{if(['width','height'].includes(e.propertyName))alignMaturity();});
+
+}

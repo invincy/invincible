@@ -5,10 +5,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   const sharing=globalThis.BimaSharing,view=sharing.read(window.location.search);
   document.body.dataset.shared=String(view.shared);
   let controller;
-  const shareTools=view.shared?null:sharing.mount(get('policyShareTools'),()=>controller?.getResult());
+  const shareTools=null;
   const videoHost=get('policyVideoTools');
   videoHost.hidden=view.shared;
-  const videoTools=view.shared?null:globalThis.mountBimaVideoTools?.(videoHost,()=>controller?.getResult());
+  const videoTools=null;
   function render(result) {
     get('policyResults').hidden=get('cashflowSection').hidden=!result;
     get('presentationLink').hidden=!result;

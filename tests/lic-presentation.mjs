@@ -31,7 +31,7 @@ function setup(play, {automatic=false, selection=false, clock=null}={}) {
   }
   const context={document:doc, Audio, AbortController, URLSearchParams, setTimeout:clock?.setTimeout || setTimeout, clearTimeout:clock?.clearTimeout || clearTimeout,
     window:{location:{search:'',hash:''},addEventListener(k,fn) { windowEvents[k]=fn; }}};
-  for(const name of ['premium-rates.js','benefits.js','sharing.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),context);
+  for(const name of ['premium-rates.js','benefits.js','../shared/sharing.js','sharing.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),context);
   context.BimaSharing.mount=()=>({update(){}});
   context.window.mountBimaProfile=(host,onChange)=>{
     const profile={...context.BimaPlatinumBenefits.defaults};

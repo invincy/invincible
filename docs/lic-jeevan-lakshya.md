@@ -211,3 +211,8 @@ The builder browser test checks dragging, the saved position after reload, anima
 ### Payment and payout artwork
 
 The portrait presentation shows an illustrated hand transferring a banknote for premium payment, and a receiving hand for rider, annual-income and maturity payouts. Annual income repeats the arrival animation. Reduced-motion mode uses static artwork. The premium amount uses a right-aligned card that fades during normal maturity, and the spoken maturity paragraph is retained for accessibility while the illustration carries a short visible label. Verified with the portrait browser suite and inspected 320px premium, maturity and rider captures.
+
+
+## Common Share panel — 29 November 2026
+
+The right-side Share action now opens the shared plan-specific selector and link/video tools. Both current plans use the same sharing/export infrastructure. See [shared architecture and add-plan instructions](lic-plan-sharing.md) and the current verification record in code-review.md. This supersedes the earlier inline Bima share/video controls; its financial calculations and original graph/audio remain intact.
