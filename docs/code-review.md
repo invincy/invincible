@@ -1,5 +1,17 @@
 # Cleanup review — 2026-10-03
 
+## LIC phone shortcuts — November 29, 2026
+
+The LIC hub now shows Staff, CRM, Plans and Cashier together in one compact
+phone list. Removed the extra workspace tabs and their selection script. The
+floating AI orb is hidden on LIC phone pages because the global navigation
+already provides AI; this keeps the Bima Calculate action unobstructed.
+
+The responsive browser check passed at eight phone, tablet and desktop sizes.
+The 320×852 and 393×852 phone captures were inspected: all four LIC links fit
+above the bottom navigation and both plan cards show their actions clearly.
+Journal screens and saved data were not changed.
+
 ## Reminders add action — November 29, 2026
 
 Add now sits beside Notifications in the page heading at every screen width. On

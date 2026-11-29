@@ -113,9 +113,10 @@ the Agent Notebook.
 
 ### LIC on phones
 
-The LIC hub presents Staff, CRM and Tools in one card. Tabs support direct
-selection and arrow keys. Tools links to both Plans and Cashier. Plan
-artwork and copy use separate columns on phones, and Agent CRM gives its
+The LIC hub shows Staff, CRM, Plans and Cashier together as four compact phone
+shortcuts, so users reach each area without an extra tab tap. The floating AI
+launcher is hidden on LIC phones because the primary navigation already has an
+AI destination. Plan artwork and copy use separate columns on phones, and Agent CRM gives its
 workspace selector its own row beside the workspace creation action.
 Plans places Presentation Builder in the header beside the page title. The
 two desktop plan cards fit above the fold at 1280 × 720 with standard copy.

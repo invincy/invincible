@@ -266,7 +266,7 @@ A dedicated circular surface accepts presses and swipes across empty areas of th
 
 The Dashboard uses a black backdrop, the existing particle network, and raised focus and session surfaces. On phones, the Globe, In focus, and Session views share one horizontal scroll track. Tapping the named controls also switches panels.
 
-Finance, Portfolio, Tasks, Workday, Reminders, Invincible AI, Garage, the LIC hub, Creator projects, Voiceover, Image Generator, Motion Studio, and Map Editor use three-panel workspaces. Desktop shows the panels side by side. At 900 px and below, a horizontally snapped track shows one panel at a time. The Map Editor reserves gestures on the canvas for map manipulation and has separate Tools, Map, and Layers buttons. The layout leaves saved maps and export settings intact.
+Finance, Portfolio, Tasks, Workday, Reminders, Invincible AI, Garage, Creator projects, Voiceover, Image Generator, Motion Studio, and Map Editor use three-panel workspaces. Desktop shows the panels side by side. At 900 px and below, a horizontally snapped track shows one panel at a time. The LIC hub is a compact four-link list on phones, with the primary AI destination already available in navigation. The Map Editor reserves gestures on the canvas for map manipulation and has separate Tools, Map, and Layers buttons. The layout leaves saved maps and export settings intact.
 
 The packaged Journal notebook and individual LIC workspaces and presentations still use their own layouts.
 

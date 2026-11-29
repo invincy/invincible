@@ -35,8 +35,6 @@
 }
 @media(prefers-reduced-motion:reduce){.lic-shortcut,.lic-shortcut::after,.shortcut-icon svg{transition:none}.shortcut-icon{animation:none}.lic-shortcut:hover,.lic-shortcut:focus-visible{transform:none}}
 
-.lic-workspace-tabs[hidden], .lic-shortcuts > .space-panel[hidden] { display: none; }
-
 @media (max-width: 900px) {
   .lic-hub .hub { padding: 22px 14px 20px; }
   .lic-hub .hub > header { margin-bottom: 16px; }
@@ -45,26 +43,6 @@
     border-radius: 16px;
     background: #0d1927;
     padding: 10px;
-  }
-  .lic-workspace-tabs:not([hidden]) {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-  .lic-workspace-tabs button {
-    min-width: 0;
-    padding: 6px;
-    border-color: transparent;
-    background: #142437;
-    color: #acbed0;
-    font-size: 14px;
-  }
-  .lic-workspace-tabs button[aria-selected="true"] {
-    border-color: #e9bd68;
-    color: #142033;
-    background: #e9bd68;
-    font-weight: 700;
   }
   .lic-hub .lic-shortcuts.space-panels {
     grid-template: auto / minmax(0, 1fr);
@@ -80,6 +58,11 @@
     border: 0;
     background: none;
     box-shadow: none;
+  }
+  .lic-hub .lic-shortcuts > .space-panel + .space-panel {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid #24364a;
   }
   .lic-hub .lic-shortcut {
     display: grid;
@@ -111,6 +94,11 @@
   .lic-hub .shortcut-icon svg { width: 22px; height: 22px; }
   .lic-hub .lic-shortcut h2 { margin: 0; font-size: 16px; }
   .lic-hub .shortcut-role { font-size: 12px; }
+}
+
+@media (max-width: 1024px) {
+  .lic-hub .global-ai-widget,
+  .lic-agent-tools .global-ai-widget { display: none !important; }
 }
 
 @media (min-width: 761px) {

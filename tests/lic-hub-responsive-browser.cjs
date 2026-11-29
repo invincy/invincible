@@ -50,18 +50,15 @@ async function checkAction(locator) {
       assert.ok(grid.width >= Math.min(width * .9, 1500), `hub gutters ${width}: ${grid.width}`);
       const tabs = page.getByRole('tablist', {name:'LIC workspaces'});
       if (width <= 900) {
-        assert.equal(await tabs.getByRole('tab').count(), 3);
-        assert.equal(await page.getByRole('tabpanel').count(), 1);
-        await checkAction(page.locator('.lic-shortcut.staff'));
-        await tabs.getByRole('tab', {name:'Staff'}).focus();
-        await page.keyboard.press('ArrowRight');
-        assert.equal(await tabs.getByRole('tab', {name:'CRM'}).getAttribute('aria-selected'), 'true');
-        await checkAction(page.locator('.lic-shortcut.customers'));
-        await page.keyboard.press('End');
-        assert.equal(await tabs.getByRole('tab', {name:'Tools'}).getAttribute('aria-selected'), 'true');
-        assert.equal(await page.getByRole('tabpanel').count(), 1);
-        await checkAction(page.locator('.lic-shortcut.cashier'));
-        await checkAction(page.locator('.lic-shortcut.agent'));
+        assert.equal(await tabs.count(), 0, 'phone shortcuts do not need a second navigation layer');
+        assert.equal(await page.locator('.lic-shortcut:visible').count(), 4, 'all LIC destinations are visible together');
+        for (const link of await page.locator('.lic-shortcut:visible').all()) await checkAction(link);
+        if (width <= 760 && height >= 568) {
+          const lastShortcut = await page.locator('.lic-shortcut').last().boundingBox();
+          assert.ok(lastShortcut.y + lastShortcut.height <= height - 76, 'all LIC destinations fit above the phone tab bar');
+        }
+        const aiLauncher = page.locator('.global-ai-widget');
+        if (await aiLauncher.count()) assert.equal(await aiLauncher.isVisible(), false, 'the redundant floating AI launcher stays out of the way');
       } else {
         assert.equal(await tabs.count(), 0);
         for (const link of await page.locator('.lic-shortcut').all()) await checkAction(link);
