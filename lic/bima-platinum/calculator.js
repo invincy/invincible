@@ -2,10 +2,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   const model=globalThis.BimaPlatinumBenefits;
   const get=id=>document.getElementById(id);
   const money=model.money;
+  const sharing=globalThis.BimaSharing,view=sharing.read(window.location.search);
+  document.body.dataset.shared=String(view.shared);
   let controller;
+  const shareTools=view.shared?null:sharing.mount(get('policyShareTools'),()=>controller?.getResult());
   function render(result) {
     get('policyResults').hidden=get('cashflowSection').hidden=!result;
     get('presentationLink').hidden=!result;
+    shareTools?.update();
     if(!result) {
       for(const id of ['benefitSummary','policyDetails','cashflowRows'])get(id).replaceChildren();
       return;
@@ -28,6 +32,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     get('cashflowRows').innerHTML=model.schedule(r).map(e=>`<tr><th scope="row">${e.year}</th>${['premium','regular','booster','maturity'].map(k=>`<td>${e[k]?money(e[k]):'—'}</td>`).join('')}</tr>`).join('');
     if(controller)get('presentationLink').href=controller.url('index.html');
   }
-  controller=window.mountBimaProfile(get('policyExampleSelection'),render);
+  if(view.shared) {
+    get('policyShareTools').hidden=true;
+    document.querySelector('.intro').textContent='आपका plan · बिना login के देखें';
+    sharing.summary(get('policyExampleSelection'),view.result);
+    controller={getResult:()=>view.result,url:path=>view.result?sharing.url(view.result,path):path};
+    render(view.result);
+  } else controller=window.mountBimaProfile(get('policyExampleSelection'),result=>{render(result);});
   get('presentationLink').href=controller.url('index.html');
+  shareTools?.update();
 });

@@ -145,3 +145,36 @@ The illustration's non-guaranteed GSV/SSV columns are outside the calculator.
 These checks supplement the 20 independent annual-premium samples and the
 rate-book worked example already tested. They establish agreement for those
 illustrated inputs, not underwriting approval for every custom profile.
+
+
+## Public interactive sharing — November 29, 2026
+
+Sender controls on presentation Page 4 and the calculator offer **Share plan**
+and **Copy link**. The link uses the same public GitHub Pages runtime with
+`view=shared` and the seven validated plan fields. Native Web Share opens the
+platform share sheet; unsupported/denied sharing falls back to clipboard, then
+to a selectable URL. Cancelled shares are not reported as sent or copied.
+Invalid inputs disable sharing and clear stale fallback URLs.
+
+A recipient opens directly on the product reveal with the carried cover, age,
+PPT, term and instalment summary. There are no editable policy inputs. Journey,
+recordings, pause/replay, booster page and the year-by-year calculator remain
+interactive. Calculator/presentation/restart links retain public mode. The
+recipient view hides staff navigation and developer controls; its calculator
+never imports site-nav/Firebase. Cold-session browser tests assert zero auth
+or database requests across the complete public journey and calculator.
+
+No account, customer record, Firebase write, access-rule change or stored share
+record is involved. The public URL contains only age and plan inputs, with no
+name, phone, policy number or customer ID. Anyone with the link can view it;
+readonly describes the interface, not an immutable signed quote. Editing URL
+parameters can create another illustration, but cannot change the sender's
+original selection or any saved account data. Malformed/incomplete links show
+an error and never silently substitute sample amounts.
+
+Verification: three URL/validation unit tests plus the existing 29 focused tests;
+cold-session author-to-recipient integration at 320x480, 390x844, 844x390 and
+1440x900, native-share and clipboard fixtures, denied-copy/manual-URL fallback,
+cancellation, invalid links, exact shared amounts, no input controls and no auth
+requests. Public-link screenshots are under `.test-output/lic-public-share`.
+Video file export is a separate next step; these controls share a live webpage.
