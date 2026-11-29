@@ -15,7 +15,7 @@ fs.mkdirSync(out,{recursive:true});
   const file=path.resolve(process.cwd(),'.'+pathname+(pathname.endsWith('/')?'index.html':''));
   if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
   const size=fs.statSync(file).size;
-  const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mp3':'audio/mpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+  const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.mp3':'audio/mpeg','.webp':'image/webp','.svg':'image/svg+xml'};
   const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','Accept-Ranges':'bytes'};
   const range=req.headers.range?.match(/bytes=(\d+)-(\d*)/);
   const start=range?Number(range[1]):0,end=range&&range[2]?Math.min(Number(range[2]),size-1):size-1;

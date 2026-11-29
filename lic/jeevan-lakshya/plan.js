@@ -1,4 +1,8 @@
 import {BROCHURE_URL,eligibleTerms,computePlan,cashflows,deathSafeguards} from './benefits.mjs';
+import {getPlan,sharingFor} from '../shared/plans.mjs';
+const sharing=sharingFor(getPlan('733')),shareView=sharing.read(location.search);
+document.body.dataset.shared=String(shareView.shared);
+if(shareView.shared&&!shareView.result){document.body.replaceChildren(Object.assign(document.createElement('p'),{textContent:'This shared plan link is incomplete or invalid. Ask the sender for a new link.'}));}else{
 const $=s=>document.querySelector(s);
 const money=n=>n===null?'LIC quote required':'₹'+Math.round(n).toLocaleString('en-IN');
 let journey='survival';
@@ -47,3 +51,6 @@ if(params.has('goal'))$('#childGoal').value=params.get('goal').slice(0,160);
 terms(params.has('term')?Number(params.get('term')):25);render();
 
 document.body.dataset.ready='true';
+
+if(shareView.shared){$('#profileForm').hidden=true;for(const id of ['bonusRate','fabRate'])$('#'+id).closest('label').hidden=true;const summary=document.createElement('fieldset');summary.className='shared-policy-profile';$('#profileForm').before(summary);sharing.summary(summary,shareView.result);document.querySelectorAll('header a,.global-nav a').forEach(a=>a.href=sharing.url(shareView.result));$('#summaryName').textContent='Your plan';}
+}

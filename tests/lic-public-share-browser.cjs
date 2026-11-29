@@ -8,7 +8,7 @@ const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/invincible\//,'/');
  const file=path.resolve(root,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
- const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mp3':'audio/mpeg','.svg':'image/svg+xml','.webp':'image/webp'};
+ const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.mp3':'audio/mpeg','.svg':'image/svg+xml','.webp':'image/webp'};
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
 });
 (async()=>{
@@ -25,12 +25,13 @@ const server=http.createServer((req,res)=>{
    });
    await author.goto(base+'/lic/bima-platinum/?age=35&ppt=12&term=25&bsa=1000000&mode=yearly&channel=agent&existing=false');
    await author.click('#storyModeToggleOne');await author.click('#ctaForwardBtn');await author.click('#sceneTwoNextBtn');await author.click('#sceneTwoNextBtn');
-   await author.fill('#policyExampleBsa','305000');assert.equal(await author.locator('[data-share-action="copy"]').isDisabled(),true);
-   await author.fill('#policyExampleBsa','1000000');await author.click('[data-share-action="copy"]');
+   await author.locator('.lic-share-trigger:visible').click();
+   await author.fill('#planShare-bsa','305000');assert.equal(await author.locator('[data-share-action="copy"]').isDisabled(),true);
+   await author.fill('#planShare-bsa','1000000');await author.click('[data-share-action="copy"]');
    const videoButton=author.locator('[data-video="create"]');assert.equal(await videoButton.isEnabled(),true);const videoBounds=await videoButton.boundingBox();assert.ok(videoBounds.width>=44&&videoBounds.height>=44&&videoBounds.x>=0&&videoBounds.x+videoBounds.width<=width);
    const link=await author.evaluate(()=>window.copiedPlan);assert.equal(new URL(link).searchParams.get('view'),'shared');
    await author.click('[data-share-action="share"]');assert.equal(await author.evaluate(()=>window.sharedPlan.url),link);
-   if(width===390)await author.locator('#policyShareTools').screenshot({path:`${out}/author-share.png`});
+   if(width===390)await author.locator('.lic-share-dialog').screenshot({path:`${out}/author-share.png`});
    const recipient=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[],authRequests=[];
    recipient.on('pageerror',e=>errors.push(e.message));recipient.on('request',request=>{if(/firebase|firestore|identitytoolkit/.test(request.url()))authRequests.push(request.url());});
    await recipient.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
@@ -60,7 +61,7 @@ const server=http.createServer((req,res)=>{
    await author.click('[data-share-action="share"]');assert.match(await author.locator('.plan-share-status').innerText(),/cancelled/);
    await author.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('denied');}}}));
    await author.click('[data-share-action="copy"]');assert.equal(await author.locator('.plan-share-manual input').inputValue(),link);
-   await author.fill('#policyExampleBsa','500000');assert.equal(await author.locator('.plan-share-manual').isVisible(),false);
+   await author.fill('#planShare-bsa','500000');assert.equal(await author.locator('.plan-share-manual').isVisible(),false);
    await recipient.goto(base+'/lic/bima-platinum/index.html?view=shared&bsa=1000000');
    assert.match(await recipient.locator('#policyExampleSelection').innerText(),/invalid/);assert.equal(await recipient.locator('#sceneTwoNextBtn').isDisabled(),true);
    assert.equal(await recipient.locator('#policyCalculatorLink').isVisible(),false);
@@ -68,7 +69,7 @@ const server=http.createServer((req,res)=>{
    const calculator=await browser.newPage({viewport:{width,height}});
    await calculator.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copiedPlan=text}}));
    await calculator.goto(base+'/lic/bima-platinum/calculator.html?age=35&ppt=12&term=25&bsa=1000000&mode=yearly&channel=agent&existing=false');
-   await calculator.click('[data-share-action="copy"]');assert.equal(new URL(await calculator.evaluate(()=>window.copiedPlan)).searchParams.get('bsa'),'1000000');
+   await calculator.locator('.lic-share-trigger:visible').click();await calculator.click('[data-share-action="copy"]');assert.equal(new URL(await calculator.evaluate(()=>window.copiedPlan)).searchParams.get('bsa'),'1000000');
    await calculator.close();await author.close();await recipient.close();console.log(`PASS public share ${width}x${height}: cold-session no-auth journey/calculator, exact amounts, readonly inputs, share/copy fallbacks and invalid links`);
   }
  }finally{await browser.close();server.close();}

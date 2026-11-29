@@ -187,3 +187,8 @@ The author controls on the product reveal and calculator offer Create video, a l
 The export reuses the native Creator Studio graphic compositor, manifest validation, audio mixer and H.264/AAC MP4 exporter. It uses the exact five supplied journey recordings at their decoded durations, without new narration, guessed word timing or playback-speed changes. The five scenes show the selected monetary amounts, existing progressively extended graph and original advisor artwork at 1080×1920, 30fps. Additions stay inside the premium period. The file covers the five recorded benefits; the separate booster-deferral page remains in the interactive link, since its device speech has no supplied exportable recording.
 
 Compatible AAC audio is required, so a browser with only Opus or no WebCodecs shows an actionable error instead of making a silent or less portable file. Mobile file sharing is capability-dependent; downloading the file is always offered after export. Physical phone share sheets and actual message delivery require device verification.
+
+
+## Common Share panel — 29 November 2026
+
+The right-side Share action now opens the shared plan-specific selector and link/video tools. Both current plans use the same sharing/export infrastructure. See [shared architecture and add-plan instructions](lic-plan-sharing.md) and the current verification record in code-review.md. This supersedes the earlier inline Bima share/video controls; its financial calculations and original graph/audio remain intact.

@@ -112,14 +112,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle3DExploded = document.getElementById('toggle3DExploded');
   const toggleDeviceFrame = document.getElementById('toggleDeviceFrame');
   const layerCheckboxes = document.querySelectorAll('.layer-toggle-input');
+  document.addEventListener('lic:share-open',()=>{if(currentPage===6)boosterStory.pause();else if(currentPage===5)pauseJourney();else if(audioElement)audioElement.pause();});
   const shareView = SHARING.read(window.location.search);
   document.body.dataset.shared=String(shareView.shared);
   let selectedPolicy = shareView.shared ? shareView.result : BENEFITS.calculate({...BENEFITS.defaults});
   const exampleSelection = document.getElementById('policyExampleSelection');
   const shareHost=document.getElementById('policyShareTools');
-  const shareTools=shareView.shared ? null : SHARING.mount(shareHost,()=>selectedPolicy);
+  const shareTools=null;
   const videoHost=document.getElementById('policyVideoTools');
-  const videoTools=shareView.shared ? null : globalThis.mountBimaVideoTools?.(videoHost,()=>selectedPolicy);
+  const videoTools=null;
   if(shareView.shared) {
     document.title='Your Bima Platinum plan';
     for(const link of document.querySelectorAll('a[href="/invincible/"]')) {

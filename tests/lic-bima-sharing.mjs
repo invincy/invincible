@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const ctx={URL,URLSearchParams,location:{href:'https://invincy.github.io/invincible/lic/bima-platinum/calculator.html?private=ignored#dev'}};
-for(const name of ['premium-rates.js','benefits.js','sharing.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),ctx);
+for(const name of ['premium-rates.js','benefits.js','../shared/sharing.js','sharing.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),ctx);
 const model=ctx.BimaPlatinumBenefits,sharing=ctx.BimaSharing;
 test('public links round trip every selected input and recalculate actual amounts',()=>{
   for(const ppt of [7,10,12,15,18]) {
