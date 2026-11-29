@@ -118,6 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const exampleSelection = document.getElementById('policyExampleSelection');
   const shareHost=document.getElementById('policyShareTools');
   const shareTools=shareView.shared ? null : SHARING.mount(shareHost,()=>selectedPolicy);
+  const videoHost=document.getElementById('policyVideoTools');
+  const videoTools=shareView.shared ? null : globalThis.mountBimaVideoTools?.(videoHost,()=>selectedPolicy);
   if(shareView.shared) {
     document.title='Your Bima Platinum plan';
     for(const link of document.querySelectorAll('a[href="/invincible/"]')) {
@@ -435,6 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isReveal = page === 4;
     exampleSelection.hidden = !isReveal;
     shareHost.hidden = !isReveal || shareView.shared;
+    videoHost.hidden = !isReveal || shareView.shared;
     document.getElementById('policyCalculatorLink').hidden = !isReveal || !selectedPolicy;
     const isJourney = page === 5;
     const isBooster = page === 6;
@@ -530,6 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updatePolicy(result) {
     selectedPolicy = result;
     shareTools?.update();
+    videoTools?.update();
     if (currentPage === 4) journeyNext.disabled = !result;
     const link = document.getElementById('policyCalculatorLink');
     link.hidden = currentPage !== 4 || !result;

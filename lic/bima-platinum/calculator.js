@@ -6,10 +6,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.body.dataset.shared=String(view.shared);
   let controller;
   const shareTools=view.shared?null:sharing.mount(get('policyShareTools'),()=>controller?.getResult());
+  const videoHost=get('policyVideoTools');
+  videoHost.hidden=view.shared;
+  const videoTools=view.shared?null:globalThis.mountBimaVideoTools?.(videoHost,()=>controller?.getResult());
   function render(result) {
     get('policyResults').hidden=get('cashflowSection').hidden=!result;
     get('presentationLink').hidden=!result;
     shareTools?.update();
+    videoTools?.update();
     if(!result) {
       for(const id of ['benefitSummary','policyDetails','cashflowRows'])get(id).replaceChildren();
       return;
@@ -41,4 +45,5 @@ document.addEventListener('DOMContentLoaded',()=>{
   } else controller=window.mountBimaProfile(get('policyExampleSelection'),result=>{render(result);});
   get('presentationLink').href=controller.url('index.html');
   shareTools?.update();
+  videoTools?.update();
 });
