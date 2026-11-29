@@ -118,3 +118,21 @@ The skill feature-detects optional tools, uses native creation for new films whe
 the live server lacks a creation tool, and retains the selected timing provider.
 Verification covers package JSON/YAML, live tool names, retained connection
 configuration and source diff checks. No server authentication logic changed.
+
+## Package synchronization — November 29, 2026
+
+The repository and existing private account plugin now use version 1.0.1.
+Portable and compatibility manifests share the same identity, description,
+presentation, prompts and version. The familiar Invincible Video Director
+name and existing private plugin ID are retained. The compatibility MCP file
+is included at the path declared by the compatibility manifest. The portable
+MCP endpoint, OAuth DCR mode and requested scopes are unchanged.
+
+Run `node --test tests/creator-plugin-package.mjs` before packaging. It checks
+manifest consistency, the subtitle limit, packaged skill paths and equivalent
+portable/compatibility MCP settings (ignoring an empty generated headers map).
+The account release was read back after updating and its effective settings
+were checked. This repairs package drift; it does not prove that ChatGPT has
+loaded the server tools into an already running conversation. Authenticated
+`get_my_profile` and tool discovery remain pending until the host exposes them.
+No OAuth credentials, project data, Firebase rules or server deployment changed.
