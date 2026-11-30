@@ -101,8 +101,17 @@ await page.screenshot({path:`${out}/${w}x${h}-calculator.png`,fullPage:true});
  assert.equal(await opening.locator('#goalChoices').evaluate(e=>e.inert),true);
  await opening.clock.fastForward(3420);
  assert.equal(await openingPhase(),'plan');
+ assert.equal(await opening.locator('#openingBenefits').isVisible(),true);
+ for(const [width,height] of [[320,568],[405,720],[844,390]]){
+  await opening.setViewportSize({width,height});await opening.waitForTimeout(30);
+  const b=await opening.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {left:r('.opening-savings'),right:r('.opening-cover'),coin:r('#goalCoin'),frame:r('#deviceFrame')};});
+  assert.ok(b.left.left>=b.frame.left&&b.right.right<=b.frame.right,'Opening icons stay within the portrait frame');assert.ok(b.left.right<b.coin.x+b.coin.width/2&&b.right.left>b.coin.x+b.coin.width/2,'Savings and cover flank the plan coin');
+ }
+ await opening.setViewportSize({width:405,height:720});await opening.clock.fastForward(650);
+ await opening.screenshot({path:out+'/savings-cover-opening.png'});
  assert.equal(await opening.locator('.story-family').evaluate(e=>getComputedStyle(e).opacity),'1');
- await opening.clock.fastForward(2800);
+ await opening.clock.fastForward(2150);
+ assert.equal(await opening.locator('#openingBenefits').isVisible(),false);
  assert.equal(await openingPhase(),'settled');
  assert.equal(await opening.locator('#goalChoices').evaluate(e=>e.inert),false);
  assert.equal(await opening.locator('#stageContainer').getAttribute('data-voice-cue'),'goal.choose');

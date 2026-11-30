@@ -41,9 +41,14 @@ const server=http.createServer((req,res)=>{
   const ended=await openingEnd;
   assert.ok(ended.duration-ended.time<.05,'Opening audio plays to the end before the plan cue');
   assert.equal(await page.locator('#goalChoices').evaluate(e=>e.inert),true);
-  assert.deepEqual(await goalPositions(),spread);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#goalChoices button')].every(b=>Number(getComputedStyle(b).opacity)<.01));
+  assert.equal(await page.locator('#openingBenefits').isVisible(),true);
+  assert.equal(await page.locator('.opening-savings').innerText(),'Savings');assert.equal(await page.locator('.opening-cover').innerText(),'Life cover');
+  await page.screenshot({path:'.test-output/lic-jeevan-lakshya/savings-cover-real-audio.png'});
   assert.equal(await page.locator('.story-family').evaluate(image=>getComputedStyle(image).opacity),'1');
   await finish();await cue('goal.choose');assert.equal(await page.locator('#goalChoices').evaluate(e=>e.inert),false);
+  assert.equal(await page.locator('#openingBenefits').isVisible(),false);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#goalChoices button')].every(b=>getComputedStyle(b).opacity==='1'&&!b.getAnimations().some(a=>a.playState==='running')));
   assert.deepEqual(await goalPositions(),spread);
   await finish();await page.waitForTimeout(700);assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'intro','Goal decision waits for user');
   await page.locator('[data-goal="other"]').click();await cue('goal.other');await page.waitForTimeout(1900);assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'selected','Branch narration is not cut at old timer');
