@@ -24,7 +24,7 @@ const definitions={
   preview:r=>`Annual base premium: ${money(r.annual)} · Pay ${r.ppt} years\nSurvival maturity: ${money(r.guaranteedMaturity)} + applicable bonuses\nAfter an in-force death: ${money(r.annualIncome)} / eligible year; ${money(r.deathMaturity)} at maturity, subject to safeguards`,
   note:'Premiums available for verified brochure examples only. Other profiles need an LIC quote. Future bonuses are not guaranteed. Premium excludes rider charges and assumed bonuses.',
   videoNote:'Presentation includes an optional Term Rider scenario; rider premium quoted separately. Future bonuses are not guaranteed.',
-  loadVideo:()=>import('../jeevan-lakshya/video.mjs?v=2')
+  loadVideo:()=>import('../jeevan-lakshya/video.mjs?v=3')
  }
 };
 export const planIds=Object.freeze(Object.keys(definitions));
