@@ -1669,3 +1669,10 @@ Actual native exports passed for both plans in installed Windows Chrome: 770 34.
 Production build/site reference and whitespace checks pass. Root unit run: 333 passed, 2 skipped, 1 unchanged Creator connection-page assertion failure; Functions 34/34 and media 5/5 pass. Broad browser checks passed storage/Garage, LIC hub, standalone Reminders and shared navigation before a Reminders loading-fixture timeout; this run does not establish a green full browser suite. Scoped LIC checks are the release evidence; broad unrelated failures are retained and reported. Architecture/add-plan instructions: docs/lic-plan-sharing.md.
 
 The standalone Reminders loading/auth smoke recheck passed with installed Chrome after the broad-run timeout. Other full-suite checks were not silently marked complete.
+
+
+## Bima shared opening restored — 1 December 2026
+
+Public 770 links now start at page 1, carrying the validated profile through the original business/market/stability opening and product reveal. Invalid shared profiles still open the explicit error state. Video prep prepends the four original recordings (newpage1, newpage2, newpage3, page4) and original chart curves/advisor imagery to the five existing benefit scenes. Stable benefit IDs and recording durations remain intact. Shared composition groups opening and benefit stage lists; 733 retains its own stages. Cache versions refreshed.
+
+Verified locally: 34 focused tests; existing four-size public-share browser suite and all 16 shared-plan/page/viewport checks pass. Actual native export produced nine measured scenes, 67.413s, portrait 1080×1920 H.264/AAC; full FFmpeg decode and frame inspection passed. The video fixture transfers exported bytes as base64 to avoid the large JS-array overhead of the longer export. Scope is recorded-stage composition, not a new narration or word-aligned recreation of every web animation. Physical phone sharing, iOS and subjective listening remain unverified.

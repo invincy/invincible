@@ -33,3 +33,8 @@ Bima's previous sharing/video entry points are thin compatibility adapters. No s
 770 keeps its original premium/additions/income/booster/maturity graph and five supplied recordings. The separate booster-deferral page remains in its interactive link, since it uses device speech without an exportable supplied recording.
 
 Native export produces portrait 1080×1920, 30fps H.264/AAC files locally. Browsers without those encoders offer an explicit supported-browser/link alternative. Linux CI without codecs tests this fallback, not a fictional full export. Physical phone share sheets, actual delivery, Safari/iOS, subjective listening and production customer permissions require separate verification; no production customer data changes are part of this feature.
+
+
+### Bima opening story — 1 December 2026
+
+770 public links now begin with the original business/market/stability opening. Its MP4 includes those three recordings plus the product reveal before the five benefit stages (nine measured scenes in total). This supersedes the earlier five-stage-only export scope. Shared scene sections keep the opening and benefit stage lists separate.

@@ -546,7 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   if(shareView.shared) {SHARING.summary(exampleSelection,selectedPolicy);updatePolicy(selectedPolicy);}
   else window.mountBimaProfile(exampleSelection,updatePolicy);
-  showPage(shareView.shared?4:1, false);
+  showPage(shareView.shared&&!selectedPolicy?4:1, false);
 
   // Developer Tooling: Layer Inspector
   const urlParams = new URLSearchParams(window.location.search);
