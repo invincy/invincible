@@ -324,3 +324,15 @@ test('additions stay in the premium period and cash arrows have the intended dir
   assert.equal(areas[0],areas[1],'GA overlays the premium period without extending time');
   assert.notEqual(areas[1],areas[2],'Income begins the next phase');
 });
+
+
+test('pausing while the journey recording starts can resume after an AbortError',async()=>{
+ let pending=null,reject;
+ const s=setup(()=>pending||Promise.resolve());await flush();
+ pending=new Promise((_,r)=>{reject=r;});enterJourney(s);
+ const audio=s.audios.at(-1);s.click('journeyPlayPause');
+ reject(Object.assign(new Error('Playback interrupted by pause'),{name:'AbortError'}));await flush();
+ pending=null;s.click('journeyPlayPause');await flush();
+ assert.equal(audio.paused,false);assert.match(audio.src,/page6-step1.mp3$/);
+ assert.equal(s.el('journey0').attrs['aria-expanded'],'true');s.windowEvents.pagehide();
+});

@@ -54,6 +54,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node --test tests/lic-presentation.mjs tests/lic-bima-benefits.mjs tests/lic-bima-sharing.mjs tests/lic-jeevan-lakshya.mjs tests/lic-shared-presentation.mjs
+      - run: node tests/lic-presentation-composition-browser.cjs
       - run: node tests/lic-shared-presentation-browser.cjs && node tests/lic-public-share-browser.cjs && node tests/lic-bima-custom-browser.cjs && node tests/lic-booster-browser.cjs && node tests/lic-opening-browser.cjs && node tests/lic-business-events-browser.cjs && node tests/lic-journey-browser.cjs && node tests/lic-jeevan-lakshya-browser.cjs && node tests/lic-jeevan-lakshya-audio-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()

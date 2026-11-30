@@ -36,6 +36,7 @@ const JOURNEY_STEPS = [
   { id:'booster', title:'70% Booster', visual:'booster', audio:'assets/audio/page6-step4.mp3', fallbackDuration:3600, script:'इसके अलावा plan में 70% का Booster Income Benefit भी मिलता है।' },
   { id:'maturity', title:'Maturity', visual:'maturity', audio:'assets/audio/page6-step5.mp3', fallbackDuration:3900, script:'और policy के अंत में Basic Sum Assured के साथ accrued Guaranteed Additions मिलते हैं।' }
 ];
+const COMPOSITION_EXPORT=new URLSearchParams(window.location.search).get('render')==='video'&&window.parent!==window&&(()=>{try{return window.parent.location.origin===window.location.origin;}catch{return false;}})();
 const BENEFITS = globalThis.BimaPlatinumBenefits;
 const SHARING = globalThis.BimaSharing;
 
@@ -128,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
       link.setAttribute('aria-label','Restart presentation');
     }
   }
+  let compositionProgress=null;
   let currentPage = 1;
   let automaticStory = true;
   let audioEvents = null;
@@ -272,10 +274,11 @@ document.addEventListener('DOMContentLoaded', () => {
       clearTimeout(journeyLoadTimer);
       journeyMode = 'audio';
       if (!journeyAutoplay && !manual) audio.pause();
-    }).catch(fallback);
+    }).catch(error=>{if(error.name!=='AbortError')fallback();});
   }
   function pauseJourney() {
     journeyAutoplay = false;
+    clearTimeout(journeyLoadTimer);journeyLoadTimer=null;
     if (journeyAudio) journeyAudio.pause();
     if (journeyTimer) {
       journeyRemaining = Math.max(0, journeyDeadline - Date.now());
@@ -288,6 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (journeyComplete) { journeyAutoplay = true; startJourneyStep(0); return; }
     journeyAutoplay = true;
     if (journeyStep < 0) startJourneyStep(0);
+    else if (journeyMode === 'loading') startJourneyStep(journeyStep);
     else if (journeyMode === 'audio' && journeyAudio) journeyAudio.play().catch(() => scheduleJourneyFallback(JOURNEY_STEPS[journeyStep].fallbackDuration, journeyGeneration));
     else if (journeyMode === 'fallback') scheduleJourneyFallback(journeyRemaining || JOURNEY_STEPS[journeyStep].fallbackDuration, journeyGeneration);
     updateJourneyControls();
@@ -296,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncChart() {
     if (currentPage <= 3) {
       const duration = audioElement?.duration;
-      const progress = chartComplete ? 1 : Number.isFinite(duration) && duration > 0
+      const progress = compositionProgress!==null?compositionProgress:chartComplete ? 1 : Number.isFinite(duration) && duration > 0
         ? Math.min(audioElement.currentTime / duration, 1) : 0;
       // Keep the completed earlier lines. Only the new allocation draws.
       const start = currentPage === 1 ? .03 : currentPage === 2 ? .16 : .1;
@@ -491,14 +495,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isJourney) {
         audioElement = reusableAudio;
         if (returningFromBooster) {journeyStep=4;journeyComplete=true;journeyAutoplay=false;renderJourneyStep();}
-        else {journeyAutoplay = true;startJourneyStep(0);}
+        else if(!COMPOSITION_EXPORT){journeyAutoplay = true;startJourneyStep(0);}
       } else journeyNext.disabled = isReveal && !selectedPolicy;
       if (isBooster) {audioElement=reusableAudio;boosterStory.start(selectedPolicy);}
     }
     advisorAudioBtn.title = STORY_SCENES[1].script;
     sceneTwoDialogueBtn.title = STORY_SCENES[page].script;
     updateAudioUI('idle');
-    if (!isJourney && !isBooster) toggleAudioPlayback(continuation);
+    if (!COMPOSITION_EXPORT && !isJourney && !isBooster) toggleAudioPlayback(continuation);
   }
 
   function updateStoryMode() {
@@ -547,6 +551,28 @@ document.addEventListener('DOMContentLoaded', () => {
   if(shareView.shared) {SHARING.summary(exampleSelection,selectedPolicy);updatePolicy(selectedPolicy);}
   else window.mountBimaProfile(exampleSelection,updatePolicy);
   showPage(shareView.shared&&!selectedPolicy?4:1, false);
+  if(COMPOSITION_EXPORT){
+    document.documentElement.dataset.compositionExport='true';
+    const exportStyle=document.createElement('style');exportStyle.textContent='.stage-footer,.nav-btn,.story-mode-toggle,.lic-share-trigger,#sceneTwoDialogueBtn,#sceneTwoNextBtn,#journeyControls,#boosterControls,#revealCtaIntro,#policyCalculatorLink{visibility:hidden!important}';document.head.append(exportStyle);
+    window.LICPresentationComposition={
+      root:stageContainer,
+      setScene(page,step=-1){
+        compositionProgress=0;showPage(page,false);clearJourneyRun();
+        if(page===5){
+          journeyAutoplay=true;journeyComplete=false;
+          if(step>0){journeyStep=step-1;renderJourneyStep();}
+          else{journeyNodes.forEach(node=>node.classList.remove('is-active','is-complete'));}
+          for(const animation of stageContainer.getAnimations({subtree:true})){if(Number.isFinite(animation.effect.getComputedTiming().endTime)){animation.finish();animation.pause();}}
+          journeyNodes.forEach(node=>window.getComputedStyle(node).backgroundColor);
+          journeyStep=step;renderJourneyStep();
+        }
+        return stageContainer;
+      },
+      seek(seconds,duration){compositionProgress=Math.max(0,Math.min(1,seconds/duration));syncChart();for(const animation of stageContainer.getAnimations({subtree:true})){animation.pause();animation.currentTime=seconds*1000;}},
+      stop(){stopJourney();stopAllAudio();}
+    };
+  }
+
 
   // Developer Tooling: Layer Inspector
   const urlParams = new URLSearchParams(window.location.search);

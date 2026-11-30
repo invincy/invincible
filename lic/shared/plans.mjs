@@ -12,8 +12,8 @@ const definitions={
   normalize(p,key){const m=this.model();if(key==='age'){const ppts=m.validPpts(p.age);if(!ppts.includes(p.ppt))p.ppt=ppts[0];if(p.age<18&&p.channel==='online')p.channel='agent';}if(['age','ppt'].includes(key)){const terms=m.validTerms(p.age,p.ppt);if(!terms.includes(p.term))p.term=terms.reduce((a,b)=>Math.abs(a-p.term)<Math.abs(b-p.term)?a:b,terms[0]);}return p;},
   preview:r=>`Premium ${money(r.installment)} / ${r.period} · Pay ${r.ppt} years\nIncome ${money(r.regular)} / year · Booster ${money(r.booster)}\nMaturity ${money(r.maturity)}`,
   note:'Standard-life base plan · riders / extras excluded · LIC quote से final confirmation',
-  videoNote:'Opening story, product reveal and five benefit stages. Booster deferral stays in the interactive link.',
-  loadVideo:()=>import('../bima-platinum/video.mjs?v=3')
+  videoNote:'Presentation layout and original recordings. Booster deferral stays in the interactive link.',
+  loadVideo:()=>import('../bima-platinum/video.mjs?v=4')
  },
  '733':{
   id:'733',title:'Jeevan Lakshya',folder:'jeevan-lakshya',defaults:{age:30,term:25,sa:200000,goal:'Education'},keys:['age','term','sa','goal'],numeric:['age','term','sa'],booleans:[],
@@ -22,9 +22,9 @@ const definitions={
   fields(p){return [select('age','Entry age',Array.from({length:33},(_,i)=>i+18)),select('term','Policy term (PPT = term − 3)',eligibleTerms(p.age)),number('sa','Cover amount (₹)',200000,1e9,10000),select('goal','Child’s goal',['Education','Career','Marriage','Other'])];},
   normalize(p,key){if(key==='age'&&!eligibleTerms(p.age).includes(p.term))p.term=eligibleTerms(p.age).at(-1);return p;},
   preview:r=>`Annual base premium: ${money(r.annual)} · Pay ${r.ppt} years\nSurvival maturity: ${money(r.guaranteedMaturity)} + applicable bonuses\nAfter an in-force death: ${money(r.annualIncome)} / eligible year; ${money(r.deathMaturity)} at maturity, subject to safeguards`,
-  note:'Premiums available for verified brochure examples only. Other profiles need an LIC quote. Future bonuses are not guaranteed. Riders and assumed bonuses excluded.',
-  videoNote:'Base-plan summary using the existing recordings. Future bonuses are not guaranteed.',
-  loadVideo:()=>import('../jeevan-lakshya/video.mjs?v=1')
+  note:'Premiums available for verified brochure examples only. Other profiles need an LIC quote. Future bonuses are not guaranteed. Premium excludes rider charges and assumed bonuses.',
+  videoNote:'Presentation includes an optional Term Rider scenario; rider premium quoted separately. Future bonuses are not guaranteed.',
+  loadVideo:()=>import('../jeevan-lakshya/video.mjs?v=2')
  }
 };
 export const planIds=Object.freeze(Object.keys(definitions));
