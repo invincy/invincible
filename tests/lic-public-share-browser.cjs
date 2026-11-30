@@ -37,7 +37,8 @@ const server=http.createServer((req,res)=>{
    await recipient.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
    await recipient.goto(link);
    assert.equal(await recipient.locator('body').getAttribute('data-shared'),'true');
-   assert.equal(await recipient.locator('#stageContainer').getAttribute('data-story-step'),'4');
+   assert.equal(await recipient.locator('#stageContainer').getAttribute('data-story-step'),'1');
+   await recipient.click('#storyModeToggleOne');await recipient.click('#ctaForwardBtn');await recipient.click('#sceneTwoNextBtn');await recipient.click('#sceneTwoNextBtn');
    assert.match(await recipient.locator('#policyExampleSelection').innerText(),/10,00,000.*35.*12.*25.*1,46,650/s);
    assert.equal(await recipient.locator('#policyExampleSelection input,#policyExampleSelection select').count(),0);
    assert.equal(await recipient.locator('#policyShareTools').isVisible(),false);
