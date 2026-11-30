@@ -1,6 +1,7 @@
 import {eligibleTerms,computePlan} from './benefits.mjs';
 import {createNarrator} from './narration.mjs?v=23';
 import {getPlan,sharingFor} from '../shared/plans.mjs';
+const COMPOSITION_EXPORT=new URLSearchParams(location.search).get('render')==='video'&&window.parent!==window&&(()=>{try{return window.parent.location.origin===window.location.origin;}catch{return false;}})();
 const sharing=sharingFor(getPlan('733')),shareView=sharing.read(location.search);
 document.body.dataset.shared=String(shareView.shared);
 if(shareView.shared&&!shareView.result){document.body.replaceChildren(Object.assign(document.createElement('p'),{textContent:'This shared plan link is incomplete or invalid. Ask the sender for a new link.'}));}else{
@@ -23,6 +24,7 @@ let state='intro',age=30,term=25,sa=200000,goal='Education',goalSrc='assets/stud
 if(shareView.result){const r=shareView.result;age=r.age;term=r.term;sa=r.sa;goal=r.goal;goalSrc='assets/'+({Education:'study',Career:'career',Marriage:'marriage',Other:'goals'}[goal])+'.png';hasGoal=true;}
 let goalKey=goal.toLowerCase();
 globalThis.LICPlanContext={getProfile:()=>({age,term,sa,goal})};
+let compositionTime=0,compositionQueue=[];
 let timers=new Set(),generation=0,ready=true,capturing=false,flyer=null,flight=null;
 let paused=false,pausedAnimations=[],benefitIndex=-1,transitioning=false,beatMoving=false,exitAnimations=[];
 const BENEFIT_HOLD=4800;
@@ -49,7 +51,7 @@ function coinLanding(src){const r=coin.getBoundingClientRect(),a=coinArt(src),wi
 const sceneAssets=Promise.all([...document.querySelectorAll('.story-road,.story-family,#storyGoal,[data-goal] img')].map(img=>img.decode().catch(()=>{})));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function arm(task){task.deadline=Date.now()+task.remaining;task.id=setTimeout(()=>{timers.delete(task);if(task.token===generation)task.fn();},task.remaining);}
-function later(ms,fn){const task={remaining:ms,fn,token:generation,id:null,deadline:0};timers.add(task);if(!paused)arm(task);}
+function later(ms,fn){if(COMPOSITION_EXPORT){compositionQueue.push({at:compositionTime+ms,fn});return;}const task={remaining:ms,fn,token:generation,id:null,deadline:0};timers.add(task);if(!paused)arm(task);}
 function cancelSequence(){stopVoice();generation++;exitAnimations.forEach(a=>a.cancel());exitAnimations=[];transitioning=false;stage.dataset.transitioning='false';for(const task of timers)clearTimeout(task.id);timers.clear();flight?.cancel();flight=null;flyer?.remove();flyer=null;capturing=false;pausedAnimations.forEach(a=>{try{a.cancel();}catch{}});pausedAnimations=[];}
 function pauseTimeline(){if(paused)return;paused=true;narration.pause();for(const task of timers){clearTimeout(task.id);task.id=null;task.remaining=Math.max(0,task.deadline-Date.now());}pausedAnimations=stage.getAnimations({subtree:true}).filter(a=>a.playState==='running');pausedAnimations.forEach(a=>a.pause());control();}
 function resumeTimeline(){if(!paused)return;paused=false;narration.resume();for(const task of timers)arm(task);pausedAnimations.forEach(a=>{try{a.play();}catch{}});pausedAnimations=[];control();}
@@ -68,7 +70,7 @@ const narration=createNarrator({
  }
 });
 function stopVoice(){narration.cancel();}
-function voiceCue(key,done,fallback,onStart){stage.dataset.voiceCue=key;stage.dispatchEvent(new CustomEvent('plan733:voice-cue',{detail:{key,goal,age,term,sumAssured:sa}}));narration.cue(key,done,fallback,onStart);}
+function voiceCue(key,done,fallback,onStart){if(COMPOSITION_EXPORT){onStart?.();return;}stage.dataset.voiceCue=key;stage.dispatchEvent(new CustomEvent('plan733:voice-cue',{detail:{key,goal,age,term,sumAssured:sa}}));narration.cue(key,done,fallback,onStart);}
 function beginOpening(){
  stage.dataset.opening='family';
  voiceCue('intro.dreams',()=>{
@@ -244,6 +246,10 @@ const debug=new URLSearchParams(location.search).get('debug')==='1';$('inspector
 addEventListener('pageshow',e=>{if(e.persisted)setState(state,{focus:false});});
 if(shareView.shared){document.querySelectorAll('[data-age],[data-term],[data-sa],[data-goal]').forEach(b=>{b.disabled=true;});document.querySelectorAll('a[href="/invincible/"],a[href="../agent/"]').forEach(a=>a.href=sharing.url(shareView.result));}
 document.addEventListener('lic:share-open',pauseTimeline);
+if(COMPOSITION_EXPORT){
+ const exportStyle=document.createElement('style');exportStyle.textContent='.nav-btn,.story-mode-toggle,.lic-share-trigger,#advisorAudioBtn,#ctaNextBtn,#ctaPrevBtn,#replayBtn{visibility:hidden!important}';document.head.append(exportStyle);
+ window.LICPresentationComposition={root:stage,setScene(page,step){compositionQueue=[];compositionTime=0;if(page==='premium'||page==='maturity'){renderState('preview',{focus:false});if(page==='maturity'){compositionQueue=[];$('paymentMotion').hidden=true;stage.dataset.previewBeat='maturity';reveal('maturityPill');reveal('maturityMoney');$('maturityMessage').hidden=false;}}else renderState('protection',{focus:false,benefitStart:step});},seek(seconds){const target=seconds*1000;let next;while((next=compositionQueue.filter(t=>t.at<=target).sort((a,b)=>a.at-b.at)[0])){compositionQueue=compositionQueue.filter(t=>t!==next);compositionTime=next.at;next.fn();}compositionTime=target;for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop:cancelSequence};
+}
 setState(shareView.shared?'preview':'intro',{focus:false});stage.dataset.ready='true';document.fonts?.ready.then(alignMaturity);coin.addEventListener('transitionend',e=>{if(['width','height'].includes(e.propertyName))alignMaturity();});
 
 }
