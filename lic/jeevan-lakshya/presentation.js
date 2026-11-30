@@ -26,7 +26,7 @@ let goalKey=goal.toLowerCase();
 globalThis.LICPlanContext={getProfile:()=>({age,term,sa,goal})};
 let compositionTime=0,compositionQueue=[];
 let timers=new Set(),generation=0,ready=true,capturing=false,flyer=null,flight=null;
-let paused=false,pausedAnimations=[],benefitIndex=-1,transitioning=false,beatMoving=false,exitAnimations=[];
+let moneyFlights=[],paused=false,pausedAnimations=[],benefitIndex=-1,transitioning=false,beatMoving=false,exitAnimations=[];
 const BENEFIT_HOLD=4800;
 const benefitIds=['riderPill','ceasesPill','incomePill','deathMaturityPill'];
 const coin=$('goalCoin'),choices=$('goalChoices');
@@ -37,7 +37,8 @@ function coinArt(src){
   'career.png':[235,245.5,338],
   'marriage.png':[259.5,242.5,371],
   'goals.png':[241.5,262.5,325],
-  'jeevan-lakshya.png':[250,235.5,315]
+  'jeevan-lakshya.png':[250,235.5,315],
+  'maturity-coin.svg':[250,250,325]
  };
  const [x,y,diameter]=artwork[src.split('/').pop()];
  return{scale:325/diameter,dx:.5-x/500,dy:.5-y/500};
@@ -52,7 +53,7 @@ const sceneAssets=Promise.all([...document.querySelectorAll('.story-road,.story-
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function arm(task){task.deadline=Date.now()+task.remaining;task.id=setTimeout(()=>{timers.delete(task);if(task.token===generation)task.fn();},task.remaining);}
 function later(ms,fn){if(COMPOSITION_EXPORT){compositionQueue.push({at:compositionTime+ms,fn});return;}const task={remaining:ms,fn,token:generation,id:null,deadline:0};timers.add(task);if(!paused)arm(task);}
-function cancelSequence(){stopVoice();generation++;exitAnimations.forEach(a=>a.cancel());exitAnimations=[];transitioning=false;stage.dataset.transitioning='false';for(const task of timers)clearTimeout(task.id);timers.clear();flight?.cancel();flight=null;flyer?.remove();flyer=null;capturing=false;pausedAnimations.forEach(a=>{try{a.cancel();}catch{}});pausedAnimations=[];}
+function cancelSequence(){moneyFlights.forEach(f=>f.animation?.cancel());moneyFlights=[];stopVoice();generation++;exitAnimations.forEach(a=>a.cancel());exitAnimations=[];transitioning=false;stage.dataset.transitioning='false';for(const task of timers)clearTimeout(task.id);timers.clear();flight?.cancel();flight=null;flyer?.remove();flyer=null;capturing=false;pausedAnimations.forEach(a=>{try{a.cancel();}catch{}});pausedAnimations=[];}
 function pauseTimeline(){if(paused)return;paused=true;narration.pause();for(const task of timers){clearTimeout(task.id);task.id=null;task.remaining=Math.max(0,task.deadline-Date.now());}pausedAnimations=stage.getAnimations({subtree:true}).filter(a=>a.playState==='running');pausedAnimations.forEach(a=>a.pause());control();}
 function resumeTimeline(){if(!paused)return;paused=false;narration.resume();for(const task of timers)arm(task);pausedAnimations.forEach(a=>{try{a.play();}catch{}});pausedAnimations=[];control();}
 const narration=createNarrator({
@@ -109,7 +110,48 @@ function reveal(id){
   alignMaturity();
  }
 }
-function alignMaturity(){const goal=$('storyGoal').getBoundingClientRect(),body=$('sceneStageContent').getBoundingClientRect();const left=goal.left+goal.width*(goalSrc.includes('marriage')?.90:.84)-body.left+7;stage.style.setProperty('--maturity-left',left+'px');stage.style.setProperty('--maturity-top',Math.max(8,goal.top+goal.height*.24-body.top)+'px');stage.style.setProperty('--maturity-width',Math.max(55,body.width-left)+'px');}
+function setCoin(role){
+ const img=$('storyGoal');stage.dataset.coinRole=role;
+ img.src=role==='plan'?'assets/jeevan-lakshya.png':role==='maturity'?'assets/maturity-coin.svg':hasGoal?goalSrc:'assets/jeevan-lakshya.png';
+ img.alt=role==='plan'?'LIC Jeevan Lakshya · Plan 733':role==='maturity'?'Gold maturity coin':hasGoal?goal:'LIC Jeevan Lakshya';
+ centreCoinArt(img);alignMaturity();
+}
+function alignMaturity(){const goal=coin.getBoundingClientRect(),body=$('sceneStageContent').getBoundingClientRect();const left=goal.left+goal.width*.825-body.left+7;stage.style.setProperty('--maturity-left',left+'px');stage.style.setProperty('--maturity-top',Math.max(8,goal.top+goal.height*.24-body.top)+'px');stage.style.setProperty('--maturity-width',Math.max(55,body.width-left)+'px');}
+function layoutMoneyFlight(flow){
+ const {node,kind}=flow,area=node.getBoundingClientRect(),c=coin.getBoundingClientRect(),family=document.querySelector('.story-family').getBoundingClientRect(),child=document.querySelector('.story-child').getBoundingClientRect();
+ const childTransform=getComputedStyle(document.querySelector('.story-child')).transform,childShift=childTransform==='none'?0:new DOMMatrix(childTransform).f;
+ const incoming=kind==='premium',recipient=state==='preview'?{x:family.left+family.width*.42,y:family.top+family.height*.63}:{x:child.left+child.width*.84,y:child.top-childShift+child.height*.47};
+ const parent={x:family.left+family.width*.42,y:family.top+family.height*.62};
+ const centre={x:c.left+c.width*.5,y:c.top+c.height*.5},radius=c.width*.325;
+ const person=incoming?parent:recipient,dx=person.x-centre.x,dy=person.y-centre.y,length=Math.hypot(dx,dy)||1;
+ const edge={x:centre.x+dx/length*radius,y:centre.y+dy/length*radius};
+ const from=incoming?person:edge,to=incoming?edge:person;
+ const packet=node.querySelector('.money-packet').getBoundingClientRect(),point=p=>({x:p.x-area.left,y:p.y-area.top}),a=point(from),b=point(to);
+ const offset=p=>`${p.x-packet.width/2}px ${p.y-packet.height/2}px`;
+ flow.frames=[{translate:offset(a),opacity:0,offset:0},{translate:offset(a),opacity:1,offset:.12},{translate:offset(b),opacity:1,offset:.85},{translate:offset(b),opacity:incoming?0:1,offset:1}];
+ node.querySelector('svg').setAttribute('viewBox',`0 0 ${area.width} ${area.height}`);
+ node.querySelector('.flow-line').setAttribute('d',`M${a.x} ${a.y} L${b.x} ${b.y}`);
+ const angle=Math.atan2(b.y-a.y,b.x-a.x),arrow=8,wing=.55;
+ node.querySelector('.flow-arrow').setAttribute('d',`M${b.x} ${b.y} L${b.x-arrow*Math.cos(angle-wing)} ${b.y-arrow*Math.sin(angle-wing)} L${b.x-arrow*Math.cos(angle+wing)} ${b.y-arrow*Math.sin(angle+wing)} Z`);
+ node.dataset.direction=incoming?'parent-to-plan':'plan-to-family';
+ node.dataset.from=JSON.stringify(a);node.dataset.to=JSON.stringify(b);
+ if(flow.animation)flow.animation.effect.setKeyframes(flow.frames);
+ else node.querySelector('.money-packet').style.translate=offset(b);
+}
+function startMoneyFlow(id,kind){
+ const node=$(id);node.hidden=false;node.dataset.kind=kind;
+ node.querySelector('img').src='assets/'+({premium:'premium-notes',income:'income-coins',maturity:'maturity-stack'}[kind])+'.svg';
+ node.querySelector('img').style.aspectRatio=({premium:'100 / 70',income:'100 / 90',maturity:'120 / 100'}[kind]);
+ const flow={node,kind};layoutMoneyFlight(flow);
+ if(!reduced())flow.animation=node.querySelector('.money-packet').animate(flow.frames,{duration:kind==='premium'?1700:1800,iterations:kind==='maturity'?1:3,easing:'ease-in-out',fill:'both'});
+ moneyFlights.push(flow);
+}
+function showMaturity(){
+ stage.dataset.previewBeat='maturity';setCoin('maturity');
+ if(reduced()||COMPOSITION_EXPORT)reveal('maturityPill');else later(850,()=>reveal('maturityPill'));
+ $('maturityMessage').hidden=false;startMoneyFlow('maturityMoney','maturity');
+}
+
 function setState(next,options={}){
  if(shareView.shared&&['intro','selected','configure'].includes(next))next='preview';
  if(reduced()||options.immediate||!stage.dataset.ready||next==='whatif'){renderState(next,options);return;}
@@ -122,13 +164,10 @@ function renderState(next,{focus=true,restartOpening=false,benefitStart=0}={}){
  stage.dataset.flowStep=state;stage.dataset.storyStep=({intro:1,selected:1,configure:1,preview:2,whatif:3,protection:3,closing:3,details:4})[state];
  stage.classList.remove('pills-out','family-away','child-in','path-restored','goal-restored');benefitIndex=-1;delete stage.dataset.benefitStep;delete stage.dataset.previewBeat;stage.style.setProperty('--journey-progress','0');
  for(const id of panels)$(id).hidden=true;
- for(const id of ['maturityPill','maturityMoney','maturityMessage','paymentMotion','previewBonusNote','familyBonusNote','whatIfCaption','assurancePill','riderPill','ceasesPill','incomePill','deathMaturityPill'])$(id).hidden=true;
+ for(const id of ['maturityPill','maturityMoney','benefitMoney','maturityMessage','paymentMotion','previewBonusNote','familyBonusNote','whatIfCaption','assurancePill','riderPill','ceasesPill','incomePill','deathMaturityPill'])$(id).hidden=true;
  const visible=({intro:['scene1'],selected:['scene1','selectionPanel'],configure:['configurationPanel'],preview:['previewPanel'],whatif:['previewPanel','whatIfPanel'],protection:['protectionPanel'],closing:['closingPanel'],details:['detailsPanel']})[state];visible.forEach(id=>$(id).hidden=false);
  const data=copy[state];$('eyebrowChip').textContent=data[0];$('headlineMain').innerHTML=data[1];$('headlineIndic').textContent=data[2];$('subtitleText').textContent=data[3];$('subtitleText').hidden=!data[3];
- const storyGoal=$('storyGoal');
- storyGoal.src=hasGoal?goalSrc:'assets/jeevan-lakshya.png';
- storyGoal.alt=hasGoal?goal:'LIC Jeevan Lakshya';
- centreCoinArt(storyGoal);
+ setCoin(['preview','protection'].includes(state)?'plan':state==='whatif'?'maturity':'goal');
  $('goalHint').textContent=hasGoal?goal+' · tap to change':'Tap coin to choose a goal';$('selectionTitle').textContent=goal+' selected';
  $('sceneStageContent').scrollTop=0;quote();alignMaturity();
  if(!reduced()&&stage.dataset.ready==='true')$('layerHeadline').animate([{opacity:.35,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:500,easing:'cubic-bezier(.16,1,.3,1)'});
@@ -161,15 +200,11 @@ function renderState(next,{focus=true,restartOpening=false,benefitStart=0}={}){
   voiceCue('plan.premium',()=>{
    $('paymentMotion').hidden=true;
    voiceCue('plan.maturity-question',()=>{
-    stage.dataset.previewBeat='maturity';
-    if(reduced())reveal('maturityPill');
-    else later(850,()=>reveal('maturityPill'));
-    $('maturityMessage').hidden=false;
-    reveal('maturityMoney');
+    showMaturity();
     voiceCue('plan.goal-maturity',()=>setState('whatif'),5000);
    },1800);
   },1500,()=>{
-   reveal('paymentMotion');
+   startMoneyFlow('paymentMotion','premium');
    if(reduced())reveal('premiumPill');
    else later(550,()=>reveal('premiumPill'));
   });
@@ -203,6 +238,8 @@ function renderState(next,{focus=true,restartOpening=false,benefitStart=0}={}){
 function showBenefit(index){
  if(state!=='protection'||index<0||index>=benefitIds.length)return;cancelSequence();benefitIndex=index;beatMoving=!reduced();ready=false;
  const progress=[.08,.38,.68,1][index];stage.dataset.benefitStep=String(index+1);stage.style.setProperty('--journey-progress',String(progress));
+ setCoin(index===3?'maturity':'plan');$('benefitMoney').hidden=true;
+ if(index!==1)startMoneyFlow('benefitMoney',index===3?'maturity':'income');
  stage.classList.toggle('path-restored',index>=2);stage.classList.toggle('goal-restored',index>=3);
  benefitIds.forEach((id,i)=>{$(id).hidden=i>index;$(id).classList.toggle('is-current',i===index);$(id).classList.toggle('is-settled',i<index);});
  const trail=$('benefitTrail'),point=trail.getPointAtLength(trail.getTotalLength()*progress);$('journeyOrb').setAttribute('cx',point.x);$('journeyOrb').setAttribute('cy',point.y);
@@ -240,7 +277,7 @@ $('advisorAudioBtn').addEventListener('click',()=>{
 });
 $('storyModeToggle').addEventListener('click',()=>{if(paused){resumeTimeline();return;}if(state==='intro'){cancelSequence();chooseGoalReady();return;}if(ready&&['protection','closing'].includes(state)){setState(state);}else if(paused)resumeTimeline();else pauseTimeline();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='intro'&&!coin.disabled)coin.focus();if(e.target.closest('button,a,input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();next();}if(e.key==='ArrowLeft'){e.preventDefault();back();}});
-const wrapper=document.querySelector('.app-viewport-wrapper');function fit(){const vv=visualViewport;const height=vv&&Math.abs(vv.scale-1)<.01?vv.height:innerHeight;wrapper.style.setProperty('--presentation-height',Math.floor(height)+'px');if(stage.dataset.ready==='true')alignMaturity();}fit();addEventListener('resize',fit);visualViewport?.addEventListener('resize',fit);
+const wrapper=document.querySelector('.app-viewport-wrapper');function fit(){const vv=visualViewport;const height=vv&&Math.abs(vv.scale-1)<.01?vv.height:innerHeight;wrapper.style.setProperty('--presentation-height',Math.floor(height)+'px');if(stage.dataset.ready==='true'){alignMaturity();moneyFlights.forEach(layoutMoneyFlight);}}fit();addEventListener('resize',fit);visualViewport?.addEventListener('resize',fit);
 addEventListener('pagehide',()=>{cancelSequence();stopVoice();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTimeline();});
 const debug=new URLSearchParams(location.search).get('debug')==='1';$('inspectorFab').hidden=!debug;$('inspectorFab').addEventListener('click',()=>$('inspectorPanel').classList.toggle('open'));$('toggle3DExploded').addEventListener('click',()=>stage.classList.toggle('exploded-view'));$('toggleDeviceFrame').addEventListener('click',()=>$('deviceFrame').classList.toggle('mode-fullscreen'));document.querySelectorAll('.layer-toggle-input').forEach(input=>input.addEventListener('change',()=>{const target=$(input.dataset.target);if(target){target.style.opacity=input.checked?'1':'0';target.style.pointerEvents=input.checked?'':'none';}}));
 addEventListener('pageshow',e=>{if(e.persisted)setState(state,{focus:false});});
@@ -248,7 +285,11 @@ if(shareView.shared){document.querySelectorAll('[data-age],[data-term],[data-sa]
 document.addEventListener('lic:share-open',pauseTimeline);
 if(COMPOSITION_EXPORT){
  const exportStyle=document.createElement('style');exportStyle.textContent='.nav-btn,.story-mode-toggle,.lic-share-trigger,#advisorAudioBtn,#ctaNextBtn,#ctaPrevBtn,#replayBtn{visibility:hidden!important}';document.head.append(exportStyle);
- window.LICPresentationComposition={root:stage,setScene(page,step){compositionQueue=[];compositionTime=0;if(page==='premium'||page==='maturity'){renderState('preview',{focus:false});if(page==='maturity'){compositionQueue=[];$('paymentMotion').hidden=true;stage.dataset.previewBeat='maturity';reveal('maturityPill');reveal('maturityMoney');$('maturityMessage').hidden=false;}}else renderState('protection',{focus:false,benefitStart:step});},seek(seconds){const target=seconds*1000;let next;while((next=compositionQueue.filter(t=>t.at<=target).sort((a,b)=>a.at-b.at)[0])){compositionQueue=compositionQueue.filter(t=>t!==next);compositionTime=next.at;next.fn();}compositionTime=target;for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop:cancelSequence};
+ window.LICPresentationComposition={root:stage,setScene(page,step){compositionQueue=[];compositionTime=0;
+  if(page==='premium'||page==='maturity'){renderState('preview',{focus:false});if(page==='maturity'){compositionQueue=[];moneyFlights.forEach(f=>f.animation?.cancel());moneyFlights=[];$('paymentMotion').hidden=true;showMaturity();}}
+  else if(page==='whatif')renderState('whatif',{focus:false});
+  else renderState('protection',{focus:false,benefitStart:step});
+ },seek(seconds){const target=seconds*1000;let next;while((next=compositionQueue.filter(t=>t.at<=target).sort((a,b)=>a.at-b.at)[0])){compositionQueue=compositionQueue.filter(t=>t!==next);compositionTime=next.at;next.fn();}compositionTime=target;for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop:cancelSequence};
 }
 setState(shareView.shared?'preview':'intro',{focus:false});stage.dataset.ready='true';document.fonts?.ready.then(alignMaturity);coin.addEventListener('transitionend',e=>{if(['width','height'].includes(e.propertyName))alignMaturity();});
 
