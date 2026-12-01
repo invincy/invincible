@@ -9,9 +9,9 @@ test('all 14 premium table cells and the separate benefit illustration match the
     [40,13,20678],[40,15,17209],[40,20,12495],[40,25,10074],
     [50,13,22030],[50,15,18698],[35,25,9535]
   ])assert.equal(computePlan({...profile,age,term}).annual,expected);
-  assert.equal(computePlan({...profile,age:31}).annual,null);
-  assert.equal(computePlan({...profile,term:18}).annual,null);
-  assert.equal(computePlan({...profile,sumAssured:1000000}).annual,null);
+  assert.equal(computePlan({...profile,age:31}).premiumStatus,"indicative");
+  assert.equal(computePlan({...profile,term:18}).annual,13495);
+  assert.equal(computePlan({...profile,sumAssured:1000000}).annual,41109);
 });
 test('eligibility limits and BSA multiples reject invalid profiles',()=>{
   assert.deepEqual(eligibleTerms(50),[13,14,15]);
@@ -42,11 +42,30 @@ test('death scheduling includes first eligible anniversary, stops premiums at PP
   assert.equal(cashflows(p,1).filter(r=>r.income>0).length,24);
   assert.throws(()=>cashflows(p,26));
 });
-test('death premium safeguards are calculated only for verified premiums',()=>{
+test('death premium safeguards are calculated for available premiums',()=>{
   const safeguards=deathSafeguards(computePlan(profile),25);
   assert.equal(safeguards.sevenTimesPremium,64554);
   assert.equal(safeguards.minimum105Percent,213028.2);
   assert.equal(safeguards.needsLICReview,false);
-  assert.equal(deathSafeguards(computePlan({...profile,sumAssured:1000000}),5),null);
+  assert.equal(deathSafeguards(computePlan({...profile,age:20,term:17}),5),null);
   assert.equal(cashflows(computePlan({...profile,sumAssured:1000000}),24)[22].premium,0);
+});
+
+test('candidate rates cover every eligible profile except three flagged cells',()=>{
+ let count=0;
+ for(let age=18;age<=50;age++)for(const term of eligibleTerms(age)){
+  const p=computePlan({age,term,sumAssured:500000});
+  const flagged=[[20,17],[23,17],[24,24]].some(([a,t])=>a===age&&t===term);
+  assert.equal(p.annual===null,flagged);
+  if(!flagged){assert.ok(p.annual>0);count++;}
+ }
+ assert.equal(count,371);
+});
+test('four user comparison profiles match every installment mode',()=>{
+ for(const [term,sumAssured,yearly,halfYearly,quarterly,monthly] of [
+ [25,1000000,41109,20790,10512,3504],
+ [21,500000,26003,13145,6644,2215],
+ [13,1000000,96430,48732,24625,8208],
+ [17,500000,33696,17030,8606,2869]
+ ])assert.deepEqual(computePlan({age:30,term,sumAssured}).modes,{yearly,halfYearly,quarterly,monthly});
 });

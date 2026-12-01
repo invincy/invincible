@@ -291,4 +291,4 @@ See [workflow, compatibility and actual export evidence](docs/unified-studio-com
 
 ## Jeevan Lakshya Plan 733
 
-LIC → Plans retains the existing `lic/agent/` route and opens either Jeevan Lakshya or Bima Platinum presentations/calculators. Plan 733 uses the shared, brochure-verified `lic/jeevan-lakshya/benefits.mjs` model. Only exact ₹2 lakh standard-life brochure premiums are displayed; other combinations require an LIC quotation. Future bonus assumptions default to zero and remain separate from contractual benefits. See [verification and scope](docs/lic-jeevan-lakshya.md).
+LIC → Plans retains the existing `lic/agent/` route and opens either Jeevan Lakshya or Bima Platinum presentations/calculators. Plan 733 uses the shared, brochure-verified `lic/jeevan-lakshya/benefits.mjs` model. Exact ₹2 lakh annual brochure samples are retained; other base premiums use a candidate rate matrix and are indicative until confirmed with LIC. Three anomalous cells require an LIC quotation. Future bonus assumptions default to zero and remain separate from contractual benefits. See [verification and scope](docs/lic-jeevan-lakshya.md).

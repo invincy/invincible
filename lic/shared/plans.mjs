@@ -21,8 +21,8 @@ const definitions={
   current(){return globalThis.LICPlanContext?.getProfile?.()||{age:Number(domValue('customerAge',30)),term:Number(domValue('policyTerm',25)),sa:Number(domValue('targetSumAssured',200000)),goal:'Education'};},
   fields(p){return [select('age','Entry age',Array.from({length:33},(_,i)=>i+18)),select('term','Policy term (PPT = term − 3)',eligibleTerms(p.age)),number('sa','Cover amount (₹)',200000,1e9,10000),select('goal','Child’s goal',['Education','Career','Marriage','Other'])];},
   normalize(p,key){if(key==='age'&&!eligibleTerms(p.age).includes(p.term))p.term=eligibleTerms(p.age).at(-1);return p;},
-  preview:r=>`Annual base premium: ${money(r.annual)} · Pay ${r.ppt} years\nSurvival maturity: ${money(r.guaranteedMaturity)} + applicable bonuses\nAfter an in-force death: ${money(r.annualIncome)} / eligible year; ${money(r.deathMaturity)} at maturity, subject to safeguards`,
-  note:'Premiums available for verified brochure examples only. Other profiles need an LIC quote. Future bonuses are not guaranteed. Premium excludes rider charges and assumed bonuses.',
+  preview:r=>`Annual base premium (${r.premiumStatus}): ${money(r.annual)} · Pay ${r.ppt} years\nSurvival maturity: ${money(r.guaranteedMaturity)} + applicable bonuses\nAfter an in-force death: ${money(r.annualIncome)} / eligible year; ${money(r.deathMaturity)} at maturity, subject to safeguards`,
+  note:'Premiums are indicative except for exact brochure samples. Confirm with LIC before quoting. Flagged rates are unavailable. Future bonuses are not guaranteed. Premium excludes rider charges and assumed bonuses.',
   videoNote:'Presentation includes an optional Term Rider scenario; rider premium quoted separately. Future bonuses are not guaranteed.',
   loadVideo:()=>import('../jeevan-lakshya/video.mjs?v=3')
  }

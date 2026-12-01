@@ -1,4 +1,4 @@
-{
+export default {
   "plan": 733,
   "uin": "512N297V03",
   "status": "candidate-unverified-not-for-production-quotes",
