@@ -38,6 +38,14 @@ the MP3 for retry without automatically buying cloud transcription. The separate
 maintained [Director integration](docs/invincible-video-director-plugin.md) is outside
 the normal Creator workflow.
 
+AdiChimp scripts and animation share the versioned [storytelling context](docs/adichimp/ADICHIMP_CONTEXT.md).
+Upload that single file to the **AdiChimp Production Studio** ChatGPT Project and
+paste the [Project instructions](docs/adichimp/CHATGPT_PROJECT_INSTRUCTIONS.txt).
+The [playbook](docs/adichimp/PLAYBOOK.md) explains the four source files, manual
+Project refresh and editorial brief sidecar. Studio's **Copy ChatGPT brief** includes
+the bundled direction for AdiChimp videos. Regenerate both consumers with
+`node scripts/build-adichimp-context.mjs`; verify freshness with `--check`.
+
 Motion Studio includes a small [renderer-native visual styling library](docs/creator-visual-styles.md) for History, Geography, Science and Finance. Presets inherit at video, scene and element scope, preserve existing layout/maps/timing, support saved variants, render identically in preview and MP4, and are available through the authenticated Creator agent/plugin tools.
 
 ## Universal Creator Studio

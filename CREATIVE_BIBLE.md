@@ -4,6 +4,11 @@ Use with [AGENTS.md](AGENTS.md) and the [permanent Map Editor production standar
 
 ## Editorial identity
 
+For AdiChimp, use the [storytelling playbook](docs/adichimp/PLAYBOOK.md) and
+[production direction](docs/adichimp/DIRECTION.md). They define promise alignment,
+progressive explanation, natural causal transitions and the editorial quality gate.
+Keep the approved film's version, narration and measured timing intact on revisions.
+
 Creator voiceover defaults: Gemini Aoede, female, Social media / engaging delivery,
 with final playback/export speed 1.2×. This is the owner's intended default. Apply
 the final-speed conversion once; never speed up an already-final MP3 again.

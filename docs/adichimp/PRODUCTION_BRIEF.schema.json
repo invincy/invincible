@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AdiChimp editorial production brief v1",
+  "description": "Planning sidecar only, never a Studio import manifest. Native timing, assets and renderer data follow the existing Studio/semantic contracts after recording.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "videoId", "context", "status", "title", "centralQuestion", "audienceStakes", "thumbnailConcept", "aspectRatio", "plannedDurationSeconds", "sources", "beats", "retentionAudit", "unresolvedQuestions", "handoff"],
+  "properties": {
+    "schemaVersion": {"const": "adichimp-production-brief-v1"},
+    "videoId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"},
+    "context": {"type": "object", "additionalProperties": false, "required": ["version", "sourceHash"], "properties": {"version": {"const": "v1.0"}, "sourceHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}},
+    "status": {"enum": ["draft", "approved-script", "in-production", "published"]},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "centralQuestion": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "audienceStakes": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "thumbnailConcept": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "aspectRatio": {"enum": ["16:9", "9:16"]},
+    "plannedDurationSeconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 600},
+    "sources": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/source"}},
+    "beats": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/beat"}, "minItems": 1},
+    "retentionAudit": {"type": "object", "additionalProperties": false, "required": ["status", "findings"], "properties": {"status": {"enum": ["not-reviewed", "revise", "reviewed"]}, "findings": {"type": "array", "maxItems": 20, "items": {"type": "string", "minLength": 1, "maxLength": 1000}}}},
+    "unresolvedQuestions": {"type": "array", "maxItems": 30, "items": {"type": "string", "minLength": 1, "maxLength": 1000}},
+    "handoff": {"type": "object", "additionalProperties": false, "required": ["nativeContract", "timingStatus", "audioReference", "measuredTimingReference", "nativeManifestReference"], "properties": {"nativeContract": {"const": "invincible-video-studio-v2"}, "timingStatus": {"enum": ["not-recorded", "awaiting-measurement", "measured"]}, "audioReference": {"type": ["string", "null"], "minLength": 1, "maxLength": 1000}, "measuredTimingReference": {"type": ["string", "null"], "minLength": 1, "maxLength": 1000}, "nativeManifestReference": {"type": ["string", "null"], "minLength": 1, "maxLength": 1000}}}
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "title", "supports", "uncertainty"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 80},
+        "url": {"type": "string", "format": "uri", "pattern": "^https?://"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 300},
+        "supports": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "uncertainty": {"type": "string", "maxLength": 1000}
+      }
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "question", "narration", "payoff", "nextConnection", "plannedSeconds", "claimSourceIds", "visual", "audio"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^beat-[a-z0-9-]+$"},
+        "role": {"enum": ["hook", "investigation", "discovery", "consequence", "conclusion"]},
+        "question": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "narration": {"type": "string", "minLength": 1, "maxLength": 6000},
+        "payoff": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "nextConnection": {"type": "string", "maxLength": 1000},
+        "plannedSeconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 600},
+        "claimSourceIds": {"type": "array", "maxItems": 30, "items": {"type": "string", "minLength": 1, "maxLength": 80}},
+        "visual": {"type": "object", "additionalProperties": false, "required": ["focus", "mode", "progressiveCues"], "properties": {"focus": {"type": "string", "minLength": 1, "maxLength": 1000}, "mode": {"enum": ["map", "diagram", "image", "video", "3d", "comparison", "hold"]}, "progressiveCues": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/cue"}}}},
+        "audio": {"type": "object", "additionalProperties": false, "required": ["tone", "emphasisWords", "pauseAfterPhrases", "musicIntent", "effectIntents"], "properties": {"tone": {"type": "string", "minLength": 1, "maxLength": 300}, "emphasisWords": {"type": "array", "maxItems": 12, "items": {"type": "string", "minLength": 1, "maxLength": 100}}, "pauseAfterPhrases": {"type": "array", "maxItems": 12, "items": {"type": "string", "minLength": 1, "maxLength": 300}}, "musicIntent": {"type": "string", "maxLength": 500}, "effectIntents": {"type": "array", "maxItems": 12, "items": {"type": "string", "minLength": 1, "maxLength": 300}}}}
+      }
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spokenAnchor", "action"],
+      "properties": {
+        "spokenAnchor": {"type": "string", "minLength": 1, "maxLength": 300},
+        "action": {"type": "string", "minLength": 1, "maxLength": 1000}
+      }
+    }
+  },
+  "allOf": [{"if": {"properties": {"handoff": {"properties": {"timingStatus": {"const": "measured"}}}}}, "then": {"properties": {"handoff": {"properties": {"audioReference": {"type": "string", "minLength": 1, "maxLength": 1000}, "measuredTimingReference": {"type": "string", "minLength": 1, "maxLength": 1000}}}}}}]
+}

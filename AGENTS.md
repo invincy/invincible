@@ -41,6 +41,11 @@ These rules belong to `invincy/invincible`. Keep project knowledge in this repos
 
 ### Read only the context the task needs
 
+- AdiChimp research/story/script: [shared playbook](docs/adichimp/PLAYBOOK.md).
+  Animation/audio/packaging: [production direction](docs/adichimp/DIRECTION.md).
+  Read [learning evidence](docs/adichimp/LESSONS_LEARNED.md) before drawing retention
+  conclusions. Record the context version/hash in each film's editorial brief.
+  The editorial brief is a sidecar, never an alternative Studio import schema.
 - Creative direction: [CREATIVE_BIBLE.md](CREATIVE_BIBLE.md).
 - Map editing, geography, JSON, assets or export: [MAP_EDITOR.md](MAP_EDITOR.md) and the permanent production standard linked above.
 - Narration, timing, composition or video delivery: [VIDEO_PRODUCTION.md](VIDEO_PRODUCTION.md).
