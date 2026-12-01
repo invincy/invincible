@@ -1,5 +1,18 @@
 # Cleanup review — 2026-10-03
 
+## LIC Jeevan Utsav — December 1, 2026
+
+Added Life Reserve as a native LIC Plans presentation. Eligibility and sequential
+Flexi ledger have TypeScript source and generated ES modules, with constrained
+goal draws, animated SVG reserve and 1080×1920 educational summary export.
+No Firebase/auth modifications or estimated premium-rate table. Official LIC BI
+remains required; the annual-anniversary simulation is not a completed-month
+servicing calculation.
+
+Verified four rules tests, four presentation browser viewports, eight existing
+LIC hub/Plans responsive viewports, static site references and whitespace.
+See [Life Reserve](lic-life-reserve.md) for scope and rerun commands.
+
 ## LIC phone shortcuts — November 29, 2026
 
 The LIC hub now shows Staff, CRM, Plans and Cashier together in one compact

@@ -21,7 +21,7 @@ incremental verification gates.
 | Garage | `garage/index.html` | `garage/garage.js`, `garage-model.js` | Native JavaScript modules |
 | Creator Studio | `creator/index.html`, `project.html` | `creator/creator.js`, `project.js`, `scene-tools.js` | Native JavaScript modules |
 | Journal | `journal/index.html` | `journal/journal-strokes-hook.js`, `advanced-tools.js`; existing `assets/journal-v11.js` | Separate bundled React app |
-| LIC | `lic/index.html`, `lic/agent/index.html` (Plans), `lic/jeevan-lakshya/index.html`, `lic/bima-platinum/index.html`, `lic/follow-up/index.html` | `lic/` | Native pages; follow-ups use Firebase |
+| LIC | `lic/index.html`, `lic/agent/index.html` (Plans), `lic/jeevan-lakshya/index.html`, `lic/bima-platinum/index.html`, `lic/jeevan-utsav/index.html`, `lic/follow-up/index.html` | `lic/` | Native pages; follow-ups use Firebase |
 | Portfolio | `portfolio.html` | `react/src/portfolio/` | Main React app; private Firebase holdings |
 
 The main React app chooses and lazily loads its page in `react/src/App.jsx`. Its HTML entry points load the same generated JS/CSS assets. Garage, Creator, Journal, and LIC have their own entry points; they are not silently redirected through React.
@@ -63,6 +63,10 @@ Creator Studio → **Voiceover** opens the Google TTS workspace: paste narration
 - `react/src/features/today-plan/useTodayPlan.js` still stores the daily focus queue used by the timer and Task workspace. The removed **Today's Plan card** is no longer part of the UI; removing its data hook would break the active focus workflow.
 - `react/src/task-model.js` owns browser task normalization. Backend validation/domain code lives in `functions/src/domain/` and `functions/src/tools/`. Their different validation rules are intentional.
 - `react-dist/` is generated deployment output. Rebuild it from `react/src/`; do not fix the compiled main-app bundle by hand.
+
+## LIC Life Reserve
+
+LIC → Plans → Life Reserve opens the seven-scene Jeevan Utsav 771 planner, with multi-goal annual-anniversary Flexi simulations and a downloadable portrait summary. See [model, limitations and tests](docs/lic-life-reserve.md).
 
 ## Firebase and sign-in
 
