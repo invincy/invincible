@@ -1,6 +1,8 @@
+import {createNarration} from './narration.mjs';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
 const $=id=>document.getElementById(id);
+const narration=createNarration({audio:$('voiceAudio'),button:$('narrate'),status:$('voiceStatus'),progress:$('voiceProgress'),onTime:t=>{const stage=document.querySelector('.stage');stage.style.setProperty('--voice-time',t);stage.dataset.voicePhase=t>=.7?'income':t>=.4?'waiting':'build';}});
 const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
 const GOALS=[
  ['travel','Travel','M2 11l19-7-5 17-4-7-10-3zM12 14l9-10'],
@@ -48,10 +50,10 @@ function timeline(p){
 function render(){
  const p=plan(),s=state.scene; $('progress').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join('');
  $('counter').textContent=(s+1)+' / 7';$('prev').disabled=s===0;
- $('next').innerHTML=(s===0?'Begin':s===6?'Start over':'Continue')+' <span>→</span>';
- $('scene').className='scene '+(s===0?'hero-center':'');
+ $('next').innerHTML=(s===0?'Start story':s===6?'Start over':'Continue')+' <span>→</span>';
+ $('scene').className='scene scene-'+s+' '+(s===0?'hero-center':''); document.querySelector('.stage').dataset.scene=s;
  const el=$('scene');
- if(s===0){el.innerHTML=headline('Life Reserve','Life changes.','Build a future income reserve ready for it.')+reserve({rings:5,structure:true})+'<p class="muted">One policy. Multiple aspirations.<br>A lifetime of possibilities.</p><p class="note">LIC Jeevan Utsav · Whole-life savings and insurance</p>';}
+ if(s===0){el.innerHTML='<div class="opening-photo" aria-hidden="true"></div>'+headline('Life Reserve','Life changes.','Build a future income reserve ready for it.')+'<div class="opening-story"><span>Career</span><span>Family</span><span>Freedom</span></div>'+reserve({rings:5,structure:true,small:true})+'<p class="muted opening-end">One policy. Multiple aspirations.</p><p class="note">LIC Jeevan Utsav · Whole-life savings and insurance</p>';}
  if(s===1){el.innerHTML=headline('01 · Discover','Your future, your choices.','Choose your nearer-birthday age and as many goals as you like.')+
  '<div class="panel"><div class="row"><label for="age">Entry age (nearer birthday)</label><strong id="ageValue" class="cyan">'+state.age+'</strong></div><input id="age" type="range" min="18" max="65" value="'+state.age+'"><p class="note" id="ageInfo"></p></div>'+
  '<div class="goals">'+GOALS.map(([id,name,d])=>'<button class="goal" data-goal="'+id+'" aria-pressed="'+state.selected.has(id)+'">'+icon(d)+name+'</button>').join('')+'</div><p class="note">All aspirations remain available at every adult age.</p>';
@@ -68,11 +70,11 @@ function render(){
  $('bsaDown').onclick=()=>{$('bsa').value=stepBsa(state.bsa,-1);applyBsa(+$('bsa').value);};$('bsaUp').onclick=()=>{$('bsa').value=stepBsa(state.bsa,1);applyBsa(+$('bsa').value);};
  $('ppt').onchange=e=>{state.ppt=+e.target.value;syncGoals();update();};
  update();}
- if(s===3){el.innerHTML=headline('03 · Build & protect','Build & protect.')+reserve({rings:Math.min(8,p.ppt),structure:true,small:true})+timeline(p)+
+ if(s===3){el.innerHTML=headline('03 · Build & protect','Build & protect.')+reserve({rings:Math.min(8,p.ppt),structure:true,small:true})+'<div class="phase-motion" aria-hidden="true"><span>PAY</span><i style="--part:'+p.ppt+'"></i><span>WAIT</span><i style="--part:'+(p.startYear-p.ppt)+'"></i><span>INCOME</span></div>'+timeline(p)+
  '<div class="metric-grid">'+metric('Premium-paying term',p.ppt+' years','cyan')+metric('Guaranteed additions/year',money(p.gaAnnual))+metric('GA over full PPT',money(p.gaTotal))+metric('First annual benefit',money(p.annualIncome),'cyan')+'</div>'+
  '<div class="panel compact"><h2>Whole-life protection</h2><p class="note">Death benefit: higher of BSA or 7× annualized premium, plus GA; at least 105% of eligible premiums paid.</p><p class="note">Switch option by 6 months before policy year '+p.startYear+' (≈ '+p.switchDeadlineYears+' years after commencement).</p></div><p class="note">GA is not a Flexi balance. All due premiums must be paid.</p>';}
  if(s===4){el.innerHTML=headline('04 · Choose','Your income style.','Two options. Same annual eligible benefit.')+
- '<div class="choices"><button class="choice" data-mode="regular" aria-pressed="'+(state.mode==='regular')+'"><div class="row">Regular Income <span class="cyan">'+money(p.annualIncome)+'/yr</span></div><p>Receive the scheduled annual amount from the end of policy year '+p.startYear+'.</p></button><button class="choice" data-mode="flexi" aria-pressed="'+(state.mode==='flexi')+'"><div class="row">Flexi Income <span class="gold">5.5% p.a.</span></div><p>Accumulate eligible unwithdrawn benefits, compounded yearly. Request permitted partial withdrawals.</p></button></div>'+reserve({rings:5,fill:1,small:true})+
+ '<div class="choices"><button class="choice" data-mode="regular" aria-pressed="'+(state.mode==='regular')+'"><div class="row">Regular Income <span class="cyan">'+money(p.annualIncome)+'/yr</span></div><p><span class="income-flow regular-flow" aria-hidden="true"><i></i><i></i><i></i></span>Receive the scheduled annual amount from the end of policy year '+p.startYear+'.</p></button><button class="choice" data-mode="flexi" aria-pressed="'+(state.mode==='flexi')+'"><div class="row">Flexi Income <span class="gold">5.5% p.a.</span></div><p><span class="income-flow flexi-flow" aria-hidden="true"><i></i><i></i><i></i></span>Accumulate eligible unwithdrawn benefits, compounded yearly. Request permitted partial withdrawals.</p></button></div>'+reserve({rings:5,fill:1,small:true})+
  '<p class="note">5.5% applies only to deferred eligible Flexi benefits. 10% of BSA is not an investment return. Options are not freely switchable after activation.</p>';
  el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;el.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));});}
  if(s===5){
@@ -91,7 +93,9 @@ function render(){
  $('goalTabs').innerHTML=state.goals.map(g=>'<button data-active="'+g.id+'" aria-pressed="'+(g.id===state.active)+'">'+({travel:'Travel',family:'Family',venture:'Business',freedom:'Independence',other:'Other'}[g.id])+'<b>Age '+g.age+'</b></button>').join('');
  $('goalTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.active=b.dataset.active;update();});
  $('milestoneRail').innerHTML='<span>Age '+p.startAge+'</span><div class="rail-line">'+state.goals.map(g=>'<i class="'+(g.id===state.active?'current':'')+'" style="left:'+((g.age-p.startAge)/(horizon()-p.startAge)*100)+'%"></i>').join('')+'</div><span>'+horizon()+'</span>';
- $('heroReserve').innerHTML=reserve({rings:Math.max(2,Math.min(8,Math.ceil(row.available/p.annualIncome))),fill:1,draw:row.withdrawn/row.available,tiny:true});
+ const hero=$('heroReserve');const count=Math.max(2,Math.min(8,Math.ceil(row.available/p.annualIncome)));
+ if(!hero.querySelector('svg')||hero.dataset.rings!==String(count)){hero.innerHTML=reserve({rings:count,fill:1,draw:0,tiny:true});hero.dataset.rings=count;}
+ hero.style.setProperty('--remaining',row.remaining/row.available);hero.querySelectorAll('.ring').forEach((ring,i)=>ring.classList.toggle('withdrawn',i>=Math.ceil(count*row.remaining/row.available)));
  $('ledgerMetrics').innerHTML=metric('Accumulated',money(row.available),'gold')+metric('Actual draw',money(result.draw),'gold')+metric('Remaining',money(row.remaining),'gold');
  $('goalAge').value=g.age;$('goalAgeValue').textContent=g.age;$('request').value=g.requested;
  $('drawSlider').disabled=result.status==='blocked';$('drawSlider').max=result.status==='blocked'?1:Math.max(1,Math.floor(row.maxDraw));$('drawSlider').value=result.status==='blocked'?0:Math.min(g.requested,Math.floor(row.maxDraw));
@@ -123,6 +127,9 @@ async function shareSummary(rows,goals){
  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');const file=new File([blob],'Life-Reserve-771.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Life Reserve · Jeevan Utsav'});$('shareStatus').textContent='';return;}catch(e){if(e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
 }
-function go(s){state.scene=Math.min(6,Math.max(0,s));render();}
-function reset(){Object.assign(state,{scene:0,age:30,ppt:8,bsa:1000000,selected:new Set(),goals:[],mode:'flexi',active:null});syncGoals(true);render();}
-$('next').onclick=()=>state.scene===6?reset():go(state.scene+1);$('prev').onclick=()=>go(state.scene-1);$('restart').onclick=()=>{if(confirm('Restart and clear this illustration?'))reset();};render();
+function go(s){state.scene=Math.min(6,Math.max(0,s));render();narration.scene(state.scene);}
+function reset(){Object.assign(state,{scene:0,age:30,ppt:8,bsa:1000000,selected:new Set(),goals:[],mode:'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);}
+$('next').onclick=()=>{if(state.scene===0&&!narration.enabled&&!$('voiceAudio').dataset.begun){$('voiceAudio').dataset.begun='1';void narration.play();$('next').innerHTML='Continue <span>→</span>';return;}if(state.scene===6){delete $('voiceAudio').dataset.begun;reset();}else go(state.scene+1);};$('prev').onclick=()=>go(state.scene-1);
+ $('voiceSettings').onclick=()=>$('voiceSetup').showModal();$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Seven recordings loaded.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();narration.scene(0);
+
+import('./audio/pack-cache.mjs').then(m=>m.getPack()).then(p=>{if(p)return narration.loadPack(p);}).catch(()=>{});

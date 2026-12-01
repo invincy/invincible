@@ -554,3 +554,33 @@ observeAuth(next=>{
 });
 updateProviderUi();
 window.addEventListener('beforeunload',()=>{voiceDemo.stop();clearTimeout(scriptSyncSaveTimer);if(timedTranscript)persistScriptSync().catch(()=>{});if(audioUrl)URL.revokeObjectURL(audioUrl);});
+
+// Optional LIC authoring job: use this very same Studio Google TTS workflow.
+if(embedParams.get('lifeReserve')==='1'&&!projectVoiceoverId){
+ const panel=document.createElement('section');panel.className='panel';panel.innerHTML='<h2>Life Reserve · seven scene recordings</h2><p class="help">Uses the selected Google voice and delivery above. Generates seven MP3s with paid Google TTS quota; no SSML.</p><button id="lifeReserveGenerate" type="button" class="primary">Generate all seven recordings</button><p id="lifeReserveBatchStatus" role="status"></p><a id="lifeReservePack" class="secondary" hidden download="life-reserve-narration.json">Download narration pack</a><p><a href="../lic/jeevan-utsav/" target="_blank" rel="noopener">Preview in Life Reserve ↗</a></p>';
+ document.querySelector('.result-panel').prepend(panel);
+ let pack=null,packUrl=null;
+ $('lifeReserveGenerate').onclick=async()=>{
+  if(busy||!user||!selectedVoice()){$('lifeReserveBatchStatus').textContent='Wait for account and Google voice selection.';return;}
+  const owner=user.uid,current=epoch;const settings=requestData(false);const finalSpeed=Number($('playbackSpeed').value)||1;
+  const button=$('lifeReserveGenerate');busy=true;button.disabled=true;refreshAvailability();
+  try{
+   const scripts=await fetch('../lic/jeevan-utsav/audio/narration.json').then(r=>{if(!r.ok)throw Error('Narration script unavailable');return r.json();});
+   if(!pack)pack={kind:'invincible-life-reserve-narration-v1',voice:settings.voiceName,clips:[]};
+   if(pack.voice!==settings.voiceName)throw Error('Continue using the original voice or reload to start a new pack.');
+   for(let i=pack.clips.length;i<scripts.length;i++){
+    if(epoch!==current||user?.uid!==owner)throw Error('Account changed; stopped.');
+    $('lifeReserveBatchStatus').textContent='Generating scene '+(i+1)+' of 7…';
+    const result=await generateVoiceover({...settings,title:'Life Reserve – Scene '+(i+1),text:scripts[i].join('\n'),mode:'text'});
+    if(epoch!==current||user?.uid!==owner)throw Error('Account changed; stopped.');
+    if(result.mimeType!=='audio/mpeg'||typeof result.audioBase64!=='string')throw Error('No MP3 returned for scene '+(i+1));
+    // Playback speed remains controllable in Life Reserve; preserve the generated MP3 bytes.
+    pack.clips.push({scene:i+1,audioBase64:result.audioBase64,duration:result.durationSeconds,speed:finalSpeed});
+   }
+   const {savePack}=await import('../lic/jeevan-utsav/audio/pack-cache.mjs');await savePack(pack);
+   if(packUrl)URL.revokeObjectURL(packUrl);packUrl=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));$('lifeReservePack').href=packUrl;$('lifeReservePack').hidden=false;
+   $('lifeReserveBatchStatus').textContent='All seven clips ready. Preview Life Reserve on this device, or download the pack for public release.';button.textContent='Pack ready';
+  }catch(e){$('lifeReserveBatchStatus').textContent='Stopped after '+(pack?.clips.length||0)+' recordings: '+friendly(e);button.textContent='Resume remaining recordings';}
+  finally{if(epoch===current){busy=false;button.disabled=pack?.clips.length===7;refreshAvailability();}}
+ };
+}
