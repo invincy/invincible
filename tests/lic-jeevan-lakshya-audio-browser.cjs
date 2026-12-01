@@ -65,9 +65,16 @@ const server=http.createServer((req,res)=>{
   await page.waitForTimeout(4800);await finish();await cue('family.rider');
   assert.equal(await page.locator('.story-family').evaluate(image=>getComputedStyle(image).opacity),'0');
   assert.match(await page.locator('#riderPill').innerText(),/Term Rider payout/);
+  assert.equal(await page.locator('#benefitMoney img').evaluate(e=>e.getAnimations()[0].effect.getTiming().iterations),1,'Rider support arrives once');
   assert.equal(await page.locator('#familyBonusNote').isVisible(),false);
   const image=await page.locator('#storyGoal').elementHandle();
-  for(const key of ['family.premiums-stop','family.annual-income','family.maturity-question','family.maturity']){await finish();await cue(key);}
+  for(const key of ['family.premiums-stop','family.annual-income','family.maturity-question','family.maturity']){await finish();await cue(key);
+   if(key==='family.annual-income'){
+    await page.locator('#storyNarration').evaluate(a=>{a.currentTime=a.duration*.55;});await page.waitForFunction(()=>Number(document.querySelector('#stageContainer').style.getPropertyValue('--journey-progress'))>.5,null,{timeout:3000});
+    const progress=await page.locator('#stageContainer').evaluate(e=>Number(e.style.getPropertyValue('--journey-progress')));assert.ok(progress>.5&&progress<.9,'Path follows the annual narration clock');
+    await page.locator('#storyModeToggle').click();const held=await page.locator('#stageContainer').evaluate(e=>Number(e.style.getPropertyValue('--journey-progress')));await page.waitForTimeout(300);assert.equal(await page.locator('#stageContainer').evaluate(e=>Number(e.style.getPropertyValue('--journey-progress'))),held,'Paused income freezes the path');await page.locator('#storyModeToggle').click();
+   }
+  }
   assert.equal(await page.locator('#familyBonusNote').isVisible(),true);
   assert.match(await page.locator('#deathMaturityPill').innerText(),/declared bonuses/i);
   assert.ok(await image.evaluate(e=>e===document.querySelector('#storyGoal')),'Persistent goal coin');await page.waitForTimeout(1400);

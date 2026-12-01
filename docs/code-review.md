@@ -1742,3 +1742,12 @@ binary; the installed Playwright Chromium launches normally. No auth, network or
 security settings were changed. Full Studio browser/account verification remains
 pending. ChatGPT Project creation/upload is pending because the available browser
 is signed out; the complete context and Project instructions are ready to use.
+
+
+## 733 softer motion and narrated annual journey — 2 December 2026
+
+Premiums and payouts now follow a bowed flight with no visible transfer guide. The optional Term Rider cue starts one larger support bundle; only the annual-income cue repeats smaller payments. Maturity starts its payout/coin conversion with the actual maturity recording, after its question cue. Annual income uses the active recording's current time/duration (including pause, seek and 1.23× playback) to coordinate five illustrative payment beats, marker steps and bottom-to-top restoration of the original gold path. These beats do not assert five eligible policy years. Blocked/unavailable narration retains the existing fallback timing. Export uses that same absolute-time motion and original MP3 bytes.
+
+Opening Savings/Life cover visuals now use transparent outline artwork, subtle glow and a short scale/arrival animation, with no filled cards. The same 733 coin, selected financial values, rider conditions, controls and goal-selection sequence remain.
+
+Verification and deployment evidence are recorded on the release PR. Focused model/sharing tests pass; website/native comparisons check the curved transfer, one rider iteration, larger rider asset, distinct income and maturity, incremental/reversible progress and no payout for stopped premiums. Current repository root tests report 340 passed / 2 skipped / 2 failures: unchanged Creator connection-page assertion and stale Adichimp generated context files outside this change. Physical device sharing, Safari/iOS and word-level speech alignment are not established by these checks; visuals are coordinated with the existing recording cues and media clock.
