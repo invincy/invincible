@@ -1,0 +1,4 @@
+// Public presentation narration only. No user data; a device-local author preview.
+function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open('life-reserve-public-narration-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('packs');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+export async function savePack(pack){const db=await open();try{await new Promise((resolve,reject)=>{const tx=db.transaction('packs','readwrite');tx.objectStore('packs').put(pack,'771-v1');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
+export async function getPack(){const db=await open();try{return await new Promise((resolve,reject)=>{const r=db.transaction('packs').objectStore('packs').get('771-v1');r.onsuccess=()=>resolve(r.result??null);r.onerror=()=>reject(r.error);});}finally{db.close();}}
