@@ -7,7 +7,16 @@ const server=http.createServer((req,res)=>{
  const file=path.join(root,pathname.endsWith('/')?pathname+'index.html':pathname);
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end();}
  const ext=path.extname(file),mime={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.mp3':'audio/mpeg','.webp':'image/webp','.json':'application/json'}[ext]||'application/octet-stream';
- res.setHeader('Content-Type',mime);fs.createReadStream(file).pipe(res);
+ res.setHeader('Content-Type',mime);
+ const size=fs.statSync(file).size;
+ const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
+ if(range){
+   const start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),size-1):size-1;
+   if(start>end){res.writeHead(416);return res.end();}
+   res.writeHead(206,{'Accept-Ranges':'bytes','Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':end-start+1});
+   return fs.createReadStream(file,{start,end}).pipe(res);
+ }
+ res.setHeader('Content-Length',size);fs.createReadStream(file).pipe(res);
 });
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -17,8 +26,29 @@ const server=http.createServer((req,res)=>{
  const page=await browser.newPage({viewport:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port+'/invincible/lic/jeevan-utsav/');
+ // Exercise the shipped MP3s from a fresh context before importing any preview pack.
+ await page.locator('#next').click();
+ for (let n=1;n<=7;n++) {
+   await page.waitForFunction(n=>{
+     const audio=document.querySelector('#voiceAudio');
+     return audio.currentSrc.endsWith('/scene-'+n+'.mp3') && audio.currentTime>0 && !audio.paused &&
+       Number.isFinite(audio.duration) && document.querySelector('.stage').classList.contains('directed');
+   },n);
+   if(n===1){
+     await page.locator('#narrate').click();
+     assert.equal(await page.locator('#voiceAudio').evaluate(a=>a.paused),true);
+     await page.locator('#narrate').click();
+   }
+   if(n<7) {
+     await page.locator('#voiceAudio').evaluate(a=>{a.currentTime=a.duration-.12;});
+     await page.waitForFunction(n=>document.querySelector('#counter').textContent===(n+1)+' / 7',n);
+   }
+ }
+ await page.locator('#prev').click();
+ await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentSrc.endsWith('/scene-6.mp3') && !document.querySelector('#voiceAudio').paused);
+ await page.reload();
  if(width===390){
-  const clip=fs.readFileSync(path.join(root,'lic/bima-platinum/assets/audio/newpage1.mp3')).toString('base64');
+  const clip=fs.readFileSync(path.join(root,'lic/jeevan-utsav/audio/scene-1.mp3')).toString('base64');
   const fixture={kind:'invincible-life-reserve-narration-v1',clips:Array.from({length:7},(_,i)=>({scene:i+1,audioBase64:clip,speed:1}))};
   await page.locator('#voiceSettings').click();
   await page.locator('#voicePack').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});

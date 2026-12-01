@@ -1,8 +1,24 @@
-import {createNarration} from './narration.mjs';
+import {createNarration} from './narration.mjs?v=3';
+import {directScene} from './scene-motion.mjs';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
 const $=id=>document.getElementById(id);
-const narration=createNarration({audio:$('voiceAudio'),button:$('narrate'),status:$('voiceStatus'),progress:$('voiceProgress'),onTime:t=>{const stage=document.querySelector('.stage');stage.style.setProperty('--voice-time',t);stage.dataset.voicePhase=t>=.7?'income':t>=.4?'waiting':'build';}});
+const stage = document.querySelector('.stage');
+let exploring = false;
+let showGoal = null;
+let showCredit = null;
+let motion = null;
+const narration = createNarration({
+ audio: $('voiceAudio'), button: $('narrate'), status: $('voiceStatus'), progress: $('voiceProgress'),
+ onTime: fraction => motion?.(fraction),
+ onEnd: () => {
+  if (!exploring && state.scene < 6 && !$('next').disabled && !$('voiceSetup').open) go(state.scene + 1);
+ }
+});
+for (const event of ['pointerdown','keydown','input']) {
+ $('scene').addEventListener(event, () => { exploring = true; stage.classList.remove('directed'); });
+}
+
 const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
 const GOALS=[
  ['travel','Travel','M2 11l19-7-5 17-4-7-10-3zM12 14l9-10'],
@@ -48,12 +64,16 @@ function timeline(p){
  ['Today','Age '+p.age],['Premiums end','Age ≈ '+p.premiumCeaseAge],['Waiting ends','Year '+p.startYear+' end'],['Income starts','Age ≈ '+p.startAge]].map(([a,b])=>'<div class="time-unit"><i></i><strong>'+b+'</strong>'+a+'</div>').join('')+'</div>';
 }
 function render(){
+ exploring = false;
+ showGoal = null;
+ showCredit = null;
+ stage.classList.remove('directed');
  const p=plan(),s=state.scene; $('progress').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join('');
  $('counter').textContent=(s+1)+' / 7';$('prev').disabled=s===0;
  $('next').innerHTML=(s===0?'Start story':s===6?'Start over':'Continue')+' <span>→</span>';
  $('scene').className='scene scene-'+s+' '+(s===0?'hero-center':''); document.querySelector('.stage').dataset.scene=s;
  const el=$('scene');
- if(s===0){el.innerHTML='<div class="opening-photo" aria-hidden="true"></div>'+headline('Life Reserve','Life changes.','Build a future income reserve ready for it.')+'<div class="opening-story"><span>Career</span><span>Family</span><span>Freedom</span></div>'+reserve({rings:5,structure:true,small:true})+'<p class="muted opening-end">One policy. Multiple aspirations.</p><p class="note">LIC Jeevan Utsav · Whole-life savings and insurance</p>';}
+ if(s===0){el.innerHTML='<div class="opening-photo" aria-hidden="true"></div>'+headline('Life Reserve','Life changes.','Build a future income reserve ready for it.')+'<div class="opening-story"><span>Career</span><span>Family</span><span>Business</span><span>Travel</span></div>'+reserve({rings:5,structure:true,small:true})+'<p class="muted opening-end">One policy. Multiple aspirations.</p><p class="note">LIC Jeevan Utsav · Whole-life savings and insurance</p>';}
  if(s===1){el.innerHTML=headline('01 · Discover','Your future, your choices.','Choose your nearer-birthday age and as many goals as you like.')+
  '<div class="panel"><div class="row"><label for="age">Entry age (nearer birthday)</label><strong id="ageValue" class="cyan">'+state.age+'</strong></div><input id="age" type="range" min="18" max="65" value="'+state.age+'"><p class="note" id="ageInfo"></p></div>'+
  '<div class="goals">'+GOALS.map(([id,name,d])=>'<button class="goal" data-goal="'+id+'" aria-pressed="'+state.selected.has(id)+'">'+icon(d)+name+'</button>').join('')+'</div><p class="note">All aspirations remain available at every adult age.</p>';
@@ -79,7 +99,11 @@ function render(){
  el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;el.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));});}
  if(s===5){
  if(state.mode==='regular'){el.innerHTML=headline('05 · Experience','Regular annual income.','Your chosen option pays the eligible benefit each year.')+reserve({rings:4,structure:true})+'<div class="metric-grid">'+metric('Annual benefit',money(p.annualIncome),'cyan')+metric('First benefit','Age ≈ '+p.startAge)+'</div><p class="note">Multi-goal Flexi withdrawals are not available under Regular Income. Go back to explore Flexi.</p>'; }
- else if(!state.goals.length){el.innerHTML=headline('05 · Experience','Let your reserve grow.','No goals selected. Explore a no-withdrawal example.')+reserve({rings:7,fill:1})+'<div class="metric-grid">'+metric('First income',money(p.annualIncome),'gold')+metric('After five credits',money(ledger()[4].available),'gold')+'</div><p class="note">5.5% yearly compounding, anniversary example. Add goals in Scene 2 to simulate draws.</p>';}
+ else if(!state.goals.length){el.innerHTML=headline('05 · Experience','Let your reserve grow.','No goals selected. Explore a no-withdrawal example.')+reserve({rings:7,fill:1})+'<div class="metric-grid">'+metric('First income',money(p.annualIncome),'gold')+metric('After five credits',money(ledger()[4].available),'gold')+'</div><p class="note">5.5% yearly compounding, anniversary example. Add goals in Scene 2 to simulate draws.</p>';
+ const credits=ledger().slice(0,5);
+ const label=el.querySelector('.metric:last-child span'), value=el.querySelector('.metric:last-child b');
+ showCredit=n=>{label.textContent='After '+n+(n===1?' credit':' credits');value.textContent=money(credits[n-1].available);};
+ }
  else {
  el.innerHTML=headline('05 · Experience','Many life chapters.')+
  '<div class="goal-tabs" id="goalTabs"></div><div class="milestone-rail" id="milestoneRail" aria-hidden="true"></div><div id="heroReserve"></div>'+
@@ -87,6 +111,10 @@ function render(){
  '<div class="panel draw-panel"><div class="row"><label for="goalAge">Milestone age (approx.)</label><strong id="goalAgeValue" class="cyan"></strong></div><input type="range" id="goalAge" min="'+p.startAge+'" max="'+horizon()+'">'+
  '<div class="row"><label for="request">Requested withdrawal</label><input id="request" type="number" min="0" inputmode="numeric" step="1"></div><input id="drawSlider" aria-label="Requested withdrawal amount" type="range" min="0" step="1"><div class="message" id="drawMessage" role="status"></div></div>'+
  '<p class="note">75% max · once per policy year on written request · 5.5% p.a. on deferred benefits. Anniversary model; not a bank account.</p>';
+ showGoal = index => {
+   const goal = [...state.goals].sort((a,b)=>a.age-b.age)[index];
+   if(goal && goal.id !== state.active){state.active=goal.id;update();}
+ };
  function active(){return state.goals.find(g=>g.id===state.active);}
  function update(){
  const g=active(),rows=ledger(),{row,result}=actual(g,rows);
@@ -95,7 +123,11 @@ function render(){
  $('milestoneRail').innerHTML='<span>Age '+p.startAge+'</span><div class="rail-line">'+state.goals.map(g=>'<i class="'+(g.id===state.active?'current':'')+'" style="left:'+((g.age-p.startAge)/(horizon()-p.startAge)*100)+'%"></i>').join('')+'</div><span>'+horizon()+'</span>';
  const hero=$('heroReserve');const count=Math.max(2,Math.min(8,Math.ceil(row.available/p.annualIncome)));
  if(!hero.querySelector('svg')||hero.dataset.rings!==String(count)){hero.innerHTML=reserve({rings:count,fill:1,draw:0,tiny:true});hero.dataset.rings=count;}
- hero.style.setProperty('--remaining',row.remaining/row.available);hero.querySelectorAll('.ring').forEach((ring,i)=>ring.classList.toggle('withdrawn',i>=Math.ceil(count*row.remaining/row.available)));
+ hero.style.setProperty('--remaining',row.remaining/row.available);hero.querySelectorAll('.ring').forEach((ring,i)=>{
+   const withdrawn=Math.min(1,Math.max(0,i+1-count*row.remaining/row.available));
+   ring.dataset.withdrawal=String(withdrawn);
+   ring.classList.toggle('withdrawn',withdrawn>0);
+ });
  $('ledgerMetrics').innerHTML=metric('Accumulated',money(row.available),'gold')+metric('Actual draw',money(result.draw),'gold')+metric('Remaining',money(row.remaining),'gold');
  $('goalAge').value=g.age;$('goalAgeValue').textContent=g.age;$('request').value=g.requested;
  $('drawSlider').disabled=result.status==='blocked';$('drawSlider').max=result.status==='blocked'?1:Math.max(1,Math.floor(row.maxDraw));$('drawSlider').value=result.status==='blocked'?0:Math.min(g.requested,Math.floor(row.maxDraw));
@@ -112,6 +144,10 @@ function render(){
  '<p class="disclaimer">Non-linked, non-participating whole-life savings insurance. No maturity benefit. Not a bank account. Assumes survival and all due premiums paid. Verify with LIC Benefit Illustration.</p><a class="official" target="_blank" rel="noopener" href="https://licindia.in/en/web/guest/lic-s-jeevan-utsav2">Official LIC Plan 771 documents ↗</a><div class="actions"><button id="share">Save / share</button><button id="edit">Edit plan</button></div><p class="message" id="shareStatus" role="status"></p>';
  $('share').onclick=()=>shareSummary(rows,goals);$('edit').onclick=()=>go(2);
  }
+ motion = directScene(el, s, {
+   active: () => !exploring && !$('voiceAudio').paused,
+   goalCount: state.goals.length, showGoal, showCredit
+ });
  $('next').disabled=false;
 }
 async function shareSummary(rows,goals){
@@ -132,4 +168,5 @@ function reset(){Object.assign(state,{scene:0,age:30,ppt:8,bsa:1000000,selected:
 $('next').onclick=()=>{if(state.scene===0&&!narration.enabled&&!$('voiceAudio').dataset.begun){$('voiceAudio').dataset.begun='1';void narration.play();$('next').innerHTML='Continue <span>→</span>';return;}if(state.scene===6){delete $('voiceAudio').dataset.begun;reset();}else go(state.scene+1);};$('prev').onclick=()=>go(state.scene-1);
  $('voiceSettings').onclick=()=>$('voiceSetup').showModal();$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Seven recordings loaded.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();narration.scene(0);
 
-import('./audio/pack-cache.mjs').then(m=>m.getPack()).then(p=>{if(p)return narration.loadPack(p);}).catch(()=>{});
+const studioPreview = new URL('../../creator/tts.html',location.href).href;
+if (new URLSearchParams(location.search).has('studio') || document.referrer.split('?')[0] === studioPreview) import('./audio/pack-cache.mjs').then(m=>m.getPack()).then(p=>{if(p)return narration.loadPack(p);}).catch(()=>{});

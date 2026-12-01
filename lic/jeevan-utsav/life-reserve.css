@@ -33,3 +33,18 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:32px;margin:0;curso
 .voice-playing[data-voice-phase=build] .scene-3 .time-unit:nth-child(-n+2) strong,.voice-playing[data-voice-phase=waiting] .scene-3 .time-unit:nth-child(3) strong,.voice-playing[data-voice-phase=income] .scene-3 .time-unit:nth-child(4) strong{color:var(--cyan);text-shadow:0 0 12px #00e5ff70}
 .voice-playing[data-voice-phase=build] .scene-4 [data-mode=regular],.voice-playing[data-voice-phase=waiting] .scene-4 [data-mode=flexi],.voice-playing[data-voice-phase=income] .scene-4 [data-mode=flexi]{box-shadow:0 0 17px #00e5ff27}
 .scene-0 .opening-photo{inset:0 -10px;overflow:hidden}.scene-0{overflow:hidden}
+
+/* All directed motion samples the audio element's clock, including after seeking. */
+.directed .spoken-cue {background-image:linear-gradient(100deg,rgb(0 229 255 / calc(.14 * var(--accent))),transparent 85%);}
+.directed .scene-0 .opening-photo {animation:none;transform:scale(calc(1.025 + .075 * var(--journey))) translateY(calc(-6px * var(--journey)));}
+.directed .opening-story span,.directed .goal,.directed .summary-line,.directed .scene-0 .reserve.small {animation:none;}
+.directed .opening-story span {transform:translateY(calc(-4px * var(--accent)));color:color-mix(in srgb,#dce8ec,var(--cyan) calc(100% * var(--accent)));}
+.directed .scene .reserve .ring {animation:none;transition:none;transform:translate(var(--draw-x,0px),var(--lift,0px));opacity:var(--visibility,1)!important;}
+.directed .phase-motion i::after {animation:none;transform:scaleX(var(--pay,0));}
+.directed .phase-motion i:nth-of-type(2)::after {animation:none;transform:scaleX(var(--wait,0));}
+.directed .income-flow i {animation:none;--slot:0;}
+.directed .income-flow i:nth-child(2) {--slot:1;}
+.directed .income-flow i:nth-child(3) {--slot:2;}
+.directed .regular-flow i {transform:translateX(calc(14px * var(--payout)));opacity:clamp(.24,calc(3 * var(--payout) - var(--slot)),1);}
+.directed .flexi-flow i {transform:translateY(calc(-6px * (1 - var(--credits))));opacity:clamp(.18,calc(3 * var(--credits) - var(--slot)),1);}
+@media(prefers-reduced-motion:reduce){.directed .scene *{transform:none!important}}
