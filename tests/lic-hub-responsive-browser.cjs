@@ -74,8 +74,8 @@ async function checkAction(locator) {
       assert.equal(await plans.evaluate(el => el.matches(':focus-visible')), true);
       await plans.click();
       assert.match(page.url(), /\/lic\/agent\/$/);
-      assert.equal(await page.locator('.plan-showcase').count(), 2);
-      assert.deepEqual(await page.locator('.plan-showcase .button').evaluateAll(els => els.map(el => el.getAttribute('href'))), ['../jeevan-lakshya/', '../jeevan-lakshya/calculator.html', '../bima-platinum/', '../bima-platinum/calculator.html']);
+      assert.equal(await page.locator('.plan-showcase').count(), 3);
+      assert.deepEqual(await page.locator('.plan-showcase .button').evaluateAll(els => els.map(el => el.getAttribute('href'))), ['../jeevan-lakshya/', '../jeevan-lakshya/calculator.html', '../bima-platinum/', '../bima-platinum/calculator.html', '../jeevan-utsav/']);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `plans horizontal overflow ${width}x${height}`);
       const cards = await Promise.all((await page.locator('.plan-showcase').all()).map(card => card.boundingBox()));
       assert.equal(Math.abs(cards[0].y - cards[1].y) < 1, width >= 1000, `plans grid ${width}`);
