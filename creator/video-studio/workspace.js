@@ -3,7 +3,7 @@ import {checkStudioGlb, MAX_MODEL_BYTES} from './three-scene.js';
 import {mountConnectedImageGenerator} from '../image-generator.js?v=2026111206';
 import {callImageRelay,draftRemoteImagePrompt} from '../../shared/firebase-image-relay.js?v=2026111205';
 import {createMediaClient,inspectMedia,isCloudFile} from '../media-library.js?v=2026112201';
-import {studioBrief} from './handoff.js?v=2026112204';
+import {studioBrief} from './handoff.js?v=2026120101';
 import {upgradeVideo,arrangeScenes} from './composition.js?v=2026112204';
 import {emptyVideo,PRESETS,validateManifest,validateBrand,compileTimeline,exportDimensions,assetsForBrand} from './model.js?v=2026112204';
 import {createStudioRenderer} from './adapters.js?v=2026112404';

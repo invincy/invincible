@@ -1703,3 +1703,29 @@ Verified: 16 website/native scene comparisons (9 unchanged Bima, 7 current 733),
 The existing intro.plan narration now shows gold Savings artwork on the left and a blue Life cover shield on the right of the Jeevan Lakshya coin. Goal pictures fade during this explanation, then return as selectable choices when the existing narration ends. The dreams portion retains its illustrative goals. This is a presentation-only HTML/CSS change; narration, timings, calculations, navigation and current video scene mappings are unchanged.
 
 Verified the original real-audio opening boundary, hidden/inert goals during the plan explanation, restored selectable goal positions afterwards, and the full existing 18-clip narration suite. The existing responsive/choreography suite checks the two new side visuals at small-phone, portrait and landscape sizes as well as existing plan behavior. Site references and whitespace pass. Release/live results are recorded on the PR. No full MP4 regeneration is claimed for this opening-only change, which is outside the current premium-onward 733 export scene list.
+
+## AdiChimp shared production context — 1 December 2026
+
+Four canonical files in docs/adichimp define storytelling, production direction,
+reported learning evidence and an editorial brief schema. A deterministic Node
+script generates one Project upload, paste-ready Project instructions and a bundled
+Studio direction module with a common source hash. AGENTS.md and CREATIVE_BIBLE.md
+route repository agents to the same sources. AdiChimp's existing Copy ChatGPT brief
+includes the direction automatically; other brands retain their current brief.
+The editorial sidecar is explicitly separate from native Studio/semantic contracts.
+No new import pipeline, database schema, narration service or global agent rule.
+
+Verification: 12 focused Node tests passed, including source/output freshness,
+brand scoping, locked-manifest preservation and existing handoff/render contracts.
+The JSON Schema passed Draft 2020-12 validation; valid draft/measured handoffs were
+accepted and unknown properties, invented cue times, missing measured references
+and malformed hashes rejected. Site reference and whitespace checks passed.
+
+The existing single-flow browser suite could not reach its initial mounted state.
+A focused import diagnostic identified failed existing Firebase module requests to
+www.gstatic.com (firebase-functions.js and firebase-firestore.js,
+net::ERR_EMPTY_RESPONSE). The /usr/bin/chromium launcher also points to a missing
+binary; the installed Playwright Chromium launches normally. No auth, network or
+security settings were changed. Full Studio browser/account verification remains
+pending. ChatGPT Project creation/upload is pending because the available browser
+is signed out; the complete context and Project instructions are ready to use.
