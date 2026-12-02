@@ -244,3 +244,11 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:32px;margin:0;curso
  .scene-6{gap:10px}
  .scene-6 .family-hero .story-symbol{width:112px;height:112px}
 }
+
+/* Revised narration cue emphasis: keep information readable and preserve controls. */
+.voice-directed-v2 .voice-cue-v2{animation:none;opacity:var(--cue-reveal,1);transition:opacity .16s linear,filter .16s linear;}
+.voice-directed-v2 .cue-active-v2{filter:drop-shadow(0 0 10px #53e4d226)}
+.voice-directed-v2 .year-ticks i{animation:none;opacity:var(--cue-tick,1);transition:opacity .12s linear}
+.voice-directed-v2 .story-choice.cue-active-v2,.voice-directed-v2 .goal-tabs button.cue-active-v2{box-shadow:0 0 0 1px #80e5da,0 0 12px #80e5da33}
+.voice-directed-v2 .family-hero .story-symbol{animation:none}
+@media(prefers-reduced-motion:reduce){.voice-directed-v2 .voice-cue-v2{opacity:1!important;filter:none!important}}

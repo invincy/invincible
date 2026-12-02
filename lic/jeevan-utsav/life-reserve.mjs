@@ -2,6 +2,7 @@ import {createNarration} from './narration.mjs?v=4';
 import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=7';
 import {directScene} from './scene-motion.mjs?v=9';
 import {revisedAudio} from './revised-audio.mjs?v=2';
+import {directRevisedScene} from './revised-motion.mjs?v=1';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
 const $=id=>document.getElementById(id);
@@ -38,7 +39,7 @@ const narration = createNarration({
  }
 });
 for (const event of ['pointerdown','keydown','input']) {
- $('scene').addEventListener(event, () => { if(state.scene!==0){if(state.scene===2)stopConfig();exploring = true; stage.classList.remove('directed');} });
+ $('scene').addEventListener(event, () => { if(state.scene!==0){if(state.scene===2)stopConfig();exploring = true; stage.classList.remove('directed','voice-directed-v2');} });
 }
 
 const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -102,7 +103,7 @@ function render(){
  exploring = false;
  showGoal = null;
  showCredit = null;
- stage.classList.remove('directed');
+ stage.classList.remove('directed','voice-directed-v2');
  const p=plan(),s=state.scene; $('progress').innerHTML=route.map(i=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join(''); $('progress').style.gridTemplateColumns='repeat(6,1fr)';
  $('counter').textContent=(goalEditor?'Goals':(route.indexOf(s)+1)+' / 6');$('prev').disabled=s===0;
  $('next').innerHTML=(s===6?'Start over':'Continue')+' <span>→</span>';
@@ -181,7 +182,7 @@ function render(){
  '<div class="actions"><button id="share">Save / share</button><button id="edit">Edit plan</button></div><p class="message" id="shareStatus" role="status"></p>';
  $('share').onclick=()=>shareSummary(rows,goals);$('edit').onclick=()=>go(2);
  }
- motion = s >= 3 ? null : directScene(el, s, {
+ motion = s >= 3 ? directRevisedScene(el,s,{language,mode:state.mode,active:()=>!exploring&&!$('voiceAudio').paused}) : directScene(el, s, {
    language,
    active: () => !exploring && !$('voiceAudio').paused,
    goalCount: state.goals.length, showGoal, showCredit

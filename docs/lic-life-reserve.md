@@ -43,3 +43,7 @@ two alternate experience tracks). Generate them in Creator Studio using Aoede
 at final 1.2×, then verify each final MP3 and register its exact path in
 `revised-audio.mjs`. Motion currently uses independent visual animation;
 measured voice cue synchronization remains pending until the new clips exist.
+
+
+### V2 narration release
+Ten final-speed Gemini Aoede MP3s now cover both languages and both income options. They were generated from the committed revised scripts using Creator Studio, with final speed 1.2× applied once; all ten decoded successfully. The visual journey uses word-timestamp-based cue emphasis tied to the actual audio clock; interaction suspends automatic emphasis. The original eligibility and anniversary ledger were unchanged. Live playback was verified for all four language/mode combinations before cue integration.
