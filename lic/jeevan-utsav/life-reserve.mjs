@@ -6,6 +6,8 @@ import {flexiLedger} from './flexiLedger.mjs';
 const $=id=>document.getElementById(id);
 const stage = document.querySelector('.stage');
 let exploring = false;
+let goalEditor = false;
+const route=[0,2,3,4,5,6];
 let showGoal = null;
 let showCredit = null;
 let motion = null;
@@ -28,7 +30,7 @@ const narration = createNarration({
  source: n => n===0 ? openingAudio[language] : language==='hi' ? 'audio/scene-'+(n+1)+'.mp3' : null,
  onTime: fraction => {if(state.scene===0){if(openingStarted&&$('voiceAudio').readyState>0){stopOpeningPreview();openingFrame($('scene'),fraction,language);}}else motion?.(fraction);},
  onEnd: () => {
-  if (!exploring && state.scene < 6 && !$('next').disabled && !$('voiceSetup').open) {if(state.scene===0)openingFrame($('scene'),1,language);go(state.scene + 1);}
+  if (!exploring && state.scene < 6 && !$('next').disabled && !$('voiceSetup').open) {if(state.scene===0)openingFrame($('scene'),1,language);go(route[route.indexOf(state.scene)+1] ?? 2);}
  }
 });
 for (const event of ['pointerdown','keydown','input']) {
@@ -45,7 +47,7 @@ const GOALS=[
 ];
 const goalLabel=id=>GOALS.find(g=>g[0]===id)?.[1]??'Future goal';
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
-const state={scene:0,age:30,ppt:8,bsa:1000000,selected:new Set(),goals:[],mode:'flexi',active:null};
+const state={scene:0,age:30,ppt:10,bsa:500000,selected:new Set(),goals:[],mode:'flexi',active:null};
 const plan=()=>planFor(state.age,state.ppt,state.bsa);
 const horizon=()=>Math.max(100,plan().startAge+25);
 function syncGoals(reset=false){
@@ -84,8 +86,8 @@ function render(){
  showGoal = null;
  showCredit = null;
  stage.classList.remove('directed');
- const p=plan(),s=state.scene; $('progress').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join('');
- $('counter').textContent=(s+1)+' / 7';$('prev').disabled=s===0;
+ const p=plan(),s=state.scene; $('progress').innerHTML=route.map(i=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join(''); $('progress').style.gridTemplateColumns='repeat(6,1fr)';
+ $('counter').textContent=(goalEditor?'Goals':(route.indexOf(s)+1)+' / 6');$('prev').disabled=s===0;
  $('next').innerHTML=(s===6?'Start over':'Continue')+' <span>→</span>';
  $('scene').className='scene scene-'+s+' '+(s===0?'hero-center':''); document.querySelector('.stage').dataset.scene=s;
  const el=$('scene');
@@ -99,14 +101,15 @@ function render(){
  const update=()=>{const options=validPpts(state.age);$('ageValue').textContent=state.age;$('ageInfo').textContent='Eligible PPT: '+options[0]+'–'+options.at(-1)+' years · earliest income at approximately age '+(state.age+11);};
  $('age').addEventListener('input',e=>{state.age=+e.target.value;const terms=validPpts(state.age);if(!terms.includes(state.ppt))state.ppt=terms.at(-1);syncGoals();update();});update();
  el.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{const id=b.dataset.goal;state.selected.has(id)?state.selected.delete(id):state.selected.add(id);b.setAttribute('aria-pressed',state.selected.has(id));syncGoals();});}
- if(s===2){el.innerHTML=headline('02 · Configure','Build your plan.','Set the commitment and the annual income you want.')+
- '<div class="panel"><label for="ppt">Premium-paying term</label><select id="ppt">'+validPpts(state.age).map(t=>'<option value="'+t+'" '+(t===state.ppt?'selected':'')+'>'+t+' years</option>').join('')+'</select>'+
+ if(s===2){el.innerHTML=headline('Configure','Build your plan.','Set age, premium-paying term and Basic Sum Assured.')+
+ '<div class="panel"><div class="row"><label for="configAge">Entry age (nearer birthday)</label><strong id="configAgeValue" class="cyan">'+state.age+'</strong></div><input id="configAge" type="range" min="18" max="65" value="'+state.age+'"><label for="ppt">Premium-paying term</label><select id="ppt">'+validPpts(state.age).map(t=>'<option value="'+t+'" '+(t===state.ppt?'selected':'')+'>'+t+' years</option>').join('')+'</select>'+
  '<label for="bsa">Basic Sum Assured</label><div class="step-row"><button id="bsaDown" aria-label="Decrease sum assured">−</button><input id="bsa" type="number" min="500000" value="'+p.bsa+'" inputmode="numeric"><button id="bsaUp" aria-label="Increase sum assured">+</button></div><p class="message" id="bsaError" role="status"></p></div>'+
  '<div class="metric-grid" id="builderMetrics"></div><div id="builderTimeline"></div><p class="note">Annual premium: obtain official LIC Benefit Illustration. No estimated rates.</p>';
  function update(){const q=plan();$('builderMetrics').innerHTML=metric('Annual eligible income',money(q.annualIncome),'cyan')+metric('First income', 'Year '+q.startYear+' · age ≈ '+q.startAge);$('builderTimeline').innerHTML=timeline(q);$('bsaDown').disabled=q.bsa===PLAN.minBsa;}
  function applyBsa(value){if(!isValidBsa(value)||value>100000000){$('bsaError').textContent='Enter a valid BSA: ₹5L+, ₹25k steps to ₹24L, ₹1L steps above; planner up to ₹10 crore.';$('next').disabled=true;return;}state.bsa=value;$('bsaError').textContent='';$('next').disabled=false;syncGoals();update();}
  $('bsa').addEventListener('input',e=>applyBsa(+e.target.value));
  $('bsaDown').onclick=()=>{$('bsa').value=stepBsa(state.bsa,-1);applyBsa(+$('bsa').value);};$('bsaUp').onclick=()=>{$('bsa').value=stepBsa(state.bsa,1);applyBsa(+$('bsa').value);};
+ $('configAge').oninput=e=>{state.age=+e.target.value;const terms=validPpts(state.age);if(!terms.includes(state.ppt))state.ppt=terms.at(-1);$('configAgeValue').textContent=state.age;$('ppt').innerHTML=terms.map(t=>'<option value="'+t+'" '+(t===state.ppt?'selected':'')+'>'+t+' years</option>').join('');syncGoals();update();};
  $('ppt').onchange=e=>{state.ppt=+e.target.value;syncGoals();update();};
  update();}
  if(s===3){el.innerHTML=headline('03 · Build & protect','Build & protect.')+reserve({rings:Math.min(8,p.ppt),structure:true,small:true})+'<div class="phase-motion" aria-hidden="true"><span>PAY</span><i style="--part:'+p.ppt+'"></i><span>WAIT</span><i style="--part:'+(p.startYear-p.ppt)+'"></i><span>INCOME</span></div>'+timeline(p)+
@@ -118,7 +121,7 @@ function render(){
  el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;el.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));});}
  if(s===5){
  if(state.mode==='regular'){el.innerHTML=headline('05 · Experience','Regular annual income.','Your chosen option pays the eligible benefit each year.')+reserve({rings:4,structure:true})+'<div class="metric-grid">'+metric('Annual benefit',money(p.annualIncome),'cyan')+metric('First benefit','Age ≈ '+p.startAge)+'</div><p class="note">Multi-goal Flexi withdrawals are not available under Regular Income. Go back to explore Flexi.</p>'; }
- else if(!state.goals.length){el.innerHTML=headline('05 · Experience','Let your reserve grow.','No goals selected. Explore a no-withdrawal example.')+reserve({rings:7,fill:1})+'<div class="metric-grid">'+metric('First income',money(p.annualIncome),'gold')+metric('After five credits',money(ledger()[4].available),'gold')+'</div><p class="note">5.5% yearly compounding, anniversary example. Add goals in Scene 2 to simulate draws.</p>';
+ else if(!state.goals.length){el.innerHTML=headline('05 · Experience','Let your reserve grow.','No goals selected. Explore a no-withdrawal example.')+reserve({rings:7,fill:1})+'<div class="metric-grid">'+metric('First income',money(p.annualIncome),'gold')+metric('After five credits',money(ledger()[4].available),'gold')+'</div><p class="note">5.5% yearly compounding, anniversary example. Select goals only if you want to simulate withdrawals.</p>';
  const credits=ledger().slice(0,5);
  const label=el.querySelector('.metric:last-child span'), value=el.querySelector('.metric:last-child b');
  showCredit=n=>{label.textContent='After '+n+(n===1?' credit':' credits');value.textContent=money(credits[n-1].available);};
@@ -163,6 +166,7 @@ function render(){
  '<p class="disclaimer">Non-linked, non-participating whole-life savings insurance. No maturity benefit. Not a bank account. Assumes survival and all due premiums paid. Verify with LIC Benefit Illustration.</p><a class="official" target="_blank" rel="noopener" href="https://licindia.in/en/web/guest/lic-s-jeevan-utsav2">Official LIC Plan 771 documents ↗</a><div class="actions"><button id="share">Save / share</button><button id="edit">Edit plan</button></div><p class="message" id="shareStatus" role="status"></p>';
  $('share').onclick=()=>shareSummary(rows,goals);$('edit').onclick=()=>go(2);
  }
+ if(s===5&&state.mode==='flexi'){const edit=document.createElement('button');edit.type='button';edit.textContent='Choose withdrawal goals';edit.onclick=()=>{goalEditor=true;narration.stop();go(1);};el.append(edit);}
  motion = directScene(el, s, {
    active: () => !exploring && !$('voiceAudio').paused,
    goalCount: state.goals.length, showGoal, showCredit
@@ -183,8 +187,8 @@ async function shareSummary(rows,goals){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
 }
 function go(s){stopOpeningPreview();state.scene=Math.min(6,Math.max(0,s));render();narration.scene(state.scene);if(state.scene===0)beginOpening();}
-function reset(){stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:30,ppt:8,bsa:1000000,selected:new Set(),goals:[],mode:'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
-$('next').onclick=()=>{if(state.scene===6){reset();}else go(state.scene+1);};$('prev').onclick=()=>go(state.scene-1);
+function reset(){stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:30,ppt:10,bsa:500000,selected:new Set(),goals:[],mode:'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
+$('next').onclick=()=>{if(goalEditor){goalEditor=false;go(5);return;}if(state.scene===6){reset();}else go(route[route.indexOf(state.scene)+1]);};$('prev').onclick=()=>{if(goalEditor){goalEditor=false;go(5);return;}go(route[Math.max(0,route.indexOf(state.scene)-1)]);};
  $('voiceSettings').onclick=()=>$('voiceSetup').showModal();$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Seven recordings loaded.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();narration.scene(0);beginOpening();
 
 const studioPreview = new URL('../../creator/tts.html',location.href).href;
