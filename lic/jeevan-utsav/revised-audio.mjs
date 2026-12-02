@@ -1,5 +1,5 @@
-// Only register verified, final-speed recordings for the redesigned scenes.
-// Old recordings deliberately do not play over the new visual narrative.
-// Keys: 3 (premium), 4 (income choice), experience-regular,
-// experience-flexi, 6 (whole-life close).
-export const revisedAudio = Object.freeze({hi:Object.freeze({}),gu:Object.freeze({})});
+// Final-speed Aoede recordings generated from audio/revised-scripts.json.
+export const revisedAudio = Object.freeze({
+  hi:Object.freeze({"3":"audio/v2-hi-3.mp3","4":"audio/v2-hi-4.mp3","6":"audio/v2-hi-6.mp3","experience-regular":"audio/v2-hi-experience-regular.mp3","experience-flexi":"audio/v2-hi-experience-flexi.mp3"}),
+  gu:Object.freeze({"3":"audio/v2-gu-3.mp3","4":"audio/v2-gu-4.mp3","6":"audio/v2-gu-6.mp3","experience-regular":"audio/v2-gu-experience-regular.mp3","experience-flexi":"audio/v2-gu-experience-flexi.mp3"})
+});
