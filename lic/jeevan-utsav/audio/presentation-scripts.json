@@ -1,0 +1,13 @@
+{
+  "config": {
+    "hi": "Please अपनी उम्र, Sum Assured और Premium Paying Term चुनें।",
+    "gu": "Please તમારી ઉંમર, Sum Assured અને Premium Paying Term પસંદ કરો."
+  },
+  "gu": {
+    "build": "પહેલા Premium ભરવાનો સમય, પછી Waiting Period. ત્યાર બાદ દર વર્ષે Basic Sum Assured ના દસ ટકા જેટલી પાત્ર Income શરૂ થાય છે.",
+    "style": "Regular Income માં દર વર્ષે પાત્ર રકમ મેળવો. Flexi માં રકમ જમા રહેવા દો, તેના પર સાડા પાંચ ટકા વાર્ષિક ચક્રવૃદ્ધિ વ્યાજ મળે છે.",
+    "draw": "જરૂર પડે ત્યારે જમા પાત્ર રકમના મહત્તમ પંચોતેર ટકા, એક Policy Year માં એક વાર લેખિત વિનંતીથી ઉપાડી શકો છો. બાકીની રકમ જમા રહે છે.",
+    "summary": "આ છે તમારી Life Reserve Journey. આ Whole Life Insurance છે, Bank Account નથી. કોઈ Maturity Benefit નથી. નિર્ણય પહેલાં LIC નું Official Illustration જુઓ."
+  },
+  "voice": "Gemini Aoede, social, plain text, 1.2x final speed"
+}
