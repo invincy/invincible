@@ -37,14 +37,15 @@ function guarded(fn){return async request=>{
  }
 };}
 exports.creatorTtsVoices=onCall({...options,timeoutSeconds:120},guarded(async()=>({voices:await listVoices()})));
-exports.creatorTtsGenerate=onCall(options,guarded(async request=>{
+const generateRecording=guarded(async request=>{
  const voices=await listVoices();let charge;
  try{const voice=voices.find(v=>v.name===request.data?.voiceName);const parts=prepareRequests(parseInput(request.data,voice),voice);charge=parts.reduce((sum,part)=>sum+Buffer.byteLength(part.text||part.ssml,'utf8')+Buffer.byteLength(part.prompt||'','utf8'),0);}
  catch(error){throw new HttpsError('invalid-argument',error.message);}
  const release=await reserveUsage(request.auth.uid,charge);
  try{return await generate(request.data,{voices});}
  finally{try{await release();}catch{logger.warn('Creator TTS usage lock release failed');}}
-}));
+});
+exports.creatorTtsGenerate=onCall(options,generateRecording);
 exports.creatorTtsRetime=onCall(options,guarded(async request=>{
  const data=request.data||{},encoded=String(data.audioBase64||''),speed=Number(data.speed),duration=Number(data.durationSeconds);
  if(!encoded||encoded.length>21*1024*1024||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw new HttpsError('invalid-argument','A valid generated MP3 is required.');
@@ -55,3 +56,4 @@ exports.creatorTtsRetime=onCall(options,guarded(async request=>{
  return{audioBase64:mp3.toString('base64'),mimeType:'audio/mpeg',filename:`${title}-${speed.toFixed(2)}x.mp3`,durationSeconds:duration/speed,speed};
 }));
 exports.assertAccount=assertAccount;
+Object.defineProperty(exports,'generateRecording',{value:generateRecording});

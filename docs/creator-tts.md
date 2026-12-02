@@ -1,5 +1,18 @@
 # Creator Studio voiceover
 
+## Connector recording jobs — 2 December 2026
+
+Source implementations now provide `list_creator_voices`,
+`generate_creator_voiceover` and `get_creator_voiceover` through the existing
+connection. They reuse the restricted Google TTS service and hourly usage lock,
+with plain-text Gemini and Aoede/Social/1.2× defaults. An asynchronous worker
+persists private MP3s for retrieval across sessions; browser history is unchanged.
+Natural-pace synthesis receives one final-speed conversion, then a complete decode
+measures the delivered MP3 duration. Stable keys prevent duplicate paid requests;
+failed/interrupted jobs do not automatically regenerate. Reads renew private links
+without synthesis. Deployment and live checks remain required; see
+[connection deployment](invincible-video-director-plugin.md#voiceover-jobs--2-december-2026).
+
 Open **Creator Studio → Voiceover** (`creator/tts.html`). Paste Hindi, English,
 or another supported language, select a speech engine and voice, preview the opening, then
 generate and download an MP3. This is reusable across videos, not Panipat-specific.

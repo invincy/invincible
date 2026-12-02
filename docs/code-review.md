@@ -1,5 +1,33 @@
 # Cleanup review — 2026-10-03
 
+## Creator connector voiceover jobs — 2 December 2026
+
+Added Gemini catalogue, idempotent generation and account-owned MP3 retrieval to
+the existing MCP service. The TTS codebase reuses its account guard, Google service,
+hourly quota/lock and FFmpeg processing, with one final-speed conversion and actual
+final-MP3 decode measurement. A Firestore create trigger claims each job once;
+automatic paid retries are disabled. Private recordings and renewable signed links
+do not alter existing project narration, scene timing, browser history or rules.
+
+Twelve focused job tests pass, covering exact Unicode/defaults/byte limits, concurrent duplicate
+requests and event delivery, mismatched recipe keys, account/scope/storage guards,
+terminal failures, interrupted claims, private output paths, renewable links and
+final-speed/duration metadata. All changed JavaScript syntax checks pass. The
+existing OAuth tool-registration test now checks all three tools and their linking
+challenges; the existing real MP3 retiming test now checks decoded final duration.
+
+A dependency-isolated run of the actual audio service with installed FFmpeg
+encoded/retimed/fully decoded a 2.000-second test recording to 1.663875 seconds at
+1.2× and rejected invalid audio. No credentials or paid synthesis were used.
+
+Full dependency installation is blocked in this partial checkout: shell network
+cannot resolve GitHub and offline npm lacks the MCP SDK. Firebase CLI cannot write
+its local credential-state file under current session permissions. Full Functions/
+TTS regression runs, cloud deployment, IAM/storage checks, host rediscovery and
+approved Gujarati/Hindi recordings/listening remain unverified. Existing CI is
+expected to exercise Functions and TTS tests on the review branch; no live success
+is inferred from fixtures. Activation instructions are in the connection document.
+
 ## LIC Jeevan Utsav — December 1, 2026
 
 Added Life Reserve as a native LIC Plans presentation. Eligibility and sequential
