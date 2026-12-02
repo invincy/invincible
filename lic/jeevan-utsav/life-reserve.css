@@ -72,3 +72,17 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:32px;margin:0;curso
 .scene-0 [lang=gu]{font-family:"Noto Sans Gujarati",system-ui,sans-serif}.scene-0 [lang=hi]{font-family:"Noto Sans Devanagari",system-ui,sans-serif}
 
 .stage[data-scene="0"] .voice-meta{min-width:76px}.stage[data-scene="0"] #voiceStatus{font-size:11px;white-space:normal;line-height:1.15}
+
+/* Mobile portrait opening: descending diagonal seams, audio-clock reveal. */
+.scene-0.hero-center{--career-in:0;--family-in:0;--business-in:0;--travel-in:0;--photos-out:1}
+.opening-cinema{border-radius:0;background:radial-gradient(ellipse at 70% 36%,#184747 0%,#0a2025 46%,#071013 85%)}
+.chapter-panel{height:33%;clip-path:polygon(0 0,100% 30%,100% 100%,0 70%);opacity:1;transform:none;background:none;mask-image:linear-gradient(90deg,transparent 0%,#0006 23%,#000 48%)}
+.chapter-img{inset:0;clip-path:polygon(0 0,calc(100% * var(--chapter-in)) 0,calc(100% * var(--chapter-in)) 100%,0 100%);transform:scale(calc(1 + .035 * var(--opening-time)));transform-origin:50% 50%}
+.chapter-name{bottom:15%;opacity:var(--chapter-in);transform:translateX(calc(12px * (1 - var(--chapter-in))))}
+.panel-career{top:-7%}.panel-family{top:17%}.panel-business{top:41%}.panel-travel{top:65%}
+
+/* Preserve facial framing while keeping four continuous sloping sections. */
+.panel-career{top:-1%}.panel-family{top:23%}.panel-business{top:47%}.panel-travel{top:71%}
+.chapter-panel{height:29.5%;clip-path:polygon(0 0,100% 19%,100% 100%,0 81%)}
+.career-photo{background-position:51% 13%}.chapter-name{bottom:12%;right:10px}
+.chapter-img{clip-path:polygon(0 0,calc(100% * var(--chapter-in)) 0,calc(100% * var(--chapter-in)) 100%,0 100%)}

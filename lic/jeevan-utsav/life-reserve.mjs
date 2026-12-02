@@ -1,5 +1,5 @@
 import {createNarration} from './narration.mjs?v=4';
-import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=5';
+import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=7';
 import {directScene} from './scene-motion.mjs';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
@@ -9,26 +9,26 @@ let exploring = false;
 let showGoal = null;
 let showCredit = null;
 let motion = null;
-let language = 'gu';
-let openingStarted = false;
+const language = new URLSearchParams(location.search).get('lang') === 'gu' ? 'gu' : 'hi';
+let openingStarted = true;
 let openingTimer = 0;
 function stopOpeningPreview(){cancelAnimationFrame(openingTimer);openingTimer=0;}
 function previewOpening(){
  stopOpeningPreview();const start=performance.now();
- const tick=now=>{if(state.scene!==0||!openingStarted)return;const f=Math.min(1,(now-start)/8500);openingFrame($('scene'),f);if(f<1)openingTimer=requestAnimationFrame(tick);};
+ const tick=now=>{if(state.scene!==0||!openingStarted||!$('voiceAudio').paused)return;const f=Math.min(1,(now-start)/8500);openingFrame($('scene'),f,language);if(f<1)openingTimer=requestAnimationFrame(tick);};
  openingTimer=requestAnimationFrame(tick);
 }
 function beginOpening(){
  openingStarted=true; $('scene').classList.add('opening-started'); $('next').innerHTML='Continue <span>→</span>';
- openingFrame($('scene'),0); previewOpening(); void narration.play();
+ openingFrame($('scene'),0,language); if(!openingAudio[language])previewOpening(); void narration.play();
 }
 
 const narration = createNarration({
  audio: $('voiceAudio'), button: $('narrate'), status: $('voiceStatus'), progress: $('voiceProgress'),
  source: n => n===0 ? openingAudio[language] : language==='hi' ? 'audio/scene-'+(n+1)+'.mp3' : null,
- onTime: fraction => {if(state.scene===0){if(openingStarted&&!$('voiceAudio').paused){stopOpeningPreview();openingFrame($('scene'),fraction);}}else motion?.(fraction);},
+ onTime: fraction => {if(state.scene===0){if(openingStarted&&$('voiceAudio').readyState>0){stopOpeningPreview();openingFrame($('scene'),fraction,language);}}else motion?.(fraction);},
  onEnd: () => {
-  if (!exploring && state.scene < 6 && !$('next').disabled && !$('voiceSetup').open) {if(state.scene===0)openingFrame($('scene'),1);go(state.scene + 1);}
+  if (!exploring && state.scene < 6 && !$('next').disabled && !$('voiceSetup').open) {if(state.scene===0)openingFrame($('scene'),1,language);go(state.scene + 1);}
  }
 });
 for (const event of ['pointerdown','keydown','input']) {
@@ -86,13 +86,12 @@ function render(){
  stage.classList.remove('directed');
  const p=plan(),s=state.scene; $('progress').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join('');
  $('counter').textContent=(s+1)+' / 7';$('prev').disabled=s===0;
- $('next').innerHTML=(s===0?(openingStarted?'Continue':'Start Presentation'):s===6?'Start over':'Continue')+' <span>→</span>';
+ $('next').innerHTML=(s===6?'Start over':'Continue')+' <span>→</span>';
  $('scene').className='scene scene-'+s+' '+(s===0?'hero-center':''); document.querySelector('.stage').dataset.scene=s;
  const el=$('scene');
  if(s===0){
- el.innerHTML=openingMarkup(language,reserve({rings:5,structure:true}));
- el.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{if(openingStarted)return;language=b.dataset.language;render();narration.scene(0);});
- if(openingStarted){el.classList.add('opening-started');openingFrame(el,1);}
+ el.innerHTML=openingMarkup(language);
+ if(openingStarted){el.classList.add('opening-started');openingFrame(el,0,language);}
  }
  if(s===1){el.innerHTML=headline('01 · Discover','Your future, your choices.','Choose your nearer-birthday age and as many goals as you like.')+
  '<div class="panel"><div class="row"><label for="age">Entry age (nearer birthday)</label><strong id="ageValue" class="cyan">'+state.age+'</strong></div><input id="age" type="range" min="18" max="65" value="'+state.age+'"><p class="note" id="ageInfo"></p></div>'+
@@ -183,11 +182,10 @@ async function shareSummary(rows,goals){
  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');const file=new File([blob],'Life-Reserve-771.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Life Reserve · Jeevan Utsav'});$('shareStatus').textContent='';return;}catch(e){if(e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
 }
-function go(s){stopOpeningPreview();state.scene=Math.min(6,Math.max(0,s));render();narration.scene(state.scene);}
-function reset(){stopOpeningPreview();openingStarted=false;Object.assign(state,{scene:0,age:30,ppt:8,bsa:1000000,selected:new Set(),goals:[],mode:'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);}
-$('next').onclick=()=>{if(state.scene===0&&!openingStarted){beginOpening();return;}if(state.scene===6){reset();}else go(state.scene+1);};$('prev').onclick=()=>go(state.scene-1);
- $('narrate').addEventListener('click',e=>{if(state.scene===0&&!openingStarted){e.stopImmediatePropagation();beginOpening();}},true);
- $('voiceSettings').onclick=()=>$('voiceSetup').showModal();$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Seven recordings loaded.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();narration.scene(0);
+function go(s){stopOpeningPreview();state.scene=Math.min(6,Math.max(0,s));render();narration.scene(state.scene);if(state.scene===0)beginOpening();}
+function reset(){stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:30,ppt:8,bsa:1000000,selected:new Set(),goals:[],mode:'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
+$('next').onclick=()=>{if(state.scene===6){reset();}else go(state.scene+1);};$('prev').onclick=()=>go(state.scene-1);
+ $('voiceSettings').onclick=()=>$('voiceSetup').showModal();$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Seven recordings loaded.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();narration.scene(0);beginOpening();
 
 const studioPreview = new URL('../../creator/tts.html',location.href).href;
 if (new URLSearchParams(location.search).has('studio') || document.referrer.split('?')[0] === studioPreview) import('./audio/pack-cache.mjs').then(m=>m.getPack()).then(p=>{if(p)return narration.loadPack(p);}).catch(()=>{});
