@@ -1,0 +1,20 @@
+{
+  "revision": "visual-journey-v2",
+  "voice": "Gemini Aoede",
+  "delivery": "Social media / engaging",
+  "finalSpeed": 1.2,
+  "hi": {
+    "3": "पहले कुछ साल Premium भरिए। फिर तय Waiting Period के बाद, हर साल आपके Basic Sum Assured का दस प्रतिशत Income Benefit शुरू होता है।",
+    "4": "Regular Income में हर साल पैसा मिलता है। Flexi Income में आप वही Benefit जमा रहने दे सकते हैं, जिस पर साढ़े पाँच प्रतिशत सालाना चक्रवृद्धि ब्याज मिलता है।",
+    "experience-regular": "Regular Income चुनी है? तय साल से हर साल आपको Income Benefit मिलता है, जब तक आप जीवित हैं और सभी देय Premium भरे हैं।",
+    "experience-flexi": "कभी Travel, कभी Family या Business। Flexi में जमा Benefits का पचहत्तर प्रतिशत तक, साल में एक बार लिखित अनुरोध से निकाल सकते हैं। बाकी रकम बढ़ती रहती है।",
+    "6": "Jeevan Utsav एक Whole Life Plan है। जीवन भर योग्य Income Benefits, और आपके बाद परिवार के लिए Death Benefit, पॉलिसी की शर्तों के अनुसार।"
+  },
+  "gu": {
+    "3": "પહેલાં પસંદ કરેલા વર્ષો સુધી Premium ભરો. પછી નક્કી Waiting Period બાદ, દર વર્ષે Basic Sum Assured ના દસ ટકા જેટલો Income Benefit શરૂ થાય છે.",
+    "4": "Regular Income માં દર વર્ષે પૈસા મળે છે. Flexi Income માં એ જ Benefit જમા રાખી શકો છો, જેના પર સાડા પાંચ ટકા વાર્ષિક ચક્રવૃદ્ધિ વ્યાજ મળે છે.",
+    "experience-regular": "Regular Income પસંદ કરી છે? નક્કી વર્ષથી દર વર્ષે Income Benefit મળે છે, જીવનકાળ દરમિયાન અને બધા ચૂકવવાના Premium ભરેલા હોય ત્યારે.",
+    "experience-flexi": "ક્યારેક Travel, ક્યારેક Family કે Business. Flexi માં જમા Benefits ના પંચોતેર ટકા સુધી, એક Policy Year માં એક વખત લેખિત વિનંતીથી ઉપાડી શકો છો. બાકીની રકમ વધતી રહે છે.",
+    "6": "Jeevan Utsav એક Whole Life Plan છે. જીવનભર યોગ્ય Income Benefits, અને તમારા પછી પરિવાર માટે Death Benefit, પૉલિસીની શરતો મુજબ."
+  }
+}

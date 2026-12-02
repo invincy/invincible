@@ -112,3 +112,135 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:32px;margin:0;curso
 .scene-5 .metric-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-height:740px){.scene-2{gap:6px}.scene-2 .panel{padding:8px;gap:5px}.scene-2 .headline h1{font-size:25px}}
 @media(max-height:640px){.scene:not(.scene-0){overflow-y:auto;justify-content:flex-start;scrollbar-width:thin;scroll-padding-bottom:8px}.scene:not(.scene-0)>*{flex-shrink:0}.scene-2{justify-content:center}.scene-3 .reserve{flex:0 0 85px;max-height:85px}.scene-5 #heroReserve{flex:0 0 78px;max-height:78px}.scene-5 #heroReserve .reserve{height:78px;max-height:78px}.scene-5 .metric-grid.three b{font-size:12px}.scene-6 .summary-line{min-height:24px}.scene-4 .choices{flex:none}}
+
+
+/* Life Reserve visual journey: the opening and configuration retain their layouts. */
+.scene-3,.scene-4,.scene-5,.scene-6{--story-accent:#70e7e0;--story-gold:#edc47a;gap:14px;justify-content:center;overflow-y:auto;scrollbar-width:thin}
+.scene-3 .headline,.scene-4 .headline,.scene-5 .headline,.scene-6 .headline{flex-shrink:0}
+.scene-3 h1,.scene-4 h1,.scene-5 h1,.scene-6 h1{font-size:clamp(29px,7.8vw,39px);line-height:1.04;max-width:100%}
+.story-symbol{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;color:var(--story-accent);flex-shrink:0}
+.story-kicker{font-size:12px;letter-spacing:.075em;color:var(--muted);font-weight:650;display:block;line-height:1.35}
+.story-foot{font-size:12px;line-height:1.45;color:#bed0d2;flex-shrink:0}
+.story-details{flex-shrink:0;color:#c6d8dc;font-size:13px;border-top:1px solid #a5dcdf25;padding-top:9px}
+.story-details summary{cursor:pointer;font-weight:600;color:#86ddd7;min-height:28px}
+.story-details div{padding:6px 0 9px;line-height:1.5}
+.story-details .official{display:block;margin-top:8px}
+.journey-steps{display:grid;gap:9px;position:relative;flex:0 0 auto;margin:5px 0}
+.journey-steps::before{content:'';position:absolute;left:31px;top:32px;bottom:32px;width:2px;background:linear-gradient(var(--story-accent),#759093,var(--story-gold));opacity:.7}
+.journey-step{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:13px;position:relative;min-height:96px;padding:10px 0;border-bottom:1px solid #d3ffff13;animation:journey-reveal .6s both}
+.journey-step:nth-child(2){animation-delay:1.4s}.journey-step:nth-child(3){animation-delay:2.8s;border:0}
+.journey-icon{width:64px;height:64px;background:#142f31;border:1px solid #65d6d24d;border-radius:50%;display:grid;place-items:center;z-index:1}
+.journey-icon svg{width:39px;height:39px}
+.wait-step .journey-icon{background:#1d292c;border-color:#9caba940}.wait-step .journey-icon svg{color:#a9b9b9}
+.earn-step .journey-icon{color:var(--story-gold);background:#30302b;border-color:#edc47a65}.earn-step .journey-icon svg{color:var(--story-gold)}
+.journey-step strong{display:block;font-size:clamp(24px,6.5vw,35px);letter-spacing:-.04em;line-height:1.08;margin:4px 0}
+.journey-step small,.summary-story small{font-size:13px;color:var(--muted);display:block}
+.year-ticks{display:flex;gap:3px;margin-top:8px;max-width:230px}
+.year-ticks i{flex:1;height:9px;background:var(--story-accent);border-radius:2px;animation:tick-in .35s both;animation-delay:calc(.3s + var(--tick)*.07s)}
+.earn-step .story-coins{grid-column:2;margin:-4px 0 0;justify-content:flex-start}
+.story-coins{display:flex;justify-content:center;align-items:center;gap:5px;min-width:0}
+.story-coins i{height:23px;width:23px;display:grid;place-items:center;border:1px solid #eccb89;border-radius:50%;background:#eccb8919;color:var(--story-gold);font-style:normal;font-weight:750;font-size:14px;animation:coin-travel 2.4s ease-in-out infinite;animation-delay:calc(var(--coin)*.35s)}
+.earn-step .story-coins i{animation-delay:calc(3s + var(--coin)*.35s)}
+.annual-source{text-align:center;padding:16px 0 9px}
+.annual-source strong{display:block;font-size:clamp(32px,8.2vw,44px);color:var(--story-accent);letter-spacing:-.055em;line-height:1.1}
+.story-choices{display:grid;gap:10px}
+.story-choice{display:grid;grid-template-columns:1fr 22px;gap:8px;align-items:center;text-align:left;padding:13px 15px;background:#10252690;border:1px solid #9bd7d42b;border-radius:16px;min-height:112px}
+.story-choice[aria-pressed=true]{background:linear-gradient(120deg,#17403b,#102b30);border-color:#7beae0;box-shadow:0 0 16px #00e5ff14}
+.choice-visual{display:flex;gap:10px;align-items:center;justify-content:space-between;grid-column:1/-1;max-width:270px}
+.choice-visual .story-symbol{width:40px;height:40px}
+.choice-visual .story-coins{flex:1;justify-content:space-evenly}
+.story-choice[data-mode=flexi] .story-coins i{animation-name:coin-stack}
+.choice-label b{display:block;font-size:19px;font-weight:700;line-height:1.18}
+.choice-label span{display:block;font-size:13px;font-weight:400;color:#bccdd0;margin-top:4px}
+.selection-dot{width:18px;height:18px;border:1px solid #809d9f;border-radius:50%;display:grid;place-items:center}
+.story-choice[aria-pressed=true] .selection-dot::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--story-accent)}
+.regular-hero{text-align:center;display:grid;justify-items:center;gap:16px;padding:15px 0}
+.regular-hero>.story-symbol{width:115px;height:115px;filter:drop-shadow(0 0 22px #70e7e03a)}
+.regular-value strong,.flexi-example strong{font-size:clamp(32px,8vw,44px);display:block;color:var(--story-accent);letter-spacing:-.05em}
+.regular-value span{color:var(--muted);font-size:14px}
+.payout-years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 12px;gap:5px;align-items:center;text-align:center}
+.payout-years div{min-width:0;display:grid;justify-items:center;gap:5px;animation:journey-reveal .6s both;animation-delay:calc(var(--tick)*.65s)}
+.payout-years svg{width:30px;height:30px}.payout-years b{font-size:clamp(12px,3.3vw,16px);letter-spacing:-.04em;overflow-wrap:anywhere}.payout-years small{font-size:12px;color:var(--muted)}
+.more-years{color:var(--muted)}
+.flexi-example{text-align:center}.flexi-example .reserve{height:220px;margin:auto}
+.scene-5 .goal-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.scene-5 .goal-tabs button{flex:1 1 28%;border-radius:9px;background:transparent;font-size:13px;border-color:#6da8a638;min-height:44px}
+.scene-5 .goal-tabs button[aria-pressed=true]{background:#183c3d;border-color:#83ded7}
+.flexi-story{display:grid;grid-template-columns:minmax(0,1.1fr) 18px minmax(0,1fr);gap:5px;align-items:center;text-align:center;padding:6px 0}
+.reserve-side,.milestone-side{display:grid;gap:4px;justify-items:center;min-width:0}
+.scene-5 #heroReserve{height:126px;width:100%;max-height:none;min-height:0;flex:0}
+.scene-5 #heroReserve .reserve{height:100%;width:100%;max-height:none;min-height:0}
+#goalIcon{width:100%;height:126px;display:grid;place-items:center}
+#goalIcon svg{width:70px;height:70px;stroke:var(--story-gold);fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 12px #edc47a33)}
+.reserve-side strong,.milestone-side strong{font-size:clamp(17px,4.8vw,24px);letter-spacing:-.04em;overflow-wrap:anywhere;max-width:100%}
+.flexi-story .story-kicker{font-size:12px;letter-spacing:0;max-width:150px}
+.draw-direction{color:var(--story-gold);font-size:23px;animation:coin-travel 2.3s ease-in-out infinite}
+.remaining-line{border-top:1px solid #77ccca37;padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#bdd1d3}
+.remaining-line strong{font-size:20px;letter-spacing:-.04em}
+.story-draw{padding:10px;gap:4px;background:#11282b68;border:1px solid #7cb5b139}
+.story-draw label{font-size:13px;color:#b5cbce}
+.story-draw #request{width:126px;min-height:44px}
+.story-draw .message{min-height:16px}
+.family-hero{display:grid;justify-items:center;gap:5px;text-align:center;color:#bfe9e3;font-weight:600;font-size:14px;padding:6px 0}
+.family-hero .story-symbol{width:clamp(105px,30vw,155px);height:clamp(105px,30vw,155px);color:#8ee3d8;filter:drop-shadow(0 0 21px #70e7e033);animation:family-reveal .9s ease-out both}
+.summary-story{display:grid;gap:17px;text-align:center}
+.summary-story strong{display:block;font-size:clamp(30px,8vw,41px);letter-spacing:-.055em;line-height:1.08;margin:4px 0}
+.summary-protection{display:flex;align-items:center;text-align:left;gap:12px;border-top:1px solid #9cd7d32a;padding-top:14px}
+.summary-protection .story-symbol{width:40px;height:40px}
+.summary-protection b{font-size:18px;display:block;margin-bottom:3px}
+.scene-6 .actions button{min-height:44px}
+@keyframes journey-reveal{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes tick-in{from{opacity:.15;transform:scaleY(.5)}to{opacity:1;transform:none}}
+@keyframes coin-travel{0%,100%{opacity:.5;transform:translateX(-3px)}50%{opacity:1;transform:translateX(4px)}}
+@keyframes coin-stack{0%,100%{opacity:.45;transform:translateY(-4px)}65%{opacity:1;transform:translateY(3px)}}
+@keyframes family-reveal{from{opacity:.35;transform:scale(.94)}to{opacity:1;transform:none}}
+@media(max-height:740px){
+ .scene-3,.scene-4,.scene-5,.scene-6{gap:9px}
+ .scene-3 h1,.scene-4 h1,.scene-5 h1,.scene-6 h1{font-size:29px}
+ .journey-step{min-height:80px;padding:7px 0}
+ .annual-source{padding:4px 0}.story-choice{min-height:100px;padding:9px 12px}
+ .family-hero .story-symbol{width:100px;height:100px}
+ .scene-5 #heroReserve,#goalIcon{height:100px}
+}
+@media(max-height:640px){
+ .scene-3,.scene-4,.scene-5,.scene-6{justify-content:flex-start;gap:8px}
+ .scene-3 h1,.scene-4 h1,.scene-5 h1,.scene-6 h1{font-size:25px;line-height:1.1}
+ .journey-steps{gap:3px;margin:0}.journey-step{min-height:70px;padding:4px 0;gap:8px;grid-template-columns:50px 1fr}
+ .journey-steps::before{left:24px}.journey-icon{width:48px;height:48px}.journey-icon svg{width:30px;height:30px}
+ .journey-step strong{font-size:23px;margin:2px 0}.year-ticks{margin-top:4px}
+ .earn-step .story-coins{display:none}.story-choice{min-height:86px;gap:4px;padding:8px 10px}.choice-visual .story-symbol{width:32px;height:32px}.choice-label b{font-size:17px}
+ .annual-source strong{font-size:29px}.story-coins i{width:20px;height:20px;font-size:12px}
+ .scene-5 #heroReserve,#goalIcon{height:75px}.scene-5 #heroReserve .reserve{height:75px;max-height:75px}.flexi-story{padding:0}
+ .story-draw{padding:6px}.story-draw input[type=range]{height:24px}.story-draw #request{min-height:36px;padding:4px}
+ #goalIcon svg{width:52px;height:52px}.remaining-line{padding-top:5px}.remaining-line strong{font-size:17px}
+ .family-hero{padding:1px 0}.family-hero .story-symbol{width:75px;height:75px}.summary-story{gap:8px}.summary-story strong{font-size:28px}.summary-protection{padding-top:8px}
+ .regular-hero{padding:8px 0;gap:8px}.regular-hero>.story-symbol{width:84px;height:84px}
+ .story-details{padding-top:5px}
+}
+@media(prefers-reduced-motion:reduce){.scene-3 *,.scene-4 *,.scene-5 *,.scene-6 *{animation:none!important;transition:none!important}}
+@media(max-height:600px){
+ .scene-5{gap:5px}
+ .scene-5 #heroReserve,.scene-5 #goalIcon{height:62px}
+ .scene-5 #heroReserve .reserve{height:62px;max-height:62px}
+ .scene-5 .goal-tabs button{min-height:40px}
+ .scene-5 .story-draw{gap:2px}
+ .scene-5 .remaining-line{padding-top:3px}
+}
+@media(max-height:600px){
+ .scene-6{gap:5px}
+ .scene-6 .family-hero .story-symbol{width:58px;height:58px}
+ .scene-6 .family-hero{gap:2px}
+ .scene-6 .summary-story{gap:6px}
+ .scene-6 .summary-protection{padding-top:6px}
+ .scene-6 .summary-protection .story-symbol{width:30px;height:30px}
+ .scene-6 .story-details summary{min-height:25px}
+}
+@media(min-height:741px) and (max-height:800px){
+ .scene-5{gap:10px}
+ .scene-5 #heroReserve,.scene-5 #goalIcon{height:112px}
+ .scene-5 #heroReserve .reserve{height:112px}
+}
+@media(min-height:741px) and (max-height:800px){
+ .scene-6{gap:10px}
+ .scene-6 .family-hero .story-symbol{width:112px;height:112px}
+}
