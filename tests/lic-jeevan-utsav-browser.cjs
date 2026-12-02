@@ -26,15 +26,29 @@ const server=http.createServer((req,res)=>{
  const page=await browser.newPage({viewport:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port+'/invincible/lic/jeevan-utsav/');
- // Exercise the shipped MP3s from a fresh context before importing any preview pack.
+ // The new opening has two language selections, four diagonal slices, and
+ // a silent timeline until approved Aoede recordings are installed.
+ assert.equal(await page.locator('.chapter-panel').count(),4);
+ assert.deepEqual(await page.locator('.chapter-name').allTextContents(),['Career','Family','Business','Travel']);
+ assert.equal(await page.locator('[data-language="gu"]').getAttribute('aria-pressed'),'true');
  await page.locator('#next').click();
- for (let n=1;n<=7;n++) {
+ await page.waitForFunction(()=>+document.querySelector('.scene').style.getPropertyValue('--opening-time')>0);
+ assert.equal(await page.locator('#voiceAudio').getAttribute('src'),null);
+ assert.match(await page.locator('#voiceStatus').textContent(),/pending/i);
+ await page.locator('#next').click();
+ assert.equal(await page.locator('#voiceAudio').getAttribute('src'),null);
+ await page.reload();
+ // Existing Hindi audio remains intact for scenes 2–7.
+ await page.locator('[data-language="hi"]').click();
+ assert.match(await page.locator('h1').textContent(),/सपने/);
+ await page.locator('#next').click();await page.locator('#next').click();
+ for (let n=2;n<=7;n++) {
    await page.waitForFunction(n=>{
      const audio=document.querySelector('#voiceAudio');
      return audio.currentSrc.endsWith('/scene-'+n+'.mp3') && audio.currentTime>0 && !audio.paused &&
        Number.isFinite(audio.duration) && document.querySelector('.stage').classList.contains('directed');
    },n);
-   if(n===1){
+   if(n===2){
      await page.locator('#narrate').click();
      assert.equal(await page.locator('#voiceAudio').evaluate(a=>a.paused),true);
      await page.locator('#narrate').click();
@@ -50,13 +64,15 @@ const server=http.createServer((req,res)=>{
  if(width===390){
   const clip=fs.readFileSync(path.join(root,'lic/jeevan-utsav/audio/scene-1.mp3')).toString('base64');
   const fixture={kind:'invincible-life-reserve-narration-v1',clips:Array.from({length:7},(_,i)=>({scene:i+1,audioBase64:clip,speed:1}))};
+  await page.locator('[data-language="hi"]').click();
   await page.locator('#voiceSettings').click();
   await page.locator('#voicePack').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await page.locator('#voiceSetup').waitFor({state:'hidden'});
-  await page.locator('#narrate').click();
+  await page.locator('#next').click();await page.locator('#next').click();
   await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.1);
   await page.locator('#narrate').click();
   assert.equal(await page.locator('#voiceAudio').evaluate(a=>a.paused),true);
+  await page.reload();
  }
 
  const check=async n=>{

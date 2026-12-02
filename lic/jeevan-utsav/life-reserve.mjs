@@ -1,5 +1,5 @@
 import {createNarration} from './narration.mjs?v=4';
-import {openingMarkup,openingFrame} from './opening.mjs';
+import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=5';
 import {directScene} from './scene-motion.mjs';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
@@ -25,7 +25,7 @@ function beginOpening(){
 
 const narration = createNarration({
  audio: $('voiceAudio'), button: $('narrate'), status: $('voiceStatus'), progress: $('voiceProgress'),
- source: n => n===0 ? 'audio/opening-'+language+'.mp3' : language==='hi' ? 'audio/scene-'+(n+1)+'.mp3' : null,
+ source: n => n===0 ? openingAudio[language] : language==='hi' ? 'audio/scene-'+(n+1)+'.mp3' : null,
  onTime: fraction => {if(state.scene===0){if(openingStarted&&!$('voiceAudio').paused){stopOpeningPreview();openingFrame($('scene'),fraction);}}else motion?.(fraction);},
  onEnd: () => {
   if (!exploring && state.scene < 6 && !$('next').disabled && !$('voiceSetup').open) {if(state.scene===0)openingFrame($('scene'),1);go(state.scene + 1);}

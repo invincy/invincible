@@ -3,6 +3,8 @@ export const openingCopy = Object.freeze({
  gu: {headline:'સપનાં અનેક.',message:'વધારાની Income, વધુ વિકલ્પો.',script:'સપનાં બદલાય છે, જરૂરિયાતો બદલાય છે. પણ એક વધારાની Income હોય, તો જીવનમાં વિકલ્પો પણ વધે છે.'},
  hi: {headline:'सपने अनेक.',message:'Extra Income, ज़्यादा विकल्प.',script:'सपने बदलते हैं, ज़रूरतें बदलती हैं। लेकिन एक Extra Income हो, तो ज़िंदगी में विकल्प भी बढ़ जाते हैं।'}
 });
+// Populate these paths only once the approved Aoede recordings have been verified.
+export const openingAudio = Object.freeze({gu:null,hi:null});
 const aspirations = [
  ['Career','career','#57d8ff','M3 7h18v14H3zM8 7V4h8v3M3 12h18M10 12v3h4v-3'],
  ['Family','family','#f3a5bb','M12 20S2 14 2 7c0-4 6-5 10 0 4-5 10-4 10 0 0 7-10 13-10 13z'],
