@@ -1,8 +1,8 @@
 import {createNarration} from './narration.mjs?v=4';
 import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=7';
 import {directScene} from './scene-motion.mjs?v=9';
-import {revisedAudio} from './revised-audio.mjs?v=3';
-import {directRevisedScene} from './revised-motion.mjs?v=3';
+import {revisedAudio} from './revised-audio.mjs?v=4';
+import {directRevisedScene} from './revised-motion.mjs?v=4';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
 import {getPlan,sharingFor} from '../shared/plans.mjs?v=5';
@@ -139,12 +139,12 @@ function render(){
  $('configAge').oninput=e=>{state.age=+e.target.value;const terms=validPpts(state.age);if(!terms.includes(state.ppt))state.ppt=terms.at(-1);$('configAgeValue').textContent=state.age;$('ppt').innerHTML=terms.map(t=>'<option value="'+t+'" '+(t===state.ppt?'selected':'')+'>'+t+' years</option>').join('');syncGoals();update();};
  $('ppt').onchange=e=>{state.ppt=+e.target.value;syncGoals();update();};
  update();}
- if(s===3){el.innerHTML=headline('Your journey','Build your future income.')+
+ if(s===3){el.innerHTML=headline('Your journey',language==='gu'?'ભવિષ્યની Income બનાવો.':'अपनी future income बनाइए।')+
  '<div class="journey-steps"><div class="journey-step pay-step"><div class="journey-icon">'+symbol(symbols.wallet)+'</div><div><span class="story-kicker">PAY PREMIUMS</span><strong>'+p.ppt+' years</strong><div class="year-ticks" aria-hidden="true">'+Array.from({length:p.ppt},(_,i)=>'<i style="--tick:'+i+'"></i>').join('')+'</div></div></div>'+
  '<div class="journey-step wait-step"><div class="journey-icon">'+symbol(symbols.hourglass)+'</div><div><span class="story-kicker">WAIT FOR INCOME</span><strong>'+ (p.startYear-p.ppt)+' years</strong><small>No further scheduled premiums</small></div></div>'+
  '<div class="journey-step earn-step"><div class="earn-reserve">'+reserve({rings:3,structure:true})+'</div><div><span class="story-kicker">ANNUAL INCOME FROM YEAR '+p.startYear+' END</span><strong class="cyan">'+money(p.annualIncome)+'</strong><small>Every year while eligible</small></div>'+coins(3)+'</div></div>'+
- '<p class="story-foot">'+conditions+'</p>'+details('<p>First benefit at approximately age '+p.startAge+'. Premium amount: '+premiumExample(p)+' Guaranteed additions: '+money(p.gaAnnual)+' per premium-paying year, forming part of the death benefit, not the Flexi balance.</p>');}
- if(s===4){el.innerHTML=headline('Income options','Receive or accumulate.')+
+ '<p class="premium-example">'+premiumExample(p)+'</p><p class="story-foot">'+conditions+'</p>'+details('<p>First benefit at approximately age '+p.startAge+'. Premium amount: '+premiumExample(p)+' Guaranteed additions: '+money(p.gaAnnual)+' per premium-paying year, forming part of the death benefit, not the Flexi balance.</p>');}
+ if(s===4){el.innerHTML=headline('Income options',language==='gu'?'Income લો કે જમા રાખો.':'Income लें या जमा रखें।')+
  '<div class="annual-source"><span class="story-kicker">ANNUAL ELIGIBLE BENEFIT</span><strong>'+money(p.annualIncome)+'</strong></div>'+
  '<div class="story-choices"><button class="story-choice" data-mode="regular" aria-pressed="'+(state.mode==='regular')+'"><div class="choice-visual">'+[0,1,2].map(i=>'<span class="regular-credit"><small>Year '+(p.startYear+i)+'</small><b>'+money(p.annualIncome)+'</b></span>').join('')+'</div><div class="choice-label"><b>Regular Income</b><span>Paid to you each year</span></div><span class="selection-dot" aria-hidden="true"></span></button>'+
  '<button class="story-choice" data-mode="flexi" aria-pressed="'+(state.mode==='flexi')+'"><div class="choice-visual">'+reserve({rings:5,fill:1})+'<span class="flexi-credit"><small>After 3 annual credits</small><b>'+money(flexiLedger({firstYear:p.startYear,annualIncome:p.annualIncome,lastYear:p.startYear+2,goals:[]}).at(-1).available)+'</b></span>'+'</div><div class="choice-label"><b>Flexi Income</b><span>Defer benefits · 5.5% p.a.</span></div><span class="selection-dot" aria-hidden="true"></span></button></div>'+
@@ -156,7 +156,7 @@ function render(){
  else if(!state.goals.length){el.innerHTML=headline('Flexi Income','Let your benefits grow.')+
  '<div class="flexi-example">'+reserve({rings:7,fill:1})+'<div><span class="story-kicker">AFTER FIVE ANNUAL CREDITS</span><strong class="gold">'+money(ledger()[4].available)+'</strong></div></div><p class="story-foot">Anniversary illustration, 5.5% yearly compounding on deferred benefits. Withdrawals subject to policy rules.</p>';}
  else {
- el.innerHTML=headline('Flexi Income','Use it when life needs it.')+
+ el.innerHTML=headline('Flexi Income',language==='gu'?'તમારા સપના માટે.':'अपने सपनों के लिए।')+
  '<div class="goal-tabs" id="goalTabs" aria-label="Illustrative milestones; choose an example to explore"></div><div class="flexi-story"><div class="reserve-side"><div id="heroReserve"></div><span class="story-kicker">ACCUMULATED BEFORE DRAW</span><strong id="accumulatedValue"></strong></div><div class="draw-direction" aria-hidden="true"><span class="cash-trail"><i>₹</i><i>₹</i><i>₹</i></span><b>→</b></div><div class="milestone-side"><div id="goalIcon"></div><span class="story-kicker">ILLUSTRATIVE WITHDRAWAL</span><strong id="drawValue" class="gold"></strong></div></div>'+
  '<div class="remaining-line"><span>Continues to accumulate</span><strong id="remainingValue" class="cyan"></strong></div>'+
  '<div class="panel story-draw"><div class="row"><label for="goalAge">Milestone age (approx.)</label><strong id="goalAgeValue" class="cyan"></strong></div><input type="range" id="goalAge" min="'+p.startAge+'" max="'+horizon()+'">'+
@@ -184,7 +184,7 @@ function render(){
  $('request').onchange=e=>{const n=+e.target.value;active().requested=Number.isFinite(n)?Math.max(0,Math.min(1000000000,Math.trunc(n))):0;update();};update();
  }}
  if(s===6){const rows=ledger(),goals=[...state.goals].sort((a,b)=>a.age-b.age);
- el.innerHTML=headline('Jeevan Utsav · 771','One plan. Many chapters of life.')+
+ el.innerHTML=headline('Jeevan Utsav · 771',language==='gu'?'એક Plan. જીવનના અનેક Chapters.':'एक Plan. ज़िंदगी के कई Chapters।')+
  '<div class="family-hero closing-reserve">'+reserve({rings:5,fill:state.mode==='flexi'?1:0,structure:state.mode==='regular'})+'</div>'+
  '<div class="summary-story"><div><span class="story-kicker">'+(state.mode==='flexi'?'ANNUAL ELIGIBLE FLEXI BENEFIT':'REGULAR ANNUAL INCOME')+'</span><strong class="cyan">'+money(p.annualIncome)+'</strong><small>From policy year '+p.startYear+' end</small></div><div class="summary-protection">'+symbol(symbols.shield)+'<div><b>Family protection</b><small>Death benefit payable to nominee under policy terms.</small></div></div></div>'+
  (state.mode==='flexi'&&goals.length?'<div class="closing-goals">'+goals.map(g=>'<div style="background-image:linear-gradient(0deg,#071013ed,transparent),url(assets/'+goalPhoto(g.id)+')"><small>Age '+g.age+'</small><b>'+money(actual(g,rows).result.draw)+'</b><span>'+goalLabel(g.id)+'</span></div>').join('')+'</div>':'')+'<p class="story-foot">'+conditions+' Confirm premium with official LIC illustration.</p>'+
