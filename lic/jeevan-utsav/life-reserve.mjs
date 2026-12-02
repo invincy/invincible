@@ -1,8 +1,8 @@
 import {createNarration} from './narration.mjs?v=4';
 import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=7';
 import {directScene} from './scene-motion.mjs?v=9';
-import {revisedAudio} from './revised-audio.mjs?v=2';
-import {directRevisedScene} from './revised-motion.mjs?v=2';
+import {revisedAudio} from './revised-audio.mjs?v=3';
+import {directRevisedScene} from './revised-motion.mjs?v=3';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
 import {getPlan,sharingFor} from '../shared/plans.mjs?v=5';
@@ -16,7 +16,7 @@ let goalEditor = false;
 let configTimer=0;
 function stopConfig(){clearInterval(configTimer);configTimer=0;const e=$('configCountdown');if(e)e.textContent='Ready when you are';}
 function startConfig(){stopConfig();let remaining=15;const e=$('configCountdown');if(!e)return;e.textContent=`Continuing in ${remaining}s`;configTimer=setInterval(()=>{if(state.scene!==2){stopConfig();return;}e.textContent=`Continuing in ${--remaining}s`;if(remaining<=0){stopConfig();if(!$('next').disabled)go(3);}},1000);}
-const route=[0,2,3,4,5,6];
+const route=shareView.result&&!composition?[0,3,4,5,6]:[0,2,3,4,5,6];
 let showGoal = null;
 let showCredit = null;
 let motion = null;
@@ -54,6 +54,7 @@ const GOALS=[
  ['freedom','Financial independence','M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM8 12l3 3 5-6'],
  ['other','Other personal goals','M12 2v20M2 12h20M5 5l14 14M5 19L19 5']
 ];
+const goalPhoto=id=>({travel:'opening-travel.webp',family:'opening-family.webp',venture:'opening-business.webp'}[id]||'life-hero.webp');
 const goalLabel=id=>GOALS.find(g=>g[0]===id)?.[1]??'Future goal';
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const state={scene:0,age:30,ppt:10,bsa:500000,selected:new Set(),goals:[],mode:'flexi',active:null};
@@ -61,12 +62,13 @@ if(shareView.result)Object.assign(state,{age:shareView.result.age,ppt:shareView.
 const sharedProfile=()=>({age:state.age,ppt:state.ppt,bsa:state.bsa,mode:state.mode,lang:language});
 globalThis.LICLifeReserveContext={getProfile:sharedProfile};
 const plan=()=>planFor(state.age,state.ppt,state.bsa);
+const premiumExample=p=>p.age===30&&p.ppt===10&&p.bsa===500000?'₹56,475/year • 2024 LIC circular example, base premium before applicable taxes/extras; confirm current quote.':'Obtain a current official LIC Benefit Illustration.';
 const horizon=()=>Math.max(100,plan().startAge+25);
 function syncGoals(reset=false){
  const p=plan(),old=new Map(state.goals.map(g=>[g.id,g]));
  state.goals=[...state.selected].map((id,i)=>{
   const previous=old.get(id);
-  return {id,age:Math.min(horizon(),Math.max(p.startAge,previous&&!reset?previous.age:p.startAge+2+i*4)),requested:previous&&!reset?previous.requested:p.annualIncome*1.5};
+  return {id,age:Math.min(horizon(),Math.max(p.startAge,previous&&!reset?previous.age:p.startAge+2+i*4)),requested:previous&&!reset?previous.requested:p.annualIncome*({travel:1.5,family:3,venture:4}[id]??1.5)};
  });
  if(!state.goals.some(g=>g.id===state.active))state.active=state.goals[0]?.id??null;
 }
@@ -111,8 +113,8 @@ function render(){
  showGoal = null;
  showCredit = null;
  stage.classList.remove('directed','voice-directed-v2');
- const p=plan(),s=state.scene; $('progress').innerHTML=route.map(i=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join(''); $('progress').style.gridTemplateColumns='repeat(6,1fr)';
- $('counter').textContent=(goalEditor?'Goals':(route.indexOf(s)+1)+' / 6');$('prev').disabled=s===0;
+ const p=plan(),s=state.scene; $('progress').innerHTML=route.map(i=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join(''); $('progress').style.gridTemplateColumns=`repeat(${route.length},1fr)`;
+ $('counter').textContent=(goalEditor?'Goals':(route.indexOf(s)+1)+' / '+route.length);$('prev').disabled=s===0;
  $('next').innerHTML=(s===6?'Start over':'Continue')+' <span>→</span>';
  $('scene').className='scene scene-'+s+' '+(s===0?'hero-center':''); document.querySelector('.stage').dataset.scene=s;
  const el=$('scene');
@@ -137,15 +139,15 @@ function render(){
  $('configAge').oninput=e=>{state.age=+e.target.value;const terms=validPpts(state.age);if(!terms.includes(state.ppt))state.ppt=terms.at(-1);$('configAgeValue').textContent=state.age;$('ppt').innerHTML=terms.map(t=>'<option value="'+t+'" '+(t===state.ppt?'selected':'')+'>'+t+' years</option>').join('');syncGoals();update();};
  $('ppt').onchange=e=>{state.ppt=+e.target.value;syncGoals();update();};
  update();}
- if(s===3){el.innerHTML=headline('Your journey','Pay for a limited time.')+
+ if(s===3){el.innerHTML=headline('Your journey','Build your future income.')+
  '<div class="journey-steps"><div class="journey-step pay-step"><div class="journey-icon">'+symbol(symbols.wallet)+'</div><div><span class="story-kicker">PAY PREMIUMS</span><strong>'+p.ppt+' years</strong><div class="year-ticks" aria-hidden="true">'+Array.from({length:p.ppt},(_,i)=>'<i style="--tick:'+i+'"></i>').join('')+'</div></div></div>'+
  '<div class="journey-step wait-step"><div class="journey-icon">'+symbol(symbols.hourglass)+'</div><div><span class="story-kicker">WAIT FOR INCOME</span><strong>'+ (p.startYear-p.ppt)+' years</strong><small>No further scheduled premiums</small></div></div>'+
- '<div class="journey-step earn-step"><div class="journey-icon">'+symbol(symbols.bank)+'</div><div><span class="story-kicker">ANNUAL INCOME FROM YEAR '+p.startYear+' END</span><strong class="cyan">'+money(p.annualIncome)+'</strong><small>Every year while eligible</small></div>'+coins(3)+'</div></div>'+
- '<p class="story-foot">'+conditions+'</p>'+details('<p>First benefit at approximately age '+p.startAge+'. Premium amount: official LIC Benefit Illustration required. Guaranteed additions: '+money(p.gaAnnual)+' per premium-paying year, forming part of the death benefit, not the Flexi balance.</p>');}
+ '<div class="journey-step earn-step"><div class="earn-reserve">'+reserve({rings:3,structure:true})+'</div><div><span class="story-kicker">ANNUAL INCOME FROM YEAR '+p.startYear+' END</span><strong class="cyan">'+money(p.annualIncome)+'</strong><small>Every year while eligible</small></div>'+coins(3)+'</div></div>'+
+ '<p class="story-foot">'+conditions+'</p>'+details('<p>First benefit at approximately age '+p.startAge+'. Premium amount: '+premiumExample(p)+' Guaranteed additions: '+money(p.gaAnnual)+' per premium-paying year, forming part of the death benefit, not the Flexi balance.</p>');}
  if(s===4){el.innerHTML=headline('Income options','Receive or accumulate.')+
  '<div class="annual-source"><span class="story-kicker">ANNUAL ELIGIBLE BENEFIT</span><strong>'+money(p.annualIncome)+'</strong></div>'+
- '<div class="story-choices"><button class="story-choice" data-mode="regular" aria-pressed="'+(state.mode==='regular')+'"><div class="choice-visual">'+symbol(symbols.calendar)+coins(3)+symbol(symbols.bank)+'</div><div class="choice-label"><b>Regular Income</b><span>Paid to you each year</span></div><span class="selection-dot" aria-hidden="true"></span></button>'+
- '<button class="story-choice" data-mode="flexi" aria-pressed="'+(state.mode==='flexi')+'"><div class="choice-visual">'+symbol(symbols.calendar)+coins(3)+symbol(symbols.stack)+'</div><div class="choice-label"><b>Flexi Income</b><span>Defer benefits · 5.5% p.a.</span></div><span class="selection-dot" aria-hidden="true"></span></button></div>'+
+ '<div class="story-choices"><button class="story-choice" data-mode="regular" aria-pressed="'+(state.mode==='regular')+'"><div class="choice-visual">'+[0,1,2].map(i=>'<span class="regular-credit"><small>Year '+(p.startYear+i)+'</small><b>'+money(p.annualIncome)+'</b></span>').join('')+'</div><div class="choice-label"><b>Regular Income</b><span>Paid to you each year</span></div><span class="selection-dot" aria-hidden="true"></span></button>'+
+ '<button class="story-choice" data-mode="flexi" aria-pressed="'+(state.mode==='flexi')+'"><div class="choice-visual">'+reserve({rings:5,fill:1})+'<span class="flexi-credit"><small>After 3 annual credits</small><b>'+money(flexiLedger({firstYear:p.startYear,annualIncome:p.annualIncome,lastYear:p.startYear+2,goals:[]}).at(-1).available)+'</b></span>'+'</div><div class="choice-label"><b>Flexi Income</b><span>Defer benefits · 5.5% p.a.</span></div><span class="selection-dot" aria-hidden="true"></span></button></div>'+
  '<p class="story-foot">5.5% yearly compounding applies only to deferred Flexi benefits, not premiums.</p>'+details('<p>'+conditions+' Annual benefit is 10% of Basic Sum Assured, not an investment return. Change option by six months before the start of policy year '+p.startYear+'.</p>');
  el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;el.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));});}
  if(s===5){
@@ -159,8 +161,9 @@ function render(){
  '<div class="remaining-line"><span>Continues to accumulate</span><strong id="remainingValue" class="cyan"></strong></div>'+
  '<div class="panel story-draw"><div class="row"><label for="goalAge">Milestone age (approx.)</label><strong id="goalAgeValue" class="cyan"></strong></div><input type="range" id="goalAge" min="'+p.startAge+'" max="'+horizon()+'">'+
  '<div class="row"><label for="request">Requested amount</label><input id="request" type="number" min="0" inputmode="numeric" step="1"></div><div class="message" id="drawMessage" role="status"></div></div>'+
- '<p class="story-foot">Up to 75% of accumulated benefits, once per policy year on written request. 5.5% p.a. on deferred benefits. Anniversary illustration.</p>';
+ '<p class="story-foot">Up to 75% of accumulated benefits, once per policy year by written application. 5.5% p.a. on deferred benefits. Anniversary illustration.</p>';
  function active(){return state.goals.find(g=>g.id===state.active);}
+ showGoal=i=>{const g=state.goals[i];if(g&&state.active!==g.id){state.active=g.id;update();}};
  function update(){
  const g=active(),rows=ledger(),{row,result}=actual(g,rows);
  $('goalTabs').innerHTML=state.goals.map(g=>'<button data-active="'+g.id+'" aria-pressed="'+(g.id===state.active)+'">'+({travel:'Travel',family:'Family',venture:'Business',freedom:'Independence',other:'Other'}[g.id])+'<b>Age '+g.age+'</b></button>').join('');
@@ -173,7 +176,7 @@ function render(){
    ring.classList.toggle('withdrawn',withdrawn>0);
  });
  $('accumulatedValue').textContent=money(row.available);$('drawValue').textContent=money(result.draw);el.classList.toggle('has-draw',result.draw>0);el.classList.remove('draw-replay');void el.offsetWidth;el.classList.add('draw-replay');$('remainingValue').textContent=money(row.remaining);
- $('goalIcon').innerHTML=icon(GOALS.find(x=>x[0]===g.id)[2]);
+ $('goalIcon').style.backgroundImage=`linear-gradient(0deg,#071013dd,transparent 65%),url(assets/${goalPhoto(g.id)})`;$('goalIcon').innerHTML='<b>'+goalLabel(g.id)+'</b>';
  $('goalAge').value=g.age;$('goalAgeValue').textContent=g.age;$('request').value=g.requested;
  $('drawMessage').textContent=result.status==='blocked'?'Another goal uses this policy year. Move one goal to a different year.':result.status==='capped'?'Requested amount capped at '+money(result.draw)+' (75% limit).':'Maximum this year: '+money(row.maxDraw);
  }
@@ -181,15 +184,15 @@ function render(){
  $('request').onchange=e=>{const n=+e.target.value;active().requested=Number.isFinite(n)?Math.max(0,Math.min(1000000000,Math.trunc(n))):0;update();};update();
  }}
  if(s===6){const rows=ledger(),goals=[...state.goals].sort((a,b)=>a.age-b.age);
- el.innerHTML=headline('Jeevan Utsav · 771','Income for life. Protection for family.')+
- '<div class="family-hero">'+symbol(symbols.family)+'<span>Whole-life insurance</span></div>'+
+ el.innerHTML=headline('Jeevan Utsav · 771','One plan. Many chapters of life.')+
+ '<div class="family-hero closing-reserve">'+reserve({rings:5,fill:state.mode==='flexi'?1:0,structure:state.mode==='regular'})+'</div>'+
  '<div class="summary-story"><div><span class="story-kicker">'+(state.mode==='flexi'?'ANNUAL ELIGIBLE FLEXI BENEFIT':'REGULAR ANNUAL INCOME')+'</span><strong class="cyan">'+money(p.annualIncome)+'</strong><small>From policy year '+p.startYear+' end</small></div><div class="summary-protection">'+symbol(symbols.shield)+'<div><b>Family protection</b><small>Death benefit payable to nominee under policy terms.</small></div></div></div>'+
- '<p class="story-foot">'+conditions+' Confirm the premium and benefits with the official LIC illustration.</p>'+
+ (state.mode==='flexi'&&goals.length?'<div class="closing-goals">'+goals.map(g=>'<div style="background-image:linear-gradient(0deg,#071013ed,transparent),url(assets/'+goalPhoto(g.id)+')"><small>Age '+g.age+'</small><b>'+money(actual(g,rows).result.draw)+'</b><span>'+goalLabel(g.id)+'</span></div>').join('')+'</div>':'')+'<p class="story-foot">'+conditions+' Confirm premium with official LIC illustration.</p>'+
  details('<p>Basic Sum Assured: '+money(p.bsa)+' · Premium-paying term: '+p.ppt+' years. Death benefit: Sum Assured on Death (higher of Basic Sum Assured or 7× annualized premium) plus accrued guaranteed additions; at least 105% of eligible premiums paid. Any due unwithdrawn Flexi balance plus interest is also payable on death. This is non-linked, non-participating whole-life savings insurance; there is no maturity benefit. Illustrative anniversary model, not a bank account.</p><a class="official" target="_blank" rel="noopener" href="https://licindia.in/en/web/guest/lic-s-jeevan-utsav2">Official LIC Plan 771 documents ↗</a>')+
  '<div class="actions"><button id="share">Share summary image</button><button id="edit">Edit plan</button></div><p class="message" id="shareStatus" role="status"></p>';
  $('share').onclick=()=>shareSummary(rows,goals);$('edit').onclick=()=>go(2);
  }
- motion = s >= 3 ? directRevisedScene(el,s,{language,mode:state.mode,active:()=>!exploring&&!$('voiceAudio').paused}) : directScene(el, s, {
+ motion = s >= 3 ? directRevisedScene(el,s,{language,mode:state.mode,active:()=>!exploring&&!$('voiceAudio').paused,showGoal}) : directScene(el, s, {
    language,
    active: () => !exploring && !$('voiceAudio').paused,
    goalCount: state.goals.length, showGoal, showCredit
@@ -201,11 +204,11 @@ async function shareSummary(rows,goals){
  const p=plan(),canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const c=canvas.getContext('2d');
  c.fillStyle='#071013';c.fillRect(0,0,1080,1920);c.fillStyle='#00e5ff';c.fillRect(72,72,936,5);
  const line=(txt,y,size=38,color='#eaf5f5',weight=500)=>{c.fillStyle=color;c.font=weight+' '+size+'px system-ui';c.fillText(txt,72,y,936);};
- line('INVINCIBLE · LIC JEEVAN UTSAV 771',156,32,'#00e5ff',750);line('Income for life. Family protection.',242,49,'#eaf5f5',800);line('Educational planning summary · not an official quote',302,29,'#a7bcc0');
+ line('INVINCIBLE · LIC JEEVAN UTSAV 771',156,32,'#00e5ff',750);line('One plan. Many chapters of life.',242,49,'#eaf5f5',800);line('Educational planning summary · not an official quote',302,29,'#a7bcc0');
  const entries=[['Entry age (nearer birthday)',String(p.age)],['Basic Sum Assured',money(p.bsa)],['Premium-paying term',p.ppt+' years'],['First benefit', 'Year '+p.startYear+' end · age ≈ '+p.startAge],['Annual eligible benefit',money(p.annualIncome)],['Annual premium','Awaiting official quote'],['Income option',state.mode==='flexi'?'Flexi':'Regular']];
  let y=400;for(const [key,value] of entries){line(key,y,29,'#a7bcc0');line(value,y+44,39,'#eaf5f5',650);y+=105;}
  if(state.mode==='flexi'&&goals.length){line('Illustrative multi-goal withdrawals',y+8,34,'#e6b84c',700);y+=70;for(const g of goals){const {row,result}=actual(g,rows);line('Age '+g.age+' · '+goalLabel(g.id)+' — '+money(result.draw)+(result.status==='blocked'?' (blocked)':result.status==='capped'?' (capped)':''),y,28,'#e6b84c');line('Reserve after: '+money(row.remaining),y+30,23,'#a7bcc0');y+=67;}}
- const notes=['Whole-life cover: death benefit payable under policy terms.','Non-linked, non-participating; no maturity benefit.','Income on survival and payment of all due premiums.','Flexi: 5.5% p.a. on deferred benefits; up to 75% once per','policy year on written request. Anniversary illustration only.','Confirm terms with official LIC BI. UIN 512N363V02.'];
+ const notes=['Whole-life cover: death benefit payable under policy terms.','Non-linked, non-participating; no maturity benefit.','Income on survival and payment of all due premiums.','Flexi: 5.5% p.a. on deferred benefits; up to 75% once per','policy year by written application. Anniversary illustration only.','Confirm terms with official LIC BI. UIN 512N363V02.'];
  let fy=1600;for(const n of notes){line(n,fy,25,'#a7bcc0');fy+=40;}
  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');const file=new File([blob],'Life-Reserve-771.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Life Reserve · Jeevan Utsav'});$('shareStatus').textContent='';return;}catch(e){if(e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
@@ -222,4 +225,4 @@ if (new URLSearchParams(location.search).has('studio') || document.referrer.spli
 // Native sharing uses the same deterministic rendering bridge as Plans 770 and 733.
 document.addEventListener('lic:share-open',()=>{stopConfig();narration.stop();});
 if(shareView.shared&&!shareView.result){const note=document.createElement('p');note.className='note';note.textContent='Invalid shared plan link. Default educational example shown.';stage.prepend(note);}
-if(composition){document.body.classList.add('composition-export');let seekMotion=null;window.LICPresentationComposition={root:stage,setScene(page){state.scene=Number(page);if(state.scene===5&&state.mode==='flexi'&&!state.goals.length){state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();seekMotion=state.scene>=3?directRevisedScene($('scene'),state.scene,{language,mode:state.mode,active:()=>true}):null;},seek(seconds,duration){const f=duration>0?seconds/duration:0;if(state.scene===0)openingFrame($('scene'),f,language);seekMotion?.(f);for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop(){narration.stop();stopConfig();}};}
+if(composition){document.body.classList.add('composition-export');let seekMotion=null;window.LICPresentationComposition={root:stage,setScene(page){state.scene=Number(page);if(state.scene===5&&state.mode==='flexi'&&!state.goals.length){state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();seekMotion=state.scene>=3?directRevisedScene($('scene'),state.scene,{language,mode:state.mode,active:()=>true,showGoal}):null;},seek(seconds,duration){const f=duration>0?seconds/duration:0;if(state.scene===0)openingFrame($('scene'),f,language);seekMotion?.(f);for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop(){narration.stop();stopConfig();}};}
