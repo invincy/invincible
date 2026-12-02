@@ -17,6 +17,7 @@ export function directRevisedScene(scene,index,{language,mode,active}){
    el.style.setProperty('--cue-reveal',String(Math.max(.55,Math.min(1,.55+(t-start)*2.8))));
    el.classList.toggle('cue-active-v2',t>=start&&t<end);
   });
+  if(index===5&&mode==='flexi'){const start=cue.times[4],end=cue.times[5];scene.style.setProperty('--draw-progress',String(Math.max(0,Math.min(1,(t-start)/Math.max(.1,end-start)))));}
   if(index===3){const ticks=all('.year-ticks i'),end=cue.times[1];ticks.forEach((el,i)=>el.style.setProperty('--cue-tick',String(i/ticks.length<=t/end?1:.16)));}
  };
 }

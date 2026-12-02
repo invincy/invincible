@@ -2,10 +2,14 @@ import {createNarration} from './narration.mjs?v=4';
 import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=7';
 import {directScene} from './scene-motion.mjs?v=9';
 import {revisedAudio} from './revised-audio.mjs?v=2';
-import {directRevisedScene} from './revised-motion.mjs?v=1';
+import {directRevisedScene} from './revised-motion.mjs?v=2';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
+import {getPlan,sharingFor} from '../shared/plans.mjs?v=5';
 const $=id=>document.getElementById(id);
+const shareView=sharingFor(getPlan('771')).read(location.search);
+const composition=new URLSearchParams(location.search).get('render')==='video'&&window.parent!==window&&(()=>{try{return window.parent.location.origin===location.origin;}catch{return false;}})();
+if(shareView.shared)document.body.dataset.shared='true';
 const stage = document.querySelector('.stage');
 let exploring = false;
 let goalEditor = false;
@@ -16,7 +20,7 @@ const route=[0,2,3,4,5,6];
 let showGoal = null;
 let showCredit = null;
 let motion = null;
-const language = new URLSearchParams(location.search).get('lang') === 'gu' ? 'gu' : 'hi';
+const language = shareView.result?.lang || (new URLSearchParams(location.search).get('lang') === 'gu' ? 'gu' : 'hi');
 let openingStarted = true;
 let openingTimer = 0;
 function stopOpeningPreview(){cancelAnimationFrame(openingTimer);openingTimer=0;}
@@ -53,6 +57,9 @@ const GOALS=[
 const goalLabel=id=>GOALS.find(g=>g[0]===id)?.[1]??'Future goal';
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const state={scene:0,age:30,ppt:10,bsa:500000,selected:new Set(),goals:[],mode:'flexi',active:null};
+if(shareView.result)Object.assign(state,{age:shareView.result.age,ppt:shareView.result.ppt,bsa:shareView.result.bsa,mode:shareView.result.mode});
+const sharedProfile=()=>({age:state.age,ppt:state.ppt,bsa:state.bsa,mode:state.mode,lang:language});
+globalThis.LICLifeReserveContext={getProfile:sharedProfile};
 const plan=()=>planFor(state.age,state.ppt,state.bsa);
 const horizon=()=>Math.max(100,plan().startAge+25);
 function syncGoals(reset=false){
@@ -148,7 +155,7 @@ function render(){
  '<div class="flexi-example">'+reserve({rings:7,fill:1})+'<div><span class="story-kicker">AFTER FIVE ANNUAL CREDITS</span><strong class="gold">'+money(ledger()[4].available)+'</strong></div></div><p class="story-foot">Anniversary illustration, 5.5% yearly compounding on deferred benefits. Withdrawals subject to policy rules.</p>';}
  else {
  el.innerHTML=headline('Flexi Income','Use it when life needs it.')+
- '<div class="goal-tabs" id="goalTabs" aria-label="Illustrative milestones; choose an example to explore"></div><div class="flexi-story"><div class="reserve-side"><div id="heroReserve"></div><span class="story-kicker">ACCUMULATED BEFORE DRAW</span><strong id="accumulatedValue"></strong></div><div class="draw-direction" aria-hidden="true">→</div><div class="milestone-side"><div id="goalIcon"></div><span class="story-kicker">ILLUSTRATIVE WITHDRAWAL</span><strong id="drawValue" class="gold"></strong></div></div>'+
+ '<div class="goal-tabs" id="goalTabs" aria-label="Illustrative milestones; choose an example to explore"></div><div class="flexi-story"><div class="reserve-side"><div id="heroReserve"></div><span class="story-kicker">ACCUMULATED BEFORE DRAW</span><strong id="accumulatedValue"></strong></div><div class="draw-direction" aria-hidden="true"><span class="cash-trail"><i>₹</i><i>₹</i><i>₹</i></span><b>→</b></div><div class="milestone-side"><div id="goalIcon"></div><span class="story-kicker">ILLUSTRATIVE WITHDRAWAL</span><strong id="drawValue" class="gold"></strong></div></div>'+
  '<div class="remaining-line"><span>Continues to accumulate</span><strong id="remainingValue" class="cyan"></strong></div>'+
  '<div class="panel story-draw"><div class="row"><label for="goalAge">Milestone age (approx.)</label><strong id="goalAgeValue" class="cyan"></strong></div><input type="range" id="goalAge" min="'+p.startAge+'" max="'+horizon()+'">'+
  '<div class="row"><label for="request">Requested amount</label><input id="request" type="number" min="0" inputmode="numeric" step="1"></div><div class="message" id="drawMessage" role="status"></div></div>'+
@@ -165,7 +172,7 @@ function render(){
    ring.dataset.withdrawal=String(withdrawn);
    ring.classList.toggle('withdrawn',withdrawn>0);
  });
- $('accumulatedValue').textContent=money(row.available);$('drawValue').textContent=money(result.draw);$('remainingValue').textContent=money(row.remaining);
+ $('accumulatedValue').textContent=money(row.available);$('drawValue').textContent=money(result.draw);el.classList.toggle('has-draw',result.draw>0);el.classList.remove('draw-replay');void el.offsetWidth;el.classList.add('draw-replay');$('remainingValue').textContent=money(row.remaining);
  $('goalIcon').innerHTML=icon(GOALS.find(x=>x[0]===g.id)[2]);
  $('goalAge').value=g.age;$('goalAgeValue').textContent=g.age;$('request').value=g.requested;
  $('drawMessage').textContent=result.status==='blocked'?'Another goal uses this policy year. Move one goal to a different year.':result.status==='capped'?'Requested amount capped at '+money(result.draw)+' (75% limit).':'Maximum this year: '+money(row.maxDraw);
@@ -179,7 +186,7 @@ function render(){
  '<div class="summary-story"><div><span class="story-kicker">'+(state.mode==='flexi'?'ANNUAL ELIGIBLE FLEXI BENEFIT':'REGULAR ANNUAL INCOME')+'</span><strong class="cyan">'+money(p.annualIncome)+'</strong><small>From policy year '+p.startYear+' end</small></div><div class="summary-protection">'+symbol(symbols.shield)+'<div><b>Family protection</b><small>Death benefit payable to nominee under policy terms.</small></div></div></div>'+
  '<p class="story-foot">'+conditions+' Confirm the premium and benefits with the official LIC illustration.</p>'+
  details('<p>Basic Sum Assured: '+money(p.bsa)+' · Premium-paying term: '+p.ppt+' years. Death benefit: Sum Assured on Death (higher of Basic Sum Assured or 7× annualized premium) plus accrued guaranteed additions; at least 105% of eligible premiums paid. Any due unwithdrawn Flexi balance plus interest is also payable on death. This is non-linked, non-participating whole-life savings insurance; there is no maturity benefit. Illustrative anniversary model, not a bank account.</p><a class="official" target="_blank" rel="noopener" href="https://licindia.in/en/web/guest/lic-s-jeevan-utsav2">Official LIC Plan 771 documents ↗</a>')+
- '<div class="actions"><button id="share">Save / share</button><button id="edit">Edit plan</button></div><p class="message" id="shareStatus" role="status"></p>';
+ '<div class="actions"><button id="share">Share summary image</button><button id="edit">Edit plan</button></div><p class="message" id="shareStatus" role="status"></p>';
  $('share').onclick=()=>shareSummary(rows,goals);$('edit').onclick=()=>go(2);
  }
  motion = s >= 3 ? directRevisedScene(el,s,{language,mode:state.mode,active:()=>!exploring&&!$('voiceAudio').paused}) : directScene(el, s, {
@@ -187,6 +194,7 @@ function render(){
    active: () => !exploring && !$('voiceAudio').paused,
    goalCount: state.goals.length, showGoal, showCredit
  });
+ if(shareView.shared){el.querySelectorAll('input,select,[data-mode],#bsaDown,#bsaUp,#edit').forEach(e=>e.disabled=true);}
  $('next').disabled=false;
 }
 async function shareSummary(rows,goals){
@@ -203,10 +211,15 @@ async function shareSummary(rows,goals){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
 }
 function go(s){stopOpeningPreview();stopConfig();state.scene=Math.min(6,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();if(state.scene===2)startConfig();}
-function reset(){stopConfig();goalEditor=false;state.demoInitialized=false;stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:30,ppt:10,bsa:500000,selected:new Set(),goals:[],mode:'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
+function reset(){stopConfig();goalEditor=false;state.demoInitialized=false;stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:shareView.result?.age??30,ppt:shareView.result?.ppt??10,bsa:shareView.result?.bsa??500000,selected:new Set(),goals:[],mode:shareView.result?.mode??'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
 $('next').onclick=()=>{stopConfig();if(goalEditor){goalEditor=false;go(5);return;}if(state.scene===6){reset();}else go(route[route.indexOf(state.scene)+1]);};$('prev').onclick=()=>{if(goalEditor){goalEditor=false;go(5);return;}go(route[Math.max(0,route.indexOf(state.scene)-1)]);};
- $('voiceSettings').onclick=()=>$('voiceSetup').showModal();$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Existing recordings loaded; revised scenes await new narration.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();narration.scene(0);beginOpening();
+ $('voiceSettings').onclick=()=>$('voiceSetup').showModal();$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Existing recordings loaded; revised scenes await new narration.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();if(!composition){narration.scene(0);beginOpening();}
 
 const studioPreview = new URL('../../creator/tts.html',location.href).href;
 if (new URLSearchParams(location.search).has('studio') || document.referrer.split('?')[0] === studioPreview) import('./audio/pack-cache.mjs').then(m=>m.getPack()).then(p=>{if(p)return narration.loadPack(p);}).catch(()=>{});
 
+
+// Native sharing uses the same deterministic rendering bridge as Plans 770 and 733.
+document.addEventListener('lic:share-open',()=>{stopConfig();narration.stop();});
+if(shareView.shared&&!shareView.result){const note=document.createElement('p');note.className='note';note.textContent='Invalid shared plan link. Default educational example shown.';stage.prepend(note);}
+if(composition){document.body.classList.add('composition-export');let seekMotion=null;window.LICPresentationComposition={root:stage,setScene(page){state.scene=Number(page);if(state.scene===5&&state.mode==='flexi'&&!state.goals.length){state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();seekMotion=state.scene>=3?directRevisedScene($('scene'),state.scene,{language,mode:state.mode,active:()=>true}):null;},seek(seconds,duration){const f=duration>0?seconds/duration:0;if(state.scene===0)openingFrame($('scene'),f,language);seekMotion?.(f);for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop(){narration.stop();stopConfig();}};}

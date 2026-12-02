@@ -252,3 +252,25 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:32px;margin:0;curso
 .voice-directed-v2 .story-choice.cue-active-v2,.voice-directed-v2 .goal-tabs button.cue-active-v2{box-shadow:0 0 0 1px #80e5da,0 0 12px #80e5da33}
 .voice-directed-v2 .family-hero .story-symbol{animation:none}
 @media(prefers-reduced-motion:reduce){.voice-directed-v2 .voice-cue-v2{opacity:1!important;filter:none!important}}
+
+/* Life Reserve uses the existing LIC sharing platform, with its own restrained teal theme. */
+body[data-lic-plan="771"] .top .lic-share-trigger{margin-left:0;min-width:44px;width:44px;padding:0;border-radius:50%;border-color:#39545c;color:#a6ece5;background:#07101366}
+body[data-lic-plan="771"] .top .lic-share-trigger span{display:none}
+body[data-lic-plan="771"] .top{gap:6px}body[data-lic-plan="771"] .top .brand{min-width:0;flex:1}
+body[data-lic-plan="771"] .lic-share-dialog{background:#0a1e22;border-color:#61d7cb;color:#eaf5f5}
+body[data-lic-plan="771"] .lic-share-dialog h2,body[data-lic-plan="771"] .lic-share-preview{color:#8de9df}
+body[data-lic-plan="771"] .lic-share-dialog input,body[data-lic-plan="771"] .lic-share-dialog select,body[data-lic-plan="771"] .plan-share-tools,body[data-lic-plan="771"] .plan-video-tools{background:#102a2e;border-color:#467c7c}
+body[data-lic-plan="771"] .plan-share-actions button,body[data-lic-plan="771"] .plan-video-tools button,body[data-lic-plan="771"] .plan-video-tools a{background:#00e5ff;color:#071013;border-color:#00e5ff}
+.composition-export .top .back,.composition-export #voiceSettings,.composition-export .footer>*{visibility:hidden!important}.composition-export .actions{visibility:hidden!important}
+/* The money movement is tied to the illustrative withdrawal, not automatic access to cash. */
+.scene-5 .flexi-story{position:relative;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);isolation:isolate}
+.scene-5 #heroReserve{filter:drop-shadow(0 0 13px #18e8c752)}
+.scene-5 #goalIcon svg{filter:drop-shadow(0 0 14px #fada7188);color:#f4d886}
+.scene-5 .draw-direction{position:relative;overflow:visible;animation:none;color:#f4d886;align-self:center;z-index:3}.scene-5 .draw-direction b{font-size:30px;text-shadow:0 0 9px #f4d88699}
+.cash-trail{display:none;position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}.has-draw .cash-trail{display:block}.cash-trail i{position:absolute;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#fbe39d;border:1px solid #fff0bd;color:#54391a;font-size:12px;font-style:normal;font-weight:800;box-shadow:0 0 12px #ffda7788;opacity:0;transform:translate(-65px,-50%)}
+.draw-replay.has-draw .cash-trail i{animation:life-cash-transfer 1.2s ease-in-out both}.draw-replay.has-draw .cash-trail i:nth-child(2){animation-delay:.22s}.draw-replay.has-draw .cash-trail i:nth-child(3){animation-delay:.44s}
+.voice-directed-v2 .has-draw .cash-trail i{animation:none;opacity:clamp(0,calc(var(--draw-progress,0)*4),1);transform:translate(calc(-65px + 120px * var(--draw-progress,0)),-50%)}
+.voice-directed-v2 .has-draw .cash-trail i:nth-child(2){transform:translate(calc(-85px + 120px * var(--draw-progress,0)),-50%)}.voice-directed-v2 .has-draw .cash-trail i:nth-child(3){transform:translate(calc(-105px + 120px * var(--draw-progress,0)),-50%)}
+@keyframes life-cash-transfer{0%{opacity:0;transform:translate(-65px,-50%) scale(.65)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(65px,-50%) scale(.85)}}
+.scene-5 .remaining-line{background:#0c423d38;border-radius:10px;padding:10px}.scene-5 .remaining-line strong{color:#8bf0da;text-shadow:0 0 10px #39e4b344}
+@media(prefers-reduced-motion:reduce){.cash-trail{display:none!important}}
