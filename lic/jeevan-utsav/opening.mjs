@@ -7,7 +7,7 @@ export const openingCopy = Object.freeze({
 export const openingAudio = Object.freeze({gu:'audio/gu-scene-1.mp3',hi:'audio/hi-opening.mp3'});
 export function openingMarkup(language){
  const copy=openingCopy[language];
- return `<div class="opening-intro" lang="${language}"><p class="opening-brand">Life Reserve</p><h1>${copy.headline}</h1></div>
+ return `<div class="opening-intro" lang="${language}"><p class="opening-brand">Life Reserve</p><h1>${copy.headline}</h1><p class="opening-subtitle">${copy.message}</p></div>
  <div class="opening-cinema" aria-hidden="true">
   <div class="opening-portrait"></div>
   <div class="opening-panels">
