@@ -25,3 +25,21 @@ Creator Studio's existing Google TTS screen supports an explicit Life Reserve au
 ### Opening V2 — visual release
 
 Scene 1 now uses the original hero portrait and four matching life-event photos, arranged in four diagonal cuts with soft transparent left edges and English labels. Four coloured icon-and-English-label markers remain at the bottom; the reserve replaces the image cuts on the upper-right side of the portrait during the final line. Gujarati and Hindi are the only language selector labels. `audio/opening-scripts.json` holds the owner-approved short scripts; expected Aoede final-speed MP3 files are `audio/opening-gu.mp3` and `audio/opening-hi.mp3`. Until these have been produced, checked in and registered in `openingAudio` in `opening.mjs`, the opening plays a silent 8.5-second sequence and does not advance automatically. Subsequent Hindi scenes retain their existing audio and Gujarati scenes never silently substitute Hindi. The owner approved publishing the visual revision before the new recording is available; the interface marks unavailable voice tracks as pending, does not request missing files, and preserves existing Hindi tracks for later scenes. No eligibility or ledger changes.
+
+
+### Visual journey V2 — Dec 2
+The active route is six screens: opening, configuration, premium-to-income,
+income choice, option-specific experience, whole-life close. No goal-selection
+screen is required; the Flexi experience illustrates Travel, Family and Business
+without treating them as customer-selected goals. Existing age/PPT/BSA and
+anniversary ledger calculations are unchanged. Both income options now use the
+same six-screen progress sequence. The closing screen emphasizes lifetime eligible
+income and family protection; the policy details disclosure and shared summary
+retain the no-maturity-benefit and other material conditions.
+Only the four post-configuration screens are redesigned. The old recordings
+must not play over the revised visuals. New Hindi/Gujarati plain-text scripts
+are in `audio/revised-scripts.json` (five recordings per language, including
+two alternate experience tracks). Generate them in Creator Studio using Aoede
+at final 1.2×, then verify each final MP3 and register its exact path in
+`revised-audio.mjs`. Motion currently uses independent visual animation;
+measured voice cue synchronization remains pending until the new clips exist.
