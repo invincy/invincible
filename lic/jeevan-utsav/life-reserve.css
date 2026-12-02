@@ -300,3 +300,7 @@ html[lang=hi] .scene h1,html[lang=gu] .scene h1{font-family:"Noto Sans Devanagar
 #voiceStatus{font-weight:650;color:#a6f1df}
 
 html[lang=hi] body,html[lang=gu] body{font-family:"Noto Sans Devanagari","Noto Sans Gujarati","Nirmala UI","Mangal","Shruti",system-ui,sans-serif}html[lang=hi] button,html[lang=gu] button{font-family:inherit}.scene-3 .premium-commitment{flex-shrink:0}.scene-3 .premium-example{font-size:11px}.journey-stage svg text{font-family:system-ui,sans-serif}
+
+/* Keep the diagonal divider attached to each revealed photograph, not a solid backing. */
+.opening-panels .chapter-panel{background:none;opacity:1}.opening-panels .chapter-img{inset:0;transform:scale(calc(1 + .025 * var(--opening-time)));clip-path:polygon(0 0,calc(100% * var(--chapter-in)) 0,calc(100% * var(--chapter-in)) 100%,0 100%)}.opening-panels .chapter-img::before{content:'';position:absolute;inset:0;background:#c8ece6;clip-path:polygon(0 19%,100% 0,100% 2px,0 calc(19% + 2px));z-index:3;opacity:.85;pointer-events:none}
+.scene-6 .actions a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;flex:1;color:#bde9df;border:1px solid #4c827a;border-radius:10px;padding:5px;text-decoration:none;font-size:13px}
