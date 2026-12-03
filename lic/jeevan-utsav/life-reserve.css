@@ -338,3 +338,7 @@ html[lang=hi] body,html[lang=gu] body{font-family:"Noto Sans Devanagari","Noto S
 
 /* Leave a small font-metric buffer on portrait premium screens. */
 @media(min-height:741px){.scene-3 .journey-steps{margin-block:2px}}
+
+#flexiJourney[data-phase=growing] .journey-rail i{box-shadow:0 0 9px #00e5ff88}
+#flexiJourney[data-phase=growing][data-settled=true] .tank-value strong{color:#ffe19a}
+#flexiJourney .journey-bridge{font-variant-numeric:tabular-nums}

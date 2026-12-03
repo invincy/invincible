@@ -50,6 +50,13 @@ const server=http.createServer((req,res)=>{
    await page.locator('#prev').click();await page.locator('#prev').click();
    await page.locator('[data-mode="flexi"]').click();await next();
    assert.equal(await page.locator('#flexiJourney').count(),1);await fits();
+   assert.match(await page.locator('#voiceAudio').getAttribute('src'),new RegExp('v6-'+lang+'-experience-flexi'));
+   if(width===390){
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').readyState>0);
+    const audio=await page.locator('#voiceAudio').evaluate(a=>({duration:a.duration,rate:a.playbackRate}));
+    assert.ok(Math.abs(audio.duration-(lang==='hi'?26.9555:27.47175))<.02);
+    assert.equal(audio.rate,1,'Final-speed audio is not accelerated twice');
+   }
    await next();await fits();
    link=new URL(await page.locator('#requestQuote').getAttribute('href'));
    assert.match(link.searchParams.get('text'),/mode=flexi/);
@@ -98,8 +105,8 @@ const server=http.createServer((req,res)=>{
      const f=document.querySelector('#flowTestFrame'),app=f.contentWindow.LICPresentationComposition,doc=f.contentDocument;
      const read=()=>Object.fromEntries(['journeyBefore','journeyAfter','journeyDraw','tankBalance','journeyAge','journeyPhase'].map(id=>[id,doc.getElementById(id).textContent]));
      app.setScene(5);
-     const seek=t=>{app.seek(t,timing.duration);return {...read(),fill:Number(doc.getElementById('tankFill').getAttribute('height')),flow:doc.getElementById('journeyFlow').style.opacity};};
-     return timing.goals.map((c,i)=>({early:seek(c.growStart),grown:seek(c.growEnd),mid:seek((c.drawStart+c.drawEnd)/2),end:seek(c.drawEnd+.01)}));
+     const seek=t=>{app.seek(t,timing.duration);return {...read(),fill:Number(doc.getElementById('tankFill').getAttribute('height')),flow:doc.getElementById('journeyFlow').style.opacity,settled:doc.getElementById('flexiJourney').dataset.settled};};
+     return timing.goals.map((c,i)=>({early:seek(c.growStart),grown:seek(c.growEnd),mid:seek((c.drawStart+c.drawEnd)/2),end:seek(c.drawEnd+.01),annual:Array.from({length:i?4:3},(_,j)=>seek(c.growStart+(c.growEnd-c.growStart)*(j+.82)/(i?4:3)))}));
     },timing);
     const amount=s=>Number(s.replace(/[^0-9.]/g,''));
     for(let i=0;i<phases.length;i++){
@@ -111,7 +118,16 @@ const server=http.createServer((req,res)=>{
      assert.ok(c.mid.fill<c.grown.fill&&c.mid.fill>c.end.fill,'Jar falls during the money transfer');
      assert.ok(Math.abs(amount(c.grown.tankBalance)-amount(c.mid.tankBalance)-amount(c.mid.journeyDraw))<=1,'Goal receipt and jar reduction share one progress value');
      assert.equal(c.end.flow,'0');assert.equal(c.end.tankBalance,c.end.journeyAfter);
-     if(i){assert.equal(c.early.tankBalance,phases[i-1].end.tankBalance,'Carry forward the actual remainder');assert.match(c.early.journeyPhase,lang==='hi'?/अगले/:/આગળનાં/);}
+     if(i){assert.equal(c.early.tankBalance,phases[i-1].end.tankBalance,'Carry forward the actual remainder');assert.match(c.early.journeyPhase,/4.*15.*19|4.*19.*23/);}
+    }
+    const {flexiLedger}=await import('../lic/jeevan-utsav/flexiLedger.mjs');
+    const ledger=flexiLedger({firstYear:13,annualIncome:50000,lastYear:23,goals:[{id:'travel',year:15,requested:75000},{id:'family',year:19,requested:150000},{id:'venture',year:23,requested:200000}]});
+    let annualIndex=0;
+    for(const c of phases)for(const annual of c.annual){
+     const row=ledger[annualIndex++];
+     assert.equal(annual.settled,'true','Each year pauses on its anniversary balance');
+     assert.equal(amount(annual.tankBalance),Math.round(row.available));
+     assert.match(annual.journeyAge,new RegExp(String(row.year)+'$'));
     }
     assert.match(phases[0].end.journeyAfter,/83,401/);
     assert.ok(Math.abs(phases[0].end.fill/amount(phases[0].end.tankBalance)-phases[2].end.fill/amount(phases[2].end.tankBalance))<1e-6,'Cylinder capacity stays consistent across goals');

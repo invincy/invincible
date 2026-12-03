@@ -1,5 +1,6 @@
 import {tr} from './locale.mjs';
 import {FLEXI_TIMING} from './flexi-timing.mjs';
+import {growthFrame} from './flexi-growth.mjs';
 const clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*clamp(t);
 export function mountFlexiJourney(root,{language,p,goals,ledger,goalLabel,goalPhoto,money,locked,horizon,onSelect,active}){
  const timing=FLEXI_TIMING[language]??FLEXI_TIMING.gu;
@@ -13,13 +14,15 @@ export function mountFlexiJourney(root,{language,p,goals,ledger,goalLabel,goalPh
   const {g,row,result,steps,base,max}=chapterData(i);
   const fillPart=ramp(cue.growStart,cue.growEnd),drawPart=ramp(cue.drawStart,cue.drawEnd);
   const growing=seconds<cue.growEnd,withdrawing=seconds>=cue.drawStart&&seconds<cue.drawEnd;
-  const n=steps.length,step=Math.min(n-1,Math.floor(fillPart*n)),at=steps[step];
-  const prior=step>0?steps[step-1].remaining:base;
-  const balance=growing&&n?mix(prior,at.available,fillPart*n-step):mix(row.available,row.remaining,drawPart);
+  const growth=growthFrame(steps,base,fillPart),at=growth.row;
+  const balance=growing?growth.balance:mix(row.available,row.remaining,drawPart);
+  root.dataset.phase=growing?'growing':withdrawing?'withdrawing':'holding';
+  root.dataset.settled=String(!growing||growth.settled);
   const y=190-145*clamp(balance/max);
   $('tankFill').setAttribute('y',y);
   $('tankFill').setAttribute('height',190-y);
   $('tankSurface').setAttribute('cy',y);
+  $('tankSurface').setAttribute('rx',growing?74+Math.sin(seconds*8)*1.5:74);
   root.querySelectorAll('.tank-ring').forEach((r,j)=>r.style.opacity=balance/max>j/8?1:.06);
   if(last!==i){
    last=i;chapter=i;tabs();
@@ -42,12 +45,12 @@ export function mountFlexiJourney(root,{language,p,goals,ledger,goalLabel,goalPh
   $('tankLabel').textContent=t('Life Reserve balance');
   $('tankBalance').textContent=m(balance);
   $('journeyAge').textContent=t('Age')+' '+(year+p.age)+' · '+t('Year')+' '+year;
-  const years=row.year-(i?ordered()[i-1].age-p.age:p.startYear-1);
-  const waiting=i?(language==='hi'?'अगले '+years+' साल':'આગળનાં '+years+' વર્ષ'):t('Annual credits + interest');
+  const from=i?ordered()[i-1].age-p.age:p.startYear-1,years=row.year-from;
+  const waiting='» '+years+' '+t('years')+' · '+t('Year')+' '+from+' → '+row.year;
   $('journeyPhase').textContent=growing?waiting:seconds<cue.drawStart?t('Before withdrawal'):withdrawing?t('Illustrative withdrawal'):t('Reserve continues');
   $('journeyCredit').textContent=growing&&at?'+'+m(at.credit)+' · '+t('Interest')+' '+m(at.interest):seconds<cue.drawStart?m(row.available):withdrawing?'−'+m(result.draw*drawPart):m(row.remaining);
   $('journeyFlow').style.opacity=withdrawing&&result.draw>0?1:0;
-  $('journeyFlow').style.transform='translateX('+drawPart*40+'px)';
+  $('journeyFlow').style.transform='translateX('+drawPart*root.querySelector('.journey-stage').clientWidth*.22+'px)';
   $('journeyPhoto').style.opacity=String(.6+.4*drawPart);
  }
  function manual(i){cancelAnimationFrame(frame);onSelect(ordered()[i]);last=-1;const start=performance.now(),tick=now=>{const f=clamp((now-start)/6500);draw(i,mix(timing.goals[i].growStart,timing.goals[i].holdEnd,f));if(f<1&&root.isConnected)frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);}

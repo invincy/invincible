@@ -151,3 +151,35 @@ Regression seeks exercise both languages at growth start/end, transfer midpoint
 and completion for all three goals, asserting simultaneous money receipt/jar
 reduction, carryover, and constant cylinder scale. A six-pixel premium-screen
 spacing buffer accommodates Linux font metrics without scrolling.
+
+### Annual growth holds and sound design — December 4, 2026
+
+The Flexi cylinder now moves through each policy year's actual ledger result and
+holds its anniversary balance for the last 38% of that year's animation slot.
+The year span stays visible during refill: three initial annual credits, then
+four years between Travel, Family and Business. Age/year advances with those
+credits. A light surface ripple and a cyan rail indicate growth; the balance
+briefly turns gold when its annual value settles. The withdrawal transfer travels
+into the goal image while the received amount and jar reduction share one clock.
+No calculation, eligibility or withdrawal rule changed.
+
+`flexi-growth.mjs` owns the annual animation fraction. The reproducible
+`scripts/build-life-reserve-sfx.py` reads that fraction and the canonical cue
+schedule to synthesize quiet rising tones, annual credit ticks and withdrawal
+sweeps/arrival tones. It mixes them into the existing v5 final-speed Aoede MP3s,
+producing v6 Hindi/Gujarati MP3 assets. No external audio provider, new speech,
+speed change or extra spoken waiting line is needed. Both presentation playback
+and native video preparation use the mixed MP3, so effects pause, stop, seek and
+change scenes with narration. Edited goal intervals use the clean v5 track when
+they do not match the mix's annual cadence, preventing misleading credit ticks.
+
+Validation: all six Hindi/Gujarati 320x568, 390x844 and 1366x768 walkthroughs
+passed, including actual mixed-MP3 metadata, normal playback rate, eleven exact
+annual ledger holds, simultaneous goal receipt/jar reduction, carryover and
+constant cylinder capacity. The 16 existing financial/sharing checks and two
+new growth/cadence checks passed. Decoded MP3 sample counts match v5 exactly:
+646932 Hindi / 659322 Gujarati at 24 kHz. Peak levels are -4.2 / -7.2 dBFS,
+with no clipping. Speech-sample correlation was checked separately from the
+intentionally added sound in silent intervals. Native Chrome manual playback
+was unavailable because the computer-use connection failed; do not describe
+this as a fresh human listening/pronunciation review.

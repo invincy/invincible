@@ -1,10 +1,11 @@
 import {premiumFor} from './premium.mjs?v=2';
-import {mountFlexiJourney} from './flexi-journey.mjs?v=3';
+import {mountFlexiJourney} from './flexi-journey.mjs?v=4';
+import {hasNarratedCadence} from './flexi-growth.mjs';
 import {localize, tr} from './locale.mjs?v=1';
 import {createNarration} from './narration.mjs?v=5';
 import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=8';
 import {directScene} from './scene-motion.mjs?v=9';
-import {revisedAudio} from './revised-audio.mjs?v=6';
+import {revisedAudio} from './revised-audio.mjs?v=7';
 import {directRevisedScene} from './revised-motion.mjs?v=4';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
@@ -44,7 +45,7 @@ function beginOpening(){
 
 const narration = createNarration({
  audio: $('voiceAudio'), button: $('narrate'), status: $('voiceStatus'), progress: $('voiceProgress'),
- source: n => n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null,
+ source: n => n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : n===5&&state.mode==='flexi'&&!hasNarratedCadence(state.goals,plan().startAge) ? 'audio/v5-'+language+'-experience-flexi.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null,
  onTime: fraction => {if(state.scene===0){if(openingStarted&&$('voiceAudio').readyState>0){stopOpeningPreview();openingFrame($('scene'),fraction,language);}}else if(flexiMotion)flexiMotion(fraction);else motion?.(fraction);},
  onEnd: () => {
   if(!canAdvance())return;
