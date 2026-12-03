@@ -1,5 +1,5 @@
-import {computePlan,eligibleTerms} from '../jeevan-lakshya/benefits.mjs';
-import {premiumFor} from '../jeevan-utsav/premium.mjs?v=1';
+import {computePlan,eligibleTerms} from '../jeevan-lakshya/benefits.mjs?v=2';
+import {premiumFor} from '../jeevan-utsav/premium.mjs?v=2';
 import {planFor,validPpts} from '../jeevan-utsav/eligibility.mjs';
 const money=n=>n===null?'LIC quote required':'₹'+Math.round(n).toLocaleString('en-IN');
 const number=(key,label,min,max,step=1)=>({key,label,type:'number',min,max,step});
@@ -8,11 +8,11 @@ const domValue=(id,fallback)=>document.getElementById(id)?.value??fallback;
 const definitions={
  '771':{
   id:'771',title:'Jeevan Utsav · Life Reserve',folder:'jeevan-utsav',defaults:{age:30,ppt:10,bsa:500000,mode:'flexi',lang:'hi'},keys:['age','ppt','bsa','mode','lang'],numeric:['age','ppt','bsa'],booleans:[],
-  model:()=>({calculate:p=>{if(!Number.isInteger(p.age)||p.age<18||p.age>65||p.bsa>1e8||!['regular','flexi'].includes(p.mode)||!['hi','gu'].includes(p.lang))throw Error('Invalid Life Reserve profile.');return {...planFor(p.age,p.ppt,p.bsa),premium:premiumFor(p.age,p.ppt,p.bsa)?.annual??null,mode:p.mode,lang:p.lang};},money}),cover:r=>r.bsa,
+  model:()=>({calculate:p=>{if(!Number.isInteger(p.age)||p.age<18||p.age>65||p.bsa>1e8||!['regular','flexi'].includes(p.mode)||!['hi','gu'].includes(p.lang))throw Error('Invalid Life Reserve profile.');return {...planFor(p.age,p.ppt,p.bsa),premium:premiumFor(p.age,p.ppt,p.bsa)?.annual??null,premiumStatus:premiumFor(p.age,p.ppt,p.bsa)?.status??'unavailable',mode:p.mode,lang:p.lang};},money}),cover:r=>r.bsa,
   current(){return globalThis.LICLifeReserveContext?.getProfile?.()||this.defaults;},
   fields(p){return [select('age','Entry age',Array.from({length:48},(_,i)=>18+i)),select('ppt','Premium-paying term',validPpts(p.age)),number('bsa','Basic Sum Assured (₹)',500000,1e8,25000),select('mode','Income option',[['regular','Regular Income'],['flexi','Flexi Income']]),select('lang','Narration',[['hi','Hindi'],['gu','Gujarati']])];},
   normalize(p,key){if(key==='age'&&!validPpts(p.age).includes(p.ppt))p.ppt=validPpts(p.age).at(-1);return p;},
-  preview:r=>`Annual eligible benefit ${money(r.annualIncome)} · Pay ${r.ppt} years · Base annual premium ${money(r.premium)}\nFirst benefit: policy year ${r.startYear} end · ${r.mode==='flexi'?'Flexi':'Regular'} Income`,
+  preview:r=>`Annual eligible benefit ${money(r.annualIncome)} · Pay ${r.ppt} years · Base annual premium (${r.premiumStatus}) ${money(r.premium)}\nFirst benefit: policy year ${r.startYear} end · ${r.mode==='flexi'?'Flexi':'Regular'} Income`,
   note:'Illustrative plan inputs only. Premium and exact benefits require an official LIC Benefit Illustration. Income subject to survival and all due premiums paid.',
   videoNote:'Narrated presentation · illustration only, not a binding quote.',loadVideo:()=>import('../jeevan-utsav/video.mjs?v=2')
  },

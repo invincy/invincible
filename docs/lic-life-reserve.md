@@ -72,3 +72,31 @@ Gujarati, covering cumulative benefits, both comparison paths, quote message
 parameters and scene containment. Financial rules (4 tests), site references and
 diff whitespace checks passed. Older opening tests still fail against pre-existing
 script/photo expectations; their files and the opening were not modified.
+
+### Candidate base premium matrix — December 3, 2026
+
+Inspected the public LICPlanCalc Jeevan Utsav calculator and followed its widget
+module to `/_astro/engine-jeevan-utsav-771.CQo5xPmF.js`. Its numeric base-rate object
+contains 711 age/PPT entries over ages 0–65. These exactly cover the existing
+eligibility engine, including 555 combinations in the adult presentation's range.
+Only that data object was extracted. Website benefit formulas, copy and rider
+logic were not imported. The source URL, retrieval date and SHA-256 of the engine
+are recorded in `lic/jeevan-utsav/premium-rates.candidate.mjs`.
+
+All 13 existing brochure/worked-example rates match the extracted matrix. All
+711 rates are positive, in ₹0.05 increments and nondecreasing by age for a fixed
+PPT. These checks establish coverage and consistency, not independent LIC tariff
+verification. Existing sourced rates take priority. Additional rates are marked
+indicative in the presentation, share preview and exported summary. The existing
+PPT-specific BSA rebates are applied once, with annual base premium rounding and
+all original benefit, eligibility, language and narration behavior retained.
+No interpolation, online discount, rider premium or modal premium was added.
+
+Regression includes all matrix eligibility pairs, source samples, rebate slabs,
+and a formerly unsupported age-31 profile in the shared Hindi/Gujarati phone and
+desktop walkthroughs. Confirm a current LIC quote before treating candidate
+premiums as a binding quotation.
+Release validation passed 16 focused financial/sharing unit tests, the six
+Hindi/Gujarati shared walkthrough cases (320×568, 390×844, 1366×768), and the
+site-reference/whitespace checks. Age 31/PPT 10 now displays ₹56,475 as indicative;
+all original 13 source-backed amounts are unchanged.

@@ -53,7 +53,12 @@ const server=http.createServer((req,res)=>{
    await next();await fits();
    link=new URL(await page.locator('#requestQuote').getAttribute('href'));
    assert.match(link.searchParams.get('text'),/mode=flexi/);
-   assert.deepEqual(errors,[]);await page.close();
+   await page.goto(origin+'/lic/jeevan-utsav/index.html?view=shared&age=31&ppt=10&bsa=500000&mode=flexi&lang='+lang);
+   await page.locator('.chapter-panel').first().waitFor();
+   if(await page.locator('#narrate').getAttribute('aria-label')==='Pause narration')await page.locator('#narrate').click();
+   await next();assert.match(await page.locator('.premium-commitment').textContent(),/₹56,475/);
+   assert.match(await page.locator('.premium-commitment').textContent(),lang==='hi'?/अनुमानित/:/અંદાજિત/);
+   await fits();assert.deepEqual(errors,[]);await page.close();
    console.log('Passed '+lang+' '+width+'x'+height);
   }
  }finally{await browser.close();server.close();}

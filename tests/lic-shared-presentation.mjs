@@ -6,7 +6,7 @@ import {getPlan,planIds,sharingFor} from '../lic/shared/plans.mjs';
 vm.runInThisContext(readFileSync(new URL('../lic/shared/sharing.js',import.meta.url),'utf8'));
 
 test('plan registry supplies its own options and exact premium evidence',()=>{
- assert.deepEqual([...planIds].sort(),['733','770']);
+ assert.deepEqual([...planIds].sort(),['733','770','771']);
  const plan=getPlan('733'),r=plan.model().calculate({age:35,term:25,sa:200000,goal:'Career'});
  assert.equal(r.installment,9535);assert.equal(r.ppt,22);assert.equal(r.guaranteedMaturity,200000);
  assert.equal(plan.model().calculate({age:31,term:25,sa:1000000,goal:'Career'}).installment,41354);

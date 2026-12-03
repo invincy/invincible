@@ -1,4 +1,4 @@
-import {eligibleTerms,computePlan} from './benefits.mjs';
+import {eligibleTerms,computePlan} from './benefits.mjs?v=2';
 import {createNarrator} from './narration.mjs?v=23';
 import {getPlan,sharingFor} from '../shared/plans.mjs';
 const COMPOSITION_EXPORT=new URLSearchParams(location.search).get('render')==='video'&&window.parent!==window&&(()=>{try{return window.parent.location.origin===window.location.origin;}catch{return false;}})();

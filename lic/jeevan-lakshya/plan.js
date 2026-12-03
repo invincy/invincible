@@ -1,4 +1,4 @@
-import {BROCHURE_URL,eligibleTerms,computePlan,cashflows,deathSafeguards} from './benefits.mjs';
+import {BROCHURE_URL,eligibleTerms,computePlan,cashflows,deathSafeguards} from './benefits.mjs?v=2';
 import {getPlan,sharingFor} from '../shared/plans.mjs';
 const sharing=sharingFor(getPlan('733')),shareView=sharing.read(location.search);
 document.body.dataset.shared=String(shareView.shared);
