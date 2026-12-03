@@ -1,7 +1,7 @@
 import {getPlan} from '../shared/plans.mjs?v=6';
 import {preparePresentationVideo} from '../shared/presentation-video.mjs';
 import {openingAudio} from './opening.mjs?v=8';
-import {revisedAudio} from './revised-audio.mjs?v=5';
+import {revisedAudio} from './revised-audio.mjs?v=6';
 export {exportPresentationVideo as exportPlanVideo} from '../shared/presentation-video.mjs';
 export async function preparePlanVideo(profile,options={}){
  const result=getPlan('771').model().calculate(profile),base=new URL('./',import.meta.url),url=new URL('index.html',base);

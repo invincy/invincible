@@ -127,3 +127,27 @@ Validation passed 16 focused financial/sharing tests and all six Hindi/Gujarati
 phone/desktop walkthrough cases. The playback regression uses the real premium
 MP3, including its ended event and delayed automatic navigation. Native
 composition seeks verify staged results, balance carryover and stable capacity.
+
+### Flexi narration alignment correction — December 3, 2026
+
+The prior chapter fractions filled the jar after the narration had already named
+the withdrawal. Flexi now uses a shared, language-specific MP3 clock in
+`flexi-timing.mjs`. Each goal has a growth interval, withdrawal interval and
+remainder hold. One withdrawal progress value controls the goal's received amount,
+the transfer motion and the jar reduction. The next growth starts from that
+actual remainder. The age/year rail advances during accumulation; Hindi/Gujarati
+captions show the number of years until the next goal.
+
+The v5 Hindi/Gujarati MP3s reuse the existing final-speed Gemini Aoede speech.
+FFmpeg inserted a 3-second growth lead-in and a 1-second hold inside the first
+sentence break, then removed four seconds of trailing silence. No speech was
+removed and no speed filter was applied. Decoded durations remain 26.9555 and
+27.47175 seconds. Silence detection confirms Family begins near 12.60/12.32s
+and Business near 19.46/19.39s respectively. New spoken wording about waiting
+several years is not recorded: that transition is currently an on-screen caption
+and animated policy-year progression. No new TTS was claimed.
+
+Regression seeks exercise both languages at growth start/end, transfer midpoint
+and completion for all three goals, asserting simultaneous money receipt/jar
+reduction, carryover, and constant cylinder scale. A six-pixel premium-screen
+spacing buffer accommodates Linux font metrics without scrolling.

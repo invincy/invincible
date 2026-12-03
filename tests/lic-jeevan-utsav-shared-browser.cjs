@@ -85,26 +85,36 @@ const server=http.createServer((req,res)=>{
     await page.waitForTimeout(5500);
     assert.equal(await page.locator('.stage').getAttribute('data-scene'),'4');
 
+   }
+
+   if(width===390){
     // Exercise the native composition entry point with deterministic narration times.
     await page.evaluate(url=>{
      const f=document.createElement('iframe');f.id='flowTestFrame';f.src=url;document.body.append(f);
-    },origin+'/lic/jeevan-utsav/?view=shared&age=30&ppt=10&bsa=500000&mode=flexi&lang=hi&render=video');
+    },origin+'/lic/jeevan-utsav/?view=shared&age=30&ppt=10&bsa=500000&mode=flexi&lang='+lang+'&render=video');
     await page.waitForFunction(()=>document.querySelector('#flowTestFrame').contentWindow.LICPresentationComposition);
-    const phases=await page.evaluate(()=>{
+    const timing= (await import('../lic/jeevan-utsav/flexi-timing.mjs')).FLEXI_TIMING[lang];
+    const phases=await page.evaluate(timing=>{
      const f=document.querySelector('#flowTestFrame'),app=f.contentWindow.LICPresentationComposition,doc=f.contentDocument;
-     const read=()=>Object.fromEntries(['journeyBefore','journeyAfter','journeyDraw','tankBalance','journeyAge'].map(id=>[id,doc.getElementById(id).textContent]));
+     const read=()=>Object.fromEntries(['journeyBefore','journeyAfter','journeyDraw','tankBalance','journeyAge','journeyPhase'].map(id=>[id,doc.getElementById(id).textContent]));
      app.setScene(5);
-     const seek=t=>{app.seek(t,26.9555);return {...read(),fill:Number(doc.getElementById('tankFill').getAttribute('height'))};};
-     return [seek(1),seek(4.4),seek(6),seek(8.399),seek(8.4),seek(26.95)];
-    });
-    assert.equal(phases[0].journeyBefore,'—');assert.equal(phases[0].journeyAfter,'—');assert.equal(phases[0].journeyDraw,'—');
-    assert.match(phases[1].journeyBefore,/1,58,401/);assert.equal(phases[1].journeyAfter,'—');
-    assert.match(phases[2].journeyDraw,/75,000/);assert.equal(phases[2].journeyAfter,'—');
-    assert.match(phases[3].journeyAfter,/83,401/);
-    assert.equal(phases[3].tankBalance,phases[4].tankBalance,'The next chapter starts with the reserve left after Travel');
-    assert.match(phases[4].journeyAge,/16/);
+     const seek=t=>{app.seek(t,timing.duration);return {...read(),fill:Number(doc.getElementById('tankFill').getAttribute('height')),flow:doc.getElementById('journeyFlow').style.opacity};};
+     return timing.goals.map((c,i)=>({early:seek(c.growStart),grown:seek(c.growEnd),mid:seek((c.drawStart+c.drawEnd)/2),end:seek(c.drawEnd+.01)}));
+    },timing);
     const amount=s=>Number(s.replace(/[^0-9.]/g,''));
-    assert.ok(Math.abs(phases[3].fill/amount(phases[3].tankBalance)-phases[5].fill/amount(phases[5].tankBalance))<1e-6,'Cylinder capacity stays consistent across goals');
+    for(let i=0;i<phases.length;i++){
+     const c=phases[i];
+     assert.equal(c.early.journeyDraw,'—');assert.equal(c.early.flow,'0');
+     assert.equal(c.grown.journeyAfter,'—');assert.equal(c.grown.flow,'0');
+     assert.ok(c.grown.fill>c.early.fill,'Reserve grows before withdrawal speech');
+     assert.equal(c.mid.flow,'1');assert.equal(c.mid.journeyAfter,'—');
+     assert.ok(c.mid.fill<c.grown.fill&&c.mid.fill>c.end.fill,'Jar falls during the money transfer');
+     assert.ok(Math.abs(amount(c.grown.tankBalance)-amount(c.mid.tankBalance)-amount(c.mid.journeyDraw))<=1,'Goal receipt and jar reduction share one progress value');
+     assert.equal(c.end.flow,'0');assert.equal(c.end.tankBalance,c.end.journeyAfter);
+     if(i){assert.equal(c.early.tankBalance,phases[i-1].end.tankBalance,'Carry forward the actual remainder');assert.match(c.early.journeyPhase,lang==='hi'?/अगले/:/આગળનાં/);}
+    }
+    assert.match(phases[0].end.journeyAfter,/83,401/);
+    assert.ok(Math.abs(phases[0].end.fill/amount(phases[0].end.tankBalance)-phases[2].end.fill/amount(phases[2].end.tankBalance))<1e-6,'Cylinder capacity stays consistent across goals');
    }
 
    assert.deepEqual(errors,[]);await page.close();

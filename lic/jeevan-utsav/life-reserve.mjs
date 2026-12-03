@@ -1,10 +1,10 @@
 import {premiumFor} from './premium.mjs?v=2';
-import {mountFlexiJourney} from './flexi-journey.mjs?v=2';
+import {mountFlexiJourney} from './flexi-journey.mjs?v=3';
 import {localize, tr} from './locale.mjs?v=1';
 import {createNarration} from './narration.mjs?v=5';
 import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=8';
 import {directScene} from './scene-motion.mjs?v=9';
-import {revisedAudio} from './revised-audio.mjs?v=5';
+import {revisedAudio} from './revised-audio.mjs?v=6';
 import {directRevisedScene} from './revised-motion.mjs?v=4';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
