@@ -223,9 +223,9 @@ with a new entry that links back to it. Separate reported measurements, verified
 measurements, creative decisions and causal hypotheses. Never promote a single
 retention screenshot into a universal audience rule.
 
-## 2026-12-01 - HIMALAYAS-BASELINE
+## 2026-12-01 — HIMALAYAS-BASELINE
 Video: https://www.youtube.com/watch?v=HeE6hKVQbTI
-Title: Himalayas: ???? ?????? ?? ???? ?? ??? ????? INDIA
+Title: Himalayas: कैसे हिमालय ने भारत को बदल दिया? INDIA
 Source: figures and analyses supplied in this conversation; original Studio analytics
 and the full video were not independently inspected for this log.
 
@@ -253,7 +253,7 @@ Decision: keep the published Himalayas video as the baseline and apply these ide
 to the next three videos. A revised upload is not the current plan. Description
 chapter errors were reported by another assistant and still need direct verification.
 
-## 2026-12-01 - THREE-VIDEO-LEARNING-PLAN
+## 2026-12-01 — THREE-VIDEO-LEARNING-PLAN
 For Video 1, prioritize promise alignment, an early discovery and manageable concepts.
 For Videos 2 and 3, retain what works and choose the next largest evidenced problem.
 Record the playbook version/hash, topic, runtime, packaging, publish date, main change,
