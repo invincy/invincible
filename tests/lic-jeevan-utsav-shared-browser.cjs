@@ -39,7 +39,7 @@ const server=http.createServer((req,res)=>{
    await next();
    assert.match(await page.locator('.premium-commitment').textContent(),/₹5,64,750/);
    assert.match(await page.locator('.benefit-anchor').textContent(),/₹16,50,000/);
-   await fits();await next();
+   await fits();await next();await fits();
    await page.locator('[data-mode="regular"]').click();
    assert.equal(await page.locator('[data-mode="regular"]').getAttribute('aria-pressed'),'true');
    await next();assert.equal(await page.locator('.regular-hero').count(),1);
@@ -49,7 +49,7 @@ const server=http.createServer((req,res)=>{
    assert.match(link.searchParams.get('text'),/Age: 30.*PPT: 10 years.*BSA: ₹5,00,000/);
    await page.locator('#prev').click();await page.locator('#prev').click();
    await page.locator('[data-mode="flexi"]').click();await next();
-   assert.equal(await page.locator('#flexiJourney').count(),1);
+   assert.equal(await page.locator('#flexiJourney').count(),1);await fits();
    await next();await fits();
    link=new URL(await page.locator('#requestQuote').getAttribute('href'));
    assert.match(link.searchParams.get('text'),/mode=flexi/);
@@ -58,7 +58,56 @@ const server=http.createServer((req,res)=>{
    if(await page.locator('#narrate').getAttribute('aria-label')==='Pause narration')await page.locator('#narrate').click();
    await next();assert.match(await page.locator('.premium-commitment').textContent(),/₹56,475/);
    assert.match(await page.locator('.premium-commitment').textContent(),lang==='hi'?/अनुमानित/:/અંદાજિત/);
-   await fits();assert.deepEqual(errors,[]);await page.close();
+   await fits();
+   if(lang==='hi'&&width===390){
+    // A casual tap keeps the short narration's reading hold and automatic next scene.
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').readyState>0);
+    if(await page.locator('#voiceAudio').evaluate(a=>a.paused))await page.locator('#narrate').click();
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.1&&!document.querySelector('#voiceAudio').paused);
+    await page.locator('#voiceAudio').evaluate(a=>{a.currentTime=a.duration-.08;});
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').ended);
+    await page.locator('h1').click();
+    assert.equal(await page.locator('.stage').getAttribute('data-scene'),'3');
+    await page.waitForFunction(()=>document.querySelector('.stage').dataset.scene==='4',{timeout:8000});
+    await page.locator('#narrate').click();
+    assert.match(await page.locator('[data-mode="regular"] .choice-label').textContent(),/1,50,000/);
+    assert.match(await page.locator('[data-mode="flexi"] .flexi-credit').textContent(),/1,58,401/);
+
+    // Manual navigation cancels the pending hold instead of skipping a later screen.
+    await page.locator('#prev').click();
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').readyState>0);
+    if(await page.locator('#voiceAudio').evaluate(a=>a.paused))await page.locator('#narrate').click();
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.1&&!document.querySelector('#voiceAudio').paused);
+    await page.locator('#voiceAudio').evaluate(a=>{a.currentTime=a.duration-.08;});
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').ended);
+    await next();
+    await page.locator('#narrate').click();
+    await page.waitForTimeout(5500);
+    assert.equal(await page.locator('.stage').getAttribute('data-scene'),'4');
+
+    // Exercise the native composition entry point with deterministic narration times.
+    await page.evaluate(url=>{
+     const f=document.createElement('iframe');f.id='flowTestFrame';f.src=url;document.body.append(f);
+    },origin+'/lic/jeevan-utsav/?view=shared&age=30&ppt=10&bsa=500000&mode=flexi&lang=hi&render=video');
+    await page.waitForFunction(()=>document.querySelector('#flowTestFrame').contentWindow.LICPresentationComposition);
+    const phases=await page.evaluate(()=>{
+     const f=document.querySelector('#flowTestFrame'),app=f.contentWindow.LICPresentationComposition,doc=f.contentDocument;
+     const read=()=>Object.fromEntries(['journeyBefore','journeyAfter','journeyDraw','tankBalance','journeyAge'].map(id=>[id,doc.getElementById(id).textContent]));
+     app.setScene(5);
+     const seek=t=>{app.seek(t,26.9555);return {...read(),fill:Number(doc.getElementById('tankFill').getAttribute('height'))};};
+     return [seek(1),seek(4.4),seek(6),seek(8.399),seek(8.4),seek(26.95)];
+    });
+    assert.equal(phases[0].journeyBefore,'—');assert.equal(phases[0].journeyAfter,'—');assert.equal(phases[0].journeyDraw,'—');
+    assert.match(phases[1].journeyBefore,/1,58,401/);assert.equal(phases[1].journeyAfter,'—');
+    assert.match(phases[2].journeyDraw,/75,000/);assert.equal(phases[2].journeyAfter,'—');
+    assert.match(phases[3].journeyAfter,/83,401/);
+    assert.equal(phases[3].tankBalance,phases[4].tankBalance,'The next chapter starts with the reserve left after Travel');
+    assert.match(phases[4].journeyAge,/16/);
+    const amount=s=>Number(s.replace(/[^0-9.]/g,''));
+    assert.ok(Math.abs(phases[3].fill/amount(phases[3].tankBalance)-phases[5].fill/amount(phases[5].tankBalance))<1e-6,'Cylinder capacity stays consistent across goals');
+   }
+
+   assert.deepEqual(errors,[]);await page.close();
    console.log('Passed '+lang+' '+width+'x'+height);
   }
  }finally{await browser.close();server.close();}

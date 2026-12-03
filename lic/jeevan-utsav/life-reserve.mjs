@@ -1,5 +1,5 @@
 import {premiumFor} from './premium.mjs?v=2';
-import {mountFlexiJourney} from './flexi-journey.mjs?v=1';
+import {mountFlexiJourney} from './flexi-journey.mjs?v=2';
 import {localize, tr} from './locale.mjs?v=1';
 import {createNarration} from './narration.mjs?v=5';
 import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=8';
@@ -17,6 +17,9 @@ const stage = document.querySelector('.stage');
 let exploring = false;
 let goalEditor = false;
 let configTimer=0;
+let advanceTimer=0;
+function clearAdvance(){clearTimeout(advanceTimer);advanceTimer=0;}
+function canAdvance(){return narration.enabled && state.scene!==2 && !exploring && state.scene<6 && !$('next').disabled && !$('voiceSetup').open;}
 function stopConfig(){clearInterval(configTimer);configTimer=0;const e=$('configCountdown');if(e)e.textContent='Ready when you are';}
 function startConfig(){stopConfig();let remaining=15;const e=$('configCountdown');if(!e)return;e.textContent=`Continuing in ${remaining}s`;configTimer=setInterval(()=>{if(state.scene!==2){stopConfig();return;}e.textContent=`Continuing in ${--remaining}s`;if(remaining<=0){stopConfig();if(!$('next').disabled)go(3);}},1000);}
 const route=shareView.result&&!composition?[0,3,4,5,6]:[0,2,3,4,5,6];
@@ -44,12 +47,32 @@ const narration = createNarration({
  source: n => n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null,
  onTime: fraction => {if(state.scene===0){if(openingStarted&&$('voiceAudio').readyState>0){stopOpeningPreview();openingFrame($('scene'),fraction,language);}}else if(flexiMotion)flexiMotion(fraction);else motion?.(fraction);},
  onEnd: () => {
-  if (state.scene!==2 && !exploring && state.scene < 6 && !$('next').disabled && !$('voiceSetup').open) {if(state.scene===0)openingFrame($('scene'),1,language);go(route[route.indexOf(state.scene)+1]??2);}
+  if(!canAdvance())return;
+  // Keep the personalized commitment readable after the short recorded explanation.
+  const hold=state.scene===3?Math.max(0,12-$('voiceAudio').duration)*1000:0;
+  const finishedScene=state.scene;
+  advanceTimer=setTimeout(()=>{
+   if(state.scene!==finishedScene||!canAdvance())return;
+   if(state.scene===0)openingFrame($('scene'),1,language);
+   go(route[route.indexOf(state.scene)+1]??2);
+  },hold);
  }
 });
-for (const event of ['pointerdown','keydown','input']) {
- $('scene').addEventListener(event, () => { if(state.scene!==0){if(state.scene===2)stopConfig();exploring = true; stage.classList.remove('directed','voice-directed-v2');} });
+function inspectScene(){
+ if(state.scene===0)return;
+ clearAdvance();
+ if(state.scene===2)stopConfig();
+ exploring=true;
+ stage.classList.remove('directed','voice-directed-v2');
 }
+$('scene').addEventListener('input',e=>{if(e.target.closest('input,select,textarea'))inspectScene();});
+$('scene').addEventListener('click',e=>{
+ // Choosing an income option keeps the common comparison narration moving.
+ if(e.target.closest('summary,button:not([data-mode])'))inspectScene();
+});
+$('narrate').addEventListener('click',clearAdvance);
+$('voiceAudio').addEventListener('play',()=>{clearAdvance();exploring=false;});
+window.addEventListener('pagehide',clearAdvance);
 
 const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
 const GOALS=[
@@ -145,14 +168,14 @@ function render(){
  $('configAge').oninput=e=>{state.age=+e.target.value;const terms=validPpts(state.age);if(!terms.includes(state.ppt))state.ppt=terms.at(-1);$('configAgeValue').textContent=state.age;$('ppt').innerHTML=terms.map(t=>'<option value="'+t+'" '+(t===state.ppt?'selected':'')+'>'+t+' years</option>').join('');syncGoals();update();};
  $('ppt').onchange=e=>{state.ppt=+e.target.value;syncGoals();update();};
  update();}
- if(s===3){el.innerHTML=headline('Your journey',language==='gu'?'ભવિષ્યની Income બનાવો.':'अपनी future income बनाइए।')+
+ if(s===3){el.innerHTML=headline(tr(language,'Age')+' '+p.age+' · '+tr(language,'Your journey'),language==='gu'?'ભવિષ્યની Income બનાવો.':'अपनी future income बनाइए।')+
  '<div class="journey-steps"><div class="journey-step pay-step"><div class="journey-icon">'+symbol(symbols.wallet)+'</div><div><span class="story-kicker">PAY PREMIUMS</span><strong>'+p.ppt+' '+tr(language,'years')+'</strong><div class="year-ticks" aria-hidden="true">'+Array.from({length:p.ppt},(_,i)=>'<i style="--tick:'+i+'"></i>').join('')+'</div></div></div>'+
  '<div class="journey-step wait-step"><div class="journey-icon">'+symbol(symbols.hourglass)+'</div><div><span class="story-kicker">WAIT FOR INCOME</span><strong>'+ (p.startYear-p.ppt)+' '+tr(language,'years')+'</strong><small>No further scheduled premiums</small></div></div>'+
  '<div class="journey-step earn-step"><div class="earn-reserve">'+reserve({rings:3,structure:true})+'</div><div><span class="story-kicker">ANNUAL INCOME FROM YEAR '+p.startYear+' END</span><strong class="cyan">'+money(p.annualIncome)+'</strong><small>Every year while eligible</small></div>'+coins(3)+'</div></div>'+
  '<div class="premium-commitment"><div><small>'+tr(language,premiumFor(p.age,p.ppt,p.bsa)?.status==='indicative'?'Indicative annual premium':'Annual base premium')+'</small><strong>'+ (premiumFor(p.age,p.ppt,p.bsa)?money(premiumFor(p.age,p.ppt,p.bsa).annual):'—')+'</strong><span>'+p.ppt+' '+tr(language,'years')+'</span></div><div><small>'+tr(language,'Total base premiums')+'</small><strong>'+(premiumFor(p.age,p.ppt,p.bsa)?money(premiumFor(p.age,p.ppt,p.bsa).total):'—')+'</strong><span>'+tr(language,'Before extras/taxes')+'</span></div></div><p class="premium-example">'+premiumExample(p)+'</p>'+ (p.startAge<=75 ? '<div class="benefit-anchor"><strong>'+money((75-p.age-p.startYear+1)*p.annualIncome)+'</strong><span>'+ (language==='gu'?'લગભગ 75 વર્ષની ઉંમર સુધીના કુલ પાત્ર Benefits':'लगभग 75 की उम्र तक के कुल eligible Benefits')+'</span><small>'+ (language==='gu'?'જીવિત રહેવા અને બધા Premium ભરવાની શરતે. Flexi credits; વ્યાજ અલગ.':'जीवित रहने व सभी Premium भरने पर। Flexi credits; ब्याज अलग।')+'</small></div>' : '')+'<p class="story-foot">'+conditions+'</p>'+details('<p>First benefit at approximately age '+p.startAge+'. Premium amount: '+premiumExample(p)+' Guaranteed additions: '+money(p.gaAnnual)+' per premium-paying year, forming part of the death benefit, not the Flexi balance.</p>');}
  if(s===4){el.innerHTML=headline('Income options',language==='gu'?'Income લો કે જમા રાખો.':'Income लें या जमा रखें।')+
  '<div class="annual-source"><span class="story-kicker">ANNUAL ELIGIBLE BENEFIT</span><strong>'+money(p.annualIncome)+'</strong></div>'+
- '<div class="story-choices"><button class="story-choice" data-mode="regular" aria-pressed="'+(state.mode==='regular')+'"><div class="choice-visual">'+[0,1,2].map(i=>'<span class="regular-credit"><small>Year '+(p.startYear+i)+'</small><b>'+money(p.annualIncome)+'</b></span>').join('')+'</div><div class="choice-label"><b>Regular Income</b><span>Paid to you each year</span></div><span class="selection-dot" aria-hidden="true"></span></button>'+
+ '<div class="story-choices"><button class="story-choice" data-mode="regular" aria-pressed="'+(state.mode==='regular')+'"><div class="choice-visual">'+[0,1,2].map(i=>'<span class="regular-credit"><small>Year '+(p.startYear+i)+'</small><b>'+money(p.annualIncome)+'</b></span>').join('')+'</div><div class="choice-label"><b>Regular Income</b><span>'+money(p.annualIncome*3)+' · '+(language==='gu'?'3 વર્ષમાં મળતી Income':'3 साल में मिलने वाली Income')+'</span></div><span class="selection-dot" aria-hidden="true"></span></button>'+
  '<button class="story-choice" data-mode="flexi" aria-pressed="'+(state.mode==='flexi')+'"><div class="choice-visual">'+reserve({rings:5,fill:1})+'<span class="flexi-credit"><small>After 3 annual credits</small><b>'+money(flexiLedger({firstYear:p.startYear,annualIncome:p.annualIncome,lastYear:p.startYear+2,goals:[]}).at(-1).available)+'</b></span>'+'</div><div class="choice-label"><b>Flexi Income</b><span>Defer benefits · 5.5% p.a.</span></div><span class="selection-dot" aria-hidden="true"></span></button></div>'+
  '<p class="story-foot">5.5% yearly compounding applies only to deferred Flexi benefits, not premiums.</p>'+details('<p>'+conditions+' Annual benefit is 10% of Basic Sum Assured, not an investment return. Change option by six months before the start of policy year '+p.startYear+'.</p>');
  el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;el.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));});}
@@ -205,10 +228,10 @@ async function shareSummary(rows,goals){
  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');const file=new File([blob],'Life-Reserve-771.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Life Reserve · Jeevan Utsav'});$('shareStatus').textContent='';return;}catch(e){if(e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
 }
-function go(s){stopOpeningPreview();stopConfig();state.scene=Math.min(6,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();if(state.scene===2)startConfig();}
-function reset(){stopConfig();goalEditor=false;state.demoInitialized=false;stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:shareView.result?.age??30,ppt:shareView.result?.ppt??10,bsa:shareView.result?.bsa??500000,selected:new Set(),goals:[],mode:shareView.result?.mode??'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
+function go(s){clearAdvance();stopOpeningPreview();stopConfig();state.scene=Math.min(6,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();if(state.scene===2)startConfig();}
+function reset(){clearAdvance();stopConfig();goalEditor=false;state.demoInitialized=false;stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:shareView.result?.age??30,ppt:shareView.result?.ppt??10,bsa:shareView.result?.bsa??500000,selected:new Set(),goals:[],mode:shareView.result?.mode??'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
 $('next').onclick=()=>{stopConfig();if(goalEditor){goalEditor=false;go(5);return;}if(state.scene===6){reset();}else go(route[route.indexOf(state.scene)+1]);};$('prev').onclick=()=>{if(goalEditor){goalEditor=false;go(5);return;}go(route[Math.max(0,route.indexOf(state.scene)-1)]);};
- $('voiceSettings').onclick=()=>$('voiceSetup').showModal();$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Existing recordings loaded; revised scenes await new narration.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();if(!composition){narration.scene(0);beginOpening();}
+ $('voiceSettings').onclick=()=>{clearAdvance();$('voiceSetup').showModal();};$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Existing recordings loaded; revised scenes await new narration.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();if(!composition){narration.scene(0);beginOpening();}
 
 const studioPreview = new URL('../../creator/tts.html',location.href).href;
 if (new URLSearchParams(location.search).has('studio') || document.referrer.split('?')[0] === studioPreview) import('./audio/pack-cache.mjs').then(m=>m.getPack()).then(p=>{if(p)return narration.loadPack(p);}).catch(()=>{});

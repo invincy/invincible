@@ -100,3 +100,30 @@ Release validation passed 16 focused financial/sharing unit tests, the six
 Hindi/Gujarati shared walkthrough cases (320×568, 390×844, 1366×768), and the
 site-reference/whitespace checks. Age 31/PPT 10 now displays ₹56,475 as indicative;
 all original 13 source-backed amounts are unchanged.
+
+
+### Presentation pacing and goal continuity - December 3, 2026
+
+The premium journey introduces the selected age and allows at least 12 seconds
+before automatic progression. It reuses the current Hindi/Gujarati recording and
+adds the remaining time as a reading hold. Manual navigation, playback controls,
+editing and disclosures cancel pending progression. Plain scene taps keep the
+walkthrough running. Income option selection carries into the next chapter.
+
+Regular and Flexi use the same three annual benefit cycles for comparison.
+Regular shows the cumulative amount received alongside three annual payouts.
+Flexi shows the accumulated amount after those three credits. The three-goal
+sequence builds annual benefits, pauses on the balance before withdrawal, shows
+the draw and holds the remainder. The next goal starts with that remainder and
+the cylinder keeps a consistent capacity. The existing age/goal tabs and a thin
+policy-year rail provide continuous orientation.
+
+Regression covers casual taps during the premium reading hold, cancellation on
+manual Next, comparison amounts, phase-specific figure reveals, carryover across
+goals and constant cylinder scale through the native composition entry point.
+Hindi/Gujarati scene containment is checked on two phone sizes and desktop.
+
+Validation passed 16 focused financial/sharing tests and all six Hindi/Gujarati
+phone/desktop walkthrough cases. The playback regression uses the real premium
+MP3, including its ended event and delayed automatic navigation. Native
+composition seeks verify staged results, balance carryover and stable capacity.
