@@ -1,6 +1,6 @@
 # AdiChimp shared context
 Version: v1.0 | Updated: 2026-12-01
-Source SHA-256: 518cf35ecf264d5dbc3b43e1b9cfc81040baf37e82b876f907b10544d3e4b587
+Source SHA-256: a26439dc728a38a71447977a3614a49ed1b8034b2959b5f14cbc7fcd21ae4aa2
 
 Generated from four canonical files; replace old Project uploads when this changes.
 The embedded schema is editorial planning data, not a Studio import format.
@@ -223,9 +223,9 @@ with a new entry that links back to it. Separate reported measurements, verified
 measurements, creative decisions and causal hypotheses. Never promote a single
 retention screenshot into a universal audience rule.
 
-## 2026-12-01 — HIMALAYAS-BASELINE
+## 2026-12-01 - HIMALAYAS-BASELINE
 Video: https://www.youtube.com/watch?v=HeE6hKVQbTI
-Title: Himalayas: कैसे हिमालय ने भारत को बदल दिया? INDIA
+Title: Himalayas: ???? ?????? ?? ???? ?? ??? ????? INDIA
 Source: figures and analyses supplied in this conversation; original Studio analytics
 and the full video were not independently inspected for this log.
 
@@ -253,7 +253,7 @@ Decision: keep the published Himalayas video as the baseline and apply these ide
 to the next three videos. A revised upload is not the current plan. Description
 chapter errors were reported by another assistant and still need direct verification.
 
-## 2026-12-01 — THREE-VIDEO-LEARNING-PLAN
+## 2026-12-01 - THREE-VIDEO-LEARNING-PLAN
 For Video 1, prioritize promise alignment, an early discovery and manageable concepts.
 For Videos 2 and 3, retain what works and choose the next largest evidenced problem.
 Record the playbook version/hash, topic, runtime, packaging, publish date, main change,
@@ -300,7 +300,7 @@ still need a suitable comparison. Record contrary evidence and confounding facto
   "properties": {
     "schemaVersion": {"const": "adichimp-production-brief-v1"},
     "videoId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"},
-    "context": {"type": "object", "additionalProperties": false, "required": ["version", "sourceHash"], "properties": {"version": {"const": "v1.0"}, "sourceHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}},
+    "context": {"type": "object", "additionalProperties": false, "required": ["version", "sourceHash"], "properties": {"version": {"const": "v1.0"}, "sourceHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "repositoryCommit": {"type": "string", "pattern": "^[a-f0-9]{40}$", "description": "Immutable Git commit containing the rules used for this film."}}},
     "status": {"enum": ["draft", "approved-script", "in-production", "published"]},
     "title": {"type": "string", "minLength": 1, "maxLength": 200},
     "centralQuestion": {"type": "string", "minLength": 1, "maxLength": 1000},
