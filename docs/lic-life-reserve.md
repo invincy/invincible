@@ -47,3 +47,28 @@ measured voice cue synchronization remains pending until the new clips exist.
 
 ### V2 narration release
 Ten final-speed Gemini Aoede MP3s now cover both languages and both income options. They were generated from the committed revised scripts using Creator Studio, with final speed 1.2× applied once; all ten decoded successfully. The visual journey uses word-timestamp-based cue emphasis tied to the actual audio clock; interaction suspends automatic emphasis. The original eligibility and anniversary ledger were unchanged. Live playback was verified for all four language/mode combinations before cue integration.
+
+### Shared prospect polish — December 3, 2026
+
+Shared presentations allow Regular/Flexi comparison while keeping the supplied
+age/PPT/BSA fixed. The selected option drives the experience, closing summary,
+and quote request. Slide 2 shows cumulative eligible annual benefit credits
+through approximate age 75, conditional on survival and all premiums paid. This
+excludes Flexi interest and does not represent total withdrawals or a return rate.
+For age 30/PPT 10/BSA ₹5 lakh, 33 benefits total ₹16.5 lakh.
+
+The shared closing offers a WhatsApp quote-request message containing the profile
+and selected-option link. The prospect chooses their agent in WhatsApp and sends
+it themselves. No receiving agent number is configured in this presentation.
+The premium lookup still contains 13 sourced age/term entries, with BSA rebates;
+it is not a complete age-by-term premium table. Unsupported profiles require an
+official quote. No premium rates were added in this revision.
+
+Verification uses `node tests/lic-jeevan-utsav-shared-browser.cjs` and the existing
+financial rules tests. The older opening tests have stale script/photo expectations
+that already differ from the unchanged current opening.
+The shared regression passed at 320×568, 390×844 and 1366×768 in Hindi and
+Gujarati, covering cumulative benefits, both comparison paths, quote message
+parameters and scene containment. Financial rules (4 tests), site references and
+diff whitespace checks passed. Older opening tests still fail against pre-existing
+script/photo expectations; their files and the opening were not modified.
