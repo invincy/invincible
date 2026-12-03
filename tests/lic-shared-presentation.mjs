@@ -9,7 +9,7 @@ test('plan registry supplies its own options and exact premium evidence',()=>{
  assert.deepEqual([...planIds].sort(),['733','770']);
  const plan=getPlan('733'),r=plan.model().calculate({age:35,term:25,sa:200000,goal:'Career'});
  assert.equal(r.installment,9535);assert.equal(r.ppt,22);assert.equal(r.guaranteedMaturity,200000);
- assert.equal(plan.model().calculate({age:31,term:25,sa:1000000,goal:'Career'}).installment,null);
+ assert.equal(plan.model().calculate({age:31,term:25,sa:1000000,goal:'Career'}).installment,41354);
  assert.ok(plan.fields({age:50}).find(f=>f.key==='term').options.every(([n])=>n<=15));
  assert.throws(()=>getPlan('unknown'));
 });
