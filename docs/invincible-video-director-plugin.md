@@ -10,6 +10,15 @@ by this update.
 
 ## Current bounded tools
 
+- `list_creator_voices` reads Gemini languages, speakers and delivery options
+  without synthesis. Gujarati remains Preview.
+- `generate_creator_voiceover` queues approved plain text using the existing
+  Creator TTS backend. Defaults: Aoede, Social delivery, final speed 1.2×.
+  Identical retries reuse a stable `idempotencyKey`; changed recipes need a new key.
+- `get_creator_voiceover` retrieves job status and the final MP3's renewable
+  15-minute private download link, checksum and decoded duration. Retrieval never
+  synthesizes. The final MP3 must play at rate 1. No project or timeline is edited.
+
 - `get_creator_contract` returns the planning schema and renderer capabilities.
 - `get_my_profile`, `list_creator_projects`, and `get_creator_project_context`
   read the signed-in account and existing project state.
@@ -78,6 +87,40 @@ symbolic routes. Use browser control only for visual review; scene JSON changes
 go through the revision-safe tool.
 
 ## Verification and deployment
+
+### Voiceover jobs — 2 December 2026
+
+Source changes alone do not activate host tools. Deploy both the existing MCP
+service and new `creatorTtsRecordingJob` trigger in the `creator-tts` codebase.
+Keep the endpoint, plugin identity, OAuth credentials and scopes unchanged.
+Set `CREATOR_TTS_ACCOUNT_UID` to the same existing restricted owner UID in both
+codebases, and `CREATOR_STORAGE_BUCKET` to the existing private Creator bucket
+in both. The TTS runtime needs object creation there; MCP needs object reads and
+signed-URL permission. Verify actual runtime access without weakening client rules.
+
+After installing checked-in dependencies and running Functions/TTS tests:
+
+```sh
+firebase deploy --only functions:creator-tts,functions:creatorPluginMcp --project life-by-adichimp
+```
+
+The worker reuses the existing account guard, Google service and hourly usage lock.
+It transactionally claims each job before synthesis with automatic retries disabled.
+Gemini generates at natural pace, final speed is applied once, and a complete final
+MP3 decode measures duration. Interrupted jobs require backend/output inspection
+before explicitly starting a new paid request. An uncertain response must reuse
+its original key; polling and expired-link renewal never spend synthesis quota.
+
+Server-only recipes/jobs: `_creatorVoiceoverJobs/{uid}/jobs/{jobId}`. Private MP3s:
+`creatorVoiceovers/{uid}/{jobId}.mp3` in the existing bucket. No permanent public
+download token, client rule change, history deletion or automatic project attachment.
+Existing browser-only history cannot recover audio that was never uploaded.
+
+After deployment, refresh the existing connection's tool catalogue, call
+`get_my_profile` and `list_creator_voices`, then generate the approved Gujarati
+and Hindi scripts with separate keys. Poll, download and listen to both MP3s.
+Fixture passes do not verify speech quality, production permissions or host tool
+rediscovery. Do not reinstall or create a duplicate plugin to refresh the catalogue.
 
 Run `node --test functions/test/creator-plugin-oauth.test.js` for the cloud
 tool surface and patch/manifest guards. Run `node --check` on the changed

@@ -65,4 +65,13 @@ async function generate(data,{voices,request=googleRequest,encoder=encodeMp3}={}
  if(mp3.length>15*1024*1024)throw Error('The MP3 is too large for one download. Split this narration.');
  return {audioBase64:mp3.toString('base64'),mimeType:'audio/mpeg',filename:input.filename,durationSeconds:pcmBytes/(SAMPLE_RATE*2),voiceName:voice.name,requests:requests.length};
 }
-module.exports={googleRequest,listVoices,encodeMp3,retimeMp3,generate,GoogleTtsError};
+async function measureMp3(mp3,{ffmpeg=require('ffmpeg-static'),tempRoot=os.tmpdir()}={}){
+ const tempBase=path.resolve(tempRoot),directory=await mkdtemp(path.join(tempBase,'invincible-tts-measure-'));
+ if(path.dirname(path.resolve(directory))!==tempBase||!path.basename(directory).startsWith('invincible-tts-measure-'))throw Error('Unexpected temporary audio directory.');
+ try{
+  const input=path.join(directory,'final.mp3');await writeFile(input,mp3);
+  const {stdout}=await execute(ffmpeg,['-v','error','-xerror','-nostdin','-i',input,'-map','0:a:0','-f','s16le','-acodec','pcm_s16le','-ac','1','-ar',String(SAMPLE_RATE),'-'],{timeout:90000,maxBuffer:SAMPLE_RATE*2*601,encoding:'buffer'});
+  const duration=stdout.length/(SAMPLE_RATE*2);if(!Number.isFinite(duration)||duration<=0||duration>600)throw Error('The final MP3 duration is invalid.');return duration;
+ }finally{await rm(directory,{recursive:true,force:true});}
+}
+module.exports={googleRequest,listVoices,encodeMp3,retimeMp3,measureMp3,generate,GoogleTtsError};

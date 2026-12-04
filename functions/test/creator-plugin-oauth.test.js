@@ -132,6 +132,11 @@ test('plugin exposes OAuth tool metadata before sign-in and returns a linking ch
  assert.equal(server._registeredTools.apply_creator_plan,undefined);
  assert.equal(server._registeredTools.start_creator_local_timing,undefined);
  assert.equal(server._registeredTools.get_creator_local_timing_status,undefined);
+ for(const name of ['list_creator_voices','get_creator_voiceover'])assert.deepEqual(server._registeredTools[name]._meta.securitySchemes,[{type:'oauth2',scopes:['creator.read']}]);
+ assert.deepEqual(server._registeredTools.generate_creator_voiceover._meta.securitySchemes,[{type:'oauth2',scopes:['creator.read','creator.compile','creator.write']}]);
+ for(const name of ['list_creator_voices','generate_creator_voiceover','get_creator_voiceover']){
+  const denied=await server._registeredTools[name].handler({});assert.equal(denied.isError,true);assert.match(denied._meta['mcp/www_authenticate'][0],/resource_metadata=/);
+ }
  const result=await profile.handler({});
  assert.equal(result.isError,true);
  assert.match(result._meta['mcp/www_authenticate'][0],/resource_metadata=/);
