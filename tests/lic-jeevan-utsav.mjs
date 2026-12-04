@@ -23,3 +23,40 @@ test('cap, duplicate year, next year allowed, no early withdrawals',()=>{
  assert.equal(r[1].available,63187.5);assert.equal(r[1].withdrawn,47390.62);
  assert.throws(()=>flexiLedger({firstYear:11,annualIncome:50000,lastYear:12,goals:[{id:'early',year:10,requested:1}]}));
 });
+
+test('candidate premium matrix covers every eligible age/PPT with no interpolation',async()=>{
+ const {default:matrix}=await import('../lic/jeevan-utsav/premium-rates.candidate.mjs');
+ const {premiumFor}=await import('../lic/jeevan-utsav/premium.mjs');
+ let count=0;
+ for(let age=0;age<=65;age++){
+  const eligible=validPpts(age===0?{nearest:0,completed:0,days:30}:age);
+  assert.deepEqual(Object.keys(matrix.rates[age]).map(Number),eligible);
+  for(const ppt of eligible){
+   const rate=matrix.rates[age][ppt];assert.ok(rate>0);
+   assert.ok(Math.abs(rate*20-Math.round(rate*20))<1e-6);
+   if(matrix.rates[age-1]?.[ppt])assert.ok(rate>=matrix.rates[age-1][ppt]);
+   if(age>=18){const q=premiumFor(age,ppt,500000);assert.equal(q.annual,Math.round(rate*500));}
+   count++;
+  }
+ }
+ assert.equal(count,711);
+ assert.equal(premiumFor(31,10,500000).status,'indicative');
+ assert.equal(premiumFor(65,11,500000),null);
+ assert.equal(premiumFor(31,10,510000),null);
+});
+test('all sourced premium samples remain authoritative',async()=>{
+ const {premiumFor}=await import('../lic/jeevan-utsav/premium.mjs');
+ for(const [age,ppt,annual]of [[10,5,109575],[10,8,72600],[10,12,44250],[10,16,29900],
+ [30,5,110150],[30,8,72600],[30,10,56475],[30,12,44275],[30,16,30025],
+ [50,5,118625],[50,8,72600],[50,12,45225],[50,16,33475]]){
+  const q=premiumFor(age,ppt,500000);assert.equal(q.annual,annual);assert.equal(q.status,'source-backed');
+ }
+});
+test('premium BSA slabs apply the PPT-specific rebate once',async()=>{
+ const {premiumFor}=await import('../lic/jeevan-utsav/premium.mjs');
+ for(const [bsa,rebate]of [[500000,0],[1000000,1.9],[2500000,3.5],[5000000,4.5]]){
+  const q=premiumFor(31,10,bsa);assert.equal(q.rebate,rebate);
+  assert.equal(q.annual,Math.round((112.95-rebate)*bsa/1000));assert.equal(q.total,q.annual*10);
+ }
+ assert.equal(premiumFor(31,16,5000000).rebate,3);
+});

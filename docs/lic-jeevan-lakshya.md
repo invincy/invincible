@@ -216,3 +216,23 @@ The portrait presentation shows an illustrated hand transferring a banknote for 
 ## Common Share panel — 29 November 2026
 
 The right-side Share action now opens the shared plan-specific selector and link/video tools. Both current plans use the same sharing/export infrastructure. See [shared architecture and add-plan instructions](lic-plan-sharing.md) and the current verification record in code-review.md. This supersedes the earlier inline Bima share/video controls; its financial calculations and original graph/audio remain intact.
+
+## Candidate premium matrix — 1 December 2026
+
+The validation branch integrates the publicly delivered LICPlanCalc candidate table (374 eligible age/term cells; not an official LIC tariff). All 15 annual brochure/illustration values match. Age 30 comparison screenshots supplied by the owner match all 16 installment figures across four profiles (terms 13, 17, 21 and 25; ₹5 lakh and ₹10 lakh). Exact half-rupee ties round down to reproduce those screenshots. Mode rebates: 2% yearly, 1% half-yearly, otherwise nil; BSA rebate ₹4 per thousand at ₹5–9.5 lakh and ₹5 at ₹10 lakh and above, otherwise nil. Base premiums exclude riders, tax, underwriting extras and employee rebates. Annual cash flows remain yearly-mode illustrations.
+
+The three suspicious age/term cells (20/17, 23/17, 24/24) are withheld, not silently repaired. Other candidate premiums are explicitly indicative, pending independent LIC quotation verification. Original annual brochure values remain exact. Calculator lists the four installment modes; existing annual presentation and sharing use the same model. Future bonuses remain separate and non-guaranteed. No customer-specific official quotation is implied.
+
+## PR #202 release verification — December 3, 2026
+
+Rechecked the candidate table and the latest master merge. All 371 available
+age/term combinations, 15 official annual samples and 16 owner-supplied mode
+comparison figures pass. The three anomalous cells remain unavailable. The
+current shared registry includes Plan 771, so its older exact-ID assertion was
+updated to include that existing plan. Premium modules are versioned to refresh
+previously cached sample-only calculators. Existing narration and presentation
+improvements from master are preserved by the merge.
+Release checks passed: the Plan 733 browser suite at four portrait sizes plus its
+small-phone and real-animation regressions, and the shared presentation/calculator
+suite across phone, landscape and desktop sizes. PR #202 was merged into master
+on December 3, 2026.

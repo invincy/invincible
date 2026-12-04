@@ -25,3 +25,183 @@ Creator Studio's existing Google TTS screen supports an explicit Life Reserve au
 ### Opening V2 — visual release
 
 Scene 1 now uses the original hero portrait and four matching life-event photos, arranged in four diagonal cuts with soft transparent left edges and English labels. Four coloured icon-and-English-label markers remain at the bottom; the reserve replaces the image cuts on the upper-right side of the portrait during the final line. Gujarati and Hindi are the only language selector labels. `audio/opening-scripts.json` holds the owner-approved short scripts; expected Aoede final-speed MP3 files are `audio/opening-gu.mp3` and `audio/opening-hi.mp3`. Until these have been produced, checked in and registered in `openingAudio` in `opening.mjs`, the opening plays a silent 8.5-second sequence and does not advance automatically. Subsequent Hindi scenes retain their existing audio and Gujarati scenes never silently substitute Hindi. The owner approved publishing the visual revision before the new recording is available; the interface marks unavailable voice tracks as pending, does not request missing files, and preserves existing Hindi tracks for later scenes. No eligibility or ledger changes.
+
+
+### Visual journey V2 — Dec 2
+The active route is six screens: opening, configuration, premium-to-income,
+income choice, option-specific experience, whole-life close. No goal-selection
+screen is required; the Flexi experience illustrates Travel, Family and Business
+without treating them as customer-selected goals. Existing age/PPT/BSA and
+anniversary ledger calculations are unchanged. Both income options now use the
+same six-screen progress sequence. The closing screen emphasizes lifetime eligible
+income and family protection; the policy details disclosure and shared summary
+retain the no-maturity-benefit and other material conditions.
+Only the four post-configuration screens are redesigned. The old recordings
+must not play over the revised visuals. New Hindi/Gujarati plain-text scripts
+are in `audio/revised-scripts.json` (five recordings per language, including
+two alternate experience tracks). Generate them in Creator Studio using Aoede
+at final 1.2×, then verify each final MP3 and register its exact path in
+`revised-audio.mjs`. Motion currently uses independent visual animation;
+measured voice cue synchronization remains pending until the new clips exist.
+
+
+### V2 narration release
+Ten final-speed Gemini Aoede MP3s now cover both languages and both income options. They were generated from the committed revised scripts using Creator Studio, with final speed 1.2× applied once; all ten decoded successfully. The visual journey uses word-timestamp-based cue emphasis tied to the actual audio clock; interaction suspends automatic emphasis. The original eligibility and anniversary ledger were unchanged. Live playback was verified for all four language/mode combinations before cue integration.
+
+### Shared prospect polish — December 3, 2026
+
+Shared presentations allow Regular/Flexi comparison while keeping the supplied
+age/PPT/BSA fixed. The selected option drives the experience, closing summary,
+and quote request. Slide 2 shows cumulative eligible annual benefit credits
+through approximate age 75, conditional on survival and all premiums paid. This
+excludes Flexi interest and does not represent total withdrawals or a return rate.
+For age 30/PPT 10/BSA ₹5 lakh, 33 benefits total ₹16.5 lakh.
+
+The shared closing offers a WhatsApp quote-request message containing the profile
+and selected-option link. The prospect chooses their agent in WhatsApp and sends
+it themselves. No receiving agent number is configured in this presentation.
+The premium lookup still contains 13 sourced age/term entries, with BSA rebates;
+it is not a complete age-by-term premium table. Unsupported profiles require an
+official quote. No premium rates were added in this revision.
+
+Verification uses `node tests/lic-jeevan-utsav-shared-browser.cjs` and the existing
+financial rules tests. The older opening tests have stale script/photo expectations
+that already differ from the unchanged current opening.
+The shared regression passed at 320×568, 390×844 and 1366×768 in Hindi and
+Gujarati, covering cumulative benefits, both comparison paths, quote message
+parameters and scene containment. Financial rules (4 tests), site references and
+diff whitespace checks passed. Older opening tests still fail against pre-existing
+script/photo expectations; their files and the opening were not modified.
+
+### Candidate base premium matrix — December 3, 2026
+
+Inspected the public LICPlanCalc Jeevan Utsav calculator and followed its widget
+module to `/_astro/engine-jeevan-utsav-771.CQo5xPmF.js`. Its numeric base-rate object
+contains 711 age/PPT entries over ages 0–65. These exactly cover the existing
+eligibility engine, including 555 combinations in the adult presentation's range.
+Only that data object was extracted. Website benefit formulas, copy and rider
+logic were not imported. The source URL, retrieval date and SHA-256 of the engine
+are recorded in `lic/jeevan-utsav/premium-rates.candidate.mjs`.
+
+All 13 existing brochure/worked-example rates match the extracted matrix. All
+711 rates are positive, in ₹0.05 increments and nondecreasing by age for a fixed
+PPT. These checks establish coverage and consistency, not independent LIC tariff
+verification. Existing sourced rates take priority. Additional rates are marked
+indicative in the presentation, share preview and exported summary. The existing
+PPT-specific BSA rebates are applied once, with annual base premium rounding and
+all original benefit, eligibility, language and narration behavior retained.
+No interpolation, online discount, rider premium or modal premium was added.
+
+Regression includes all matrix eligibility pairs, source samples, rebate slabs,
+and a formerly unsupported age-31 profile in the shared Hindi/Gujarati phone and
+desktop walkthroughs. Confirm a current LIC quote before treating candidate
+premiums as a binding quotation.
+Release validation passed 16 focused financial/sharing unit tests, the six
+Hindi/Gujarati shared walkthrough cases (320×568, 390×844, 1366×768), and the
+site-reference/whitespace checks. Age 31/PPT 10 now displays ₹56,475 as indicative;
+all original 13 source-backed amounts are unchanged.
+
+
+### Presentation pacing and goal continuity - December 3, 2026
+
+The premium journey introduces the selected age and allows at least 12 seconds
+before automatic progression. It reuses the current Hindi/Gujarati recording and
+adds the remaining time as a reading hold. Manual navigation, playback controls,
+editing and disclosures cancel pending progression. Plain scene taps keep the
+walkthrough running. Income option selection carries into the next chapter.
+
+Regular and Flexi use the same three annual benefit cycles for comparison.
+Regular shows the cumulative amount received alongside three annual payouts.
+Flexi shows the accumulated amount after those three credits. The three-goal
+sequence builds annual benefits, pauses on the balance before withdrawal, shows
+the draw and holds the remainder. The next goal starts with that remainder and
+the cylinder keeps a consistent capacity. The existing age/goal tabs and a thin
+policy-year rail provide continuous orientation.
+
+Regression covers casual taps during the premium reading hold, cancellation on
+manual Next, comparison amounts, phase-specific figure reveals, carryover across
+goals and constant cylinder scale through the native composition entry point.
+Hindi/Gujarati scene containment is checked on two phone sizes and desktop.
+
+Validation passed 16 focused financial/sharing tests and all six Hindi/Gujarati
+phone/desktop walkthrough cases. The playback regression uses the real premium
+MP3, including its ended event and delayed automatic navigation. Native
+composition seeks verify staged results, balance carryover and stable capacity.
+
+### Flexi narration alignment correction — December 3, 2026
+
+The prior chapter fractions filled the jar after the narration had already named
+the withdrawal. Flexi now uses a shared, language-specific MP3 clock in
+`flexi-timing.mjs`. Each goal has a growth interval, withdrawal interval and
+remainder hold. One withdrawal progress value controls the goal's received amount,
+the transfer motion and the jar reduction. The next growth starts from that
+actual remainder. The age/year rail advances during accumulation; Hindi/Gujarati
+captions show the number of years until the next goal.
+
+The v5 Hindi/Gujarati MP3s reuse the existing final-speed Gemini Aoede speech.
+FFmpeg inserted a 3-second growth lead-in and a 1-second hold inside the first
+sentence break, then removed four seconds of trailing silence. No speech was
+removed and no speed filter was applied. Decoded durations remain 26.9555 and
+27.47175 seconds. Silence detection confirms Family begins near 12.60/12.32s
+and Business near 19.46/19.39s respectively. New spoken wording about waiting
+several years is not recorded: that transition is currently an on-screen caption
+and animated policy-year progression. No new TTS was claimed.
+
+Regression seeks exercise both languages at growth start/end, transfer midpoint
+and completion for all three goals, asserting simultaneous money receipt/jar
+reduction, carryover, and constant cylinder scale. A six-pixel premium-screen
+spacing buffer accommodates Linux font metrics without scrolling.
+
+### Annual growth holds and sound design — December 4, 2026
+
+The Flexi cylinder now moves through each policy year's actual ledger result and
+holds its anniversary balance for the last 38% of that year's animation slot.
+The year span stays visible during refill: three initial annual credits, then
+four years between Travel, Family and Business. Age/year advances with those
+credits. A light surface ripple and a cyan rail indicate growth; the balance
+briefly turns gold when its annual value settles. The withdrawal transfer travels
+into the goal image while the received amount and jar reduction share one clock.
+No calculation, eligibility or withdrawal rule changed.
+
+`flexi-growth.mjs` owns the annual animation fraction. The reproducible
+`scripts/build-life-reserve-sfx.py` reads that fraction and the canonical cue
+schedule to synthesize quiet rising tones, annual credit ticks and withdrawal
+sweeps/arrival tones. It mixes them into the existing v5 final-speed Aoede MP3s,
+producing v6 Hindi/Gujarati MP3 assets. No external audio provider, new speech,
+speed change or extra spoken waiting line is needed. Both presentation playback
+and native video preparation use the mixed MP3, so effects pause, stop, seek and
+change scenes with narration. Edited goal intervals use the clean v5 track when
+they do not match the mix's annual cadence, preventing misleading credit ticks.
+
+Validation: all six Hindi/Gujarati 320x568, 390x844 and 1366x768 walkthroughs
+passed, including actual mixed-MP3 metadata, normal playback rate, eleven exact
+annual ledger holds, simultaneous goal receipt/jar reduction, carryover and
+constant cylinder capacity. The 16 existing financial/sharing checks and two
+new growth/cadence checks passed. Decoded MP3 sample counts match v5 exactly:
+646932 Hindi / 659322 Gujarati at 24 kHz. Peak levels are -4.2 / -7.2 dBFS,
+with no clipping. Speech-sample correlation was checked separately from the
+intentionally added sound in silent intervals. Native Chrome manual playback
+was unavailable because the computer-use connection failed; do not describe
+this as a fresh human listening/pronunciation review.
+
+### Narration-led progression correction — December 4, 2026
+
+Owner review found the flow felt stalled after narration. The premium scene's
+12-second minimum display time was adding roughly 4–5 seconds of silence after
+its actual 7–8 second recording. Automatic progression now uses a 200ms transition
+for every narrated scene. Pause/manual exploration remain available for reading.
+The actual-recording regression checks progression within 1.8 seconds of seeking
+to the final 80ms, incidental taps preserving progression, and manual navigation
+cancelling the old recording's completion callback. All six Hindi/Gujarati phone
+and desktop cases passed. Calculation and audio speed are unchanged.
+
+The default Flexi demonstration still has several deliberate growth intervals
+with effects but no speech. These need stronger narration, rather than another
+layer of sound or another arbitrary hold. `audio/flow-revision.pending.json`
+contains reviewed plain-text Hindi/Gujarati premium transitions and a fuller
+Travel → four years of growth → Family → four years of growth → Business story.
+These are NOT active recordings. Generate with Gemini Aoede in the existing
+Creator Studio workflow at final 1.2x, measure the new phrase cues, then rebuild
+the motion/sound mix. Current browser-control tools were unavailable and the
+connected Creator tool list contained no voiceover generation tool. No new
+speech was generated or claimed; existing recordings remain active.

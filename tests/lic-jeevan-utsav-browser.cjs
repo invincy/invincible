@@ -21,79 +21,60 @@ const server=http.createServer((req,res)=>{
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
- try{
+ try {
  for(const [width,height] of [[320,568],[390,844],[430,932],[1366,768]]){
- const page=await browser.newPage({viewport:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:'+server.address().port+'/invincible/lic/jeevan-utsav/');
- // The new opening has two language selections, four diagonal slices, and
- // a silent timeline until approved Aoede recordings are installed.
- assert.equal(await page.locator('.chapter-panel').count(),4);
- assert.deepEqual(await page.locator('.chapter-name').allTextContents(),['Career','Family','Business','Travel']);
- assert.equal(await page.locator('[data-language="gu"]').getAttribute('aria-pressed'),'true');
- await page.locator('#next').click();
- await page.waitForFunction(()=>+document.querySelector('.scene').style.getPropertyValue('--opening-time')>0);
- assert.equal(await page.locator('#voiceAudio').getAttribute('src'),null);
- assert.match(await page.locator('#voiceStatus').textContent(),/pending/i);
- await page.locator('#next').click();
- assert.equal(await page.locator('#voiceAudio').getAttribute('src'),null);
- await page.reload();
- // Existing Hindi audio remains intact for scenes 2–7.
- await page.locator('[data-language="hi"]').click();
- assert.match(await page.locator('h1').textContent(),/सपने/);
- await page.locator('#next').click();await page.locator('#next').click();
- for (let n=2;n<=7;n++) {
-   await page.waitForFunction(n=>{
-     const audio=document.querySelector('#voiceAudio');
-     return audio.currentSrc.endsWith('/scene-'+n+'.mp3') && audio.currentTime>0 && !audio.paused &&
-       Number.isFinite(audio.duration) && document.querySelector('.stage').classList.contains('directed');
-   },n);
-   if(n===2){
-     await page.locator('#narrate').click();
-     assert.equal(await page.locator('#voiceAudio').evaluate(a=>a.paused),true);
-     await page.locator('#narrate').click();
-   }
-   if(n<7) {
-     await page.locator('#voiceAudio').evaluate(a=>{a.currentTime=a.duration-.12;});
-     await page.waitForFunction(n=>document.querySelector('#counter').textContent===(n+1)+' / 7',n);
-   }
+  const page=await browser.newPage({viewport:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:'+server.address().port+'/invincible/lic/jeevan-utsav/?lang=hi');
+  const next=()=>page.locator('#next').click();
+  const prev=()=>page.locator('#prev').click();
+  const scene=page.locator('#scene');
+  const check=async(n,shot)=>{
+   assert.equal(await page.locator('#counter').textContent(),n+' / 6');
+   const bounds=await page.evaluate(()=>{const s=document.querySelector('.scene');return {height:s.clientHeight,scroll:s.scrollHeight,window:innerHeight,body:document.body.scrollHeight};});
+   assert.ok(bounds.body<=bounds.window+1,JSON.stringify(bounds));
+   if(n>=3)assert.ok(bounds.scroll<=bounds.height+3,width+'x'+height+' screen '+n+' '+JSON.stringify(bounds));
+   if(shot&&width===390&&process.env.LIFE_RESERVE_SCREENSHOT_DIR){fs.mkdirSync(process.env.LIFE_RESERVE_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.LIFE_RESERVE_SCREENSHOT_DIR,shot+'.png')});}
+  };
+  assert.equal(await page.locator('.chapter-panel').count(),4);
+  await next();await check(2);
+  await page.locator('#configAge').evaluate(e=>{e.value=65;e.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal(await page.locator('#ppt option').count(),6);
+  await page.locator('#bsa').fill('510000');assert.ok(await page.locator('#next').isDisabled());
+  await page.locator('#bsa').fill('1000000');assert.ok(await page.locator('#next').isEnabled());
+  await next();await check(3,'03-premium');
+  assert.equal(await page.locator('.year-ticks i').count(),10);
+  assert.match(await scene.textContent(),/₹1,00,000/);
+  assert.equal(await page.locator('#voiceAudio').getAttribute('src'),null);
+  await next();await check(4,'04-options');
+  assert.match(await scene.textContent(),/5.5%/);
+  await next();await check(5,'05-flexi');
+  assert.equal(await page.locator('.goal-tabs button').count(),3);
+  await page.locator('#goalAge').evaluate(e=>{e.value=e.min;e.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#request').fill('1000000');await page.locator('#request').blur();
+  assert.match(await page.locator('#drawMessage').textContent(),/capped/);
+  await page.locator('[data-active="family"]').click();
+  await page.locator('#goalAge').evaluate(e=>{e.value=e.min;e.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.match(await page.locator('#drawMessage').textContent(),/Another goal/);
+  await next();await check(6,'06-protection');
+  assert.match(await scene.locator('h1').textContent(),/Protection for family/);
+  assert.equal(await scene.locator('details').getAttribute('open'),null);
+  await scene.locator('summary').click();assert.match(await scene.locator('details').textContent(),/no maturity benefit/i);await scene.locator('summary').click();
+  const download=page.waitForEvent('download');await page.locator('#share').click();await download;
+  await prev();await prev();await page.locator('[data-mode="regular"]').click();
+  await next();await check(5,'05-regular');
+  assert.match(await scene.textContent(),/Every eligible year/);
+  assert.equal(await page.locator('.goal-tabs').count(),0);
+  await next();await check(6);
+  assert.match(await scene.textContent(),/REGULAR ANNUAL INCOME/);
+  assert.deepEqual(errors,[]);
+  await page.close();console.log('Passed '+width+'×'+height);
  }
- await page.locator('#prev').click();
- await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentSrc.endsWith('/scene-6.mp3') && !document.querySelector('#voiceAudio').paused);
- await page.reload();
- if(width===390){
-  const clip=fs.readFileSync(path.join(root,'lic/jeevan-utsav/audio/scene-1.mp3')).toString('base64');
-  const fixture={kind:'invincible-life-reserve-narration-v1',clips:Array.from({length:7},(_,i)=>({scene:i+1,audioBase64:clip,speed:1}))};
-  await page.locator('[data-language="hi"]').click();
-  await page.locator('#voiceSettings').click();
-  await page.locator('#voicePack').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
-  await page.locator('#voiceSetup').waitFor({state:'hidden'});
-  await page.locator('#next').click();await page.locator('#next').click();
-  await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.1);
-  await page.locator('#narrate').click();
-  assert.equal(await page.locator('#voiceAudio').evaluate(a=>a.paused),true);
-  await page.reload();
- }
-
- const check=async n=>{
-  assert.equal(await page.locator('#counter').textContent(),n+' / 7');
-  const overflow=await page.evaluate(()=>{const s=document.querySelector('.scene'),f=document.querySelector('.footer'),r=s.getBoundingClientRect();return {overflow:[...s.children].filter(e=>{let b=e.getBoundingClientRect();return getComputedStyle(e).position!=='absolute'&&b.height>0&&(b.bottom>f.getBoundingClientRect().top+1||b.top<r.top-1);}).map(e=>e.className),body:document.body.scrollHeight,window:innerHeight,stage:document.querySelector('.stage').scrollHeight};});
-  if(overflow.overflow.length){console.log(await page.locator('.scene').evaluate(el=>({height:el.clientHeight,children:[...el.children].map(e=>({name:e.className,height:e.getBoundingClientRect().height}))})));} assert.deepEqual(overflow.overflow,[],width+'x'+height+' scene '+n+' '+JSON.stringify(overflow));
- };
- for(let n=1;n<=7;n++){await check(n);
- if(n===2){await page.locator('#age').evaluate(el=>{el.value=65;el.dispatchEvent(new Event('input',{bubbles:true}));});await page.locator('[data-goal="travel"]').click();await page.locator('[data-goal="family"]').click();await page.locator('[data-goal="venture"]').click();await page.locator('[data-goal="freedom"]').click();await page.locator('[data-goal="other"]').click();}
- if(n===3){assert.equal(await page.locator('#ppt option').count(),6);await page.locator('#bsa').fill('510000');assert.equal(await page.locator('#next').isDisabled(),true);await page.locator('#bsa').fill('1000000');assert.equal(await page.locator('#next').isDisabled(),false);}
- if(n===6){assert.equal(await page.locator('.goal-tabs button').count(),5);await page.locator('#goalAge').evaluate(el=>{el.value=el.min;el.dispatchEvent(new Event('input',{bubbles:true}));});await page.locator('#request').fill('1000000');await page.locator('#request').blur();assert.match(await page.locator('#drawMessage').textContent(),/capped/);await page.locator('[data-active="family"]').click();await page.locator('#goalAge').evaluate(el=>{el.value=el.min;el.dispatchEvent(new Event('input',{bubbles:true}));});assert.match(await page.locator('#drawMessage').textContent(),/Another goal/);if(width===390&&process.env.LIFE_RESERVE_SCREENSHOT)await page.screenshot({path:process.env.LIFE_RESERVE_SCREENSHOT});}
- if(n===7){assert.match(await page.locator('.summary-goals').textContent(),/blocked/);const download=page.waitForEvent('download');await page.locator('#share').click();await download;await check(n);}
- if(n<7){await page.locator('#next').click();if(n===1)await page.locator('#next').click();}
- }
- await page.locator('#next').click();
- for(let i=1;i<=5;i++)await page.locator('#next').click();
- await page.locator('[data-mode="regular"]').click();await page.locator('#next').click();
- assert.match(await page.locator('#scene').textContent(),/Multi-goal Flexi withdrawals are not available/);
- await page.locator('#prev').click();await page.locator('[data-mode="flexi"]').click();await page.locator('#next').click();
- assert.match(await page.locator('#scene').textContent(),/No goals selected/);
- assert.deepEqual(errors,[]);await page.close();console.log('Passed '+width+'×'+height);
- }
+ const gu=await browser.newPage({viewport:{width:390,height:844}});
+ await gu.goto('http://127.0.0.1:'+server.address().port+'/invincible/lic/jeevan-utsav/?lang=gu');
+ assert.match(await gu.locator('h1').textContent(),/સપનાં/);
+ await gu.locator('#next').click();await gu.locator('#next').click();
+ assert.equal(await gu.locator('#voiceAudio').getAttribute('src'),null);
+ await gu.close();
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

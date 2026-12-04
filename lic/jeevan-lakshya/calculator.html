@@ -20,7 +20,7 @@
 <div class="split"><label>Entry age<input id="customerAge" type="number" min="18" max="50" step="1" value="30"></label>
 <label>Policy term<select id="policyTerm"></select></label></div>
 <label>Basic Sum Assured (₹)<input id="targetSumAssured" type="number" min="200000" step="10000" value="200000"></label>
-<label>Sum Assured presets<select id="saPresetSelect"><option value="200000">₹2 lakh · brochure samples</option><option value="500000">₹5 lakh</option><option value="1000000">₹10 lakh</option><option value="2000000">₹20 lakh</option></select></label>
+<label>Sum Assured presets<select id="saPresetSelect"><option value="200000">₹2 lakh</option><option value="500000">₹5 lakh</option><option value="1000000">₹10 lakh</option><option value="2000000">₹20 lakh</option></select></label>
 <p id="profileError" role="alert" hidden></p>
 </form></section>
 <section class="panel summary"><span class="eyebrow">GUARANTEED AND NON-GUARANTEED</span><h2>Keep the promise and the projection separate.</h2>
@@ -33,7 +33,7 @@
 <section class="context panel"><div><span class="eyebrow">POLICY STRUCTURE</span><h2 id="structureTitle"></h2>
 <p>Entry: 18–50 years; term: 13–25 years; maturity age: 31–65. Minimum entry age uses last birthday; maximum entry and maturity ages use nearer birthday. LIC must confirm the age basis and underwriting.</p></div><div class="context-facts" id="planFacts"></div></section>
 <section class="panel summary"><span class="eyebrow">PREMIUM EVIDENCE</span><h2 id="premiumValue"></h2><p id="premiumNote"></p>
-<p>Only exact ₹2 lakh brochure samples are shown. Other ages, terms, Sum Assured values, payment modes and riders require an LIC quotation. High Sum Assured and mode rebates make simple scaling unreliable. Tax is subject to applicable rules; no tax exemption is promised.</p></section>
+<div id="modePremiums" class="summary-grid"></div><p> Indicative base rates are cross-checked against LIC brochure samples; confirmation with LIC is required. Three anomalous rate cells are withheld. Annual cash flow below uses yearly mode. Rider premiums and underwriting extras are excluded. Tax is subject to applicable rules; no tax exemption is promised.</p></section>
 
 <section class="timeline-section panel"><div class="section-bar"><div><span class="eyebrow">CASH FLOW</span><h2 id="timelineTitle"></h2></div><div class="segmented" role="group" aria-label="Cash flow scenario"><button id="viewSurvivalBtn" class="active" aria-pressed="true">Survival</button><button id="viewWhatIfBtn" aria-pressed="false">Death during term</button></div></div>
 <div id="whatIfControlBar" hidden><label>Death just before policy anniversary <b id="demiseYearLabel">5</b><input id="demiseYearSlider" type="range" min="1" max="25" value="5"></label>
@@ -44,4 +44,4 @@
 <section class="summary panel"><span class="eyebrow">PERSONAL SUMMARY</span><h2 id="summaryName"></h2><p id="summaryGoal"></p><div class="summary-grid" id="summaryGrid"></div></section>
 </div>
 <footer>Discussion aid, not an issued-policy quote. LIC's policy terms and personalised benefit illustration govern. No customer information is saved or sent.</footer>
-</main><script type="module">if(new URLSearchParams(location.search).get("view")!=="shared")import("../../site-nav.js?v=7");</script><script type="module" src="plan.js?v=4"></script><script src="../shared/sharing.js?v=1"></script><script src="../shared/video-tools.js?v=1"></script><script type="module" src="../shared/share-dialog.mjs?v=4"></script></body></html>
+</main><script type="module">if(new URLSearchParams(location.search).get("view")!=="shared")import("../../site-nav.js?v=7");</script><script type="module" src="plan.js?v=6"></script><script src="../shared/sharing.js?v=1"></script><script src="../shared/video-tools.js?v=1"></script><script type="module" src="../shared/share-dialog.mjs?v=4"></script></body></html>

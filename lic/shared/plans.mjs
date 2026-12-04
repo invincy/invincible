@@ -1,9 +1,21 @@
-import {computePlan,eligibleTerms} from '../jeevan-lakshya/benefits.mjs';
+import {computePlan,eligibleTerms} from '../jeevan-lakshya/benefits.mjs?v=2';
+import {premiumFor} from '../jeevan-utsav/premium.mjs?v=2';
+import {planFor,validPpts} from '../jeevan-utsav/eligibility.mjs';
 const money=n=>n===null?'LIC quote required':'₹'+Math.round(n).toLocaleString('en-IN');
 const number=(key,label,min,max,step=1)=>({key,label,type:'number',min,max,step});
 const select=(key,label,values)=>({key,label,type:'select',options:values.map(v=>Array.isArray(v)?v:[v,String(v)])});
 const domValue=(id,fallback)=>document.getElementById(id)?.value??fallback;
 const definitions={
+ '771':{
+  id:'771',title:'Jeevan Utsav · Life Reserve',folder:'jeevan-utsav',defaults:{age:30,ppt:10,bsa:500000,mode:'flexi',lang:'hi'},keys:['age','ppt','bsa','mode','lang'],numeric:['age','ppt','bsa'],booleans:[],
+  model:()=>({calculate:p=>{if(!Number.isInteger(p.age)||p.age<18||p.age>65||p.bsa>1e8||!['regular','flexi'].includes(p.mode)||!['hi','gu'].includes(p.lang))throw Error('Invalid Life Reserve profile.');return {...planFor(p.age,p.ppt,p.bsa),premium:premiumFor(p.age,p.ppt,p.bsa)?.annual??null,premiumStatus:premiumFor(p.age,p.ppt,p.bsa)?.status??'unavailable',mode:p.mode,lang:p.lang};},money}),cover:r=>r.bsa,
+  current(){return globalThis.LICLifeReserveContext?.getProfile?.()||this.defaults;},
+  fields(p){return [select('age','Entry age',Array.from({length:48},(_,i)=>18+i)),select('ppt','Premium-paying term',validPpts(p.age)),number('bsa','Basic Sum Assured (₹)',500000,1e8,25000),select('mode','Income option',[['regular','Regular Income'],['flexi','Flexi Income']]),select('lang','Narration',[['hi','Hindi'],['gu','Gujarati']])];},
+  normalize(p,key){if(key==='age'&&!validPpts(p.age).includes(p.ppt))p.ppt=validPpts(p.age).at(-1);return p;},
+  preview:r=>`Annual eligible benefit ${money(r.annualIncome)} · Pay ${r.ppt} years · Base annual premium (${r.premiumStatus}) ${money(r.premium)}\nFirst benefit: policy year ${r.startYear} end · ${r.mode==='flexi'?'Flexi':'Regular'} Income`,
+  note:'Illustrative plan inputs only. Premium and exact benefits require an official LIC Benefit Illustration. Income subject to survival and all due premiums paid.',
+  videoNote:'Narrated presentation · illustration only, not a binding quote.',loadVideo:()=>import('../jeevan-utsav/video.mjs?v=2')
+ },
  '770':{
   id:'770',title:'Bima Platinum',folder:'bima-platinum',defaults:{age:25,ppt:15,term:30,bsa:300000,mode:'yearly',channel:'agent',existing:false},keys:['age','ppt','term','bsa','mode','channel','existing'],numeric:['age','ppt','term','bsa'],booleans:['existing'],
   model:()=>globalThis.BimaPlatinumBenefits,cover:r=>r.bsa,
@@ -21,8 +33,8 @@ const definitions={
   current(){return globalThis.LICPlanContext?.getProfile?.()||{age:Number(domValue('customerAge',30)),term:Number(domValue('policyTerm',25)),sa:Number(domValue('targetSumAssured',200000)),goal:'Education'};},
   fields(p){return [select('age','Entry age',Array.from({length:33},(_,i)=>i+18)),select('term','Policy term (PPT = term − 3)',eligibleTerms(p.age)),number('sa','Cover amount (₹)',200000,1e9,10000),select('goal','Child’s goal',['Education','Career','Marriage','Other'])];},
   normalize(p,key){if(key==='age'&&!eligibleTerms(p.age).includes(p.term))p.term=eligibleTerms(p.age).at(-1);return p;},
-  preview:r=>`Annual base premium: ${money(r.annual)} · Pay ${r.ppt} years\nSurvival maturity: ${money(r.guaranteedMaturity)} + applicable bonuses\nAfter an in-force death: ${money(r.annualIncome)} / eligible year; ${money(r.deathMaturity)} at maturity, subject to safeguards`,
-  note:'Premiums available for verified brochure examples only. Other profiles need an LIC quote. Future bonuses are not guaranteed. Premium excludes rider charges and assumed bonuses.',
+  preview:r=>`Annual base premium (${r.premiumStatus}): ${money(r.annual)} · Pay ${r.ppt} years\nSurvival maturity: ${money(r.guaranteedMaturity)} + applicable bonuses\nAfter an in-force death: ${money(r.annualIncome)} / eligible year; ${money(r.deathMaturity)} at maturity, subject to safeguards`,
+  note:'Premiums are indicative except for exact brochure samples. Confirm with LIC before quoting. Flagged rates are unavailable. Future bonuses are not guaranteed. Premium excludes rider charges and assumed bonuses.',
   videoNote:'Presentation includes an optional Term Rider scenario; rider premium quoted separately. Future bonuses are not guaranteed.',
   loadVideo:()=>import('../jeevan-lakshya/video.mjs?v=3')
  }

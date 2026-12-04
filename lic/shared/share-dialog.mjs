@@ -1,4 +1,4 @@
-import {getPlan,sharingFor} from './plans.mjs?v=4';
+import {getPlan,sharingFor} from './plans.mjs?v=5';
 function start(){
  if(new URLSearchParams(location.search).get('view')==='shared')return;
  const plan=getPlan(document.body.dataset.licPlan),sharing=sharingFor(plan);
@@ -26,6 +26,6 @@ function start(){
  function button(){const b=document.createElement('button');b.type='button';b.className='lic-share-trigger';b.setAttribute('aria-label','Share '+plan.title);b.title='Share presentation';b.innerHTML=icon+'<span>Share</span>';b.addEventListener('click',open);return b;}
  const headers=[...document.querySelectorAll('#layerNav,.scene-two-nav')];
  if(headers.length)for(const header of headers){const home=header.querySelector('a[aria-label="Home"],a[aria-label="Invincible Home"]');if(home){const group=document.createElement('div');group.className='lic-share-nav-actions';home.before(group);group.append(button(),home);}else header.append(button());}
- else {const header=document.querySelector('.plan-header')||document.querySelector('main');header.append(button());}
+ else {const header=document.querySelector('[data-life-share-header]')||document.querySelector('.plan-header')||document.querySelector('main');header.append(button());}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
