@@ -1,0 +1,1737 @@
+{
+  "method": "MMS_FA CTC forced alignment against approved text; uroman normalization; no Whisper; no speech regeneration",
+  "toolVersions": {
+    "torch": "2.8.0+cpu",
+    "torchaudio": "2.8.0+cpu",
+    "uroman": "1.3.1.1"
+  },
+  "reference": "https://docs.pytorch.org/audio/2.8/tutorials/forced_alignment_for_multilingual_data_tutorial.html",
+  "review": "Measured automatic word/phrase alignment, with cue-word scores retained. Independent listening/pronunciation review unavailable in this session.",
+  "recordings": {
+    "hi-premium": {
+      "source": "v7-hi-3.mp3",
+      "sha256": "a12b93e10c321f1f808a5a68211b942288c92e85280186dc7dc5bf2aa5b3cd49",
+      "duration": 10.9800625,
+      "method": "Torchaudio 2.8 MMS_FA CTC forced alignment + uroman; supplied approved transcript; no Whisper or new ASR transcript",
+      "words": [
+        {
+          "word": "पहले",
+          "normalized": "pahale",
+          "start": 0.2605,
+          "end": 0.541,
+          "score": 0.9876
+        },
+        {
+          "word": "चुने",
+          "normalized": "cune",
+          "start": 0.6211,
+          "end": 0.8415,
+          "score": 0.9963
+        },
+        {
+          "word": "हुए",
+          "normalized": "hue",
+          "start": 0.9016,
+          "end": 1.0219,
+          "score": 0.9972
+        },
+        {
+          "word": "वर्षों",
+          "normalized": "varssom",
+          "start": 1.082,
+          "end": 1.4026,
+          "score": 0.849
+        },
+        {
+          "word": "तक",
+          "normalized": "tak",
+          "start": 1.4226,
+          "end": 1.5428,
+          "score": 0.9981
+        },
+        {
+          "word": "Premium",
+          "normalized": "premium",
+          "start": 1.623,
+          "end": 1.9436,
+          "score": 0.7477
+        },
+        {
+          "word": "भरिए",
+          "normalized": "bharie",
+          "start": 1.9836,
+          "end": 2.2641,
+          "score": 0.9687
+        },
+        {
+          "word": "फिर",
+          "normalized": "phir",
+          "start": 2.6649,
+          "end": 2.8452,
+          "score": 0.9835
+        },
+        {
+          "word": "तय",
+          "normalized": "tay",
+          "start": 2.9454,
+          "end": 3.0856,
+          "score": 0.6073
+        },
+        {
+          "word": "Waiting",
+          "normalized": "waiting",
+          "start": 3.2259,
+          "end": 3.5465,
+          "score": 0.4256
+        },
+        {
+          "word": "Period",
+          "normalized": "period",
+          "start": 3.5665,
+          "end": 3.827,
+          "score": 0.4108
+        },
+        {
+          "word": "के",
+          "normalized": "ke",
+          "start": 3.8671,
+          "end": 3.9272,
+          "score": 0.9966
+        },
+        {
+          "word": "बाद",
+          "normalized": "baad",
+          "start": 3.9873,
+          "end": 4.1877,
+          "score": 0.9988
+        },
+        {
+          "word": "हर",
+          "normalized": "har",
+          "start": 4.4682,
+          "end": 4.6485,
+          "score": 0.9989
+        },
+        {
+          "word": "साल",
+          "normalized": "saal",
+          "start": 4.7487,
+          "end": 4.9691,
+          "score": 0.9983
+        },
+        {
+          "word": "Basic",
+          "normalized": "basic",
+          "start": 5.0693,
+          "end": 5.4299,
+          "score": 0.5947
+        },
+        {
+          "word": "Sum",
+          "normalized": "sum",
+          "start": 5.49,
+          "end": 5.6103,
+          "score": 0.6639
+        },
+        {
+          "word": "Assured",
+          "normalized": "assured",
+          "start": 5.6303,
+          "end": 5.9709,
+          "score": 0.2978
+        },
+        {
+          "word": "का",
+          "normalized": "kaa",
+          "start": 6.011,
+          "end": 6.1312,
+          "score": 0.9288
+        },
+        {
+          "word": "दस",
+          "normalized": "das",
+          "start": 6.3917,
+          "end": 6.592,
+          "score": 0.0032
+        },
+        {
+          "word": "प्रतिशत",
+          "normalized": "pratishat",
+          "start": 6.6722,
+          "end": 6.9727,
+          "score": 0.1164
+        },
+        {
+          "word": "Income",
+          "normalized": "income",
+          "start": 7.133,
+          "end": 7.4336,
+          "score": 0.3986
+        },
+        {
+          "word": "Benefit",
+          "normalized": "benefit",
+          "start": 7.4336,
+          "end": 7.7341,
+          "score": 0.7881
+        },
+        {
+          "word": "मिलता",
+          "normalized": "milataa",
+          "start": 7.7542,
+          "end": 8.0146,
+          "score": 0.9476
+        },
+        {
+          "word": "है",
+          "normalized": "hai",
+          "start": 8.0347,
+          "end": 8.1549,
+          "score": 0.9376
+        },
+        {
+          "word": "अब",
+          "normalized": "ab",
+          "start": 8.5757,
+          "end": 8.6959,
+          "score": 0.9992
+        },
+        {
+          "word": "इसे",
+          "normalized": "ise",
+          "start": 8.8361,
+          "end": 9.0365,
+          "score": 0.9937
+        },
+        {
+          "word": "इस्तेमाल",
+          "normalized": "istemaal",
+          "start": 9.0966,
+          "end": 9.4573,
+          "score": 0.9799
+        },
+        {
+          "word": "करने",
+          "normalized": "karane",
+          "start": 9.4974,
+          "end": 9.7178,
+          "score": 0.9534
+        },
+        {
+          "word": "के",
+          "normalized": "ke",
+          "start": 9.7578,
+          "end": 9.838,
+          "score": 0.9961
+        },
+        {
+          "word": "दो",
+          "normalized": "do",
+          "start": 9.9983,
+          "end": 10.0784,
+          "score": 0.9779
+        },
+        {
+          "word": "तरीके",
+          "normalized": "tariike",
+          "start": 10.1786,
+          "end": 10.4591,
+          "score": 0.9942
+        },
+        {
+          "word": "समझिए",
+          "normalized": "samajhie",
+          "start": 10.4992,
+          "end": 10.8999,
+          "score": 0.9178
+        }
+      ],
+      "sentences": [
+        {
+          "text": "पहले चुने हुए वर्षों तक Premium भरिए",
+          "start": 0.2605,
+          "end": 2.2641
+        },
+        {
+          "text": "फिर तय Waiting Period के बाद, हर साल Basic Sum Assured का दस प्रतिशत Income Benefit मिलता है",
+          "start": 2.6649,
+          "end": 8.1549
+        },
+        {
+          "text": "अब इसे इस्तेमाल करने के दो तरीके समझिए",
+          "start": 8.5757,
+          "end": 10.8999
+        }
+      ]
+    },
+    "gu-premium": {
+      "source": "v7-gu-3.mp3",
+      "sha256": "21765df7c8b2d1771616c8ad526fbc902c7c20f05c46ea61d4fdd9bc62000ea0",
+      "duration": 13.1784375,
+      "method": "Torchaudio 2.8 MMS_FA CTC forced alignment + uroman; supplied approved transcript; no Whisper or new ASR transcript",
+      "words": [
+        {
+          "word": "પહેલાં",
+          "normalized": "pahelaam",
+          "start": 0.2003,
+          "end": 0.5408,
+          "score": 0.837
+        },
+        {
+          "word": "પસંદ",
+          "normalized": "pasamd",
+          "start": 0.6008,
+          "end": 0.9213,
+          "score": 0.9928
+        },
+        {
+          "word": "કરેલા",
+          "normalized": "karelaa",
+          "start": 0.9814,
+          "end": 1.2818,
+          "score": 0.9787
+        },
+        {
+          "word": "વર્ષો",
+          "normalized": "varsso",
+          "start": 1.3218,
+          "end": 1.5822,
+          "score": 0.993
+        },
+        {
+          "word": "સુધી",
+          "normalized": "sudhii",
+          "start": 1.6623,
+          "end": 1.9427,
+          "score": 0.8797
+        },
+        {
+          "word": "Premium",
+          "normalized": "premium",
+          "start": 2.123,
+          "end": 2.5035,
+          "score": 0.7523
+        },
+        {
+          "word": "ભરો",
+          "normalized": "bharo",
+          "start": 2.5436,
+          "end": 2.7438,
+          "score": 0.9458
+        },
+        {
+          "word": "પછી",
+          "normalized": "pachii",
+          "start": 3.1845,
+          "end": 3.4849,
+          "score": 0.9905
+        },
+        {
+          "word": "નક્કી",
+          "normalized": "nakkii",
+          "start": 3.585,
+          "end": 3.9455,
+          "score": 0.9202
+        },
+        {
+          "word": "Waiting",
+          "normalized": "waiting",
+          "start": 3.9856,
+          "end": 4.286,
+          "score": 0.4188
+        },
+        {
+          "word": "Period",
+          "normalized": "period",
+          "start": 4.3261,
+          "end": 4.6064,
+          "score": 0.3792
+        },
+        {
+          "word": "બાદ",
+          "normalized": "baad",
+          "start": 4.6465,
+          "end": 4.8468,
+          "score": 0.9678
+        },
+        {
+          "word": "દર",
+          "normalized": "dar",
+          "start": 5.1873,
+          "end": 5.3875,
+          "score": 0.9603
+        },
+        {
+          "word": "વર્ષે",
+          "normalized": "varsse",
+          "start": 5.4476,
+          "end": 5.7681,
+          "score": 0.9551
+        },
+        {
+          "word": "Basic",
+          "normalized": "basic",
+          "start": 6.1486,
+          "end": 6.5291,
+          "score": 0.2944
+        },
+        {
+          "word": "Sum",
+          "normalized": "sum",
+          "start": 6.6293,
+          "end": 6.7895,
+          "score": 0.6649
+        },
+        {
+          "word": "Assured",
+          "normalized": "assured",
+          "start": 6.8696,
+          "end": 7.1901,
+          "score": 0.4053
+        },
+        {
+          "word": "ના",
+          "normalized": "naa",
+          "start": 7.2702,
+          "end": 7.3703,
+          "score": 0.9698
+        },
+        {
+          "word": "દસ",
+          "normalized": "das",
+          "start": 7.6908,
+          "end": 7.891,
+          "score": 0.7851
+        },
+        {
+          "word": "ટકા",
+          "normalized": "ttakaa",
+          "start": 7.9311,
+          "end": 8.2115,
+          "score": 0.9634
+        },
+        {
+          "word": "જેટલો",
+          "normalized": "jettalo",
+          "start": 8.2315,
+          "end": 8.5119,
+          "score": 0.9909
+        },
+        {
+          "word": "Income",
+          "normalized": "income",
+          "start": 8.7723,
+          "end": 9.1127,
+          "score": 0.4983
+        },
+        {
+          "word": "Benefit",
+          "normalized": "benefit",
+          "start": 9.1328,
+          "end": 9.4933,
+          "score": 0.8099
+        },
+        {
+          "word": "મળે",
+          "normalized": "malle",
+          "start": 9.5333,
+          "end": 9.7136,
+          "score": 0.8996
+        },
+        {
+          "word": "છે",
+          "normalized": "che",
+          "start": 9.7937,
+          "end": 9.9139,
+          "score": 0.9985
+        },
+        {
+          "word": "હવે",
+          "normalized": "have",
+          "start": 10.3345,
+          "end": 10.5548,
+          "score": 0.9276
+        },
+        {
+          "word": "આ",
+          "normalized": "aa",
+          "start": 10.8952,
+          "end": 10.9954,
+          "score": 0.9055
+        },
+        {
+          "word": "Income",
+          "normalized": "income",
+          "start": 11.1156,
+          "end": 11.456,
+          "score": 0.4988
+        },
+        {
+          "word": "વાપરવાના",
+          "normalized": "vaaparavaanaa",
+          "start": 11.4961,
+          "end": 12.0168,
+          "score": 0.9785
+        },
+        {
+          "word": "બે",
+          "normalized": "be",
+          "start": 12.117,
+          "end": 12.1971,
+          "score": 0.7819
+        },
+        {
+          "word": "વિકલ્પ",
+          "normalized": "vikalpa",
+          "start": 12.3172,
+          "end": 12.6777,
+          "score": 0.8094
+        },
+        {
+          "word": "સમજીએ",
+          "normalized": "samajiie",
+          "start": 12.6978,
+          "end": 13.0983,
+          "score": 0.93
+        }
+      ],
+      "sentences": [
+        {
+          "text": "પહેલાં પસંદ કરેલા વર્ષો સુધી Premium ભરો",
+          "start": 0.2003,
+          "end": 2.7438
+        },
+        {
+          "text": "પછી નક્કી Waiting Period બાદ, દર વર્ષે Basic Sum Assured ના દસ ટકા જેટલો Income Benefit મળે છે",
+          "start": 3.1845,
+          "end": 9.9139
+        },
+        {
+          "text": "હવે આ Income વાપરવાના બે વિકલ્પ સમજીએ",
+          "start": 10.3345,
+          "end": 13.0983
+        }
+      ]
+    },
+    "hi-flexi": {
+      "source": "v7-hi-experience-flexi.mp3",
+      "sha256": "fd74d2db60cdaba5e530ccfb6cd718a14bd01c9a4b9f5f7c623493b8afc611d1",
+      "duration": 25.9305,
+      "method": "Torchaudio 2.8 MMS_FA CTC forced alignment + uroman; supplied approved transcript; no Whisper or new ASR transcript",
+      "words": [
+        {
+          "word": "हर",
+          "normalized": "har",
+          "start": 0.1601,
+          "end": 0.3201,
+          "score": 0.9979
+        },
+        {
+          "word": "साल",
+          "normalized": "saal",
+          "start": 0.4002,
+          "end": 0.5802,
+          "score": 0.998
+        },
+        {
+          "word": "की",
+          "normalized": "kii",
+          "start": 0.6203,
+          "end": 0.7403,
+          "score": 0.9739
+        },
+        {
+          "word": "Income",
+          "normalized": "income",
+          "start": 0.8003,
+          "end": 1.2005,
+          "score": 0.4988
+        },
+        {
+          "word": "और",
+          "normalized": "aur",
+          "start": 1.2205,
+          "end": 1.3405,
+          "score": 0.9836
+        },
+        {
+          "word": "उस",
+          "normalized": "us",
+          "start": 1.4006,
+          "end": 1.5206,
+          "score": 0.9981
+        },
+        {
+          "word": "पर",
+          "normalized": "par",
+          "start": 1.5606,
+          "end": 1.7007,
+          "score": 0.9977
+        },
+        {
+          "word": "साढ़े",
+          "normalized": "saaddhe",
+          "start": 1.7807,
+          "end": 2.0408,
+          "score": 0.9188
+        },
+        {
+          "word": "पाँच",
+          "normalized": "paamc",
+          "start": 2.1209,
+          "end": 2.3409,
+          "score": 0.8942
+        },
+        {
+          "word": "प्रतिशत",
+          "normalized": "pratishat",
+          "start": 2.401,
+          "end": 2.7411,
+          "score": 0.7886
+        },
+        {
+          "word": "चक्रवृद्धि",
+          "normalized": "cakravrddhi",
+          "start": 2.7811,
+          "end": 3.2413,
+          "score": 0.8778
+        },
+        {
+          "word": "ब्याज",
+          "normalized": "byaaj",
+          "start": 3.3013,
+          "end": 3.6015,
+          "score": 0.9182
+        },
+        {
+          "word": "मिलकर",
+          "normalized": "milakar",
+          "start": 3.9016,
+          "end": 4.3217,
+          "score": 0.8265
+        },
+        {
+          "word": "आपका",
+          "normalized": "aapakaa",
+          "start": 4.4218,
+          "end": 4.6619,
+          "score": 0.9513
+        },
+        {
+          "word": "Life",
+          "normalized": "life",
+          "start": 4.7219,
+          "end": 4.942,
+          "score": 0.4757
+        },
+        {
+          "word": "Reserve",
+          "normalized": "reserve",
+          "start": 4.982,
+          "end": 5.3222,
+          "score": 0.3946
+        },
+        {
+          "word": "बनाते",
+          "normalized": "banaate",
+          "start": 5.3222,
+          "end": 5.6223,
+          "score": 0.9817
+        },
+        {
+          "word": "हैं",
+          "normalized": "haim",
+          "start": 5.6823,
+          "end": 5.8023,
+          "score": 0.9971
+        },
+        {
+          "word": "अब",
+          "normalized": "ab",
+          "start": 6.1825,
+          "end": 6.3226,
+          "score": 0.8077
+        },
+        {
+          "word": "Travel",
+          "normalized": "travel",
+          "start": 6.3626,
+          "end": 6.7427,
+          "score": 0.8408
+        },
+        {
+          "word": "के",
+          "normalized": "ke",
+          "start": 6.7627,
+          "end": 6.8228,
+          "score": 0.9057
+        },
+        {
+          "word": "लिए",
+          "normalized": "lie",
+          "start": 6.8628,
+          "end": 6.9628,
+          "score": 0.9901
+        },
+        {
+          "word": "कुछ",
+          "normalized": "kuch",
+          "start": 7.0028,
+          "end": 7.1629,
+          "score": 0.9285
+        },
+        {
+          "word": "रकम",
+          "normalized": "rakam",
+          "start": 7.1829,
+          "end": 7.383,
+          "score": 0.9977
+        },
+        {
+          "word": "निकालिए",
+          "normalized": "nikaalie",
+          "start": 7.423,
+          "end": 7.7832,
+          "score": 0.9975
+        },
+        {
+          "word": "बाकी",
+          "normalized": "baakii",
+          "start": 8.1033,
+          "end": 8.3634,
+          "score": 0.8887
+        },
+        {
+          "word": "Reserve",
+          "normalized": "reserve",
+          "start": 8.4034,
+          "end": 8.7435,
+          "score": 0.3923
+        },
+        {
+          "word": "बना",
+          "normalized": "banaa",
+          "start": 8.7836,
+          "end": 9.0036,
+          "score": 0.8933
+        },
+        {
+          "word": "रहेगा",
+          "normalized": "rahegaa",
+          "start": 9.0036,
+          "end": 9.3438,
+          "score": 0.953
+        },
+        {
+          "word": "चार",
+          "normalized": "caar",
+          "start": 9.784,
+          "end": 10.0041,
+          "score": 0.9024
+        },
+        {
+          "word": "साल",
+          "normalized": "saal",
+          "start": 10.0641,
+          "end": 10.2241,
+          "score": 0.9145
+        },
+        {
+          "word": "आगे",
+          "normalized": "aage",
+          "start": 10.2642,
+          "end": 10.4042,
+          "score": 0.9783
+        },
+        {
+          "word": "बढ़ते",
+          "normalized": "baddhate",
+          "start": 10.4442,
+          "end": 10.6643,
+          "score": 0.9372
+        },
+        {
+          "word": "हैं",
+          "normalized": "haim",
+          "start": 10.7043,
+          "end": 10.8244,
+          "score": 0.9956
+        },
+        {
+          "word": "नई",
+          "normalized": "naii",
+          "start": 11.1045,
+          "end": 11.3246,
+          "score": 0.9753
+        },
+        {
+          "word": "Income",
+          "normalized": "income",
+          "start": 11.4046,
+          "end": 11.7047,
+          "score": 0.4989
+        },
+        {
+          "word": "और",
+          "normalized": "aur",
+          "start": 11.7448,
+          "end": 11.8448,
+          "score": 0.9975
+        },
+        {
+          "word": "ब्याज",
+          "normalized": "byaaj",
+          "start": 11.8648,
+          "end": 12.0849,
+          "score": 0.9219
+        },
+        {
+          "word": "से",
+          "normalized": "se",
+          "start": 12.1649,
+          "end": 12.225,
+          "score": 0.9936
+        },
+        {
+          "word": "Reserve",
+          "normalized": "reserve",
+          "start": 12.345,
+          "end": 12.7652,
+          "score": 0.3725
+        },
+        {
+          "word": "फिर",
+          "normalized": "phir",
+          "start": 12.7652,
+          "end": 12.9452,
+          "score": 0.7734
+        },
+        {
+          "word": "बढ़ा",
+          "normalized": "baddhaa",
+          "start": 12.9853,
+          "end": 13.2854,
+          "score": 0.8798
+        },
+        {
+          "word": "अब",
+          "normalized": "ab",
+          "start": 13.6255,
+          "end": 13.7456,
+          "score": 0.9982
+        },
+        {
+          "word": "Family",
+          "normalized": "family",
+          "start": 13.8456,
+          "end": 14.2058,
+          "score": 0.667
+        },
+        {
+          "word": "के",
+          "normalized": "ke",
+          "start": 14.2258,
+          "end": 14.2858,
+          "score": 0.9964
+        },
+        {
+          "word": "लिए",
+          "normalized": "lie",
+          "start": 14.3058,
+          "end": 14.4058,
+          "score": 0.9118
+        },
+        {
+          "word": "रकम",
+          "normalized": "rakam",
+          "start": 14.4458,
+          "end": 14.6459,
+          "score": 0.9978
+        },
+        {
+          "word": "निकालिए",
+          "normalized": "nikaalie",
+          "start": 14.6859,
+          "end": 15.0461,
+          "score": 0.9973
+        },
+        {
+          "word": "अगले",
+          "normalized": "agale",
+          "start": 15.3662,
+          "end": 15.6063,
+          "score": 0.9258
+        },
+        {
+          "word": "चार",
+          "normalized": "caar",
+          "start": 15.6864,
+          "end": 15.8864,
+          "score": 0.906
+        },
+        {
+          "word": "साल",
+          "normalized": "saal",
+          "start": 15.9465,
+          "end": 16.1265,
+          "score": 0.9968
+        },
+        {
+          "word": "में",
+          "normalized": "mem",
+          "start": 16.1665,
+          "end": 16.2866,
+          "score": 0.9557
+        },
+        {
+          "word": "यही",
+          "normalized": "yahii",
+          "start": 16.3666,
+          "end": 16.6067,
+          "score": 0.9879
+        },
+        {
+          "word": "Reserve",
+          "normalized": "reserve",
+          "start": 16.6467,
+          "end": 16.9669,
+          "score": 0.3749
+        },
+        {
+          "word": "फिर",
+          "normalized": "phir",
+          "start": 17.0069,
+          "end": 17.187,
+          "score": 0.757
+        },
+        {
+          "word": "बढ़ता",
+          "normalized": "baddhataa",
+          "start": 17.227,
+          "end": 17.5071,
+          "score": 0.9408
+        },
+        {
+          "word": "है",
+          "normalized": "hai",
+          "start": 17.5271,
+          "end": 17.6271,
+          "score": 0.9966
+        },
+        {
+          "word": "और",
+          "normalized": "aur",
+          "start": 17.8672,
+          "end": 17.9673,
+          "score": 0.9972
+        },
+        {
+          "word": "आपके",
+          "normalized": "aapake",
+          "start": 18.0073,
+          "end": 18.2474,
+          "score": 0.9948
+        },
+        {
+          "word": "Business",
+          "normalized": "business",
+          "start": 18.3674,
+          "end": 18.6676,
+          "score": 0.4404
+        },
+        {
+          "word": "के",
+          "normalized": "ke",
+          "start": 18.7276,
+          "end": 18.7876,
+          "score": 0.9974
+        },
+        {
+          "word": "काम",
+          "normalized": "kaam",
+          "start": 18.8276,
+          "end": 18.9877,
+          "score": 0.9988
+        },
+        {
+          "word": "आता",
+          "normalized": "aataa",
+          "start": 19.0277,
+          "end": 19.2278,
+          "score": 0.9268
+        },
+        {
+          "word": "है",
+          "normalized": "hai",
+          "start": 19.2478,
+          "end": 19.3478,
+          "score": 0.9729
+        },
+        {
+          "word": "हर",
+          "normalized": "har",
+          "start": 19.788,
+          "end": 19.9281,
+          "score": 0.9986
+        },
+        {
+          "word": "Policy",
+          "normalized": "policy",
+          "start": 20.0081,
+          "end": 20.4083,
+          "score": 0.6658
+        },
+        {
+          "word": "Year",
+          "normalized": "year",
+          "start": 20.4283,
+          "end": 20.5683,
+          "score": 0.3388
+        },
+        {
+          "word": "में",
+          "normalized": "mem",
+          "start": 20.6284,
+          "end": 20.7284,
+          "score": 0.9929
+        },
+        {
+          "word": "एक",
+          "normalized": "ek",
+          "start": 20.8484,
+          "end": 20.9885,
+          "score": 0.9971
+        },
+        {
+          "word": "बार",
+          "normalized": "baar",
+          "start": 21.0485,
+          "end": 21.2486,
+          "score": 0.9981
+        },
+        {
+          "word": "application",
+          "normalized": "application",
+          "start": 21.5087,
+          "end": 22.0489,
+          "score": 0.4363
+        },
+        {
+          "word": "देकर",
+          "normalized": "dekar",
+          "start": 22.0889,
+          "end": 22.4091,
+          "score": 0.9976
+        },
+        {
+          "word": "जमा",
+          "normalized": "jamaa",
+          "start": 22.7092,
+          "end": 22.9693,
+          "score": 0.9245
+        },
+        {
+          "word": "eligible",
+          "normalized": "eligible",
+          "start": 23.0693,
+          "end": 23.4695,
+          "score": 0.6439
+        },
+        {
+          "word": "Benefits",
+          "normalized": "benefits",
+          "start": 23.4895,
+          "end": 23.8697,
+          "score": 0.7642
+        },
+        {
+          "word": "का",
+          "normalized": "kaa",
+          "start": 23.8897,
+          "end": 23.9897,
+          "score": 0.9939
+        },
+        {
+          "word": "पचहत्तर",
+          "normalized": "pacahattar",
+          "start": 24.0497,
+          "end": 24.5299,
+          "score": 0.7366
+        },
+        {
+          "word": "प्रतिशत",
+          "normalized": "pratishat",
+          "start": 24.5699,
+          "end": 24.9501,
+          "score": 0.8204
+        },
+        {
+          "word": "तक",
+          "normalized": "tak",
+          "start": 24.9901,
+          "end": 25.1102,
+          "score": 0.9856
+        },
+        {
+          "word": "निकाल",
+          "normalized": "nikaal",
+          "start": 25.1902,
+          "end": 25.4303,
+          "score": 0.9547
+        },
+        {
+          "word": "सकते",
+          "normalized": "sakate",
+          "start": 25.4903,
+          "end": 25.7104,
+          "score": 0.9991
+        },
+        {
+          "word": "हैं",
+          "normalized": "haim",
+          "start": 25.7504,
+          "end": 25.8705,
+          "score": 0.9753
+        }
+      ],
+      "sentences": [
+        {
+          "text": "हर साल की Income और उस पर साढ़े पाँच प्रतिशत चक्रवृद्धि ब्याज—मिलकर आपका Life Reserve बनाते हैं",
+          "start": 0.1601,
+          "end": 5.8023
+        },
+        {
+          "text": "अब Travel के लिए कुछ रकम निकालिए",
+          "start": 6.1825,
+          "end": 7.7832
+        },
+        {
+          "text": "बाकी Reserve बना रहेगा",
+          "start": 8.1033,
+          "end": 9.3438
+        },
+        {
+          "text": "चार साल आगे बढ़ते हैं",
+          "start": 9.784,
+          "end": 10.8244
+        },
+        {
+          "text": "नई Income और ब्याज से Reserve फिर बढ़ा",
+          "start": 11.1045,
+          "end": 13.2854
+        },
+        {
+          "text": "अब Family के लिए रकम निकालिए",
+          "start": 13.6255,
+          "end": 15.0461
+        },
+        {
+          "text": "अगले चार साल में यही Reserve फिर बढ़ता है, और आपके Business के काम आता है",
+          "start": 15.3662,
+          "end": 19.3478
+        },
+        {
+          "text": "हर Policy Year में एक बार, application देकर, जमा eligible Benefits का पचहत्तर प्रतिशत तक निकाल सकते हैं",
+          "start": 19.788,
+          "end": 25.8705
+        }
+      ]
+    },
+    "gu-flexi": {
+      "source": "v7-gu-experience-flexi.mp3",
+      "sha256": "45ce1069bfdd16b76204fe47f9e9b82df9917c103186d6064827d81ed7f58265",
+      "duration": 31.6586875,
+      "method": "Torchaudio 2.8 MMS_FA CTC forced alignment + uroman; supplied approved transcript; no Whisper or new ASR transcript",
+      "words": [
+        {
+          "word": "દર",
+          "normalized": "dar",
+          "start": 0.3002,
+          "end": 0.5003,
+          "score": 0.9964
+        },
+        {
+          "word": "વર્ષની",
+          "normalized": "varssanii",
+          "start": 0.5603,
+          "end": 0.9406,
+          "score": 0.9532
+        },
+        {
+          "word": "Income",
+          "normalized": "income",
+          "start": 1.0006,
+          "end": 1.3808,
+          "score": 0.4983
+        },
+        {
+          "word": "અને",
+          "normalized": "ane",
+          "start": 1.621,
+          "end": 1.761,
+          "score": 0.9984
+        },
+        {
+          "word": "તેના",
+          "normalized": "tenaa",
+          "start": 1.8411,
+          "end": 2.1213,
+          "score": 0.9743
+        },
+        {
+          "word": "પર",
+          "normalized": "par",
+          "start": 2.1613,
+          "end": 2.3214,
+          "score": 0.9806
+        },
+        {
+          "word": "સાડા",
+          "normalized": "saaddaa",
+          "start": 2.6015,
+          "end": 2.9217,
+          "score": 0.4731
+        },
+        {
+          "word": "પાંચ",
+          "normalized": "paamc",
+          "start": 3.0018,
+          "end": 3.2219,
+          "score": 0.552
+        },
+        {
+          "word": "ટકા",
+          "normalized": "ttakaa",
+          "start": 3.2619,
+          "end": 3.5221,
+          "score": 0.943
+        },
+        {
+          "word": "ચક્રવૃદ્ધિ",
+          "normalized": "cakravrddhi",
+          "start": 3.5821,
+          "end": 4.1224,
+          "score": 0.981
+        },
+        {
+          "word": "વ્યાજ",
+          "normalized": "vyaaj",
+          "start": 4.1825,
+          "end": 4.4026,
+          "score": 0.9956
+        },
+        {
+          "word": "મળીને",
+          "normalized": "malliine",
+          "start": 4.7228,
+          "end": 5.083,
+          "score": 0.9781
+        },
+        {
+          "word": "તમારું",
+          "normalized": "tamaarum",
+          "start": 5.3832,
+          "end": 5.7234,
+          "score": 0.7764
+        },
+        {
+          "word": "Life",
+          "normalized": "life",
+          "start": 5.8434,
+          "end": 6.1636,
+          "score": 0.4906
+        },
+        {
+          "word": "Reserve",
+          "normalized": "reserve",
+          "start": 6.1837,
+          "end": 6.5038,
+          "score": 0.3022
+        },
+        {
+          "word": "બને",
+          "normalized": "bane",
+          "start": 6.5239,
+          "end": 6.704,
+          "score": 0.9987
+        },
+        {
+          "word": "છે",
+          "normalized": "che",
+          "start": 6.764,
+          "end": 6.8641,
+          "score": 0.9987
+        },
+        {
+          "word": "હવે",
+          "normalized": "have",
+          "start": 7.3844,
+          "end": 7.6045,
+          "score": 0.9985
+        },
+        {
+          "word": "Travel",
+          "normalized": "travel",
+          "start": 7.9447,
+          "end": 8.2849,
+          "score": 0.9364
+        },
+        {
+          "word": "માટે",
+          "normalized": "maatte",
+          "start": 8.3249,
+          "end": 8.525,
+          "score": 0.9986
+        },
+        {
+          "word": "થોડી",
+          "normalized": "thoddii",
+          "start": 8.5851,
+          "end": 8.8852,
+          "score": 0.9973
+        },
+        {
+          "word": "રકમ",
+          "normalized": "rakam",
+          "start": 8.9053,
+          "end": 9.1054,
+          "score": 0.9989
+        },
+        {
+          "word": "ઉપાડો",
+          "normalized": "upaaddo",
+          "start": 9.1654,
+          "end": 9.4656,
+          "score": 0.9778
+        },
+        {
+          "word": "બાકીનું",
+          "normalized": "baakiinum",
+          "start": 9.8058,
+          "end": 10.206,
+          "score": 0.6859
+        },
+        {
+          "word": "Reserve",
+          "normalized": "reserve",
+          "start": 10.246,
+          "end": 10.5862,
+          "score": 0.2936
+        },
+        {
+          "word": "જળવાઈ",
+          "normalized": "jallavaaii",
+          "start": 10.7263,
+          "end": 11.0865,
+          "score": 0.7861
+        },
+        {
+          "word": "રહેશે",
+          "normalized": "raheshe",
+          "start": 11.0865,
+          "end": 11.3867,
+          "score": 0.8611
+        },
+        {
+          "word": "ચાલો",
+          "normalized": "caalo",
+          "start": 11.887,
+          "end": 12.1272,
+          "score": 0.9914
+        },
+        {
+          "word": "ચાર",
+          "normalized": "caar",
+          "start": 12.3673,
+          "end": 12.6074,
+          "score": 0.8848
+        },
+        {
+          "word": "વર્ષ",
+          "normalized": "varssa",
+          "start": 12.6675,
+          "end": 12.9276,
+          "score": 0.9987
+        },
+        {
+          "word": "આગળ",
+          "normalized": "aagall",
+          "start": 13.0077,
+          "end": 13.2478,
+          "score": 0.9958
+        },
+        {
+          "word": "વધીએ",
+          "normalized": "vadhiie",
+          "start": 13.3079,
+          "end": 13.568,
+          "score": 0.7543
+        },
+        {
+          "word": "નવી",
+          "normalized": "navii",
+          "start": 13.9682,
+          "end": 14.2484,
+          "score": 0.9963
+        },
+        {
+          "word": "Income",
+          "normalized": "income",
+          "start": 14.3285,
+          "end": 14.6687,
+          "score": 0.498
+        },
+        {
+          "word": "અને",
+          "normalized": "ane",
+          "start": 14.8488,
+          "end": 14.9888,
+          "score": 0.998
+        },
+        {
+          "word": "વ્યાજથી",
+          "normalized": "vyaajathii",
+          "start": 15.0489,
+          "end": 15.5292,
+          "score": 0.9583
+        },
+        {
+          "word": "Reserve",
+          "normalized": "reserve",
+          "start": 15.8093,
+          "end": 16.1695,
+          "score": 0.3073
+        },
+        {
+          "word": "ફરી",
+          "normalized": "pharii",
+          "start": 16.1896,
+          "end": 16.4297,
+          "score": 0.9743
+        },
+        {
+          "word": "વધ્યું",
+          "normalized": "vadhyum",
+          "start": 16.4497,
+          "end": 16.7499,
+          "score": 0.9106
+        },
+        {
+          "word": "હવે",
+          "normalized": "have",
+          "start": 17.1101,
+          "end": 17.3102,
+          "score": 0.9887
+        },
+        {
+          "word": "Family",
+          "normalized": "family",
+          "start": 17.5904,
+          "end": 17.9106,
+          "score": 0.5021
+        },
+        {
+          "word": "માટે",
+          "normalized": "maatte",
+          "start": 17.9506,
+          "end": 18.1707,
+          "score": 0.9468
+        },
+        {
+          "word": "રકમ",
+          "normalized": "rakam",
+          "start": 18.2107,
+          "end": 18.4309,
+          "score": 0.9419
+        },
+        {
+          "word": "ઉપાડો",
+          "normalized": "upaaddo",
+          "start": 18.4909,
+          "end": 18.7911,
+          "score": 0.9953
+        },
+        {
+          "word": "આગળનાં",
+          "normalized": "aagallanaam",
+          "start": 19.2914,
+          "end": 19.7116,
+          "score": 0.8528
+        },
+        {
+          "word": "ચાર",
+          "normalized": "caar",
+          "start": 19.7517,
+          "end": 19.9518,
+          "score": 0.9057
+        },
+        {
+          "word": "વર્ષમાં",
+          "normalized": "varssamaam",
+          "start": 20.0118,
+          "end": 20.392,
+          "score": 0.9141
+        },
+        {
+          "word": "આ",
+          "normalized": "aa",
+          "start": 20.6322,
+          "end": 20.7322,
+          "score": 0.8436
+        },
+        {
+          "word": "Reserve",
+          "normalized": "reserve",
+          "start": 20.8123,
+          "end": 21.1325,
+          "score": 0.3064
+        },
+        {
+          "word": "ફરી",
+          "normalized": "pharii",
+          "start": 21.1725,
+          "end": 21.3926,
+          "score": 0.8643
+        },
+        {
+          "word": "વધે",
+          "normalized": "vadhe",
+          "start": 21.3926,
+          "end": 21.5927,
+          "score": 0.9913
+        },
+        {
+          "word": "છે",
+          "normalized": "che",
+          "start": 21.6528,
+          "end": 21.7528,
+          "score": 0.9982
+        },
+        {
+          "word": "અને",
+          "normalized": "ane",
+          "start": 22.053,
+          "end": 22.1931,
+          "score": 0.9985
+        },
+        {
+          "word": "તમારા",
+          "normalized": "tamaaraa",
+          "start": 22.2531,
+          "end": 22.6133,
+          "score": 0.9775
+        },
+        {
+          "word": "Business",
+          "normalized": "business",
+          "start": 22.6934,
+          "end": 23.0336,
+          "score": 0.5042
+        },
+        {
+          "word": "માટે",
+          "normalized": "maatte",
+          "start": 23.0936,
+          "end": 23.2937,
+          "score": 0.9942
+        },
+        {
+          "word": "કામ",
+          "normalized": "kaam",
+          "start": 23.3538,
+          "end": 23.5139,
+          "score": 0.9779
+        },
+        {
+          "word": "આવે",
+          "normalized": "aave",
+          "start": 23.5939,
+          "end": 23.714,
+          "score": 0.9294
+        },
+        {
+          "word": "છે",
+          "normalized": "che",
+          "start": 23.794,
+          "end": 23.8941,
+          "score": 0.961
+        },
+        {
+          "word": "દરેક",
+          "normalized": "darek",
+          "start": 24.4144,
+          "end": 24.7146,
+          "score": 0.959
+        },
+        {
+          "word": "Policy",
+          "normalized": "policy",
+          "start": 24.7746,
+          "end": 25.1949,
+          "score": 0.6669
+        },
+        {
+          "word": "Year",
+          "normalized": "year",
+          "start": 25.2149,
+          "end": 25.355,
+          "score": 0.4781
+        },
+        {
+          "word": "માં",
+          "normalized": "maam",
+          "start": 25.415,
+          "end": 25.5351,
+          "score": 0.9952
+        },
+        {
+          "word": "એક",
+          "normalized": "ek",
+          "start": 25.8353,
+          "end": 25.9553,
+          "score": 0.9843
+        },
+        {
+          "word": "વખત",
+          "normalized": "vakhat",
+          "start": 26.0154,
+          "end": 26.2955,
+          "score": 0.9137
+        },
+        {
+          "word": "application",
+          "normalized": "application",
+          "start": 26.2955,
+          "end": 26.8959,
+          "score": 0.4944
+        },
+        {
+          "word": "આપીને",
+          "normalized": "aapiine",
+          "start": 26.9359,
+          "end": 27.2561,
+          "score": 0.99
+        },
+        {
+          "word": "જમા",
+          "normalized": "jamaa",
+          "start": 27.5963,
+          "end": 27.8564,
+          "score": 0.9909
+        },
+        {
+          "word": "થયેલા",
+          "normalized": "thayelaa",
+          "start": 27.8765,
+          "end": 28.2767,
+          "score": 0.8211
+        },
+        {
+          "word": "eligible",
+          "normalized": "eligible",
+          "start": 28.3768,
+          "end": 28.817,
+          "score": 0.6536
+        },
+        {
+          "word": "Benefits",
+          "normalized": "benefits",
+          "start": 28.837,
+          "end": 29.2573,
+          "score": 0.8637
+        },
+        {
+          "word": "ના",
+          "normalized": "naa",
+          "start": 29.2973,
+          "end": 29.4174,
+          "score": 0.895
+        },
+        {
+          "word": "પંચોતેર",
+          "normalized": "pamcoter",
+          "start": 29.6575,
+          "end": 30.1578,
+          "score": 0.8307
+        },
+        {
+          "word": "ટકા",
+          "normalized": "ttakaa",
+          "start": 30.1778,
+          "end": 30.438,
+          "score": 0.9233
+        },
+        {
+          "word": "સુધી",
+          "normalized": "sudhii",
+          "start": 30.478,
+          "end": 30.7381,
+          "score": 0.9048
+        },
+        {
+          "word": "ઉપાડી",
+          "normalized": "upaaddii",
+          "start": 30.8182,
+          "end": 31.1584,
+          "score": 0.9896
+        },
+        {
+          "word": "શકો",
+          "normalized": "shako",
+          "start": 31.1784,
+          "end": 31.3585,
+          "score": 0.9984
+        },
+        {
+          "word": "છો",
+          "normalized": "cho",
+          "start": 31.4386,
+          "end": 31.5386,
+          "score": 0.995
+        }
+      ],
+      "sentences": [
+        {
+          "text": "દર વર્ષની Income અને તેના પર સાડા પાંચ ટકા ચક્રવૃદ્ધિ વ્યાજ—મળીને તમારું Life Reserve બને છે",
+          "start": 0.3002,
+          "end": 6.8641
+        },
+        {
+          "text": "હવે Travel માટે થોડી રકમ ઉપાડો",
+          "start": 7.3844,
+          "end": 9.4656
+        },
+        {
+          "text": "બાકીનું Reserve જળવાઈ રહેશે",
+          "start": 9.8058,
+          "end": 11.3867
+        },
+        {
+          "text": "ચાલો, ચાર વર્ષ આગળ વધીએ",
+          "start": 11.887,
+          "end": 13.568
+        },
+        {
+          "text": "નવી Income અને વ્યાજથી Reserve ફરી વધ્યું",
+          "start": 13.9682,
+          "end": 16.7499
+        },
+        {
+          "text": "હવે Family માટે રકમ ઉપાડો",
+          "start": 17.1101,
+          "end": 18.7911
+        },
+        {
+          "text": "આગળનાં ચાર વર્ષમાં આ Reserve ફરી વધે છે, અને તમારા Business માટે કામ આવે છે",
+          "start": 19.2914,
+          "end": 23.8941
+        },
+        {
+          "text": "દરેક Policy Year માં એક વખત application આપીને, જમા થયેલા eligible Benefits ના પંચોતેર ટકા સુધી ઉપાડી શકો છો",
+          "start": 24.4144,
+          "end": 31.5386
+        }
+      ]
+    }
+  }
+}

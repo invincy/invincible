@@ -1,20 +1,20 @@
 {
-  "revision": "visual-journey-v3",
+  "revision": "narration-led-flow-v7",
   "voice": "Gemini Aoede",
   "delivery": "Social media / engaging",
   "finalSpeed": 1.2,
   "hi": {
-    "3": "पहले कुछ साल Premium भरिए। फिर तय Waiting Period के बाद, हर साल आपके Basic Sum Assured का दस प्रतिशत Income Benefit शुरू होता है।",
+    "3": "पहले चुने हुए वर्षों तक Premium भरिए। फिर तय Waiting Period के बाद, हर साल Basic Sum Assured का दस प्रतिशत Income Benefit मिलता है। अब इसे इस्तेमाल करने के दो तरीके समझिए।",
     "4": "Regular Income में हर साल पैसा मिलता है। Flexi Income में आप वही Benefit जमा रहने दे सकते हैं, जिस पर साढ़े पाँच प्रतिशत सालाना चक्रवृद्धि ब्याज मिलता है।",
     "6": "एक Plan, ज़िंदगी के कई Chapters। Jeevan Utsav के साथ जीवन के अलग-अलग पड़ावों पर Income Benefit, और परिवार के लिए Protection, पॉलिसी की शर्तों के अनुसार।",
     "experience-regular": "Regular Income चुनी है? तय साल से हर साल आपको Income Benefit मिलता है, जब तक आप जीवित हैं और सभी देय Premium भरे हैं।",
-    "experience-flexi": "पहले Travel के लिए कुछ रकम निकालिए। बाकी रकम बढ़ती रहती है। फिर Family के लिए, और आगे अपने Business के लिए। हर Policy Year में एक बार, application देकर जमा Benefits का पचहत्तर प्रतिशत तक निकाल सकते हैं।"
+    "experience-flexi": "हर साल की Income और उस पर साढ़े पाँच प्रतिशत चक्रवृद्धि ब्याज—मिलकर आपका Life Reserve बनाते हैं। अब Travel के लिए कुछ रकम निकालिए। बाकी Reserve बना रहेगा। चार साल आगे बढ़ते हैं। नई Income और ब्याज से Reserve फिर बढ़ा। अब Family के लिए रकम निकालिए। अगले चार साल में यही Reserve फिर बढ़ता है, और आपके Business के काम आता है। हर Policy Year में एक बार, application देकर, जमा eligible Benefits का पचहत्तर प्रतिशत तक निकाल सकते हैं।"
   },
   "gu": {
-    "3": "પહેલાં પસંદ કરેલા વર્ષો સુધી Premium ભરો. પછી નક્કી Waiting Period બાદ, દર વર્ષે Basic Sum Assured ના દસ ટકા જેટલો Income Benefit શરૂ થાય છે.",
+    "3": "પહેલાં પસંદ કરેલા વર્ષો સુધી Premium ભરો. પછી નક્કી Waiting Period બાદ, દર વર્ષે Basic Sum Assured ના દસ ટકા જેટલો Income Benefit મળે છે. હવે આ Income વાપરવાના બે વિકલ્પ સમજીએ.",
     "4": "Regular Income માં દર વર્ષે પૈસા મળે છે. Flexi Income માં એ જ Benefit જમા રાખી શકો છો, જેના પર સાડા પાંચ ટકા વાર્ષિક ચક્રવૃદ્ધિ વ્યાજ મળે છે.",
     "6": "એક Plan, જીવનના અનેક Chapters. Jeevan Utsav સાથે જીવનના અલગ અલગ તબક્કે Income Benefit, અને પરિવાર માટે Protection, પૉલિસીની શરતો મુજબ.",
     "experience-regular": "Regular Income પસંદ કરી છે? નક્કી વર્ષથી દર વર્ષે Income Benefit મળે છે, જીવનકાળ દરમિયાન અને બધા ચૂકવવાના Premium ભરેલા હોય ત્યારે.",
-    "experience-flexi": "પહેલા Travel માટે થોડી રકમ ઉપાડો. બાકીની રકમ વધતી રહે છે. પછી Family માટે, અને આગળ તમારા Business માટે. દરેક Policy Year માં એક વખત application આપીને જમા થયેલા Benefits ના પંચોતેર ટકા સુધી ઉપાડી શકો છો."
+    "experience-flexi": "દર વર્ષની Income અને તેના પર સાડા પાંચ ટકા ચક્રવૃદ્ધિ વ્યાજ—મળીને તમારું Life Reserve બને છે. હવે Travel માટે થોડી રકમ ઉપાડો. બાકીનું Reserve જળવાઈ રહેશે. ચાલો, ચાર વર્ષ આગળ વધીએ. નવી Income અને વ્યાજથી Reserve ફરી વધ્યું. હવે Family માટે રકમ ઉપાડો. આગળનાં ચાર વર્ષમાં આ Reserve ફરી વધે છે, અને તમારા Business માટે કામ આવે છે. દરેક Policy Year માં એક વખત application આપીને, જમા થયેલા eligible Benefits ના પંચોતેર ટકા સુધી ઉપાડી શકો છો."
   }
 }

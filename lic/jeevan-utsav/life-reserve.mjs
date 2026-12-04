@@ -1,15 +1,15 @@
 import {premiumFor} from './premium.mjs?v=2';
-import {mountFlexiJourney} from './flexi-journey.mjs?v=4';
+import {mountFlexiJourney} from './flexi-journey.mjs?v=5';
 import {hasNarratedCadence} from './flexi-growth.mjs';
 import {localize, tr} from './locale.mjs?v=1';
-import {createNarration} from './narration.mjs?v=5';
+import {createNarration} from './narration.mjs?v=6';
 import {openingMarkup,openingFrame,openingAudio} from './opening.mjs?v=8';
 import {directScene} from './scene-motion.mjs?v=9';
-import {revisedAudio} from './revised-audio.mjs?v=7';
-import {directRevisedScene} from './revised-motion.mjs?v=4';
+import {revisedAudio} from './revised-audio.mjs?v=8';
+import {directRevisedScene} from './revised-motion.mjs?v=5';
 import {PLAN,validPpts,planFor,stepBsa,isValidBsa} from './eligibility.mjs';
 import {flexiLedger} from './flexiLedger.mjs';
-import {getPlan,sharingFor} from '../shared/plans.mjs?v=6';
+import {getPlan,sharingFor} from '../shared/plans.mjs?v=7';
 const $=id=>document.getElementById(id);
 const shareView=sharingFor(getPlan('771')).read(location.search);
 const composition=new URLSearchParams(location.search).get('render')==='video'&&window.parent!==window&&(()=>{try{return window.parent.location.origin===location.origin;}catch{return false;}})();
@@ -43,9 +43,11 @@ function beginOpening(){
  openingFrame($('scene'),0,language); if(!openingAudio[language])previewOpening(); void narration.play();
 }
 
+const narrationSource=n => n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : n===5&&state.mode==='flexi'&&state.goals.length>0&&!hasNarratedCadence(state.goals,plan().startAge) ? 'audio/v5-'+language+'-experience-flexi.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null;
 const narration = createNarration({
  audio: $('voiceAudio'), button: $('narrate'), status: $('voiceStatus'), progress: $('voiceProgress'),
- source: n => n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : n===5&&state.mode==='flexi'&&!hasNarratedCadence(state.goals,plan().startAge) ? 'audio/v5-'+language+'-experience-flexi.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null,
+ source: narrationSource,
+ nextSource: n=>{const next=route[route.indexOf(n)+1];return next===undefined?null:narrationSource(next);},
  onTime: fraction => {if(state.scene===0){if(openingStarted&&$('voiceAudio').readyState>0){stopOpeningPreview();openingFrame($('scene'),fraction,language);}}else if(flexiMotion)flexiMotion(fraction);else motion?.(fraction);},
  onEnd: () => {
   if(!canAdvance())return;
@@ -187,7 +189,7 @@ function render(){
  '<div class="flexi-example">'+reserve({rings:7,fill:1})+'<div><span class="story-kicker">AFTER FIVE ANNUAL CREDITS</span><strong class="gold">'+money(ledger()[4].available)+'</strong></div></div><p class="story-foot">Anniversary illustration, 5.5% yearly compounding on deferred benefits. Withdrawals subject to policy rules.</p>';}
  else {
  el.innerHTML=headline('Flexi Income',language==='gu'?'તમારા સપના માટે.':'अपने सपनों के लिए।')+'<div id="flexiJourney"></div>';
- const journey=mountFlexiJourney($('flexiJourney'),{language,p,goals:state.goals,ledger,goalLabel,goalPhoto,money,locked:shareView.shared||composition,horizon:horizon(),onSelect:g=>{state.active=g.id;exploring=true;narration.stop();},active:()=>!exploring&&!$('voiceAudio').paused});
+ const journey=mountFlexiJourney($('flexiJourney'),{language,p,goals:state.goals,ledger,goalLabel,goalPhoto,money,locked:shareView.shared||composition,horizon:horizon(),onSelect:g=>{state.active=g.id;exploring=true;narration.stop();narration.scene(5);},active:()=>!exploring&&!$('voiceAudio').paused});
  flexiMotion=journey.seek;flexiCleanup=journey.destroy;
  }}
 

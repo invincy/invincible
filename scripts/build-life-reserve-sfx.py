@@ -56,9 +56,9 @@ for lang, timing in config['timing'].items():
         with wave.open(str(fx),'wb') as out:
             out.setparams((1,2,RATE,0,'NONE','not compressed'))
             out.writeframes(pcm.tobytes())
-        target = AUDIO / f'v6-{lang}-experience-flexi.mp3'
+        target = AUDIO / f'v8-{lang}-experience-flexi.mp3'
         subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',
-            '-i',str(AUDIO / f'v5-{lang}-experience-flexi.mp3'),'-i',str(fx),
+            '-i',str(AUDIO / f'v7-{lang}-experience-flexi.mp3'),'-i',str(fx),
             '-filter_complex','[0:a][1:a]amix=inputs=2:duration=first:normalize=0[out]',
-            '-map','[out]','-ar',str(RATE),'-c:a','libmp3lame','-b:a','96k',str(target)],check=True)
+            '-map','[out]','-ar',str(RATE),'-c:a','libmp3lame','-b:a','128k',str(target)],check=True)
         print(target.name, json.dumps(events))

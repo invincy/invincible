@@ -1,5 +1,5 @@
 {
-  "status": "Four recordings completed; integration and cue review pending",
+  "status": "Active in the presentation: v7 premium and v8 narrated Flexi sound mix; original MP3s retained",
   "engine": "Creator Studio Google Gemini TTS",
   "records": [
     {
@@ -23,7 +23,9 @@
         "speedApplied": true,
         "playbackRate": 1,
         "sha256": "a12b93e10c321f1f808a5a68211b942288c92e85280186dc7dc5bf2aa5b3cd49",
-        "bytes": 221324
+        "bytes": 221324,
+        "presentationPath": "v7-hi-3.mp3",
+        "presentationSha256": "a12b93e10c321f1f808a5a68211b942288c92e85280186dc7dc5bf2aa5b3cd49"
       }
     },
     {
@@ -47,7 +49,9 @@
         "speedApplied": true,
         "playbackRate": 1,
         "sha256": "21765df7c8b2d1771616c8ad526fbc902c7c20f05c46ea61d4fdd9bc62000ea0",
-        "bytes": 265484
+        "bytes": 265484,
+        "presentationPath": "v7-gu-3.mp3",
+        "presentationSha256": "21765df7c8b2d1771616c8ad526fbc902c7c20f05c46ea61d4fdd9bc62000ea0"
       }
     },
     {
@@ -71,7 +75,9 @@
         "speedApplied": true,
         "playbackRate": 1,
         "sha256": "fd74d2db60cdaba5e530ccfb6cd718a14bd01c9a4b9f5f7c623493b8afc611d1",
-        "bytes": 520364
+        "bytes": 520364,
+        "presentationPath": "v8-hi-experience-flexi.mp3",
+        "presentationSha256": "bb8b8fa673f5ec57c2e728b9c4c22850a3424c6bf7841918276dc035404753cf"
       }
     },
     {
@@ -95,8 +101,11 @@
         "speedApplied": true,
         "playbackRate": 1,
         "sha256": "45ce1069bfdd16b76204fe47f9e9b82df9917c103186d6064827d81ed7f58265",
-        "bytes": 635084
+        "bytes": 635084,
+        "presentationPath": "v8-gu-experience-flexi.mp3",
+        "presentationSha256": "e14f5ebb93c3197fc8404edb35fb5158173c722b895ee09926d128f142740572"
       }
     }
-  ]
+  ],
+  "alignment": "flow-alignment-v7.json"
 }

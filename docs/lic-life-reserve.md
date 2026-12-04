@@ -225,3 +225,45 @@ must stay at rate 1 because final 1.2x has already been applied. No browser, new
 login or external TTS provider was used. Human listening/pronunciation review
 and cue alignment remain pending. Active `revisedAudio` paths are unchanged:
 these recordings must not inherit the old narration's animation clock.
+
+
+### Narrated presentation integration - December 4, 2026
+
+Premium scenes now play the newly generated v7 Hindi/Gujarati recordings.
+The default Flexi journey uses v8 sound mixes built from the original v7 MP3s.
+The narration explains annual accumulation, Travel, the next four years,
+Family, another four years, Business, and the withdrawal guardrail. No silent
+padding or second speed change was added. Both web playback and native video
+preparation read the same active audio map.
+
+Timing is measured from the actual recordings using multilingual MMS_FA CTC
+forced alignment against the supplied approved text, with uroman normalization.
+This analysis helper was run outside the production application; no Whisper,
+new ASR transcript or additional speech generation was used. The measured words,
+sentence spans, confidence scores, original MP3 hashes and method/version details
+are retained in `audio/flow-alignment-v7.json`. The browser needs no model or
+alignment dependencies. `flexi-timing.mjs` is the common clock for animation and
+the reproducible sound mix. Travel/Family/Business begin at 6.3626/13.8456/18.3674s
+in Hindi and 7.9447/17.5904/22.6934s in Gujarati. Reserve growth finishes before
+each goal cue. The transfer, amount received and jar reduction use one progress
+value; anniversary holds and remaining balances still use the original ledger.
+
+Custom goal intervals keep the original clean recording and a separate legacy
+clock. Editing a goal reloads the appropriate recording before replay. The next
+track preloads while the current screen plays; only the main narration element
+plays. The 200ms narration-led transition remains, with no 12-second forced hold.
+Versioned entry points refresh the web and native-video modules. The Flexi photo
+is now a real image layer, fixing its absence in the native painter while keeping
+the existing web appearance and mobile layout.
+
+Validation passed 23 financial/sharing/clock checks, all six Hindi/Gujarati
+phone/desktop walkthroughs (320x568, 390x844, 1366x768), real MP3 play/seek and
+scene-change autoplay, eleven anniversary balances, and edited-goal fallback
+and restore. Both native video preparations load six correct audio tracks and
+render the actual Family withdrawal frame at 1080x2338; the corrected Hindi
+frame was visually inspected. No full MP4 export was requested for this release.
+Mixed files preserve the raw recording sample counts, with speech-sample
+correlations 0.99878/0.99837 and peaks -4.04/-4.85dBFS. Site references and
+whitespace checks passed. Independent listening/pronunciation review remains
+unverified: audio input is unsupported and local browser control is not exposed
+in this session. Do not describe acoustic alignment as a human listening review.

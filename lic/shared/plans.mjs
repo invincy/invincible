@@ -14,7 +14,7 @@ const definitions={
   normalize(p,key){if(key==='age'&&!validPpts(p.age).includes(p.ppt))p.ppt=validPpts(p.age).at(-1);return p;},
   preview:r=>`Annual eligible benefit ${money(r.annualIncome)} · Pay ${r.ppt} years · Base annual premium (${r.premiumStatus}) ${money(r.premium)}\nFirst benefit: policy year ${r.startYear} end · ${r.mode==='flexi'?'Flexi':'Regular'} Income`,
   note:'Illustrative plan inputs only. Premium and exact benefits require an official LIC Benefit Illustration. Income subject to survival and all due premiums paid.',
-  videoNote:'Narrated presentation · illustration only, not a binding quote.',loadVideo:()=>import('../jeevan-utsav/video.mjs?v=2')
+  videoNote:'Narrated presentation · illustration only, not a binding quote.',loadVideo:()=>import('../jeevan-utsav/video.mjs?v=3')
  },
  '770':{
   id:'770',title:'Bima Platinum',folder:'bima-platinum',defaults:{age:25,ppt:15,term:30,bsa:300000,mode:'yearly',channel:'agent',existing:false},keys:['age','ppt','term','bsa','mode','channel','existing'],numeric:['age','ppt','term','bsa'],booleans:['existing'],

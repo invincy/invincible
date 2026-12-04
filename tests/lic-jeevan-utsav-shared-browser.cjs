@@ -50,16 +50,30 @@ const server=http.createServer((req,res)=>{
    await page.locator('#prev').click();await page.locator('#prev').click();
    await page.locator('[data-mode="flexi"]').click();await next();
    assert.equal(await page.locator('#flexiJourney').count(),1);await fits();
-   assert.match(await page.locator('#voiceAudio').getAttribute('src'),new RegExp('v6-'+lang+'-experience-flexi'));
+   await page.locator('#journeyImage').evaluate(img=>img.decode());
+   assert.ok(await page.locator('#journeyImage').evaluate(img=>img.naturalWidth>0));
+   assert.match(await page.locator('#voiceAudio').getAttribute('src'),new RegExp('v8-'+lang+'-experience-flexi'));
    if(width===390){
     await page.waitForFunction(()=>document.querySelector('#voiceAudio').readyState>0);
     const audio=await page.locator('#voiceAudio').evaluate(a=>({duration:a.duration,rate:a.playbackRate}));
-    assert.ok(Math.abs(audio.duration-(lang==='hi'?26.9555:27.47175))<.02);
+    assert.ok(Math.abs(audio.duration-(lang==='hi'?25.930458333333334:31.658666666666665))<.02);
     assert.equal(audio.rate,1,'Final-speed audio is not accelerated twice');
+    if(await page.locator('#voiceAudio').evaluate(a=>a.paused))await page.locator('#narrate').click();
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.05&&!document.querySelector('#voiceAudio').paused);
+    const {FLEXI_TIMING}=await import('../lic/jeevan-utsav/flexi-timing.mjs');
+    await page.locator('#voiceAudio').evaluate((a,t)=>{a.currentTime=t;},FLEXI_TIMING[lang].goals[0].drawStart+.2);
+    await page.waitForFunction(()=>document.querySelector('#flexiJourney').dataset.phase==='withdrawing');
+
    }
    await next();await fits();
    link=new URL(await page.locator('#requestQuote').getAttribute('href'));
    assert.match(link.searchParams.get('text'),/mode=flexi/);
+   if(width===390){
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.05&&!document.querySelector('#voiceAudio').paused);
+    assert.match(await page.locator('#voiceAudio').getAttribute('src'),new RegExp('v3-'+lang+'-6'));
+    assert.equal(await page.locator('audio').count(),1,'Preloaded future audio never creates an extra playing element');
+   }
+
    await page.goto(origin+'/lic/jeevan-utsav/index.html?view=shared&age=31&ppt=10&bsa=500000&mode=flexi&lang='+lang);
    await page.locator('.chapter-panel').first().waitFor();
    if(await page.locator('#narrate').getAttribute('aria-label')==='Pause narration')await page.locator('#narrate').click();
@@ -130,6 +144,25 @@ const server=http.createServer((req,res)=>{
     }
     assert.match(phases[0].end.journeyAfter,/83,401/);
     assert.ok(Math.abs(phases[0].end.fill/amount(phases[0].end.tankBalance)-phases[2].end.fill/amount(phases[2].end.tankBalance))<1e-6,'Cylinder capacity stays consistent across goals');
+   }
+
+   if(lang==='hi'&&width===390){
+    await page.goto(origin+'/lic/jeevan-utsav/index.html?lang=hi');
+    await page.locator('.chapter-panel').first().waitFor();
+    if(await page.locator('#narrate').getAttribute('aria-label')==='Pause narration')await page.locator('#narrate').click();
+    await next();await next();await next();
+    await page.locator('[data-mode="flexi"]').click();await next();
+    await page.locator('.journey-edit summary').click();
+    await page.locator('#journeyEditAge').fill('46');await page.locator('#journeyEditAge').press('Tab');
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').src.includes('v5-hi-experience-flexi'));
+    assert.equal(await page.locator('#voiceAudio').evaluate(a=>a.paused),true);
+    await page.locator('#narrate').click();
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.05&&!document.querySelector('#voiceAudio').paused);
+    await page.locator('#voiceAudio').evaluate(a=>{a.currentTime=4;});
+    await page.waitForFunction(()=>document.querySelector('#flexiJourney').dataset.phase==='withdrawing');
+    await page.locator('#narrate').click();
+    await page.locator('#journeyEditAge').fill('45');await page.locator('#journeyEditAge').press('Tab');
+    await page.waitForFunction(()=>document.querySelector('#voiceAudio').src.includes('v8-hi-experience-flexi'));
    }
 
    assert.deepEqual(errors,[]);await page.close();
