@@ -49,8 +49,8 @@ const narration = createNarration({
  onTime: fraction => {if(state.scene===0){if(openingStarted&&$('voiceAudio').readyState>0){stopOpeningPreview();openingFrame($('scene'),fraction,language);}}else if(flexiMotion)flexiMotion(fraction);else motion?.(fraction);},
  onEnd: () => {
   if(!canAdvance())return;
-  // Keep the personalized commitment readable after the short recorded explanation.
-  const hold=state.scene===3?Math.max(0,12-$('voiceAudio').duration)*1000:0;
+  // Narration leads the walkthrough. Extra reading time is available with Pause.
+  const hold=200;
   const finishedScene=state.scene;
   advanceTimer=setTimeout(()=>{
    if(state.scene!==finishedScene||!canAdvance())return;

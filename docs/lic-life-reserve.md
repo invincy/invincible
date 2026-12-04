@@ -183,3 +183,25 @@ with no clipping. Speech-sample correlation was checked separately from the
 intentionally added sound in silent intervals. Native Chrome manual playback
 was unavailable because the computer-use connection failed; do not describe
 this as a fresh human listening/pronunciation review.
+
+### Narration-led progression correction — December 4, 2026
+
+Owner review found the flow felt stalled after narration. The premium scene's
+12-second minimum display time was adding roughly 4–5 seconds of silence after
+its actual 7–8 second recording. Automatic progression now uses a 200ms transition
+for every narrated scene. Pause/manual exploration remain available for reading.
+The actual-recording regression checks progression within 1.8 seconds of seeking
+to the final 80ms, incidental taps preserving progression, and manual navigation
+cancelling the old recording's completion callback. All six Hindi/Gujarati phone
+and desktop cases passed. Calculation and audio speed are unchanged.
+
+The default Flexi demonstration still has several deliberate growth intervals
+with effects but no speech. These need stronger narration, rather than another
+layer of sound or another arbitrary hold. `audio/flow-revision.pending.json`
+contains reviewed plain-text Hindi/Gujarati premium transitions and a fuller
+Travel → four years of growth → Family → four years of growth → Business story.
+These are NOT active recordings. Generate with Gemini Aoede in the existing
+Creator Studio workflow at final 1.2x, measure the new phrase cues, then rebuild
+the motion/sound mix. Current browser-control tools were unavailable and the
+connected Creator tool list contained no voiceover generation tool. No new
+speech was generated or claimed; existing recordings remain active.

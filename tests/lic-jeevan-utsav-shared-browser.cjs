@@ -67,29 +67,28 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('.premium-commitment').textContent(),lang==='hi'?/अनुमानित/:/અંદાજિત/);
    await fits();
    if(lang==='hi'&&width===390){
-    // A casual tap keeps the short narration's reading hold and automatic next scene.
+    // A casual tap keeps narration-led progression, without the old 12-second hold.
     await page.waitForFunction(()=>document.querySelector('#voiceAudio').readyState>0);
     if(await page.locator('#voiceAudio').evaluate(a=>a.paused))await page.locator('#narrate').click();
     await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.1&&!document.querySelector('#voiceAudio').paused);
     await page.locator('#voiceAudio').evaluate(a=>{a.currentTime=a.duration-.08;});
-    await page.waitForFunction(()=>document.querySelector('#voiceAudio').ended);
+    const finishStarted=Date.now();
     await page.locator('h1').click();
-    assert.equal(await page.locator('.stage').getAttribute('data-scene'),'3');
-    await page.waitForFunction(()=>document.querySelector('.stage').dataset.scene==='4',{timeout:8000});
+    await page.waitForFunction(()=>document.querySelector('.stage').dataset.scene==='4',null,{timeout:1800});
+    assert.ok(Date.now()-finishStarted<1800,'No multi-second silence after premium narration');
     await page.locator('#narrate').click();
     assert.match(await page.locator('[data-mode="regular"] .choice-label').textContent(),/1,50,000/);
     assert.match(await page.locator('[data-mode="flexi"] .flexi-credit').textContent(),/1,58,401/);
 
-    // Manual navigation cancels the pending hold instead of skipping a later screen.
+    // Manual navigation cancels the old recording's completion callback.
     await page.locator('#prev').click();
     await page.waitForFunction(()=>document.querySelector('#voiceAudio').readyState>0);
     if(await page.locator('#voiceAudio').evaluate(a=>a.paused))await page.locator('#narrate').click();
     await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.1&&!document.querySelector('#voiceAudio').paused);
-    await page.locator('#voiceAudio').evaluate(a=>{a.currentTime=a.duration-.08;});
-    await page.waitForFunction(()=>document.querySelector('#voiceAudio').ended);
+    await page.locator('#voiceAudio').evaluate(a=>{a.currentTime=a.duration-.5;});
     await next();
     await page.locator('#narrate').click();
-    await page.waitForTimeout(5500);
+    await page.waitForTimeout(800);
     assert.equal(await page.locator('.stage').getAttribute('data-scene'),'4');
 
    }

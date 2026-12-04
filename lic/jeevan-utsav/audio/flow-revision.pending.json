@@ -1,0 +1,17 @@
+{
+  "status": "Awaiting new recordings; these scripts are not the active audio",
+  "voice": "Google Gemini TTS — Aoede",
+  "finalSpeed": 1.2,
+  "delivery": "Social and engaging, warm conversational delivery; explain the journey without rushing the withdrawal cues.",
+  "format": "Plain text; no SSML",
+  "workflow": "https://invincy.github.io/invincible/creator/tts.html?lifeReserve=1",
+  "hi": {
+    "3": "पहले चुने हुए वर्षों तक Premium भरिए। फिर तय Waiting Period के बाद, हर साल Basic Sum Assured का दस प्रतिशत Income Benefit मिलता है। अब इसे इस्तेमाल करने के दो तरीके समझिए।",
+    "experience-flexi": "हर साल की Income और उस पर साढ़े पाँच प्रतिशत चक्रवृद्धि ब्याज—मिलकर आपका Life Reserve बनाते हैं। अब Travel के लिए कुछ रकम निकालिए। बाकी Reserve बना रहेगा। चार साल आगे बढ़ते हैं। नई Income और ब्याज से Reserve फिर बढ़ा। अब Family के लिए रकम निकालिए। अगले चार साल में यही Reserve फिर बढ़ता है, और आपके Business के काम आता है। हर Policy Year में एक बार, application देकर, जमा eligible Benefits का पचहत्तर प्रतिशत तक निकाल सकते हैं।"
+  },
+  "gu": {
+    "3": "પહેલાં પસંદ કરેલા વર્ષો સુધી Premium ભરો. પછી નક્કી Waiting Period બાદ, દર વર્ષે Basic Sum Assured ના દસ ટકા જેટલો Income Benefit મળે છે. હવે આ Income વાપરવાના બે વિકલ્પ સમજીએ.",
+    "experience-flexi": "દર વર્ષની Income અને તેના પર સાડા પાંચ ટકા ચક્રવૃદ્ધિ વ્યાજ—મળીને તમારું Life Reserve બને છે. હવે Travel માટે થોડી રકમ ઉપાડો. બાકીનું Reserve જળવાઈ રહેશે. ચાલો, ચાર વર્ષ આગળ વધીએ. નવી Income અને વ્યાજથી Reserve ફરી વધ્યું. હવે Family માટે રકમ ઉપાડો. આગળનાં ચાર વર્ષમાં આ Reserve ફરી વધે છે, અને તમારા Business માટે કામ આવે છે. દરેક Policy Year માં એક વખત application આપીને, જમા થયેલા eligible Benefits ના પંચોતેર ટકા સુધી ઉપાડી શકો છો."
+  },
+  "syncNotes": "Record the Flexi growth and withdrawal sentences as separate contiguous phrases. Measure their real cue times, rebuild annual growth and sound cues around them, then replace the current recordings. Four-year wording applies only to the narrated default journey; custom goal intervals retain the generic recording. Do not reuse current cue timings for new speech."
+}
