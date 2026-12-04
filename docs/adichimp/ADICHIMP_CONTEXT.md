@@ -1,6 +1,6 @@
 # AdiChimp shared context
 Version: v1.0 | Updated: 2026-12-01
-Source SHA-256: 518cf35ecf264d5dbc3b43e1b9cfc81040baf37e82b876f907b10544d3e4b587
+Source SHA-256: a26439dc728a38a71447977a3614a49ed1b8034b2959b5f14cbc7fcd21ae4aa2
 
 Generated from four canonical files; replace old Project uploads when this changes.
 The embedded schema is editorial planning data, not a Studio import format.
@@ -300,7 +300,7 @@ still need a suitable comparison. Record contrary evidence and confounding facto
   "properties": {
     "schemaVersion": {"const": "adichimp-production-brief-v1"},
     "videoId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"},
-    "context": {"type": "object", "additionalProperties": false, "required": ["version", "sourceHash"], "properties": {"version": {"const": "v1.0"}, "sourceHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}},
+    "context": {"type": "object", "additionalProperties": false, "required": ["version", "sourceHash"], "properties": {"version": {"const": "v1.0"}, "sourceHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "repositoryCommit": {"type": "string", "pattern": "^[a-f0-9]{40}$", "description": "Immutable Git commit containing the rules used for this film."}}},
     "status": {"enum": ["draft", "approved-script", "in-production", "published"]},
     "title": {"type": "string", "minLength": 1, "maxLength": 200},
     "centralQuestion": {"type": "string", "minLength": 1, "maxLength": 1000},
