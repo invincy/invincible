@@ -1,5 +1,5 @@
 {
-  "status": "Awaiting new recordings; these scripts are not the active audio",
+  "status": "Four new MP3s generated; cue review and presentation integration pending",
   "voice": "Google Gemini TTS — Aoede",
   "finalSpeed": 1.2,
   "delivery": "Social and engaging, warm conversational delivery; explain the journey without rushing the withdrawal cues.",
@@ -13,5 +13,6 @@
     "3": "પહેલાં પસંદ કરેલા વર્ષો સુધી Premium ભરો. પછી નક્કી Waiting Period બાદ, દર વર્ષે Basic Sum Assured ના દસ ટકા જેટલો Income Benefit મળે છે. હવે આ Income વાપરવાના બે વિકલ્પ સમજીએ.",
     "experience-flexi": "દર વર્ષની Income અને તેના પર સાડા પાંચ ટકા ચક્રવૃદ્ધિ વ્યાજ—મળીને તમારું Life Reserve બને છે. હવે Travel માટે થોડી રકમ ઉપાડો. બાકીનું Reserve જળવાઈ રહેશે. ચાલો, ચાર વર્ષ આગળ વધીએ. નવી Income અને વ્યાજથી Reserve ફરી વધ્યું. હવે Family માટે રકમ ઉપાડો. આગળનાં ચાર વર્ષમાં આ Reserve ફરી વધે છે, અને તમારા Business માટે કામ આવે છે. દરેક Policy Year માં એક વખત application આપીને, જમા થયેલા eligible Benefits ના પંચોતેર ટકા સુધી ઉપાડી શકો છો."
   },
-  "syncNotes": "Record the Flexi growth and withdrawal sentences as separate contiguous phrases. Measure their real cue times, rebuild annual growth and sound cues around them, then replace the current recordings. Four-year wording applies only to the narrated default journey; custom goal intervals retain the generic recording. Do not reuse current cue timings for new speech."
+  "syncNotes": "Record the Flexi growth and withdrawal sentences as separate contiguous phrases. Measure their real cue times, rebuild annual growth and sound cues around them, then replace the current recordings. Four-year wording applies only to the narrated default journey; custom goal intervals retain the generic recording. Do not reuse current cue timings for new speech.",
+  "recordingManifest": "flow-recordings-v7.json"
 }

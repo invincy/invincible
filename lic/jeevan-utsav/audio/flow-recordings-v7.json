@@ -1,0 +1,102 @@
+{
+  "status": "Four recordings completed; integration and cue review pending",
+  "engine": "Creator Studio Google Gemini TTS",
+  "records": [
+    {
+      "key": "hi-premium",
+      "jobId": "vo_106123e20354ce5aaa0699f0eeb7c5659e10a19586df7749b6a31610b80e6619",
+      "settings": {
+        "text": "पहले चुने हुए वर्षों तक Premium भरिए। फिर तय Waiting Period के बाद, हर साल Basic Sum Assured का दस प्रतिशत Income Benefit मिलता है। अब इसे इस्तेमाल करने के दो तरीके समझिए।",
+        "title": "Life Reserve 771 Hindi Premium Journey v7",
+        "languageCode": "hi-IN",
+        "speaker": "Aoede",
+        "delivery": "social",
+        "modelName": "gemini-2.5-flash-tts",
+        "direction": "Natural conversational Hindi with clear English financial terms. Warm, confident and engaging. Explain the premium commitment before benefits, and make the final sentence a smooth transition into the two income options. Plain text, no SSML.",
+        "finalSpeed": 1.2
+      },
+      "recording": {
+        "filename": "Life Reserve 771 Hindi Premium Journey v7-1.20x.mp3",
+        "path": "v7-hi-3.mp3",
+        "durationSeconds": 10.980041666666667,
+        "finalSpeed": 1.2,
+        "speedApplied": true,
+        "playbackRate": 1,
+        "sha256": "a12b93e10c321f1f808a5a68211b942288c92e85280186dc7dc5bf2aa5b3cd49",
+        "bytes": 221324
+      }
+    },
+    {
+      "key": "gu-premium",
+      "jobId": "vo_1500279b5ad6b4cc734c1eba0d2e59c00babc265f59b4ad2b160190775a493c2",
+      "settings": {
+        "text": "પહેલાં પસંદ કરેલા વર્ષો સુધી Premium ભરો. પછી નક્કી Waiting Period બાદ, દર વર્ષે Basic Sum Assured ના દસ ટકા જેટલો Income Benefit મળે છે. હવે આ Income વાપરવાના બે વિકલ્પ સમજીએ.",
+        "title": "Life Reserve 771 Gujarati Premium Journey v7",
+        "languageCode": "gu-IN",
+        "speaker": "Aoede",
+        "delivery": "social",
+        "modelName": "gemini-2.5-flash-tts",
+        "direction": "Natural conversational Gujarati with clear English financial terms. Warm, confident and engaging. Explain premium commitment before benefits. Plain text, no SSML.",
+        "finalSpeed": 1.2
+      },
+      "recording": {
+        "filename": "Life Reserve 771 Gujarati Premium Journey v7-1.20x.mp3",
+        "path": "v7-gu-3.mp3",
+        "durationSeconds": 13.178416666666667,
+        "finalSpeed": 1.2,
+        "speedApplied": true,
+        "playbackRate": 1,
+        "sha256": "21765df7c8b2d1771616c8ad526fbc902c7c20f05c46ea61d4fdd9bc62000ea0",
+        "bytes": 265484
+      }
+    },
+    {
+      "key": "hi-flexi",
+      "jobId": "vo_8ce51281294215934f9a6469fe3a04934a877d5ff8c156a8c2c4c547f5a4880a",
+      "settings": {
+        "text": "हर साल की Income और उस पर साढ़े पाँच प्रतिशत चक्रवृद्धि ब्याज—मिलकर आपका Life Reserve बनाते हैं। अब Travel के लिए कुछ रकम निकालिए। बाकी Reserve बना रहेगा। चार साल आगे बढ़ते हैं। नई Income और ब्याज से Reserve फिर बढ़ा। अब Family के लिए रकम निकालिए। अगले चार साल में यही Reserve फिर बढ़ता है, और आपके Business के काम आता है। हर Policy Year में एक बार, application देकर, जमा eligible Benefits का पचहत्तर प्रतिशत तक निकाल सकते हैं।",
+        "title": "Life Reserve 771 Hindi Flexi Journey v7",
+        "languageCode": "hi-IN",
+        "speaker": "Aoede",
+        "delivery": "social",
+        "modelName": "gemini-2.5-flash-tts",
+        "direction": "Natural conversational Hindi with English financial terms. Warm and engaging, never rushed. Clear sentence breaks. Explain Reserve growth before each withdrawal, and make the Travel, Family and Business cue words distinct. Plain text; no SSML.",
+        "finalSpeed": 1.2
+      },
+      "recording": {
+        "filename": "Life Reserve 771 Hindi Flexi Journey v7-1.20x.mp3",
+        "path": "v7-hi-experience-flexi.mp3",
+        "durationSeconds": 25.930458333333334,
+        "finalSpeed": 1.2,
+        "speedApplied": true,
+        "playbackRate": 1,
+        "sha256": "fd74d2db60cdaba5e530ccfb6cd718a14bd01c9a4b9f5f7c623493b8afc611d1",
+        "bytes": 520364
+      }
+    },
+    {
+      "key": "gu-flexi",
+      "jobId": "vo_155c1b1a5d57ca27f3719c5ef44eba5c544cdeeddce089ac4988ec78905d4158",
+      "settings": {
+        "text": "દર વર્ષની Income અને તેના પર સાડા પાંચ ટકા ચક્રવૃદ્ધિ વ્યાજ—મળીને તમારું Life Reserve બને છે. હવે Travel માટે થોડી રકમ ઉપાડો. બાકીનું Reserve જળવાઈ રહેશે. ચાલો, ચાર વર્ષ આગળ વધીએ. નવી Income અને વ્યાજથી Reserve ફરી વધ્યું. હવે Family માટે રકમ ઉપાડો. આગળનાં ચાર વર્ષમાં આ Reserve ફરી વધે છે, અને તમારા Business માટે કામ આવે છે. દરેક Policy Year માં એક વખત application આપીને, જમા થયેલા eligible Benefits ના પંચોતેર ટકા સુધી ઉપાડી શકો છો.",
+        "title": "Life Reserve 771 Gujarati Flexi Journey v7",
+        "languageCode": "gu-IN",
+        "speaker": "Aoede",
+        "delivery": "social",
+        "modelName": "gemini-2.5-flash-tts",
+        "direction": "Natural conversational Gujarati with English financial terms. Warm and engaging, never rushed. Clear sentence breaks. Explain Reserve growth before each withdrawal, and make the Travel, Family and Business cue words distinct. Plain text; no SSML.",
+        "finalSpeed": 1.2
+      },
+      "recording": {
+        "filename": "Life Reserve 771 Gujarati Flexi Journey v7-1.20x.mp3",
+        "path": "v7-gu-experience-flexi.mp3",
+        "durationSeconds": 31.658666666666665,
+        "finalSpeed": 1.2,
+        "speedApplied": true,
+        "playbackRate": 1,
+        "sha256": "45ce1069bfdd16b76204fe47f9e9b82df9917c103186d6064827d81ed7f58265",
+        "bytes": 635084
+      }
+    }
+  ]
+}

@@ -205,3 +205,23 @@ Creator Studio workflow at final 1.2x, measure the new phrase cues, then rebuild
 the motion/sound mix. Current browser-control tools were unavailable and the
 connected Creator tool list contained no voiceover generation tool. No new
 speech was generated or claimed; existing recordings remain active.
+
+
+### Plugin voiceover generation verified - December 4, 2026
+
+The live authenticated Invincible Creator Connection now exposes
+`generate_creator_voiceover`, `get_creator_voiceover` and `list_creator_voices`.
+Four real final-speed Aoede MP3s have been generated through that connection:
+`audio/v7-hi-3.mp3`, `audio/v7-gu-3.mp3`,
+`audio/v7-hi-experience-flexi.mp3`, `audio/v7-gu-experience-flexi.mp3`.
+The same scripts are retained in `flow-revision.pending.json`. Durable job IDs,
+settings, checksums, durations and playback-rate metadata are recorded in
+`audio/flow-recordings-v7.json`, without expiring signed URLs.
+
+Concurrent jobs hit a quota/active-job limit. Once the first job completed, one
+bounded sequential retry of each failed recording succeeded. All four original
+MP3 checksums and decoded sample durations match the service response; playback
+must stay at rate 1 because final 1.2x has already been applied. No browser, new
+login or external TTS provider was used. Human listening/pronunciation review
+and cue alignment remain pending. Active `revisedAudio` paths are unchanged:
+these recordings must not inherit the old narration's animation clock.
