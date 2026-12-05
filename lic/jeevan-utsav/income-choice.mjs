@@ -28,6 +28,7 @@ $('choiceNext').textContent=C.next;
 $('backToPresentations').href='presentations.html?lang='+language;
 $('editProfile').hidden=shared;
 let started=shared;
+let summaryReplay=0;
 let index=0,model=choiceScenario(profile),frame=0,version=0,advance=0,auto=true,paused=false;
 const source=()=>{
  if(index===0)return openingAudio[language];
@@ -68,11 +69,16 @@ function animateSummary(f){
  scene.style.setProperty('--summary-fill',String(state.active==='remain'?clamp(state.progress*3):0));
  scene.style.setProperty('--summary-progress',String((state.index+state.progress)/timing.cues.length));
 }
-function replaySummary(key){
+async function replaySummary(key){
  const timing=summaryTiming(),cue=timing.cues.find(c=>c.key===key),fraction=(cue.start+.01)/timing.duration;
- auto=false;stopClock();audio.pause();
- if(audio.duration>0)audio.currentTime=fraction*audio.duration;
- updateMotion(fraction);void play();
+ const ticket=++summaryReplay,audioVersion=version;
+ auto=false;stopClock();audio.pause();updateMotion(fraction);
+ if(audio.readyState===0)await new Promise(resolve=>{
+  const ready=()=>{audio.removeEventListener('loadedmetadata',ready);audio.removeEventListener('error',ready);resolve();};
+  audio.addEventListener('loadedmetadata',ready);audio.addEventListener('error',ready);
+ });
+ if(ticket!==summaryReplay||audioVersion!==version||index!==5||audio.error)return;
+ audio.currentTime=fraction*audio.duration;updateMotion(fraction);void play();
 }
 
 function timelineMarkup(){return '<aside class="reserve-timeline" aria-label="Year-by-year reserve"><div class="rail-heading">'+(gu?'વર્ષ · Age':'वर्ष · Age')+'</div><div class="rail-window"><ol class="rail-list">'+model.rows.map((row,i)=>'<li class="rail-event" data-row="'+i+'"><span>'+year(row.year)+' <small>'+ageText(row.year)+'</small></span><b class="rail-withdrawal"></b><small class="rail-balance"></small></li>').join('')+'</ol></div></aside>';}
@@ -168,7 +174,7 @@ $('notesContent').innerHTML=gu?'<p>આ શૈક્ષણિક annual-anniversa
 const official=document.createElement('a');official.href='https://licindia.in/en/web/guest/lic-s-jeevan-utsav2';official.target='_blank';official.rel='noopener';official.textContent='Official LIC Plan 771 documents';$('notesContent').append(official);
 async function share(){const url=choiceUrl(profile,location.href);try{if(navigator.share){await navigator.share({title:'Life Reserve · Income & Choice',url});}else{await navigator.clipboard.writeText(url);$('choiceShare').textContent='✓';$('choiceStatus').textContent=C.copied;}}catch(error){if(error.name!=='AbortError'){$('choiceStatus').textContent=url;const link=document.createElement('a');link.href=url;link.textContent=C.sharing;link.className='choice-share-fallback';scene.append(link);}}}
 document.addEventListener('keydown',e=>{if(!started||$('choiceSettings').open||$('choiceNotes').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();go(Math.min(5,index+1));}if(e.key==='ArrowLeft'){e.preventDefault();go(index-1);}});
-window.addEventListener('pagehide',()=>{stopClock();audio.pause();});
+window.addEventListener('pagehide',()=>{version++;stopClock();audio.pause();});
 // Presentation inspection and clock-consistent seek for composition/QA.
 window.LICIncomeChoice={getProfile:()=>({...profile}),getScenario:()=>choiceScenario(profile),getSummaryTiming:()=>profile.strategy==='regular'?null:summaryTiming(),seek:f=>{const at=clamp(f);stopClock();audio.pause();if(audio.duration>0)audio.currentTime=at*audio.duration;updateMotion(at);}};
 function showSetup(){

@@ -440,3 +440,8 @@ revelation, replay seeking, and existing responsive/profile/shared-link checks.
 All raw MP3 byte counts/checksums and every joined full-decode/sample-count check
 passed. Human listening/pronunciation review is not claimed. Hindi and Gujarati
 build/withdraw/balance phone frames were reviewed visually.
+
+Immediate closing-card replay now waits for MP3 metadata before seeking, so a
+quick tap cannot restart the build segment while the requested balance segment
+is loading. The newest replay request wins; navigation cancels pending seeks.
+Responsive browser checks include delayed audio metadata in both languages.

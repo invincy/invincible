@@ -20,7 +20,8 @@ const server=http.createServer((req,res)=>{
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
   for(const lang of ['hi','gu'])for(const [width,height] of [[320,568],[390,844],[1366,768],[844,390]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[],missing=[];
-   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)missing.push(r.url());});
+   page.on('pageerror',e=>errors.push(e.message));
+   if(width===390)await page.route('**/audio/summary-v4-*-journey-*.mp3',async route=>{await new Promise(r=>setTimeout(r,250));await route.continue();});page.on('response',r=>{if(r.status()>=400)missing.push(r.url());});
    await page.goto(base+'/lic/jeevan-utsav/income-choice.html?view=shared&age=30&ppt=10&bsa=500000&lang='+lang);
    await page.locator('.opening-cinema').waitFor();
    if(await page.locator('#choicePlay').getAttribute('aria-label')==='Pause narration')await page.locator('#choicePlay').click();
@@ -48,6 +49,7 @@ const server=http.createServer((req,res)=>{
      await page.locator('[data-strategy="annual"]').click();
     }
     if(i===5){
+     if(width===390){await page.locator('[data-summary-key=remain]').click();await page.waitForFunction(()=>document.getElementById('choiceAudio').currentTime>10&&document.getElementById('choiceScene').dataset.summaryStage==='remain'&&!document.getElementById('choiceAudio').paused);assert.match(await page.locator('#summary-remain').textContent(),/2,70,572/);await page.locator('#choicePlay').click();await page.evaluate(()=>window.LICIncomeChoice.seek(0));}
      await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0);
      const timing=await page.evaluate(()=>window.LICIncomeChoice.getSummaryTiming());
      assert.equal(await page.locator('#choiceScene').getAttribute('data-summary-stage'),'build');assert.equal(await page.locator('#summary-remain').textContent(),'—');
