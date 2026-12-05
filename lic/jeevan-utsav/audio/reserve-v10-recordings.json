@@ -1,0 +1,35 @@
+{
+  "revision": "reserve-purpose-v10",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "recordings": [
+    {
+      "language": "hi",
+      "key": "purpose",
+      "filename": "reserve-v10-hi-purpose.mp3",
+      "jobId": "vo_068f59c40bd723370828f75e10c9b036c89b5249deb2c4942a88fdfdcc86d3b0",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 8.473958333333334,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "572472c31ce9e1937399cd86401ffb8439d6f254d6b2f67f4972d211bd0ce83c",
+      "bytes": 171404
+    },
+    {
+      "language": "gu",
+      "key": "purpose",
+      "filename": "reserve-v10-gu-purpose.mp3",
+      "jobId": "vo_2730822c4a643b9778b3d3e0c6ac6f7a7f93d49ac317b557a0be60eef1a34071",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 8.818541666666667,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "d89a1ba9947088dd4688a29418441d5b8e92529e608a1baa25dcc3caad789a5a",
+      "bytes": 178124
+    }
+  ]
+}
