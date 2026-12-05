@@ -1,0 +1,88 @@
+{
+  "recordings": [
+    {
+      "filename": "Life Reserve 771 Family Protection Hindi base-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 10.561958333333333,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "fe810185838a34e2b574bf2dcd58f93ba20c39bdcac3107c3192f46eff5c87e9",
+      "bytes": 213164,
+      "jobId": "vo_dd9eacf49645e8cfcf2c0db469ab401fd6255733f4a52b4a983782705803e3b5",
+      "language": "hi",
+      "key": "base",
+      "path": "audio/family-v1-hi-base-source.mp3"
+    },
+    {
+      "filename": "Life Reserve 771 Family Protection Hindi Flexi-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 12.697958333333334,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "b4d2b18931cd83b467ab0c9fd06a7d47bf483f82c8a286da836e9279aebc1eb0",
+      "bytes": 255884,
+      "jobId": "vo_8dd11db2dec8649aabc5c4ed72aab2013f41b74ea6eb034372b57fd7f73d9f91",
+      "language": "hi",
+      "key": "flexi",
+      "path": "audio/family-v1-hi-flexi-source.mp3"
+    },
+    {
+      "filename": "Life Reserve 771 Family Protection Hindi Regular-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 10.218791666666666,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "f3f52c8540d7cbdbf4413ad48be00d52d7a635e5ea4c352a2528171eb5cbe605",
+      "bytes": 205964,
+      "jobId": "vo_9ceedf05d5fcdbe9b8baea3a4e60ebdaf2d71763a3fc1294dce792f5e2fc7a6f",
+      "language": "hi",
+      "key": "regular",
+      "path": "audio/family-v1-hi-regular-source.mp3"
+    },
+    {
+      "filename": "Life Reserve 771 Family Protection gu base-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 12.233458333333333,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "d5435a21d1f4555af318651234d727b77ee9e70e4ba2869c836b7f77d55e981d",
+      "bytes": 246284,
+      "jobId": "vo_809627f38bc59c051bec17c3279e903df1bea13e33493db50e337763527ea701",
+      "language": "gu",
+      "key": "base",
+      "path": "audio/family-v1-gu-base-source.mp3"
+    },
+    {
+      "filename": "Life Reserve 771 Family Protection gu flexi-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 12.351416666666667,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "046adf5a301857af36de26210aeb9f486086c3c4a0e354e60f3416f81bb7d63c",
+      "bytes": 248684,
+      "jobId": "vo_e0e3c9e05900478f075e5f3f567f9dd8b185375860af3b2e2716320c5fd97210",
+      "language": "gu",
+      "key": "flexi",
+      "path": "audio/family-v1-gu-flexi-source.mp3"
+    },
+    {
+      "filename": "Life Reserve 771 Family Protection gu regular-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 11.407208333333333,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "fe5f07ba49310f2243827cf62c18e3e0864e2d9ef8f1f83bb2b4a686cb839ff7",
+      "bytes": 229964,
+      "jobId": "vo_3b230764af5e959b6711a5eeb1c5af2ea483dadbd252ccf84e1a6240adb09277",
+      "language": "gu",
+      "key": "regular",
+      "path": "audio/family-v1-gu-regular-source.mp3"
+    }
+  ]
+}

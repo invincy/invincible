@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base+'/lic/jeevan-utsav/income-choice.html?view=shared&lang='+lang+'&bsa=1000000&build=3&draw=100000');
-   for(let i=0;i<5;i++)await page.locator('#choiceNext').click();
+   for(let i=0;i<6;i++)await page.locator('#choiceNext').click();
    await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0&&document.getElementById('choiceAudio').currentSrc.includes('reserve-v10'));
    const timing=await page.evaluate(()=>window.LICIncomeChoice.getSummaryTiming()),take=timing.cues.find(c=>c.key==='take'),remain=timing.cues.find(c=>c.key==='remain');
    const seek=t=>page.evaluate(f=>window.LICIncomeChoice.seek(f),t/timing.duration);
