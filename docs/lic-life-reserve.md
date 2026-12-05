@@ -348,3 +348,12 @@ All six scenes were captured at 390×844 in Hindi and Gujarati, plus the
 chooser, two usage presets, and two alternative-colour benefit frames.
 Eight responsive browser walks and the site-reference check passed after
 the colour update. These are review drafts, not a live deployment.
+
+The follow-up polish replaces the approximate-age symbol with Hindi/Gujarati
+words, gives the cylinder balance a solid readable backing above moving water
+lines, shows the retained-credit years and their accumulated reserve, and splits
+the closing BSA/PPT and first-benefit details into two balanced lines. Photo
+labels, presets, narration and financial calculations are unchanged. Four model
+checks, eight responsive/language walkthroughs, chooser/custom-cap checks and
+the site-reference check passed. Revised Hindi/Gujarati reserve and summary
+frames were visually reviewed at 390×844; the changes remain on the draft PR.

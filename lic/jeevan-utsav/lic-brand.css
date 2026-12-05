@@ -43,3 +43,9 @@ body[data-lic-theme=navy] .choice-stage .policy-card strong,body[data-lic-theme=
 body[data-lic-theme=navy] .choice-stage .policy-card[aria-pressed=true]{background:#244b7c;border-color:#fbc707}
 body:is([data-lic-theme=navy],[data-lic-theme=blue]) .choice-stage .choice-amount.gold,body:is([data-lic-theme=navy],[data-lic-theme=blue]) .choice-stage .choice-start,body:is([data-lic-theme=navy],[data-lic-theme=blue]) .choice-stage .summary-figures div:last-child{color:#15366b}
 @media(max-width:350px){.choice-stage .brand>img{width:46px}.choice-stage .brand>span{font-size:14px}.choice-stage .brand small{font-size:12px}.choice-stage .presentation-card{grid-template-columns:54px 1fr}}
+
+/* Keep the moving water rim behind a readable balance group. */
+.choice-stage .cylinder-amount{left:50%;right:auto;top:43%;transform:translateX(-50%);width:max-content;max-width:80%;padding:7px 12px;border-radius:12px;background:var(--lic-paper);gap:4px}
+.choice-stage .scene .reserve-history{margin:0;font-size:14px;line-height:1.4;color:var(--lic-secondary)}
+.choice-stage .summary-details{display:grid;gap:3px}.choice-stage .summary-details span{display:block}
+@media(max-height:450px){.choice-stage .scene-4{gap:5px 24px}.choice-stage .reserve-history{grid-column:1}.choice-stage .scene-4 .reserve-cinema{grid-row:1/7}}
