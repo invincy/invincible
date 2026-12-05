@@ -49,3 +49,57 @@ body:is([data-lic-theme=navy],[data-lic-theme=blue]) .choice-stage .choice-amoun
 .choice-stage .scene .reserve-history{margin:0;font-size:14px;line-height:1.4;color:var(--lic-secondary)}
 .choice-stage .summary-details{display:grid;gap:3px}.choice-stage .summary-details span{display:block}
 @media(max-height:450px){.choice-stage .scene-4{gap:5px 24px}.choice-stage .reserve-history{grid-column:1}.choice-stage .scene-4 .reserve-cinema{grid-row:1/7}}
+
+/* Customer profile comes before the narrated presentation. */
+.choice-setup{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:12px 0}
+.setup-heading h1{font-size:30px;line-height:1.25;margin:10px 0;color:var(--lic-ink)}
+.setup-heading p{font-size:15px;color:var(--lic-secondary);margin:0;line-height:1.5}
+#setupForm{display:grid;gap:18px}#setupForm label{display:grid;gap:8px;font-size:14px;color:var(--lic-secondary)}
+#setupForm input,#setupForm select{width:100%;min-height:52px;padding:10px 14px;border-radius:12px;font-size:20px}
+#setupForm .primary{min-height:54px;justify-content:center}#setupError{font-size:14px;min-height:0;color:#9b4310;margin:0}
+.choice-stage .age-caption{display:block;font-size:12px;line-height:1.3;color:var(--lic-secondary);margin-top:5px;letter-spacing:0;font-weight:500}
+.choice-stage .choice-start{font-size:14px}.choice-stage .regular-stream small .age-caption{font-size:12px}
+
+/* The interest explanation arrives with the audio clock. */
+.choice-stage .scene-3 [data-policy=regular]{opacity:calc(.3 + .7*var(--reveal,0));transform:translateY(calc(12px*(1 - var(--reveal,0))))}
+.choice-stage .scene-3 [data-policy=flexi]{opacity:calc(.3 + .7*var(--flexi-reveal,0));transform:translateY(calc(12px*(1 - var(--flexi-reveal,0))))}
+.choice-stage .scene-3 .mini-cylinder{background:linear-gradient(0deg,#1d4e9e45 0 calc(60%*var(--flexi-reveal,0)),#1d4e9e08 calc(60%*var(--flexi-reveal,0)))}
+.choice-stage .interest-reveal{opacity:var(--interest-reveal,0);transform:translateY(calc(20px*(1 - var(--interest-reveal,0)))) scale(calc(.78 + .22*var(--interest-reveal,0)));box-shadow:0 0 calc(28px*var(--interest-reveal,0)) #fbc70738}
+.option-interest-caption{opacity:var(--interest-reveal,0)}
+
+/* One synchronized year at a time: cylinder left, dated reserve trail right. */
+.choice-stage .scene-4 .reserve-cinema{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(108px,1fr);gap:6px;align-items:stretch;max-height:320px;width:100%}
+.reserve-visual{min-width:0;min-height:0;position:relative;display:grid;place-items:center}
+.choice-stage .reserve-visual .choice-cylinder{min-height:0;max-width:100%;height:100%;width:100%}
+.choice-stage .reserve-visual .reserve-replay{width:36px;min-height:36px;top:0;right:0;z-index:4}
+.choice-stage .reserve-visual .cylinder-amount{top:45%;padding:6px 8px;max-width:92%;gap:3px}
+.choice-stage .reserve-visual .cylinder-amount strong{font-size:clamp(19px,5.5vw,29px);text-shadow:none}
+.choice-stage .reserve-visual .cylinder-amount small{font-size:12px}
+.reserve-timeline{min-width:0;min-height:0;align-self:center;width:100%;text-align:left;--rail-row:78px}
+.rail-heading{font-size:12px;color:var(--lic-secondary);padding-left:13px;margin-bottom:8px}
+.rail-window{height:calc(3*var(--rail-row));overflow:hidden;mask-image:linear-gradient(transparent,#000 5%,#000 94%,transparent)}
+.rail-list{padding:0 0 0 12px;margin:0;list-style:none;transform:translateY(calc(-1*var(--rail-offset,0)*var(--rail-row)));transition:transform .28s ease}
+.rail-event{position:relative;height:var(--rail-row);padding:8px 4px 7px 11px;border-left:2px solid var(--lic-edge);display:flex;flex-direction:column;justify-content:center;gap:3px;opacity:.4}
+.rail-event:before{content:'';position:absolute;left:-5px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--lic-edge);box-shadow:0 0 0 3px var(--lic-paper)}
+.rail-event>span{font-size:13px;font-weight:750;line-height:1.2;color:var(--lic-ink)}
+.choice-stage .rail-event>span small{display:block;font-size:11px;font-weight:500;color:var(--lic-secondary);margin-top:3px}
+.rail-event .rail-withdrawal{font-size:14px;line-height:1.2;color:var(--lic-blue);white-space:nowrap}
+.choice-stage .rail-event .rail-balance{font-size:10px;line-height:1.2;white-space:nowrap;color:var(--lic-secondary)}
+.rail-event.past{opacity:.72}.rail-event.current{opacity:1;background:var(--lic-wash);border-left-color:var(--lic-blue);border-radius:0 10px 10px 0}
+.rail-event.current:before{background:var(--lic-yellow);box-shadow:0 0 0 3px var(--lic-paper),0 0 0 4px var(--lic-blue)}
+.interest-callout{position:absolute;left:4%;top:17%;display:flex;align-items:baseline;gap:3px;padding:6px 9px;border-radius:12px;background:var(--lic-yellow);color:#15366b;opacity:var(--interest-progress,0);transform:translateY(calc(10px*(1 - var(--interest-progress,0)))) scale(calc(.85 + .15*var(--interest-progress,0)));z-index:3;pointer-events:none}
+.interest-callout b{font-size:21px}.choice-stage .interest-callout small{font-size:10px}
+.money-particle{position:absolute;left:46%;top:12%;font-size:30px;font-weight:800;color:var(--lic-blue);opacity:0;pointer-events:none}
+[data-flow=credit] .money-particle{opacity:calc(1 - var(--particle-progress,0));transform:translateY(calc(65px*var(--particle-progress,0)))}
+[data-flow=withdrawal] .money-particle{opacity:calc(1 - var(--particle-progress,0));transform:translate(30px,calc(50px*var(--particle-progress,0)));color:var(--lic-ink)}
+.choice-stage .scene-4 .flow-values div{transition:background .2s,border-color .2s;border-radius:8px}
+.scene-4[data-flow=credit] .flow-values div:first-child,.scene-4[data-flow=interest] .flow-values div:nth-child(2),.scene-4[data-flow=withdrawal] .flow-values div:last-child{background:var(--lic-wash);border-color:var(--lic-blue)}
+@media(max-height:700px){.choice-setup{gap:18px}.setup-heading h1{font-size:27px}#setupForm{gap:12px}#setupForm input,#setupForm select{min-height:46px;font-size:18px}.choice-stage .scene-4 .reserve-cinema{max-height:230px}.reserve-timeline{--rail-row:66px}}
+@media(max-width:350px){.choice-stage .reserve-visual .cylinder-amount strong{font-size:20px}.choice-stage .reserve-visual .cylinder-amount{padding:5px}.rail-event>span{font-size:12px}.rail-event .rail-withdrawal{font-size:13px}.choice-stage .scene-4 .reserve-cinema{grid-template-columns:minmax(0,1.4fr) minmax(104px,1fr)}}
+@media(max-height:640px){.choice-stage .scene-4 .reserve-cinema{max-height:190px}.reserve-timeline{--rail-row:56px}.rail-event{gap:2px;padding-block:3px}.choice-stage .rail-event>span small{margin-top:1px}.choice-stage .rail-event .rail-balance{font-size:9px}.choice-stage .choice-timeline .age-caption{font-size:11px}}
+@media(max-height:450px){.choice-setup{display:grid;grid-template-columns:1fr 1fr;gap:24px}#setupForm{grid-template-columns:1fr 1fr;gap:8px}#setupForm label:last-of-type,#setupForm button{grid-column:1/-1}.setup-heading h1{font-size:26px}.choice-stage .scene-4 .reserve-cinema{height:190px;max-height:190px;grid-row:1/7;grid-template-columns:minmax(0,1fr) minmax(104px,1fr)}.reserve-timeline{--rail-row:52px}.choice-stage .scene-4 .reserve-history{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.rail-list{transition:none}.choice-stage .interest-reveal,.choice-stage .scene-3 [data-policy],.interest-callout{transform:none}.money-particle{display:none}}
+@media(max-height:450px){.choice-stage .scene-2>h1{grid-column:1;grid-row:1}.choice-stage .scene-2>.benefit-equation{grid-column:1;grid-row:2}.choice-stage .scene-2>.choice-amount{grid-column:2;grid-row:1}.choice-stage .scene-2>.choice-sub{grid-column:2;grid-row:2}.choice-stage .scene-2>.benefit-payouts{grid-column:1/-1;grid-row:3;margin-top:0}.choice-stage .scene-2 .benefit-payouts span{padding-top:7px}.choice-stage .scene-2 .benefit-payouts b{margin-top:5px;font-size:19px}}
+@media(max-height:450px){.choice-stage .scene-2 .benefit-equation{margin:0;gap:10px}.choice-stage .scene-2 .equation-rate{font-size:44px}.choice-stage .scene-2 .equation-bsa{font-size:22px}.choice-stage .scene-2 .benefit-payouts span{gap:3px;padding-top:5px}.choice-stage .scene-2 .benefit-payouts b{margin:0}.choice-stage .scene-2 .age-caption{margin-top:0}}
+
+@media(max-height:450px){.choice-stage .scene-4{row-gap:3px}}

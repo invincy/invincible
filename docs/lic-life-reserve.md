@@ -368,3 +368,37 @@ and Total Withdrawn in place of the formal Hindi term. Two revised Aoede clips
 delivery and final 1.2× speed. New v2 filenames preserve the old recordings,
 and recording metadata tracks the active bytes and durations. Motion continues
 to follow each new clip’s measured duration. No financial calculations changed.
+
+### Personal setup and reserve timeline — December 5, 2026
+
+Income & Choice now opens with Age, PPT and Basic Sum Assured before any
+narration or default scene starts. The start button validates the profile and
+scales default withdrawal examples with BSA. Prepared shared links keep their
+locked, direct-to-presentation behavior; custom strategy inputs remain in the
+existing settings dialog. No data is persisted.
+
+Premium/wait/income markers, annual benefit previews, regular-income rows,
+reserve timeline and summary show the corresponding approximate policy-year-end
+age. The reserve cylinder is paired with a right-hand annual trail showing the
+same current ledger year, actual animated withdrawal and remaining reserve.
+Future amounts are withheld until reached. `choice-motion.mjs` reads canonical
+ledger rows and stages credit, interest and withdrawal once per year; no product
+calculation moved into animation code. The option-page 5.5% reveal, Flexi fill,
+interest callout, highlighted flows and timeline follow the real narration clock.
+Reduced-motion users retain the staged values without decorative travel effects.
+
+Gujarati financial labels and the three affected Gujarati recordings now use
+English Withdrawal/Withdraw. Hindi and Gujarati benefit narration simply state
+10% of Basic Sum Assured; the corrective premium-return sentence was removed
+from those recordings and the closing disclosure. Five new Aoede v3 MP3s retain
+social delivery and 1.2× final speed applied once. Checksums, byte counts and full
+FFmpeg decode checks passed; metadata identifies the active clips. Visual motion
+is audio-fraction driven, not a claim of new measured word-level alignment or
+human pronunciation review.
+
+Verification covers canonical row boundaries, separate credit/interest/withdrawal
+stages, six focused model/motion tests, eight Hindi/Gujarati responsive walks,
+real audio advancing the reserve, year-end ages, timeline placement/selection,
+5.5% reveal, profile-before-audio launch, BSA scaling, eligibility, cap handling,
+shared links, site references and whitespace. Gujarati 390×844 setup, age labels,
+interest reveal and withdrawal frames were reviewed visually.

@@ -31,11 +31,18 @@ const server=http.createServer((req,res)=>{
     const sizes=await page.evaluate(()=>{const s=document.querySelector('#choiceScene');return {body:document.body.scrollHeight,height:innerHeight,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,scene:s.clientHeight,content:s.scrollHeight};});
     assert.ok(sizes.body<=height+1&&sizes.scrollWidth<=width+1,JSON.stringify({lang,i,...sizes}));
     assert.ok(sizes.content<=sizes.scene+3,JSON.stringify({lang,i,...sizes}));
-    if(i===2)assert.match(await page.locator('.benefit-equation').textContent(),/5,00,000.*10%/);
+    if(i===1)assert.match(await page.locator('.choice-timeline').textContent(),/Age 31–40.*Age 41–42.*Age 43/);
+    if(i===2){assert.match(await page.locator('.benefit-equation').textContent(),/5,00,000.*10%/);assert.match(await page.locator('.benefit-payouts').textContent(),/Age 43.*Age 44.*Age 45/);}
+    if(i===3){await page.evaluate(()=>window.LICIncomeChoice.seek(.2));assert.equal(await page.locator('#optionInterest').evaluate(e=>getComputedStyle(e).opacity),'0');await page.evaluate(()=>window.LICIncomeChoice.seek(.9));assert.equal(await page.locator('#optionInterest').evaluate(e=>getComputedStyle(e).opacity),'1');}
     if(i===4){
      assert.doesNotMatch(await page.locator('#choiceScene').textContent(),/Travel|Family|Business/);
+     if(width===390){await page.locator('#choicePlay').click();await page.waitForFunction(()=>document.getElementById('choiceAudio').currentTime>.4);assert.ok(Number(await page.locator('#choiceScene').getAttribute('data-balance'))>0,'real audio advances the animated reserve');await page.locator('#choicePlay').click();}
      await page.evaluate(()=>window.LICIncomeChoice.seek(1));
      assert.match(await page.locator('#reserveBalance').textContent(),/2,70,572/);
+     assert.match(await page.locator('.rail-event[aria-current=step]').textContent(),/25.*Age 55/);
+     const rail=await page.locator('.reserve-timeline').boundingBox(),visual=await page.locator('.reserve-visual').boundingBox();assert.ok(rail.x>=visual.x+visual.width-1,'reserve trail is on the right');
+     await page.evaluate(()=>window.LICIncomeChoice.seek(3.8/13));assert.match(await page.locator('.rail-event[aria-current=step]').textContent(),/16.*Age 46/);assert.equal(await page.locator('#choiceScene').getAttribute('data-flow'),'withdrawal');
+     assert.doesNotMatch(await page.locator('#choiceScene').textContent(),/ઉપાડ|निकासी/);
      await page.locator('[data-strategy="regular"]').click();assert.equal(await page.locator('.regular-stream').count(),1);
      await page.locator('[data-strategy="reserve"]').click();assert.equal(await page.locator('.choice-cylinder').count(),1);
      await page.locator('[data-strategy="annual"]').click();
@@ -54,10 +61,14 @@ const server=http.createServer((req,res)=>{
   const page=await browser.newPage({viewport:{width:390,height:844}});
   await page.goto(base+'/lic/jeevan-utsav/presentations.html?lang=gu');
   assert.match(await page.locator('#goalsPresentation').getAttribute('href'),/jeevan-utsav\/\?lang=gu$/);
-  await page.locator('#incomePresentation').click();await page.locator('.opening-cinema').waitFor();assert.equal(await page.locator('html').getAttribute('lang'),'gu');
-  await page.locator('#editProfile').click();await page.locator('[name=age]').fill('65');
-  assert.equal(await page.locator('[name=ppt] option').last().getAttribute('value'),'10');
-  await page.locator('[name=bsa]').fill('1000000');await page.locator('[name=build]').selectOption('0');await page.locator('[name=draw]').fill('200000');await page.locator('#choiceForm [type=submit]').click();
+  await page.locator('#incomePresentation').click();await page.locator('#choiceSetup').waitFor();
+  assert.equal(await page.locator('#choiceAudio').getAttribute('src'),null,'no default narration before the customer chooses');
+  await page.locator('#setupForm [name=age]').fill('45');await page.locator('#setupForm [name=ppt]').selectOption('10');await page.locator('#setupForm [name=bsa]').fill('1000000');await page.locator('#startChoice').click();await page.locator('.opening-cinema').waitFor();
+  assert.equal((await page.evaluate(()=>window.LICIncomeChoice.getProfile())).age,45);assert.equal((await page.evaluate(()=>window.LICIncomeChoice.getProfile())).draw,100000);
+  if(await page.locator('#choicePlay').getAttribute('aria-label')==='Pause narration')await page.locator('#choicePlay').click();assert.equal(await page.locator('html').getAttribute('lang'),'gu');
+  await page.locator('#editProfile').click();await page.locator('#choiceForm [name=age]').fill('65');
+  assert.equal(await page.locator('#choiceForm [name=ppt] option').last().getAttribute('value'),'10');
+  await page.locator('#choiceForm [name=bsa]').fill('1000000');await page.locator('#choiceForm [name=build]').selectOption('0');await page.locator('#choiceForm [name=draw]').fill('200000');await page.locator('#choiceForm [type=submit]').click();
   for(let i=0;i<4;i++)await page.locator('#choiceNext').click();
   assert.equal(await page.locator('.cap-warning').count(),0);assert.match(await page.locator('.withdrawal-limit').textContent(),/75%/);
   await page.evaluate(()=>window.LICIncomeChoice.seek(1));const m=await page.evaluate(()=>window.LICIncomeChoice.getScenario());
