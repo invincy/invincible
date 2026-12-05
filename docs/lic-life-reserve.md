@@ -402,3 +402,41 @@ real audio advancing the reserve, year-end ages, timeline placement/selection,
 5.5% reveal, profile-before-audio launch, BSA scaling, eligibility, cap handling,
 shared links, site references and whitespace. Gujarati 390×844 setup, age labels,
 interest reveal and withdrawal frames were reviewed visually.
+
+### Connected closing explanation — December 5, 2026
+
+The Flexi closing page now recaps the actual scenario as linked stages: income
+retained first, money withdrawn, and the balance still in Flexi at the displayed
+endpoint. Each stage carries its policy-year range and corresponding age. For
+BSA ₹10 lakh, PPT 10, three retained benefits and ₹1 lakh annual withdrawals,
+the displayed path is ₹3,16,802.50 built by PY15 → ₹10 lakh withdrawn in PY16–25
+→ ₹5,41,144.44 still in Flexi at the end of PY25. This last figure is the modeled
+remaining balance after the stated withdrawals, rather than an unexplained
+additional payout. The financial ledger is unchanged.
+
+`summary-motion.mjs` derives stages and amounts from canonical rows. Zero-build
+examples omit the build stage; zero-withdrawal examples omit the withdrawal
+stage; capped requests use actual payments and suppress an incorrect equal-draw
+multiplication. Figures count through real accumulated rows and remain masked
+until their narration stage. The final balance is labeled as money still in
+Flexi, paired with the same reserve-cylinder motif. The linked cards are also
+replay controls that seek to their own explanation.
+
+Six new Aoede recordings (three semantic segments per language) retain social
+delivery and final 1.2× speed. `audio/summary-v4-scripts.json` keeps the scripts;
+`audio/summary-v4.mjs` retains private job IDs, raw checksums, decoded sample
+counts, joined paths/checksums and cue boundaries, without signed download URLs.
+The raw recordings are retained. Four joined variants per language cover build /
+no-build and withdrawal / no-withdrawal cases. Speech was decoded to mono 48 kHz
+signed 16-bit PCM, concatenated without padding, then encoded with libmp3lame at
+160 kbps and a Xing header. No tempo filter or second speed conversion was used.
+Each joined recording decodes to exactly the sum of its source sample counts.
+Cue boundaries are measured segment joins, not guessed scene fractions or a new
+word-level transcription/alignment. The regular-income closing is unchanged.
+
+Validation covers the ₹10 lakh example, actual capped payments, all four story
+variants, contiguous Hindi/Gujarati cue boundaries, stage-specific figure
+revelation, replay seeking, and existing responsive/profile/shared-link checks.
+All raw MP3 byte counts/checksums and every joined full-decode/sample-count check
+passed. Human listening/pronunciation review is not claimed. Hindi and Gujarati
+build/withdraw/balance phone frames were reviewed visually.

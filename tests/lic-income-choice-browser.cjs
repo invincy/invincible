@@ -48,9 +48,16 @@ const server=http.createServer((req,res)=>{
      await page.locator('[data-strategy="annual"]').click();
     }
     if(i===5){
+     await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0);
+     const timing=await page.evaluate(()=>window.LICIncomeChoice.getSummaryTiming());
+     assert.equal(await page.locator('#choiceScene').getAttribute('data-summary-stage'),'build');assert.equal(await page.locator('#summary-remain').textContent(),'—');
+     await page.evaluate(f=>window.LICIncomeChoice.seek(f),(timing.cues[1].start+.3)/timing.duration);assert.equal(await page.locator('#choiceScene').getAttribute('data-summary-stage'),'take');assert.equal(await page.locator('#summary-remain').textContent(),'—');
+     await page.evaluate(()=>window.LICIncomeChoice.seek(1));
      assert.match(await page.locator('.summary-figures').textContent(),/5,00,000.*2,70,572/);
+     assert.equal(await page.locator('#choiceScene').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'closing recap has no horizontal scrollbar');
      const quote=new URL(await page.locator('#choiceQuote').getAttribute('href')),message=quote.searchParams.get('text');
      assert.ok(message.includes('income-choice.html?view=shared'));assert.ok(message.includes('strategy=annual'));
+     await page.locator('[data-summary-key=build]').click();await page.waitForFunction(()=>document.getElementById('choiceAudio').currentTime>.05);assert.equal(await page.locator('#choiceScene').getAttribute('data-summary-stage'),'build');await page.locator('#choicePlay').click();await page.evaluate(()=>window.LICIncomeChoice.seek(1));
      await page.locator('#openNotes').click();assert.equal(await page.locator('#choiceNotes').evaluate(e=>e.open),true);await page.keyboard.press('Escape');
     }
    }
@@ -73,6 +80,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('.cap-warning').count(),0);assert.match(await page.locator('.withdrawal-limit').textContent(),/75%/);
   await page.evaluate(()=>window.LICIncomeChoice.seek(1));const m=await page.evaluate(()=>window.LICIncomeChoice.getScenario());
   assert.equal(m.drawRows[0].withdrawn,75000);assert.equal(m.capped,true);
+  await page.locator('#choiceNext').click();await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0);assert.equal(await page.locator('[data-summary-key=build]').count(),0);assert.match(await page.locator('#choiceAudio').getAttribute('src'),/journey-take-remain/);await page.evaluate(()=>window.LICIncomeChoice.seek(1));assert.equal(await page.locator('#summary-take').textContent(),'₹'+Math.round(m.totalWithdrawn).toLocaleString('en-IN'));
   await page.close();console.log('PASS chooser, preserved old route, custom builder and cap');
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

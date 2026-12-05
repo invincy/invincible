@@ -1,3 +1,5 @@
+import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=1';
+import {summaryAudio} from './audio/summary-v4.mjs?v=1';
 import {reserveFrame,optionFrame} from './choice-motion.mjs?v=1';
 import {readChoice,validateChoice,choiceScenario,choiceUrl} from './choice-model.mjs';
 import {validPpts} from './eligibility.mjs';
@@ -29,6 +31,7 @@ let started=shared;
 let index=0,model=choiceScenario(profile),frame=0,version=0,advance=0,auto=true,paused=false;
 const source=()=>{
  if(index===0)return openingAudio[language];
+ if(index===5&&profile.strategy!=='regular')return summaryTiming().path;
  if(index===4&&profile.strategy==='regular')return 'audio/v2-'+language+'-experience-regular.mp3';
  const key=['opening','commitment','benefit','options',profile.strategy==='reserve'?'needed':'annual','closing'][index];
  const revision=key==='benefit'||gu&&['annual','needed','closing'].includes(key)?'v3':!gu&&['annual','closing'].includes(key)?'v2':'v1';
@@ -42,6 +45,35 @@ const ageCaption=y=>'<small class="age-caption">'+ageText(y)+'</small>';
 const ageRange=(a,b)=>'<small class="age-caption">Age '+(profile.age+a)+(b>a?'–'+(profile.age+b):'')+'</small>';
 const profileLine=()=>'<span>BSA '+money(model.plan.bsa)+' · PPT '+model.plan.ppt+'</span><span>'+C.first+' · '+year(model.plan.startYear)+'</span>';
 const buildHistory=()=>model.buildRows.length?'<p class="reserve-history">'+year(model.plan.startYear)+(profile.build>1?'–'+(model.firstDraw-1):'')+' '+(gu?'જમા':'जमा')+' · '+money(model.builtReserve)+'</p>':'';
+
+const summaryTiming=()=>summaryAudio[language].variants[summaryVariant(model)];
+function summaryJourney(){
+ const names=gu?{build:'પહેલાં Income જમા રાખી',take:'પછી Withdrawal લીધાં',remain:'હજુ Flexi માં બાકી'}:{build:'पहले Income जमा रखी',take:'फिर Withdrawal लिए',remain:'अब भी Flexi में बचा'};
+ return '<div class="summary-journey summary-figures" aria-label="Income journey explained">'+summarySteps(model).map((step,i)=>{
+  const period=year(step.from)+(step.to>step.from?'–'+step.to:'')+' · Age '+(profile.age+step.from)+(step.to>step.from?'–'+(profile.age+step.to):'');
+  const detail=step.key==='build'?step.count+' Income Benefits':step.key==='take'?(step.uniform?step.count+' × '+money(step.uniform):step.count+' Withdrawals'):(gu?'બાકી રહેલું Flexi Balance':'बाकी Flexi Balance');
+  return '<button type="button" class="summary-step" data-summary-key="'+step.key+'" aria-label="Replay '+step.key+' explanation"><span class="summary-marker" aria-hidden="true">'+(i+1)+'</span><span class="summary-step-content"><span class="summary-step-label">'+names[step.key]+'</span><small class="summary-step-period">'+period+'</small><strong id="summary-'+step.key+'">—</strong><small class="summary-step-detail">'+detail+'</small></span>'+(step.key==='remain'?'<span class="summary-mini-reserve" aria-hidden="true"><i></i></span>':'')+'</button>';
+ }).join('')+'</div>';
+}
+function animateSummary(f){
+ if(profile.strategy==='regular')return;
+ const timing=summaryTiming(),state=summaryFrame(model,f*timing.duration,timing.cues);
+ scene.dataset.summaryStage=state.active;
+ scene.querySelectorAll('.summary-step').forEach((el,i)=>{
+  const key=el.dataset.summaryKey,value=state.values[key];
+  el.classList.toggle('current',key===state.active);el.classList.toggle('complete',i<state.index);el.dataset.revealed=String(value!==null);
+  if(key===state.active)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+  $('summary-'+key).textContent=value===null?'—':money(value);
+ });
+ scene.style.setProperty('--summary-fill',String(state.active==='remain'?clamp(state.progress*3):0));
+ scene.style.setProperty('--summary-progress',String((state.index+state.progress)/timing.cues.length));
+}
+function replaySummary(key){
+ const timing=summaryTiming(),cue=timing.cues.find(c=>c.key===key),fraction=(cue.start+.01)/timing.duration;
+ auto=false;stopClock();audio.pause();
+ if(audio.duration>0)audio.currentTime=fraction*audio.duration;
+ updateMotion(fraction);void play();
+}
 
 function timelineMarkup(){return '<aside class="reserve-timeline" aria-label="Year-by-year reserve"><div class="rail-heading">'+(gu?'વર્ષ · Age':'वर्ष · Age')+'</div><div class="rail-window"><ol class="rail-list">'+model.rows.map((row,i)=>'<li class="rail-event" data-row="'+i+'"><span>'+year(row.year)+' <small>'+ageText(row.year)+'</small></span><b class="rail-withdrawal"></b><small class="rail-balance"></small></li>').join('')+'</ol></div></aside>';}
 
@@ -62,7 +94,16 @@ function render(){
   scene.querySelectorAll('[data-strategy]').forEach(b=>b.onclick=()=>{const wasPlaying=!audio.paused;profile.strategy=b.dataset.strategy;render();loadAudio(wasPlaying);});
   if($('reserveReplay'))$('reserveReplay').onclick=()=>{auto=false;audio.currentTime=0;void play();};
  }
- if(index===5){const url=choiceUrl(profile,location.href),request=C.quoteMessage+'\nAge: '+p.age+' · PPT: '+p.ppt+' · BSA: '+money(p.bsa)+'\n'+url;scene.innerHTML=title(C.summary)+'<p class="summary-profile summary-details">'+profileLine()+'</p><div class="summary-figures"><div><small>'+(profile.strategy==='regular'?C.regularReceived:C.received)+'</small><strong>'+money(model.totalWithdrawn)+'</strong></div><div><small>'+C.balance+'</small><strong>'+money(model.reserve)+'</strong></div></div><span class="choice-sub">'+year(model.lastYear)+' '+C.after+'</span><p class="summary-profile">'+({regular:C.regular,reserve:C.flexi+' · '+C.needed,annual:C.flexi+' · '+C.annualUse}[profile.strategy])+'</p><div class="summary-actions"><a id="choiceQuote" href="https://wa.me/?text='+encodeURIComponent(request)+'" target="_blank" rel="noopener">'+C.quote+'</a><button id="choiceShare" aria-label="Share this illustration" title="Share illustration">↥</button></div><button id="openNotes" class="footnote-link">'+C.notes+'</button>'; $('openNotes').onclick=()=>openDialog('choiceNotes');$('choiceShare').onclick=share;}
+ if(index===5){
+  const url=choiceUrl(profile,location.href),request=C.quoteMessage+'\nAge: '+p.age+' · PPT: '+p.ppt+' · BSA: '+money(p.bsa)+'\n'+url;
+  const regular=profile.strategy==='regular';
+  const figures=regular?'<div class="summary-figures"><div><small>'+C.regularReceived+'</small><strong>'+money(model.totalWithdrawn)+'</strong></div><div><small>'+C.balance+'</small><strong>'+money(model.reserve)+'</strong></div></div>':summaryJourney();
+  scene.innerHTML=title(regular?C.summary:gu?'તમારી Income Journey.':'आपकी Income Journey.')+'<p class="summary-profile summary-details">'+profileLine()+'</p>'+figures+(regular?'<span class="choice-sub">'+year(model.lastYear)+' '+C.after+' · '+ageText(model.lastYear)+'</span><p class="summary-profile">'+C.regular+'</p>':'')+'<div class="summary-actions"><a id="choiceQuote" href="https://wa.me/?text='+encodeURIComponent(request)+'" target="_blank" rel="noopener">'+C.quote+'</a><button id="choiceShare" aria-label="Share this illustration" title="Share illustration">↥</button></div><button id="openNotes" class="footnote-link">'+C.notes+'</button>';
+  scene.classList.toggle('connected-summary',!regular);
+  scene.querySelectorAll('[data-summary-key]').forEach(el=>el.onclick=()=>replaySummary(el.dataset.summaryKey));
+  $('openNotes').onclick=()=>openDialog('choiceNotes');$('choiceShare').onclick=share;
+ }
+
  if(index===4&&profile.strategy!=='regular'){$('reserveReplay').innerHTML=icon('replay');if(model.capped){scene.querySelector('.cap-warning')?.remove();scene.querySelector('.withdrawal-limit').textContent=gu?'75% મર્યાદા લાગુ*':'75% सीमा लागू*';}}
  if(index===5)$('choiceShare').innerHTML=icon('share');
  updateMotion(0);
@@ -99,6 +140,7 @@ function updateMotion(f){
  if(index===2)scene.querySelectorAll('.benefit-payouts>span').forEach((el,i)=>{el.style.opacity=String(.6+.4*clamp((f-.45-i*.15)/.12));});
  if(index===3){const m=optionFrame(f);scene.style.setProperty('--reveal',String(m.regular));scene.style.setProperty('--flexi-reveal',String(m.flexi));scene.style.setProperty('--interest-reveal',String(m.interest));}
  if(index===4&&profile.strategy!=='regular')drawReserve(f);
+ if(index===5)animateSummary(f);
 }
 function stopClock(){cancelAnimationFrame(frame);clearTimeout(advance);advance=0;}
 function tick(){if(Number.isFinite(audio.duration)&&audio.duration>0){const f=clamp(audio.currentTime/audio.duration);$('choiceAudioProgress').style.transform='scaleX('+f+')';updateMotion(f);}if(!audio.paused)frame=requestAnimationFrame(tick);}
@@ -128,7 +170,7 @@ async function share(){const url=choiceUrl(profile,location.href);try{if(navigat
 document.addEventListener('keydown',e=>{if(!started||$('choiceSettings').open||$('choiceNotes').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();go(Math.min(5,index+1));}if(e.key==='ArrowLeft'){e.preventDefault();go(index-1);}});
 window.addEventListener('pagehide',()=>{stopClock();audio.pause();});
 // Presentation inspection and clock-consistent seek for composition/QA.
-window.LICIncomeChoice={getProfile:()=>({...profile}),getScenario:()=>choiceScenario(profile),seek:f=>{const at=clamp(f);stopClock();audio.pause();if(audio.duration>0)audio.currentTime=at*audio.duration;updateMotion(at);}};
+window.LICIncomeChoice={getProfile:()=>({...profile}),getScenario:()=>choiceScenario(profile),getSummaryTiming:()=>profile.strategy==='regular'?null:summaryTiming(),seek:f=>{const at=clamp(f);stopClock();audio.pause();if(audio.duration>0)audio.currentTime=at*audio.duration;updateMotion(at);}};
 function showSetup(){
  $('choiceSetup').hidden=false;$('choiceProgress').hidden=true;scene.hidden=true;document.querySelector('.choice-footer').hidden=true;$('editProfile').hidden=true;
  $('setupTitle').textContent=gu?'તમારું ઉદાહરણ બનાવો.':'आपका उदाहरण बनाएं.';
