@@ -1,0 +1,28 @@
+{
+  "revision": "paced-v6",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "segments": {
+    "hi": {
+      "build": "शुरुआती कुछ साल की Income को Flexi में जमा रहने देते हैं। हर साल नई Income और जमा रकम पर Interest जुड़ता है।",
+      "credit": "अब इस साल की नई Income जुड़ती है।",
+      "interest": "जमा रकम पर साढ़े पाँच प्रतिशत सालाना Interest भी जुड़ता है।",
+      "withdraw": "अब अपनी चुनी हुई रकम Withdraw करते हैं। देखिए, यह रकम आपके पास आई।",
+      "hold": "बाकी रकम आपके Flexi Reserve में रहती है।",
+      "regular": "इस Income के दो विकल्प हैं। Regular Income में हर साल Benefit मिलता है।",
+      "flexi": "Flexi Income में वही Benefit जमा रहने दे सकते हैं।",
+      "rate": "जमा Benefit पर साढ़े पाँच प्रतिशत सालाना चक्रवृद्धि Interest मिलता है। अब इसका इस्तेमाल समझिए।"
+    },
+    "gu": {
+      "build": "શરૂઆતનાં થોડાં વર્ષોની Income ને Flexi માં જમા રહેવા દઈએ. દર વર્ષે નવી Income અને જમા રકમ પર Interest ઉમેરાય છે.",
+      "credit": "હવે આ વર્ષની નવી Income ઉમેરાય છે.",
+      "interest": "જમા રકમ પર સાડા પાંચ ટકા વાર્ષિક Interest પણ ઉમેરાય છે.",
+      "withdraw": "હવે તમારી પસંદ કરેલી રકમ Withdraw કરીએ. જુઓ, આ રકમ તમારી પાસે આવી.",
+      "hold": "બાકી રકમ તમારા Flexi Reserve માં રહે છે.",
+      "regular": "આ Income ના બે વિકલ્પ છે. Regular Income માં દર વર્ષે Benefit મળે છે.",
+      "flexi": "Flexi Income માં એ જ Benefit જમા રહેવા દઈ શકો છો.",
+      "rate": "જમા Benefit પર સાડા પાંચ ટકા વાર્ષિક ચક્રવૃદ્ધિ Interest મળે છે. હવે તેનો ઉપયોગ સમજીએ."
+    }
+  }
+}
