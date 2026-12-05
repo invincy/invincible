@@ -134,3 +134,28 @@ body:is([data-lic-theme=navy],[data-lic-theme=blue]) .choice-stage .choice-amoun
 
 /* The current receipt stays distinct from the running total. */
 .summary-step[data-summary-key=take].current .summary-step-detail{font-weight:750;color:var(--lic-blue)}
+
+/* Whole annual deposits: the preview never counts through individual rupees. */
+.choice-stage .scene-3 .mini-cylinder{background:linear-gradient(0deg,#1d4e9e45 0 calc(75%*var(--option-fill,0)),#1d4e9e08 calc(75%*var(--option-fill,0)))}
+.choice-stage .option-deposit{display:grid;gap:3px;min-height:38px;line-height:1.2}
+.choice-stage .option-deposit b{font-size:17px;color:var(--lic-blue);font-weight:750}
+.choice-stage .option-deposit>span{font-size:10px;white-space:nowrap}
+
+/* The opening is one navy canvas, including its navigation and photo fades. */
+body.opening-active{background:#071426}
+.choice-stage.opening-dark{background:#0b1b30;color:#f7f9fd;color-scheme:dark}
+.choice-stage.opening-dark .brand,.choice-stage.opening-dark .opening-brand{color:#fbc707}
+.choice-stage.opening-dark .brand small,.choice-stage.opening-dark .opening-subtitle,.choice-stage.opening-dark .choice-clock{color:#bfcee3}
+.choice-stage.opening-dark .brand>img{background:#fff;padding:3px;border-radius:4px}
+.choice-stage.opening-dark .top .back,.choice-stage.opening-dark .small-btn,.choice-stage.opening-dark .choice-footer button{background:#ffffff08;border-color:#35465e;color:#f7f9fd}
+.choice-stage.opening-dark .choice-footer button.primary{background:#fbc707;border-color:#fbc707;color:#15366b}
+.choice-stage.opening-dark .choice-footer{border-color:#35465e}
+.choice-stage.opening-dark .progress i,.choice-stage.opening-dark .voice-track{background:#35465e}
+.choice-stage.opening-dark .progress .active,.choice-stage.opening-dark .voice-track i{background:#fbc707}
+.choice-stage.opening-dark .scene-0 .opening-intro h1{color:#f7f9fd!important}
+.choice-stage.opening-dark .opening-cinema{background:#0b1b30}
+.choice-stage.opening-dark .opening-portrait{background:linear-gradient(90deg,transparent 56%,#0b1b3090 88%,#0b1b30 100%),linear-gradient(0deg,#0b1b30 0%,transparent 28%),url(assets/life-hero.webp) 38% 61%/cover no-repeat}
+.choice-stage.opening-dark button:focus-visible,.choice-stage.opening-dark a:focus-visible{outline-color:#fbc707}
+.choice-stage #choiceFill{transition:y .16s ease,height .16s ease}
+.choice-stage #choiceSurface{transition:cy .16s ease}
+@media(prefers-reduced-motion:reduce){.choice-stage #choiceFill,.choice-stage #choiceSurface{transition:none}}

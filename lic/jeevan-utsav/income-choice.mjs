@@ -1,6 +1,6 @@
-import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=2';
+import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=3';
 import {summaryAudio} from './audio/summary-v4.mjs?v=1';
-import {reserveFrame,optionFrame} from './choice-motion.mjs?v=1';
+import {reserveFrame,optionFrame} from './choice-motion.mjs?v=2';
 import {readChoice,validateChoice,choiceScenario,choiceUrl} from './choice-model.mjs';
 import {validPpts} from './eligibility.mjs';
 import {premiumFor} from './premium.mjs?v=2';
@@ -29,7 +29,7 @@ $('backToPresentations').href='presentations.html?lang='+language;
 $('editProfile').hidden=shared;
 let started=shared;
 let summaryReplay=0;
-let index=0,model=choiceScenario(profile),frame=0,version=0,advance=0,auto=true,paused=false;
+let index=0,model=choiceScenario(profile),optionRows=[],frame=0,version=0,advance=0,auto=true,paused=false;
 const source=()=>{
  if(index===0)return openingAudio[language];
  if(index===5&&profile.strategy!=='regular')return summaryTiming().path;
@@ -91,6 +91,9 @@ function cylinder(){return '<div class="reserve-cinema"><div class="reserve-visu
 
 function render(){
  model=choiceScenario(profile);const p=model.plan;
+ document.querySelector('.choice-stage').classList.toggle('opening-dark',index===0);
+ document.body.classList.toggle('opening-active',index===0);
+ document.querySelector('meta[name="theme-color"]').content=index===0?'#0b1b30':'#1d4e9e';
  scene.className='scene choice-center scene-'+index;
  $('choiceCounter').textContent=(index+1)+' / 6';
  $('choiceProgress').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i===index?'active':i<index?'done':'')+'"'+(i===index?' aria-current="step"':'')+'></i>').join('');
@@ -98,7 +101,7 @@ function render(){
  if(index===0){scene.classList.add('hero-center','opening-started');scene.innerHTML=openingMarkup(language);openingFrame(scene,0,language);}
  if(index===1){const premium=premiumFor(p.age,p.ppt,p.bsa);scene.innerHTML=title(C.commitment)+'<div class="commitment-orbit"><div class="commitment-stack"><span>'+(premium?(premium.status==='indicative'?C.indicative:C.annualPremium):'Official LIC quote')+'</span><strong>'+(premium?money(premium.annual):'—')+'</strong><span>× '+p.ppt+' '+C.years+'</span></div></div><div class="choice-timeline"><div>'+C.pay+'<b>'+year(1)+'–'+p.ppt+'</b>'+ageRange(1,p.ppt)+'</div><div>'+C.wait+'<b>'+year(p.ppt+1)+'–'+(p.startYear-1)+'</b>'+ageRange(p.ppt+1,p.startYear-1)+'</div><div>'+C.income+'<b>'+year(p.startYear)+'</b>'+ageCaption(p.startYear)+'</div></div><div class="choice-start">'+C.first+' · '+year(p.startYear)+' '+C.end+' · '+ageText(p.startYear)+'</div>';}
  if(index===2){scene.innerHTML=title(C.benefit)+'<div class="benefit-equation"><span class="equation-bsa"><small>'+C.bsa+'</small><b>'+money(p.bsa)+'</b></span><span class="equation-rate">× 10%</span></div><div class="choice-amount">'+money(p.annualIncome)+'<sup>*</sup></div><span class="choice-sub">'+C.annual+'</span><div class="benefit-payouts">'+[0,1,2].map(i=>'<span>'+year(p.startYear+i)+ageCaption(p.startYear+i)+'<b>'+money(p.annualIncome)+'</b></span>').join('')+'</div>';}
- if(index===3){scene.innerHTML=title(C.options)+'<div class="policy-choices"><button class="policy-card" data-policy="regular" aria-pressed="'+(profile.strategy==='regular')+'"><span class="policy-symbol"><i>₹</i><i>₹</i><i>₹</i></span><strong>'+C.regular+'</strong><small>'+C.receive+'</small></button><button class="policy-card" data-policy="flexi" aria-pressed="'+(profile.strategy!=='regular')+'"><span class="mini-cylinder" aria-hidden="true"></span><strong>'+C.flexi+'</strong><small>'+C.accumulate+'</small></button></div><div class="choice-amount gold interest-reveal" id="optionInterest">5.5%<small> p.a.*</small></div><span class="choice-sub option-interest-caption">'+(gu?'જમા Flexi Benefits પર':'जमा Flexi Benefits पर')+'</span>';scene.querySelectorAll('[data-policy]').forEach(b=>b.onclick=()=>{profile.strategy=b.dataset.policy==='regular'?'regular':'annual';render();});}
+ if(index===3){optionRows=choiceScenario({...profile,strategy:'annual',build:2,draw:0}).buildRows;scene.innerHTML=title(C.options)+'<div class="policy-choices"><button class="policy-card" data-policy="regular" aria-pressed="'+(profile.strategy==='regular')+'"><span class="policy-symbol"><i>₹</i><i>₹</i><i>₹</i></span><strong>'+C.regular+'</strong><small>'+C.receive+'</small></button><button class="policy-card" data-policy="flexi" aria-pressed="'+(profile.strategy!=='regular')+'"><span class="mini-cylinder" aria-hidden="true"></span><strong>'+C.flexi+'</strong><small class="option-deposit"><b id="optionDepositValue">—</b><span id="optionDepositLabel">'+C.accumulate+'</span></small></button></div><div class="choice-amount gold interest-reveal" id="optionInterest">5.5%<small> p.a.*</small></div><span class="choice-sub option-interest-caption">'+(gu?'જમા Flexi Benefits પર':'जमा Flexi Benefits पर')+'</span>';scene.querySelectorAll('[data-policy]').forEach(b=>b.onclick=()=>{profile.strategy=b.dataset.policy==='regular'?'regular':'annual';render();});}
  if(index===4){
   scene.innerHTML=title(profile.strategy==='regular'?C.receive:C.build)+'<div class="strategy-tabs" aria-label="Benefit usage examples">'+labels()+'</div>'+(profile.strategy==='regular'?'<div class="choice-amount">'+money(p.annualIncome)+'</div><span class="choice-sub">'+C.annual+'</span><div class="regular-stream">'+[0,1,2].map(i=>'<div><small>'+year(p.startYear+i)+'</small><b>'+money(p.annualIncome)+'</b></div>').join('')+'</div>':buildHistory()+cylinder()+'<div class="reserve-phase"><span id="reservePhase"></span><b id="reserveBuild"></b></div><div class="flow-values"><div><small>'+C.credit+'</small><b id="creditValue"></b></div><div><small>'+C.interest+'</small><b id="interestValue"></b></div><div class="withdraw-value"><small>'+C.withdraw+'</small><b id="withdrawValue"></b></div></div><span class="withdrawal-limit">* Illustration</span>')+(model.capped?'<p class="cap-warning">'+C.capped+'</p>':'');
   scene.querySelectorAll('[data-strategy]').forEach(b=>b.onclick=()=>{const wasPlaying=!audio.paused;profile.strategy=b.dataset.strategy;render();loadAudio(wasPlaying);});
@@ -148,7 +151,12 @@ function updateMotion(f){
  if(index===0)openingFrame(scene,f,language);
  if(index===1){const phase=f<.5?0:f<.78?1:2;scene.querySelectorAll('.choice-timeline>div').forEach((el,i)=>el.dataset.active=String(i===phase));}
  if(index===2)scene.querySelectorAll('.benefit-payouts>span').forEach((el,i)=>{el.style.opacity=String(.6+.4*clamp((f-.45-i*.15)/.12));});
- if(index===3){const m=optionFrame(f);scene.style.setProperty('--reveal',String(m.regular));scene.style.setProperty('--flexi-reveal',String(m.flexi));scene.style.setProperty('--interest-reveal',String(m.interest));}
+ if(index===3){const m=optionFrame(f);scene.style.setProperty('--reveal',String(m.regular));scene.style.setProperty('--flexi-reveal',String(m.flexi));scene.style.setProperty('--interest-reveal',String(m.interest));scene.style.setProperty('--option-fill',String(m.deposit?optionRows[m.deposit-1].remaining/optionRows.at(-1).remaining:0));
+  const row=optionRows[Math.max(0,m.deposit-1)];
+  $('optionDepositValue').textContent=m.deposit?'+'+money(row.credit+row.interest):'—';
+  $('optionDepositLabel').textContent=m.deposit?year(row.year)+' · '+(m.deposit===1?'10% BSA':'Income + Interest'):C.accumulate;
+  scene.dataset.deposit=String(m.deposit);
+ }
  if(index===4&&profile.strategy!=='regular')drawReserve(f);
  if(index===5)animateSummary(f);
 }

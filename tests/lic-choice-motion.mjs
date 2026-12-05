@@ -23,3 +23,13 @@ test('credit, interest and withdrawal are separate visible stages of the same ye
  assert.equal(draw.flow,'withdrawal');assert.ok(draw.withdrawal>0);assert.ok(draw.balance<draw.row.available);
  assert.equal(optionFrame(.2).interest,0);assert.equal(optionFrame(.9).interest,1);
 });
+
+test('reserve values are complete ledger events, including between stage boundaries',()=>{
+ const model=choiceScenario({bsa:1000000,draw:100000});
+ for(let i=0;i<model.rows.length;i++)for(let part=0;part<1;part+=.017){
+  const row=model.rows[i],v=reserveFrame(model,(i+part)/model.rows.length);
+  assert.ok([0,row.credit].includes(v.credit));assert.ok([0,row.interest].includes(v.interest));assert.ok([0,row.withdrawn].includes(v.withdrawal));
+  assert.ok([row.opening,row.opening+row.credit,row.available,row.remaining].some(n=>Math.abs(n-v.balance)<.01));
+ }
+ assert.deepEqual([.1,.55,.9].map(f=>optionFrame(f).deposit),[0,1,2]);
+});

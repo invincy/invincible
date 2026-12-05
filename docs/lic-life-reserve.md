@@ -473,3 +473,27 @@ payment increments, per-receipt labels, replay loading, custom/capped amounts
 and retained profile/shared-link behavior. Site references and whitespace passed.
 First/second/third ₹1 lakh receipt frames were visually reviewed. No new word
 alignment or human pronunciation review is claimed.
+
+### Whole-year deposits and consistent opening — December 5, 2026
+
+Income & Choice now displays complete ledger events in its main reserve drum:
+the full 10% BSA annual credit, the full applicable interest, and the full actual
+withdrawal. Money labels never count through intermediate rupees. Only the
+water surface moves briefly between the resulting balances; reduced motion
+removes that movement. Closing accumulation also uses whole credits and
+interest, preserving the already-stepped actual withdrawal receipt totals.
+
+The Regular/Flexi scene previews two retained benefits from the canonical
+ledger, independently of the selected custom withdrawal strategy. For ₹10 lakh
+BSA it shows +₹1 lakh at year 13, then +₹1,05,500 (Income + Interest) at year 14.
+Fill levels use the actual cumulative balances. The opening scene, including
+header, progress, controls and photograph fades, is now one deep navy canvas.
+Subsequent scenes and the initial customer-detail form keep the Classic LIC
+palette. The original Goals Journey styling and financial calculations remain
+unchanged.
+
+Validation: 13 focused financial/motion/timing checks and eight responsive
+Hindi/Gujarati walkthroughs passed (320×568 through desktop and landscape),
+including exact deposit captions, dark-to-light navigation, playback, summary
+replays, shared links and actual capped withdrawals. Site-reference and
+whitespace checks passed. Opening and Flexi deposit frames visually reviewed.
