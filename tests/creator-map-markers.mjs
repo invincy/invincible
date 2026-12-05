@@ -7,3 +7,13 @@ const plan=()=>({format:'invincible-map-animation',version:1,duration:3,layers:[
 test('marker selection survives animation import and scene packaging without moving its location',()=>{const p=compileAnimation({scenes:[]},plan()).project,l=p.historicalMap.visual.layers.find(l=>l.name==='City');assert.equal(l.markerStyle,'city');assert.deepEqual(l.position,[77,29]);const next=appendScenePackage({scenes:[]},scenePackage(p,p.historicalMap,p.scenes[0].id));assert.equal(next.historicalMap.visual.layers.find(l=>l.name==='City').markerStyle,'city');validateMap(next.historicalMap,next);});
 test('invalid marker choices are rejected before import mutation',()=>{const p={scenes:[]},input=plan();input.layers[0].markerStyle='crown';assert.throws(()=>compileAnimation(p,input),/location marker/);assert.deepEqual(p,{scenes:[]});});
 test('legacy dot markers leave the existing compositor in charge',()=>{const ctx=new Proxy({},{get(){throw Error('Legacy marker must not touch the canvas');}});assert.equal(drawLocationMarker(ctx,{style:undefined}),false);assert.equal(drawLocationMarker(ctx,{style:'dot'}),false);});
+test('authored Company label metadata survives native import and packaging',()=>{
+ const input=plan();Object.assign(input.layers[0],{markerEmblem:'eic',labelPlacement:'right',labelCardColor:'#18365A',labelBorderColor:'#BA3042'});
+ const p=compileAnimation({scenes:[]},input).project,l=p.historicalMap.visual.layers[0];
+ assert.equal(l.markerEmblem,'eic');assert.equal(l.labelPlacement,'right');
+ const next=appendScenePackage({scenes:[]},scenePackage(p,p.historicalMap,p.scenes[0].id));validateMap(next.historicalMap,next);
+ const saved=next.historicalMap.visual.layers[0];assert.equal(saved.labelCardColor,'#18365A');assert.equal(saved.labelBorderColor,'#BA3042');
+ for(const invalid of [{labelPlacement:'random'},{labelCardColor:'red'},{markerEmblem:'invented'}]){
+  const copy=structuredClone(p);Object.assign(copy.historicalMap.visual.layers[0],invalid);assert.throws(()=>validateMap(copy.historicalMap,copy));
+ }
+});

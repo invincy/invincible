@@ -1,4 +1,5 @@
 // Additive visual metadata. Historical events/features remain in the original schema.
+import {LABEL_PLACEMENTS} from './map-label-layout.js?v=2026120601';
 export const icons = {gold:'◆',diamond:'◇',ship:'⛵',fort:'♜',army:'⚑',bsf:'BSF',itbp:'ITBP',ssb:'SSB',assamRifles:'AR',mountain:'⛰',cloud:'☁',rain:'☂',highPressure:'H',lowPressure:'L',heatZone:'♨'};
 export const uid = () => crypto.randomUUID();
 export function assetLibrary(map){return {format:'invincible-map-assets',version:1,assets:structuredClone(map.visual?.assets||[])};}
@@ -19,6 +20,9 @@ export function validateVisual(map,project){
  for(const l of v.layers){
   if(!l.id||ids.has(l.id)||!String(l.name||'').trim()||!['feature','event','icon','image','glb','label','route'].includes(l.kind))throw Error('Layer IDs must be unique, with a name and supported type.');ids.add(l.id);
   if(l.markerStyle!==undefined&&(!['label','event'].includes(l.kind)||!['dot','city','battle'].includes(l.markerStyle)))throw Error('Choose dot, city or battle for a location marker.');
+  if(l.markerEmblem!==undefined&&(!['label','event'].includes(l.kind)||l.markerStyle!=='city'||l.markerEmblem!=='eic'))throw Error('The EIC emblem requires a city location marker.');
+  if(l.labelPlacement!==undefined&&(!['label','event'].includes(l.kind)||!LABEL_PLACEMENTS.includes(l.labelPlacement)))throw Error('Choose auto, right, left, top or bottom label placement.');
+  for(const k of ['labelCardColor','labelBorderColor'])if(l[k]!==undefined&&(!['label','event'].includes(l.kind)||!/^#[0-9a-f]{6}$/i.test(l[k])))throw Error('Label plate colors must be six-digit hex colors.');
   for(const key of ['inheritRouteColor','inheritRouteWidth'])if(l[key]!==undefined&&typeof l[key]!=='boolean')throw Error(key+' must be boolean.');
   if(map.presentation&&l.inheritTextColor!==undefined&&typeof l.inheritTextColor!=='boolean')throw Error('inheritTextColor must be boolean.');
   if(map.presentation&&l.fontSize!==undefined&&!finite(l.fontSize,16,240))throw Error('Label font size must be between 16 and 240.');

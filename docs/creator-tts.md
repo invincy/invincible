@@ -357,3 +357,10 @@ and 30 fps while budgeting video bitrate for the private media limit. It reserve
 AAC audio and 20% encoder/container headroom. Standard **Export MP4** retains its
 full-quality bitrate. Actual file size is still checked by the existing media
 upload validation; no storage limits or ownership rules are bypassed.
+
+For scene-by-scene revisions, Export options → **Export selected scene MP4** renders
+only the selected scene through the same native compositor and encoder, including
+the corresponding original voiceover interval. Partial final frames retain the
+exact selected duration; the canonical timeline, source trims and narration remain
+unchanged. Scene-specific map patches detach the selected map snapshot so shared
+sources in other scenes retain their styling.

@@ -6,9 +6,9 @@ import {appendProjectMaps,arrangeScenes,upgradeVideo,resizeScene} from './compos
 import {emptyBattlefield} from './battlefield.js?v=2026111014';
 import {decodeVoiceover,audioClipsForManifest,findAudioClip} from './audio.js?v=2026112201';
 import {validateManifest} from './model.js?v=2026112204';
-import {mapDraft} from './adapters.js?v=2026112204';
-import {mountMapEditor} from '../map-editor.js?v=2026112201';
-import {safeRelativeAssetPath} from '../map-editor-model.js?v=2026111910';
+import {mapDraft} from './adapters.js?v=2026120601';
+import {mountMapEditor} from '../map-editor.js?v=2026120601';
+import {safeRelativeAssetPath} from '../map-editor-model.js?v=2026120601';
 import {mountBattlefieldEditor} from './battlefield-editor.js?v=2026111014';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=(name,key,value,min=0,max=600,step=.1)=>`<label>${name}<input type="number" data-assembly-prop="${key}" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;

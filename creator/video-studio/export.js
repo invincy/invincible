@@ -1,4 +1,9 @@
 import {audioChunk,mixAudioChunk} from './audio.js?v=2026112201';
+export function sceneExportWindow(timeline,sceneId,audioTracks=[]){
+ const scene=timeline.scenes.find(s=>s.id===sceneId);if(!scene)throw Error('Choose an existing scene to export.');
+ const startSeconds=scene.startSeconds;
+ return {startSeconds,timeline:{...timeline,duration:scene.durationSeconds,audioStart:timeline.audioStart-startSeconds},audioTracks:audioTracks.map(t=>({...t,startSeconds:t.startSeconds-startSeconds}))};
+}
 export function studioVideoBitrate({width,height,duration,maxBytes,channels=0}){
  const normal=width*height*30*.18;
  if(maxBytes===undefined)return normal;
@@ -29,11 +34,11 @@ export async function encodeStudioVideo({canvas,timeline,drawFrame,audioBuffer,a
  const output=new Output({format:new Mp4OutputFormat({fastStart:'in-memory'}),target:new BufferTarget()});
  const video=new CanvasSource(canvas,{codec:'avc',bitrate});output.addVideoTrack(video,{frameRate:30});
  const audio=audioCodec?new AudioSampleSource({codec:audioCodec,bitrate:128000}):null;if(audio)output.addAudioTrack(audio);
- const frames=Math.round(timeline.duration*30);let audioAt=0;const rate=48000,samples=Math.ceil(timeline.duration*rate);
+ const frames=Math.ceil(timeline.duration*30-1e-7);let audioAt=0;const rate=48000,samples=Math.ceil(timeline.duration*rate);
  try{
   signal?.throwIfAborted();await output.start();
   for(let frame=0;frame<frames;frame++){
-   signal?.throwIfAborted();await drawFrame(frame/30,signal);signal?.throwIfAborted();await video.add(frame/30,1/30,{keyFrame:frame%60===0});
+   signal?.throwIfAborted();await drawFrame(frame/30,signal);signal?.throwIfAborted();await video.add(frame/30,Math.min(1/30,timeline.duration-frame/30),{keyFrame:frame%60===0});
    // Interleave audio and video so encoded queues stay bounded during long renders.
    while(audio&&audioAt<Math.min(samples,Math.ceil((frame+1)/30*rate))){
     const length=Math.min(1024,samples-audioAt),{data,channels}=audioBuffer?audioChunk(audioBuffer,timeline.audioStart,audioGain,audioAt,length,rate):mixAudioChunk(audioTracks,audioAt,length,rate);
