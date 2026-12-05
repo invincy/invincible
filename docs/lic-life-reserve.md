@@ -332,3 +332,19 @@ correlations 0.99878/0.99837 and peaks -4.04/-4.85dBFS. Site references and
 whitespace checks passed. Independent listening/pronunciation review remains
 unverified: audio input is unsupported and local browser control is not exposed
 in this session. Do not describe acoustic alignment as a human listening review.
+
+### Income & Choice colour review — December 5, 2026
+
+The new presentation and chooser use `lic-brand.css`: a white/soft-paper canvas,
+blue text and controls, and restrained yellow highlights. Blue `#1D4E9E` and
+yellow `#FBC707` match the bundled LIC logo asset; these are asset matches,
+not a claim about an official brand manual. Supporting neutrals are ink
+`#15366B`, paper `#F7F9FD`, and muted text `#596D8B`.
+
+Design-review alternatives are available through `?theme=navy` and
+`?theme=blue`. They share the same content and calculations. The classic theme
+is the default. The original Goals Journey presentation is unchanged.
+All six scenes were captured at 390×844 in Hindi and Gujarati, plus the
+chooser, two usage presets, and two alternative-colour benefit frames.
+Eight responsive browser walks and the site-reference check passed after
+the colour update. These are review drafts, not a live deployment.
