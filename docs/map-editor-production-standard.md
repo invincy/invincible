@@ -250,3 +250,5 @@ Every future history film must include date-appropriate kingdom/polity overlays 
 The current Panipat geography v7 revision is explicitly unchanged in this respect: the user asked to save this rule for future videos, not add kingdom overlays to that export.
 
 Image tint is opt-in through `tintColor`; legacy image `color` remains inert so older saved artwork keeps its appearance.
+
+For authored city reveals, `markerStyle:"city", markerEmblem:"fort"` uses the native navy/white/red fort illustration. `markerMotion:"build"` adds a deterministic entrance, location ripple and flag movement; `labelReveal:"wipe"` reveals a fixed-size plate without relayout. Optional `markerSize` is 24–160 reference pixels. These are editorial symbols, not authenticated dated flags. Drive layer offsets from measured words when narration names locations sequentially. Script timing → Word cues → Measure word cues measures the existing final MP3 with OpenAI while preserving segment IDs, bounds, narration and the saved sync plan. Copy measured timing exports that checkpoint for review.

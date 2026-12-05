@@ -7,6 +7,13 @@ const plan=()=>({format:'invincible-map-animation',version:1,duration:3,layers:[
 test('marker selection survives animation import and scene packaging without moving its location',()=>{const p=compileAnimation({scenes:[]},plan()).project,l=p.historicalMap.visual.layers.find(l=>l.name==='City');assert.equal(l.markerStyle,'city');assert.deepEqual(l.position,[77,29]);const next=appendScenePackage({scenes:[]},scenePackage(p,p.historicalMap,p.scenes[0].id));assert.equal(next.historicalMap.visual.layers.find(l=>l.name==='City').markerStyle,'city');validateMap(next.historicalMap,next);});
 test('invalid marker choices are rejected before import mutation',()=>{const p={scenes:[]},input=plan();input.layers[0].markerStyle='crown';assert.throws(()=>compileAnimation(p,input),/location marker/);assert.deepEqual(p,{scenes:[]});});
 test('legacy dot markers leave the existing compositor in charge',()=>{const ctx=new Proxy({},{get(){throw Error('Legacy marker must not touch the canvas');}});assert.equal(drawLocationMarker(ctx,{style:undefined}),false);assert.equal(drawLocationMarker(ctx,{style:'dot'}),false);});
+test('animated fort metadata survives native import with bounded values',()=>{
+ const input=plan();Object.assign(input.layers[0],{markerEmblem:'fort',markerSize:76,markerMotion:'build',labelReveal:'wipe'});
+ const p=compileAnimation({scenes:[]},input).project;validateMap(p.historicalMap,p);
+ const saved=appendScenePackage({scenes:[]},scenePackage(p,p.historicalMap,p.scenes[0].id)).historicalMap.visual.layers[0];
+ for(const key of ['markerEmblem','markerSize','markerMotion','labelReveal'])assert.equal(saved[key],input.layers[0][key]);
+ for(const invalid of [{markerSize:0},{markerMotion:'random'},{labelReveal:'random'}]){const copy=structuredClone(p);Object.assign(copy.historicalMap.visual.layers[0],invalid);assert.throws(()=>validateMap(copy.historicalMap,copy));}
+});
 test('authored Company label metadata survives native import and packaging',()=>{
  const input=plan();Object.assign(input.layers[0],{markerEmblem:'eic',labelPlacement:'right',labelCardColor:'#18365A',labelBorderColor:'#BA3042'});
  const p=compileAnimation({scenes:[]},input).project,l=p.historicalMap.visual.layers[0];

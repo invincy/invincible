@@ -106,6 +106,8 @@ function refreshAvailability(){
  $('voiceFields').disabled=busy||loading||!user||!voices.length;
  $('generate').disabled=!ready||!$('script').value.trim();$('analyzeLocal').disabled=!audioBytes||audioIsPreview||busy||loading||speedBusy||analysisBusy||scenePlanBusy||!user||(timingProvider==='cloud'&&!projectVoiceoverId);
  $('retryAnalysis').disabled=$('analyzeLocal').disabled;
+ $('measureWordCues').disabled=$('analyzeLocal').disabled||timingProvider!=='cloud'||!timedTranscript;
+ $('copyMeasuredTiming').disabled=!timedTranscript||analysisBusy;
  $('playbackSpeed').disabled=!audioBytes||busy||loading||speedBusy;
  $('download').setAttribute('aria-disabled',String(!audioBytes||busy||loading||speedBusy));
  $('generateScenePlan').disabled=!timedTranscript||!validTimedTranscript().valid||!$('creativeInstructions').value.trim()||analysisBusy||scenePlanBusy||!user;
@@ -537,6 +539,23 @@ $('download').addEventListener('click',async event=>{event.preventDefault();if(!
 $('generate').addEventListener('click',()=>record(false));$('preview').addEventListener('click',()=>record(true));
 $('analyzeLocal').addEventListener('click',analyzeLocal);
 $('retryAnalysis').addEventListener('click',analyzeLocal);
+$('copyMeasuredTiming').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(JSON.stringify(timedTranscript,null,2));$('localAnalysisStatus').textContent='Measured timing copied.';}catch(error){$('localAnalysisStatus').textContent=friendly(error);}
+});
+$('measureWordCues').addEventListener('click',async()=>{
+ if($('measureWordCues').disabled)return;
+ const previous=timedTranscript,current=epoch;
+ analysisBusy=true;refreshAvailability();$('localAnalysisStatus').textContent='OpenAI is measuring word cues in the existing final MP3…';
+ try{
+  const payload=await runCreatorOpenAi({action:'transcribe',projectId:projectVoiceoverId,audioBase64:audioBase64()});
+  if(current!==epoch)return;
+  const words=payload.transcript?.segments?.flatMap(s=>s.words||[])||[];
+  if(!words.length)throw Error('OpenAI returned no word cues. Existing timing is preserved.');
+  timedTranscript={...previous,segments:previous.segments.map(s=>({...s,words:words.filter(w=>Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.start>=s.start&&w.start<s.end)}))};
+  await persistScriptSync();renderTranscript();$('localAnalysisStatus').textContent='OpenAI word cues saved. Scene boundaries, narration and the sync plan are preserved.';
+ }catch(error){timedTranscript=previous;$('localAnalysisStatus').textContent=friendly(error);}
+ finally{if(current===epoch){analysisBusy=false;refreshAvailability();}}
+});
 $('restoreMeasuredTiming').addEventListener('click',async()=>{
  if(!audioBytes||audioIsPreview||busy||analysisBusy||scenePlanBusy)return;
  const previous=timedTranscript;
