@@ -159,3 +159,19 @@ body.opening-active{background:#071426}
 .choice-stage #choiceFill{transition:y .16s ease,height .16s ease}
 .choice-stage #choiceSurface{transition:cy .16s ease}
 @media(prefers-reduced-motion:reduce){.choice-stage #choiceFill,.choice-stage #choiceSurface{transition:none}}
+
+/* One narrated withdrawal: a quiet red path links the drum to the dated receipt. */
+.choice-stage .reserve-cinema{position:relative}
+.withdraw-route{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+.withdraw-route path{fill:none;stroke:#bd3f4a;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.withdraw-transfer{position:absolute;left:0;top:0;z-index:4;pointer-events:none;padding:6px 9px;white-space:nowrap;background:#fff2f1;border:1px solid #e5a5aa;border-radius:10px;color:#a92939;font-size:14px;font-weight:750;box-shadow:0 3px 12px #a9293910}
+.withdraw-transfer[hidden]{display:none}
+.choice-stage .rail-event.received .rail-withdrawal{color:#a92939}
+.choice-stage .rail-event.received.current{border-left-color:#bd3f4a;background:#fff2f1}
+.choice-stage .scene-4[data-flow=withdrawal] .flow-values div:last-child{background:#fff2f1;border-color:#bd3f4a}
+.choice-stage .scene-4[data-flow=withdrawal] .reserve-phase span,.choice-stage .scene-4[data-flow=withdrawal] .withdraw-value b{color:#a92939}
+.choice-stage #choiceFill{transition:y .65s ease,height .65s ease}
+.choice-stage #choiceSurface{transition:cy .65s ease}
+.choice-stage .reserve-cinema[data-flow=withdrawal] #choiceFill,.choice-stage .reserve-cinema[data-flow=withdrawal] #choiceSurface{transition:none}
+@media(prefers-reduced-motion:reduce){.choice-stage #choiceFill,.choice-stage #choiceSurface{transition:none}.withdraw-transfer{display:none}}
+.withdraw-transfer:after{content:'';display:inline-block;width:6px;height:6px;margin-left:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);vertical-align:1px}

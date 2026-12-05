@@ -32,13 +32,14 @@ benefit and surrender value. No customer details are stored or sent to Firebase.
 
 The screens use one headline and key figures; detailed conditions are available
 from the asterisk on the last page. Exact benefit commencement and 10% BSA remain
-in the main journey, and the withdrawal screen retains its 75%/once-per-policy-year
-limit. Notes distinguish premium from BSA, deferred benefits from premiums,
+in the main journey, and the withdrawal screen keeps a compact illustration marker; the
+75%/once-per-policy-year detail is available in the closing disclosure. Notes distinguish premium from BSA, deferred benefits from premiums,
 guaranteed additions from the reserve, option deadlines, written requests,
 anniversary versus completed-month calculation and conditional tax treatment.
 
-Twelve new Gemini Aoede recordings cover Hindi and Gujarati at final speed 1.2x,
-applied once. `audio/income-choice-scripts.json` holds the final plain-text scripts;
+The initial twelve Gemini Aoede recordings cover Hindi and Gujarati at final speed 1.2x,
+applied once. The current options/Flexi replacements and measured cues are described
+in the Narration-led Flexi demonstration section below. `audio/income-choice-scripts.json` holds the final plain-text scripts;
 `audio/income-choice-recordings.json` holds durable job IDs, checksums, sizes and
 measured durations, without signed URLs. Existing opening and Regular experience
 audio are reused. The backend permits only one active recording per account;
@@ -47,9 +48,9 @@ completed clips. All twelve downloaded originals matched their SHA-256 checksums
 decoded fully and matched their measured final durations. No additional speed
 filter or alternative voice provider was used.
 
-Animation follows each scene's actual audio playback fraction, including annual
-credits, interest, withdrawals and carryover; it is not a newly measured word-level
-alignment. Human listening/pronunciation review remains for the owner. The old
+Animation uses the actual audio clock. The current options/Flexi demonstration
+and closing recap follow measured semantic-segment joins; opening photo cues keep
+their existing measured timings. This is not a new word-level alignment. Human listening/pronunciation review remains for the owner. The old
 video-export path remains attached to the old presentation; this new interactive
 presentation does not claim a new MP4 export feature.
 
@@ -497,3 +498,57 @@ Hindi/Gujarati walkthroughs passed (320×568 through desktop and landscape),
 including exact deposit captions, dark-to-light navigation, playback, summary
 replays, shared links and actual capped withdrawals. Site-reference and
 whitespace checks passed. Opening and Flexi deposit frames visually reviewed.
+
+### Narration-led Flexi demonstration — December 5, 2026
+
+The main drum no longer loops through every policy year and ten withdrawals.
+It demonstrates at most three retained-benefit anchors, then this year's full
+annual credit, applicable interest, one actual withdrawal and a held remaining
+balance. For the default three-year build, these are PY13–15 and the PY16
+withdrawal. The drum ends at PY16; the separate closing recap still explains the
+full ten-withdrawal horizon through PY25. No unexplained jump to the final balance
+is inserted into the drum scene.
+
+`choice-motion.mjs` now consumes seconds and measured audio cue boundaries,
+rather than dividing the narration equally across all ledger rows. Its numeric
+labels remain whole amounts. During the single withdrawal, only the water level
+moves continuously, over 1.6 seconds; the whole red amount moves to the current
+year's receipt on the right. On arrival the receipt and remaining-balance labels
+update once, then hold. The route is measured from the actual drum and receipt
+geometry, so it follows the responsive layout. Reduced motion keeps the same
+cue order and full amounts while removing water travel and the moving label.
+The example remains based entirely on the canonical ledger and actual capped
+withdrawals. No-build/no-withdrawal variants omit their inapplicable narration.
+Long build phases use first/middle/last ledger anchors with the selected year
+range, rather than compressing fifteen annual events into a few seconds.
+
+Sixteen new Aoede segments (eight per language), Social delivery and 1.2× final
+speed, are retained with job IDs, checksums and sizes in
+`audio/paced-v6-recordings.json`; scripts are in `audio/paced-v6-scripts.json`.
+`audio/paced-v6.mjs` is the active recording/cue manifest for the options and
+Flexi drum scenes. The earlier options/annual/on-demand entries in
+`income-choice-recordings.json` and `income-choice-scripts.json` remain historical;
+premium, benefit, regular experience, opening and closing keep their recordings.
+The builder script `scripts/build-utsav-paced-audio.py` verifies source identity,
+decodes final-speed mono 48 kHz PCM, appends short reading holds, and creates
+four conditional drum tracks plus one options track per language. It applies no
+tempo filter. Every joined MP3 fully decodes to the exact joined sample count.
+Cue joins are measured; word-level alignment and human pronunciation review are
+not claimed. Initial overlapping synthesis jobs hit the backend's one-recording
+lock; only those failed segments were generated serially once after the lock
+cleared. No backend quota or permission changes were made.
+
+The Regular, Flexi and 5.5% reveals now follow their own measured speech segments.
+Selecting an option no longer resets that scene's narration/animation. Premium /
+Wait / Income and annual-benefit examples remain readable together without
+unverified timer-based highlights. Opening photo cues and the three-part closing
+recap keep their existing timing; the closing tally still advances one complete
+actual payment at a time. No additional pitch warnings or disclosure text were
+added.
+
+Validation: 15 focused model/motion/timing checks passed; eight Hindi/Gujarati
+responsive walkthroughs passed; normal-motion playback verified one red outflow,
+actual full receipt, bounded moving label and held remaining balance at four
+viewports. Custom/capped, shared-link, builder and closing-replay checks passed.
+Site references, source syntax and whitespace passed. Phone build/outflow/hold
+frames and Gujarati held receipt were visually reviewed.

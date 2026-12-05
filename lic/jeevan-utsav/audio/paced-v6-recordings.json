@@ -1,0 +1,153 @@
+{
+  "revision": "paced-v6",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "recordings": [
+    {
+      "language": "hi",
+      "key": "build",
+      "filename": "paced-v6-hi-build.mp3",
+      "jobId": "vo_59c3885d2c19484dc901ff655c0fac716712c7297b2156e05d8aa71332543217",
+      "sha256": "fe1794d5da2eb6ca7e1cda7083256238df4c6a40b9ff03a30c799644ea5bd2dd",
+      "bytes": 141164,
+      "durationSeconds": 6.978291666666666
+    },
+    {
+      "language": "hi",
+      "key": "credit",
+      "filename": "paced-v6-hi-credit.mp3",
+      "jobId": "vo_6e1e4c00c3b206ff627dbc9470ace73eb9b109df431ebea4321a75cb46e69858",
+      "sha256": "b7e8bb0ab28a0b065310d3b29cb9711010cc44ff319ea546dc9611766ea36621",
+      "bytes": 48044,
+      "durationSeconds": 2.3245416666666667
+    },
+    {
+      "language": "hi",
+      "key": "interest",
+      "filename": "paced-v6-hi-interest.mp3",
+      "jobId": "vo_ae5ccb59fe191ac923aded04a48c44ee74cb04e973c4e84394c97b09c0765937",
+      "sha256": "05d9f0687065f2dbf01112bfe277500517faa8fb1269fc7bb293bf44914241f8",
+      "bytes": 94604,
+      "durationSeconds": 4.646375
+    },
+    {
+      "language": "hi",
+      "key": "withdraw",
+      "filename": "paced-v6-hi-withdraw.mp3",
+      "jobId": "vo_503a32bcead7255d6b25eeae85b5cf9e094cd5c7845671f82d00f1ed4452eae5",
+      "sha256": "3d82527590a4e6028512aeaf69d164d4cb04413dab4d104c62a6caf518911aa3",
+      "bytes": 97964,
+      "durationSeconds": 4.811125
+    },
+    {
+      "language": "hi",
+      "key": "hold",
+      "filename": "paced-v6-hi-hold.mp3",
+      "jobId": "vo_d1fe2419033466700f3295272a157a20b61a313730925759ee5143c4a5b116ce",
+      "sha256": "cef209498545cc47a4ff19af0ee7f7ec1e7addb7719b3a6a0cce232785e0296b",
+      "bytes": 53804,
+      "durationSeconds": 2.599666666666667
+    },
+    {
+      "language": "hi",
+      "key": "regular",
+      "filename": "paced-v6-hi-regular.mp3",
+      "jobId": "vo_e78540bab920dbade58b6f1a8068a20751cdefb53ce83b59982a5855a7ffb0d4",
+      "sha256": "cc94317f004b8a642f36773e2ca165666272f589d8395609645a40cdab48008c",
+      "bytes": 88364,
+      "durationSeconds": 4.340375
+    },
+    {
+      "language": "hi",
+      "key": "flexi",
+      "filename": "paced-v6-hi-flexi.mp3",
+      "jobId": "vo_5ea393924c0cecbcfc2cd18d9316f0f37f6712ca08b14cbfbe1db12c5c5977b3",
+      "sha256": "394facb7ea07fbaa54d560f5e028f85dd1a9fa132e378eb92bacdb25a40399f5",
+      "bytes": 71564,
+      "durationSeconds": 3.4882916666666666
+    },
+    {
+      "language": "hi",
+      "key": "rate",
+      "filename": "paced-v6-hi-rate.mp3",
+      "jobId": "vo_a38e0d4df7907d8c9542c513c28daa9b0823897eedab7624a882b242514fe107",
+      "sha256": "fd5fcc3c55b09132202ce2d37170870ee56e97a4bdd6c5791fa8907787c6c721",
+      "bytes": 128204,
+      "durationSeconds": 6.3175
+    },
+    {
+      "language": "gu",
+      "key": "build",
+      "filename": "paced-v6-gu-build.mp3",
+      "jobId": "vo_3ffa62606ac759de927f6efd902f0953f2edf40edd1249036c82d9b2bb2067fb",
+      "sha256": "1ad2989fa4cedeca89d6f96e826cad0b41dbf5d48765ab592bbabf1d09ef3b9b",
+      "bytes": 156044,
+      "durationSeconds": 7.719875
+    },
+    {
+      "language": "gu",
+      "key": "credit",
+      "filename": "paced-v6-gu-credit.mp3",
+      "jobId": "vo_ed4e44249e7202bfde35fbb9a7d7136fcbe6d683ad1c2158f2f69c71fee9f4b7",
+      "sha256": "03a51d845296b10fd97176c30756e3d041155cbad977674b615fac7b77b13a9d",
+      "bytes": 56684,
+      "durationSeconds": 2.7592083333333335
+    },
+    {
+      "language": "gu",
+      "key": "interest",
+      "filename": "paced-v6-gu-interest.mp3",
+      "jobId": "vo_beaaeca13ea11d04528ffefbbe219864414a7e9cb8672a71a291e59d43603db4",
+      "sha256": "7b7f449d392e88befe35d116ccc10cc8c1519268a3485a59e508f282c34d46d5",
+      "bytes": 83564,
+      "durationSeconds": 4.0949583333333335
+    },
+    {
+      "language": "gu",
+      "key": "withdraw",
+      "filename": "paced-v6-gu-withdraw.mp3",
+      "jobId": "vo_c6ed6452bd3caa53ec512202fc3ca1c3e47c3ffd505416e132b29982cf52ac3a",
+      "sha256": "1ff7e113aeccb545ee6814d070a8fe1e5fdbf13e34d1f7c10822cf46dae94541",
+      "bytes": 105164,
+      "durationSeconds": 5.1775
+    },
+    {
+      "language": "gu",
+      "key": "hold",
+      "filename": "paced-v6-gu-hold.mp3",
+      "jobId": "vo_ea6df7a2ed602bf2aa6a40b995bb9f05222d0b191d93d155869a7893ec19ab6c",
+      "sha256": "02dcbf9db51d90acde8513a204199096874131544732a5460e90fb4121000e1f",
+      "bytes": 55724,
+      "durationSeconds": 2.6902916666666665
+    },
+    {
+      "language": "gu",
+      "key": "regular",
+      "filename": "paced-v6-gu-regular.mp3",
+      "jobId": "vo_d942e9eb8d685444e460eb371417f5c4de3d601f725ed97ddc84fc4a6a4b6fdd",
+      "sha256": "b90ffddc176b859b954cbe4e646530cea4c197dea6bf156be36d9bd19ce47c2d",
+      "bytes": 100364,
+      "durationSeconds": 4.941083333333333
+    },
+    {
+      "language": "gu",
+      "key": "flexi",
+      "filename": "paced-v6-gu-flexi.mp3",
+      "jobId": "vo_6ced664f70103f737191573a532f4c0707a1888fd974a97edcfecbc6c7895de7",
+      "sha256": "e969aeabfcc59df97c98cb187ba19e0045e9525dc8a4d074af3dcbe0b0f64931",
+      "bytes": 64364,
+      "durationSeconds": 3.13625
+    },
+    {
+      "language": "gu",
+      "key": "rate",
+      "filename": "paced-v6-gu-rate.mp3",
+      "jobId": "vo_7259fed8a8826db5712027f54ac25fec00bcfcbd9d9b70641401577d81d452ce",
+      "sha256": "a960b276ad03de659650dcff2f522c3d5c26fba68d71fb60908c51595eb0512b",
+      "bytes": 135404,
+      "durationSeconds": 6.6818333333333335
+    }
+  ]
+}
