@@ -540,7 +540,8 @@ $('generate').addEventListener('click',()=>record(false));$('preview').addEventL
 $('analyzeLocal').addEventListener('click',analyzeLocal);
 $('retryAnalysis').addEventListener('click',analyzeLocal);
 $('copyMeasuredTiming').addEventListener('click',async()=>{
- try{await navigator.clipboard.writeText(JSON.stringify(timedTranscript,null,2));$('localAnalysisStatus').textContent='Measured timing copied.';}catch(error){$('localAnalysisStatus').textContent=friendly(error);}
+ const json=JSON.stringify(timedTranscript,null,2);$('measuredTimingExport').value=json;$('measuredTimingExport').hidden=false;
+ try{await navigator.clipboard.writeText(json);$('localAnalysisStatus').textContent='Measured timing copied and ready below.';}catch{$('localAnalysisStatus').textContent='Measured timing ready below. Select and copy the JSON.';}
 });
 $('measureWordCues').addEventListener('click',async()=>{
  if($('measureWordCues').disabled)return;

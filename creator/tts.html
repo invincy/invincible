@@ -63,7 +63,7 @@ if (window.parent !== window) {
 <details><summary>Timing recovery</summary><label for="timingRecovery">Measured transcript JSON</label><textarea id="timingRecovery" rows="4"></textarea><button id="restoreMeasuredTiming" type="button">Restore measured timing</button></details><div id="transcriptReview" class="timing-card transcript-review" hidden>
 <div class="review-summary"><strong>Timed transcript</strong><span id="transcriptDuration"></span></div>
 <p class="help">Correct only the words. Original start and end times stay locked.</p>
-<details><summary>Word cues</summary><button id="measureWordCues" type="button">Measure word cues</button><button id="copyMeasuredTiming" type="button">Copy measured timing</button><p class="help">OpenAI measures words in the existing MP3. Scene boundaries and narration stay locked.</p></details>
+<details><summary>Word cues</summary><button id="measureWordCues" type="button">Measure word cues</button><button id="copyMeasuredTiming" type="button">Copy measured timing</button><textarea id="measuredTimingExport" aria-label="Exported measured timing JSON" rows="5" readonly hidden></textarea><p class="help">OpenAI measures words in the existing MP3. Scene boundaries and narration stay locked.</p></details>
 <div id="transcriptSegments" class="transcript-segments"></div>
 <div class="ai-next-row"><button id="generateScenePlan" type="button" class="primary" disabled>Next · Generate sync plan</button><span id="scenePlanGate" class="help"></span></div>
 </div>
@@ -104,6 +104,6 @@ if (window.parent !== window) {
 </section>
 </div>
 </main>
-<script type="module" src="tts.js?v=2026120602"></script>
+<script type="module" src="tts.js?v=2026120603"></script>
 <script type="module" src="tts-forest.js?v=1"></script>
 </body></html>
