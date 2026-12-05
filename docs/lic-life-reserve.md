@@ -600,3 +600,47 @@ read-only recipient links, native cancellation, clipboard and manual fallback,
 invalid input, modal keyboard isolation and the preserved Goals Journey header.
 Site references, syntax and whitespace passed. The opening authoring header and
 pre-playback clipboard confirmation were reviewed at phone size.
+
+### Flowing speech focus and distinct closing — December 5, 2026
+
+Income & Choice now animates the Premium orbit with two travelling rings and
+satellites. Premium, Wait, Income and Life Cover take visual focus in sequence;
+the benefit equation resolves into the annual amount and staged annual receipts.
+The options comparison highlights the narrated Regular or Flexi card and grays
+out the other, independently of the customer's selection. Credit, interest and
+withdrawal keep their existing canonical amounts and measured semantic timing.
+The final page is now a dated receipt-style outcome summary under Life Reserve,
+without another reserve cylinder. Existing closing recordings, actual-payment
+counts, remaining-balance labels and stage replay remain in use.
+
+`choice-focus.mjs` and its page-scoped stylesheet derive decorative travel and
+focus entrances from absolute audio time, so pause and seek freeze/restore the
+same frame. Reduced motion retains focus and values without travel/scale effects.
+Premium/benefit focus anchors are provisional, pause-guided editorial cues from
+the existing final-speed v7 MP3s, **not verified word-level alignment**. FFmpeg
+silencedetect (`noise=-32dB:d=0.09`) identified sentence/phrase gaps; internal
+Income/rate anchors are estimates and require listening review for exact onset.
+The options and drum/closing continue to use their measured segment joins.
+No speech was regenerated or accelerated.
+
+Forward/Back navigation and drum replay no longer silently disable automatic
+continuation. Explicit Pause, dialogs and sharing pause playback; Play resumes
+automatic progression. The next recording preloads, and the end-of-recording
+advance checks the current scene/version and open dialogs before moving on.
+
+Validation: 16 financial/motion/script/timing checks, eight Hindi/Gujarati
+responsive walks (320×568, 390×844, desktop and landscape), four real-audio
+withdrawal checks, both-language sharing checks, and five new normal/reduced-
+motion focus/navigation scenarios passed. These check ring movement, paused
+motion, rewind, grayed Regular versus active Flexi, selection independence, real
+media-ended progression after Forward, explicit Pause preservation, and the
+absence of a second cylinder. Phone premium/options/closing frames were reviewed.
+Build, site references, syntax and whitespace passed. Full root tests reported
+370 pass, two skipped and the same two pre-existing opening-script/photo
+expectation failures documented above. Functions (46) and media (5) passed.
+The broad browser suite passed Storage, Garage, LIC hub, Reminders, Navigation,
+Dashboard/reminders and Finance before its pre-existing Focus Orb fixture failed
+on historical commit `2acf40fa` (the referenced file is absent). No unrelated
+fixture, opening narration or historical repository content was changed to mask
+those failures. Physical Android/iOS playback and human pronunciation/exact
+word-onset listening remain unverified.
