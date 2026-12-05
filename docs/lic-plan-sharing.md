@@ -20,6 +20,13 @@ Bima's previous sharing/video entry points are thin compatibility adapters. No s
 
 ## Adding another plan
 
+For the Plans catalogue, add one `.plan-card` in `lic/agent/index.html` using the
+existing thumbnail / plan-copy / plan-actions structure. Include the name, plan
+number and useful aliases in `data-search`. Reuse approved product artwork and
+route to the existing presentation/calculator; do not add a poster-sized card or
+placeholder financial claims. `lic/agent/plans.css` handles extra rows and desktop
+columns, and `plans.mjs` filters all catalogue entries on load.
+
 1. Provide a verified benefit/premium model and tests against official examples. Missing quote evidence stays unknown; never scale/interpolate brochure premiums to fill gaps.
 2. Register a unique plan ID and folder in `plans.mjs`. Supply `keys`, `numeric`, `booleans`, `defaults`, `model()`, `cover`, `fields(profile)`, `normalize(profile,key)`, `current()`, `preview`, notes and `loadVideo`. Return `age`, `term`, `ppt`, `installment` and `period` for common profile summaries; `null` premiums require a truthful formatter.
 3. Load the shared styles/scripts and add `data-lic-plan` to that plan's pages. The dialog creates its header action automatically. Use `sharingFor(plan).read()` before rendering defaults, lock public profile settings, skip auth/navigation imports for public views, and keep the public profile on internal links.

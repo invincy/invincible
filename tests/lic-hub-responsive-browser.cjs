@@ -74,27 +74,29 @@ async function checkAction(locator) {
       assert.equal(await plans.evaluate(el => el.matches(':focus-visible')), true);
       await plans.click();
       assert.match(page.url(), /\/lic\/agent\/$/);
-      assert.equal(await page.locator('.plan-showcase').count(), 3);
-      assert.deepEqual(await page.locator('.plan-showcase .button').evaluateAll(els => els.map(el => el.getAttribute('href'))), ['../jeevan-lakshya/', '../jeevan-lakshya/calculator.html', '../bima-platinum/', '../bima-platinum/calculator.html', null]);
-      assert.equal(await page.locator('.plan-showcase:last-child form').getAttribute('action'),'../jeevan-utsav/presentations.html');
+      assert.equal(await page.locator('.plan-card').count(), 3);
+      assert.deepEqual(await page.locator('.plan-card .button').evaluateAll(els => els.map(el => el.getAttribute('href'))), ['../jeevan-lakshya/', '../jeevan-lakshya/calculator.html', '../bima-platinum/', '../bima-platinum/calculator.html', null]);
+      assert.equal(await page.locator('.plan-card:last-child form').getAttribute('action'),'../jeevan-utsav/presentations.html');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `plans horizontal overflow ${width}x${height}`);
-      const cards = await Promise.all((await page.locator('.plan-showcase').all()).map(card => card.boundingBox()));
-      assert.equal(Math.abs(cards[0].y - cards[1].y) < 1, width >= 1000, `plans grid ${width}`);
+      const cards = await Promise.all((await page.locator('.plan-card').all()).map(card => card.boundingBox()));
+      assert.equal(Math.abs(cards[0].y - cards[1].y) < 1, width >= 760, `plans grid ${width}`);
       if (width >= 1280) assert.ok(cards[1].y + cards[1].height < height, `desktop plans unnecessarily scroll ${width}`);
-      for (const link of await page.locator('.plan-showcase .button').all()) await checkAction(link);
-      if (width <= 760) {
-        const artwork = await page.locator('.plan-showcase-art').evaluateAll(cards => cards.map(card => ({
-          textEnd: card.querySelector('.plan-showcase-copy').getBoundingClientRect().right,
-          imageStart: card.querySelector('.plan-showcase-advisor').getBoundingClientRect().left
-        })));
-        assert.ok(artwork.every(({textEnd,imageStart}) => textEnd <= imageStart), 'Plan artwork stays clear of the text');
-        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight), 'phone plans retain content scrolling');
-        const tail = await page.evaluate(() => document.documentElement.scrollHeight - (document.querySelector('.plan-showcase:last-child').getBoundingClientRect().bottom + scrollY));
-        assert.ok(tail < 110, `no duplicate mobile bottom gutter: ${tail}`);
+      for (const link of await page.locator('.plan-card .button').all()) await checkAction(link);
+      for (const select of await page.locator('.plan-card select').all()) await checkAction(select);
+      const artwork=await page.locator('.plan-heading').evaluateAll(headings=>headings.map(el=>({imageEnd:el.querySelector('.plan-thumb').getBoundingClientRect().right,textStart:el.querySelector('.plan-copy').getBoundingClientRect().left})));
+      assert.ok(artwork.every(({imageEnd,textStart})=>imageEnd<=textStart),'small artwork stays clear of the plan name');
+      if(width<=760){
+        assert.ok(cards.every(c=>c.height<=150),'phone cards stay compact with standard copy');
+        if(height>=699)assert.ok(cards.at(-1).y+cards.at(-1).height<=height-76,'all three plans fit above phone navigation');
       }
+      await page.locator('#planSearch').fill('771');assert.equal(await page.locator('.plan-card:visible').count(),1);assert.match(await page.locator('.plan-card:visible h2').textContent(),/Jeevan Utsav/);
+      await page.locator('#lifeReserveLang').selectOption('gu');await page.locator('button[aria-label="Open Jeevan Utsav presentations"]').click();assert.match(page.url(),/presentations\.html\?lang=gu/);
+      await page.goto(base+'lic/agent/');await page.locator('#planSearch').fill('PLATINUM');assert.equal(await page.locator('.plan-card:visible').count(),1);
+      await page.locator('#planSearch').fill('no such plan');assert.equal(await page.locator('.plan-card:visible').count(),0);assert.equal(await page.locator('#noPlans').isVisible(),true);
+      await page.locator('#clearPlanSearch').click();assert.equal(await page.locator('.plan-card:visible').count(),3);assert.equal(await page.locator('#planSearch').evaluate(el=>document.activeElement===el),true);
       // Longer content must grow the page rather than being clipped by a fixed-height layout.
-      await page.locator('.plan-showcase-copy p').first().evaluate(el => { el.textContent = 'Additional plan information '.repeat(60); });
-      await checkAction(page.locator('.plan-showcase .button').last());
+      await page.locator('.plan-copy p').first().evaluate(el => { el.textContent = 'Additional plan information '.repeat(60); });
+      await checkAction(page.locator('.plan-card .button').last());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'long content must not cause horizontal overflow');
       assert.deepEqual(errors, []);
       await page.close();

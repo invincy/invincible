@@ -116,10 +116,24 @@ the Agent Notebook.
 The LIC hub shows Staff, CRM, Plans and Cashier together as four compact phone
 shortcuts, so users reach each area without an extra tab tap. The floating AI
 launcher is hidden on LIC phones because the primary navigation already has an
-AI destination. Plan artwork and copy use separate columns on phones, and Agent CRM gives its
-workspace selector its own row beside the workspace creation action.
-Plans places Presentation Builder in the header beside the page title. The
-two desktop plan cards fit above the fold at 1280 × 720 with standard copy.
+AI destination. Agent CRM gives its workspace selector its own row beside the
+workspace creation action.
+
+Plans uses a compact catalogue: one column on phones, two from 760 px and three
+from 1200 px. Each card has a small existing photo thumbnail, plan number, name,
+one short purpose line and 44 px Present / Calculate controls. Jeevan Utsav keeps
+its Hindi/Gujarati selector beside Present and uses its existing hero photograph,
+replacing the sparse drum artwork. Presentation Builder stays in the header.
+A progressive search field filters names and plan numbers, with an announced
+result count and a clearable empty state. Without JavaScript, all plan links and
+the language form remain usable. Cards grow for longer copy and additional plans;
+there is no fixed-height clipping or second scrolling panel.
+
+The standard three cards fit above phone navigation at 393 × 699. The responsive
+hub/catalogue checks passed at eight viewports from 320 × 568 to 1920 × 1080,
+including touch targets, search/reset, Gujarati form navigation, existing routes,
+long-copy expansion and horizontal containment. The 390 × 844 catalogue was
+visually reviewed. The catalogue does not change product calculations or narration.
 
 On phones, staff follow-ups show Search, View and Plan directly above the
 results. The contact and NEFT disclosure shows a count when either filter
