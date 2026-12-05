@@ -15,7 +15,7 @@ import {compileAiStoryboardManifest} from '../ai-preview.js?v=2026112204';
 import {runAiProduction} from '../ai-production-runner.mjs?v=2026111203';
 import {generateVoiceover} from '../tts-api.js';
 import {createProductionReadiness,selectProductionVoice} from './production-readiness.js?v=2026112201';
-import {loadPendingAiDraft,loadPendingAiAudio,savePendingAiDraft} from '../ai-draft.js?v=2026111319';
+import {refreshPendingAiDraft,loadPendingAiDraft,loadPendingAiAudio,savePendingAiDraft} from '../ai-draft.js?v=2026120502';
 import {startBrowserSceneJpgBridge} from './browser-scene-jpg-bridge.js?v=2026111605';
 import {mountStyleGallery} from './style-gallery.js?v=2026111813';
 import {mountShortsPanel} from './shorts-panel.js';
@@ -483,7 +483,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   const blockers=Object.values(services).filter(service=>!service.ready);
   if(blockers.length)throw Error(blockers.map(service=>service.detail).join('. ')+'. Narration generation has not started.');
   const voiceRequest=aiVoiceRequest(script,voices),title=String(getProject()?.title||voiceRequest.title);
-  const result=await runAiProduction({uid:account,projectId,title,script,creativeInstructions,voiceRequest,loadCheckpoint:async()=>loadPendingAiDraft({accountId:account,projectId}),loadAudio:loadPendingAiAudio,saveCheckpoint:savePendingAiDraft,generateVoiceover,analyzeVoiceover:analyzeAiVoiceover,importProduction:importAiProduction,saveVideo:save,exportVideo:renderExport,onProgress:event=>{$('[data-ai-status]').textContent=event.message;status(event.message);}});
+  const result=await runAiProduction({uid:account,projectId,title,script,creativeInstructions,voiceRequest,loadCheckpoint:async()=>refreshPendingAiDraft({accountId:account,projectId}),loadAudio:loadPendingAiAudio,saveCheckpoint:savePendingAiDraft,generateVoiceover,analyzeVoiceover:analyzeAiVoiceover,importProduction:importAiProduction,saveVideo:save,exportVideo:renderExport,onProgress:event=>{$('[data-ai-status]').textContent=event.message;status(event.message);}});
   if(result.status==='blocked'){
    const details=result.missingInfo.length?result.missingInfo.join(' '):'The scene plan has no executable Map Editor animation.';
    const message='Narration and scene JSON are saved, but no video was exported. '+details;

@@ -335,3 +335,8 @@ failed import retains the prior audio. Imported bytes stay unchanged, playback
 starts at 1×, and the selected timestamp provider handles timing through the
 existing checkpoint and sync-plan workflow. Paste its approved narration in Script.
 OpenAI-only timing retains the existing 8 MB limit.
+
+Measured checkpoints and pending plans also persist in the existing IndexedDB
+audio store when localStorage is full; legacy localStorage records remain readable.
+Timing recovery accepts existing measured segment JSON with unique IDs, checks
+its duration against the loaded final MP3, and saves without another transcription.

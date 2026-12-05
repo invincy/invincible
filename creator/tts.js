@@ -2,7 +2,7 @@ import {observeAuth} from '../shared/firebase-client.js';
 import {loadVoices,generateVoiceover,retimeVoiceover,runCreatorOpenAi} from './tts-api.js';
 import {createVoiceDemoPlayer} from './tts-voice-demo-player.js?v=2026111113';
 import {createTtsHistoryClient} from './tts-history-api.js?v=2026111004';
-import {savePendingAiDraft,loadPendingAiDraft,saveScriptSyncCheckpoint,loadScriptSyncCheckpoint,clearScriptSyncCheckpoint} from './ai-draft.js?v=2026111319';
+import {savePendingAiDraft,loadPendingAiDraft,saveScriptSyncCheckpoint,loadScriptSyncCheckpoint,clearScriptSyncCheckpoint} from './ai-draft.js?v=2026120502';
 import {createLocalImageClient} from '../shared/local-image-client.js?v=2026111322';
 import {resolveCreatorPlanResourcesFromLibrary} from './ai-resource-resolver.js?v=2026111328';
 const $=id=>document.getElementById(id),fields=['title','script','creativeInstructions','mode','engine','model','direction','language','gender','family','voice','preset','speed','pitch','volume','pause'];
@@ -537,6 +537,18 @@ $('download').addEventListener('click',async event=>{event.preventDefault();if(!
 $('generate').addEventListener('click',()=>record(false));$('preview').addEventListener('click',()=>record(true));
 $('analyzeLocal').addEventListener('click',analyzeLocal);
 $('retryAnalysis').addEventListener('click',analyzeLocal);
+$('restoreMeasuredTiming').addEventListener('click',async()=>{
+ if(!audioBytes||audioIsPreview||busy||analysisBusy||scenePlanBusy)return;
+ const previous=timedTranscript;
+ try{
+  const candidate=JSON.parse($('timingRecovery').value);
+  if(!Array.isArray(candidate.segments)||!candidate.segments.length||candidate.segments.length>100||candidate.segments.some(s=>typeof s.id!=='string'||typeof s.text!=='string')||new Set(candidate.segments.map(s=>s.id)).size!==candidate.segments.length)throw Error('Use a measured transcript with unique segment IDs.');
+  if(Math.abs(Number(candidate.duration)-sourceDuration)>.5)throw Error('Measured timing does not match this MP3 duration.');
+  timedTranscript=candidate;const check=validTimedTranscript();if(!check.valid)throw Error(check.message);
+  await persistScriptSync({includeAudio:true});renderTranscript();
+  $('localAnalysisStatus').textContent=timingProviderName()+' timing restored and saved. No transcription was requested.';
+ }catch(error){timedTranscript=previous;$('localAnalysisStatus').textContent=error.message;}
+});
 $('generateScenePlan').addEventListener('click',generateScenePlan);
  $('aiProviderChoice').addEventListener('change',event=>{if(!event.target.matches('[name="aiProvider"]'))return;const mode=event.target.value;if(mode==='cloudTiming'&&!projectVoiceoverId){updateProviderUi();return;}const previousTimingProvider=timingProvider;aiProvider=mode==='local'?'local':'cloud';timingProvider=mode==='cloudTiming'?'cloud':'local';localStorage.setItem(aiProviderKey,aiProvider);localStorage.setItem(timingProviderKey,timingProvider);scenePlanSaved=false;updateProviderUi();scheduleScriptSyncSave();if(!$('scenePlanReview').hidden){$('scenePlanReview').hidden=true;document.querySelector('.ai-script-flow').classList.remove('plan-review-active');}if(timedTranscript&&previousTimingProvider!==timingProvider){timedTranscript=null;$('transcriptReview').hidden=true;$('transcriptSegments').replaceChildren();}$('localAnalysisStatus').textContent=timedTranscript?`AI mode changed to ${mode==='cloudTiming'?'OpenAI only':mode==='cloud'?'OpenAI + Local Whisper':'Local Qwen'}. Existing ${timingProviderName()} timestamps are still ready; generate the sync plan.`:`AI mode changed to ${mode==='cloudTiming'?'OpenAI only':mode==='cloud'?'OpenAI + Local Whisper':'Local Qwen'}. Generate the final MP3, then run timing again.`;refreshAvailability();});
 $('editTimingPlan').addEventListener('click',()=>{document.querySelector('.ai-script-flow').classList.remove('plan-review-active');$('timingHeading').scrollIntoView({behavior:'smooth',block:'start'});});

@@ -1,9 +1,9 @@
 import {confirmAction} from './confirm-action.js?v=2026111602';
-import {mountVideoStudio} from './video-studio/workspace.js?v=2026120101';
+import {mountVideoStudio} from './video-studio/workspace.js?v=2026120502';
 import {mountHistoryWorkspace} from './history-workspace.js?v=2026112201';
 import {makeScene} from './storyboard-model.js?v=3';
 import {METHODS,IMPORT_FIELDS,uid,methodsOf,inspectImport,parseProductionImport,uniqueScenes,groupFor,taskFor,setTask,animationStage,requirements,sceneState,projectProgress,queueScenes,canonicalScript,scriptReview,filterScenes,productionReadiness} from './production-model.js?v=2026111112';
-import {loadPendingAiDraft,loadPendingAiAudio,clearPendingAiDraft} from './ai-draft.js?v=2026111319';
+import {refreshPendingAiDraft,loadPendingAiDraft,loadPendingAiAudio,clearPendingAiDraft} from './ai-draft.js?v=2026120502';
 import {createMediaClient,mapAssetFromMedia} from './media-library.js?v=2026112201';
 import {renderAiScenePreviews} from './ai-preview.js?v=2026112204';
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -143,7 +143,7 @@ export function createProductionWorkbench(root,{getProject,onChange,onFocus,copy
   const box=root.querySelector('[data-import-preview]');box.innerHTML='<p>Local AI draft · '+importTable.rows.length+' scenes. Review every scene before importing.</p><div data-mapped-preview></div>';mappedPreview();
  }
  async function openAiVideo({reviewMaps=false}={}){
-  const draft=pendingAiDraft(),audio=await loadPendingAiAudio(),aiScenes=draft?.creatorStudio?.scenes;
+  const draft=await refreshPendingAiDraft({accountId:getAccountId?.(),projectId:project()?.id}),audio=await loadPendingAiAudio(),aiScenes=draft?.creatorStudio?.scenes;
   if(!Array.isArray(aiScenes)||!aiScenes.length)throw Error('This AI draft has no executable scene plan yet. Generate an animation-ready draft first.');
   if(!aiScenes.every(scene=>scene.mapAnimation||scene.canvasScene||scene.contextCard===true))throw Error('Review the missing or unverified scene information before applying this draft.');
   if(!audio)throw Error('The original MP3 is missing from this device. Run AI timing again to attach it.');
