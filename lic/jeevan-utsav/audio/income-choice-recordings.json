@@ -1,5 +1,5 @@
 {
-  "revision": "income-choice-v1",
+  "revision": "income-choice-v2-withdrawal",
   "speaker": "Aoede",
   "delivery": "social",
   "finalSpeed": 1.2,
@@ -62,11 +62,11 @@
     {
       "language": "hi",
       "key": "annual",
-      "sha256": "9844f538a8264df65d3272ce09c80ee9ef1299d7d48fdf18317e31456dca0ab8",
-      "bytes": 610124,
-      "durationSeconds": 30.420833333333334,
-      "jobId": "vo_79af9d31446ff85c25100ad3f8527d34f5648bbc4530afff556ad0d72cb9c292",
-      "filename": "choice-v1-hi-annual.mp3"
+      "sha256": "d9030608d072d2a3a73ea0e5ca836c79c3c651f3f599e1eb5caeecebe3053617",
+      "bytes": 641324,
+      "durationSeconds": 31.9785,
+      "jobId": "vo_9113627ea36af16972ef5915f760a48ffbf1452eaf39a9fd271e7fa03fedae93",
+      "filename": "choice-v2-hi-annual.mp3"
     },
     {
       "language": "gu",
@@ -98,11 +98,11 @@
     {
       "language": "hi",
       "key": "closing",
-      "sha256": "2a851fe6ceb95189481b29cd2f7526531110534a8df40453c89aaa18cd5c5558",
-      "bytes": 314924,
-      "durationSeconds": 15.670083333333332,
-      "jobId": "vo_da25fefc6750a9252043a3239adbe99e2b75d220c6dc1c4880603755bc67a200",
-      "filename": "choice-v1-hi-closing.mp3"
+      "sha256": "0db82e489526d0a9cb33c50c85575e5a3ca94a4187045b984442f86861db656d",
+      "bytes": 319724,
+      "durationSeconds": 15.898,
+      "jobId": "vo_a7adc3bbfffe7e9f4079f6aaf93f830ccb5f211a08590c660362b6958e3fe4fb",
+      "filename": "choice-v2-hi-closing.mp3"
     },
     {
       "language": "gu",
