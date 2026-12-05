@@ -60,6 +60,16 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0&&document.getElementById('choiceAudio').currentSrc.includes('journey'));
    await seek(1);const scenario=await page.evaluate(()=>window.LICIncomeChoice.getScenario());
    assert.equal(await page.locator('#summary-remain').textContent(),'₹'+Math.round(scenario.reserve).toLocaleString('en-IN'));
+   assert.equal(await page.locator('#lifetimeFinale').isVisible(),true);
+   assert.match(await page.locator('#lifetimeFinale h2').textContent(),/जीवनभर|જીવનભર/);
+   const ending=await page.evaluate(()=>window.LICIncomeChoice.getSummaryTiming()),lifetime=ending.cues.find(c=>c.key==='lifetime');
+   await seek((lifetime.start+.5)/ending.duration);
+   const trail=await page.locator('.infinity-light').evaluate(e=>getComputedStyle(e).strokeDashoffset);
+   await seek((lifetime.start+1.2)/ending.duration);
+   const nextTrail=await page.locator('.infinity-light').evaluate(e=>getComputedStyle(e).strokeDashoffset);
+   if(reducedMotion==='reduce')assert.equal(trail,nextTrail);else assert.notEqual(trail,nextTrail);
+   await seek((lifetime.start-.1)/ending.duration);assert.equal(await page.locator('#lifetimeFinale').isVisible(),false,'replay restores the finite snapshot before its lifetime handoff');
+   await seek(1);
    if(process.env.LIC_FOCUS_SCREENSHOT_DIR&&lang==='hi'&&reducedMotion==='no-preference')await page.screenshot({path:path.join(process.env.LIC_FOCUS_SCREENSHOT_DIR,'closing.png')});
    assert.deepEqual(errors,[]);
    await page.close();console.log('PASS speech focus, pause/seek and automatic Flexi ending',lang,reducedMotion);

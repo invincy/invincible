@@ -644,3 +644,75 @@ on historical commit `2acf40fa` (the referenced file is absent). No unrelated
 fixture, opening narration or historical repository content was changed to mask
 those failures. Physical Android/iOS playback and human pronunciation/exact
 word-onset listening remain unverified.
+
+### Lifetime ending and removal of repeated explanations — December 5, 2026
+
+The updated Income & Choice presentation now has one purpose per chapter:
+Premium journey, annual benefit, receive/save comparison, a single Flexi reserve
+demonstration, and a dated outcome snapshot followed by lifetime continuation.
+The comparison no longer fills a second cylinder, previews annual reserve amounts
+or explains 5.5% before explaining it again in the next scene. It uses receive /
+save symbols and its two existing measured speech segments only (8.64s Hindi,
+8.88s Gujarati). The reserve scene owns accumulation, interest and one withdrawal.
+The repeated three-option switcher is removed from that scene; Regular / annual
+Flexi / one-time Flexi remain available in the existing illustration settings.
+
+Regular Income now goes from the comparison directly to its lifetime closing,
+skipping the redundant three-payout demonstration. Counters, progress, automatic
+advance, preloading, Back and keyboard navigation follow that five-scene route;
+Flexi retains six scenes. Choosing Regular/Flexi changes the route without
+restarting the shared comparison audio. Preloading derives the next recording
+from the latest selected scenario rather than the previous scenario's model.
+
+The closing no longer narrates reserve-building a second time. Previously retained
+benefits are a dated, non-interactive snapshot, followed by a concise total-
+withdrawal explanation, remaining balance and the lifetime message. The configured
+annual Income Benefit comes forward with “हर साल। जीवनभर।” / “દર વર્ષે. જીવનભર.”
+and subsequent years leading toward infinity. Financial totals stay frozen at
+the stated illustration endpoint; no lifetime total or extra modeled withdrawals
+are invented. Survival/all-due-premiums qualifications remain visible. Regular
+uses the same lifetime message. Hindi/Gujarati full closing tracks are now
+24.408s / 25.368s for the default Flexi case.
+
+LIC's Jeevan Utsav 771 / UIN 512N363V02
+[official brochure, survival benefits on page 5](https://licindia.in/documents/20121/1319704/Jeevan%2BUtsav%2BSales%2BBrochure.pdf/7d6a89ca-68cc-a86e-6ccb-f1910506da35?t=1760092288795&version=1.0)
+confirms annual Regular/Flexi Income Benefits on survival from the specified
+starting year, subject to all due premiums being paid. The illustration's
+finite withdrawal window is not the end of that lifetime benefit.
+
+The launcher previously listed the original Goals Journey first. It now makes
+Life Reserve / Income & Choice the first, clearly updated presentation, with the
+original labeled separately. Existing original/shared URLs remain distinct and
+usable. The service worker uses network-first navigation; no cache-only cause
+was established. The updated entry uses a fresh revision URL and new HTML module /
+stylesheet versions, and its live bytes must be checked after publication.
+
+Six new account-owned recordings were generated serially through Invincible
+Creator Connection: balance, lifetime and concise withdrawal-total segments in
+both languages, Aoede / Social / final 1.2x. `audio/lifetime-v8-scripts.json` keeps
+the plain text; `audio/lifetime-v8-recordings.json` retains source job IDs, bytes,
+checksums and speed metadata without private download URLs. The reproducible
+`scripts/build-utsav-lifetime-audio.py` verifies raw bytes, decodes mono 48 kHz PCM,
+reuses the existing receive/save speech and joins ten final tracks: two options
+tracks and eight conditional closing tracks. The final reading hold is padded
+by at most one 1152-sample MPEG frame to avoid short-frame decoder padding. No
+tempo conversion is applied; every joined MP3 fully decodes to its exact joined
+sample count. `audio/lifetime-v8.mjs` is the active options/closing manifest;
+non-closing demonstration speech and earlier source recordings are preserved.
+The lifetime phase starts at its measured PCM join. Pause, seek and replay use
+that same boundary. No new word-level alignment or human listening review is
+claimed.
+
+Validation: 20 focused financial/motion/audio-identity checks; 32 Hindi/Gujarati
+closing combinations across four viewports and four usage settings; eight
+existing responsive walkthroughs; four real-audio outflows; five focus/pause/
+seek/automatic-continuation scenarios; both-language sharing; and four new
+chapter-sequence/settings cases passed. The new cases cover Regular skipping,
+automatic continuation, Back and mode changes, distinct choice/demo content,
+non-replayed buildup, and the one-time setting. Phone comparison, reserve and
+Hindi/Gujarati lifetime frames were reviewed visually. Build, site references,
+syntax and whitespace passed. Full root checks report 374 pass, two skipped and
+the same two pre-existing opening expectations; 46 Functions and five media
+checks pass. The broad browser suite passes through Finance before the unchanged
+historical Focus Orb fixture fails. Physical Android/iOS playback and human
+pronunciation/listening review remain unverified.
