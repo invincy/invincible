@@ -49,3 +49,9 @@ test('withdrawal totals advance in complete actual payments rather than rupee in
  const capped=choiceScenario({build:0,draw:200000}),actual=summaryFrame(capped,.01,[{key:'take',start:0,duration:10},{key:'remain',start:10,duration:5}]);
  assert.equal(actual.values.take,37500);assert.equal(actual.payment.amount,37500);
 });
+
+test('closing accumulation advances through full annual benefits and interest',()=>{
+ const model=choiceScenario({}),cues=[{key:'build',start:0,duration:6},{key:'take',start:6,duration:8},{key:'remain',start:14,duration:10}];
+ const allowed=model.buildRows.flatMap(r=>[r.opening+r.credit,r.remaining]);
+ for(let t=0;t<6;t+=.017)assert.ok(allowed.includes(summaryFrame(model,t,cues).values.build));
+});

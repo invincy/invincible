@@ -1,5 +1,4 @@
 const clamp=n=>Math.max(0,Math.min(1,n));
-const ease=n=>{const t=clamp(n);return t*t*(3-2*t);};
 
 export function summarySteps(model){
  const steps=[];
@@ -30,9 +29,7 @@ export function summaryFrame(model,seconds,cues){
   }
   const position=clamp(progress/.82)*rows.length;
   const n=Math.min(rows.length-1,Math.floor(position)),part=position>=rows.length?1:position-n;
-  const before=step.key==='build'?rows[n].opening:rows.slice(0,n).reduce((sum,row)=>sum+row.withdrawn,0);
-  const target=step.key==='build'?rows[n].remaining:before+rows[n].withdrawn;
-  values[step.key]=before+(target-before)*ease(part);
+  values[step.key]=part<.5?rows[n].opening+rows[n].credit:rows[n].remaining;
  }
  return {active:cue.key,index:at,progress,values,payment};
 }
