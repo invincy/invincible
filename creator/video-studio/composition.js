@@ -1,5 +1,5 @@
-import {emptyVideo,validateManifest} from './model.js?v=2026112204';
-import {sceneTimeline,validateMap} from '../history-model.js?v=2026111910';
+import {emptyVideo,validateManifest} from './model.js?v=2026120606';
+import {sceneTimeline,validateMap} from '../history-model.js?v=2026120606';
 export function upgradeVideo(manifest,audioDuration=0){
  const out=structuredClone(manifest);if(out.schemaVersion===2)return out;
  out.schemaVersion=2;out.audioClips=[];

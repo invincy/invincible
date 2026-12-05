@@ -1,8 +1,8 @@
-import {clipLabelReveal,drawLocationMarker} from './map-markers.js?v=2026120605';
-import {drawCartouche,fixedLabelRect,labelPresentation} from './map-label-layout.js?v=2026120605';
+import {clipLabelReveal,drawLocationMarker} from './map-markers.js?v=2026120606';
+import {drawCartouche,fixedLabelRect,labelPresentation} from './map-label-layout.js?v=2026120606';
 import {locationVisible} from './map-globe.js';
-import {icons,layerActive,layerAlpha,layerStart} from './map-editor-model.js?v=2026120605';
-import {mapFrame,timeOf} from './history-model.js?v=2026111910';
+import {icons,layerActive,layerAlpha,layerStart} from './map-editor-model.js?v=2026120606';
+import {mapFrame,timeOf} from './history-model.js?v=2026120606';
 // Reference units are pixels at a 1080-pixel short edge. Preview and export share this compositor.
 function wrap(ctx,text,maxWidth){
  const lines=[];let line='';const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'});
