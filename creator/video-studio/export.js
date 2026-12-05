@@ -1,8 +1,10 @@
 import {audioChunk,mixAudioChunk} from './audio.js?v=2026112201';
-export function sceneExportWindow(timeline,sceneId,audioTracks=[]){
- const scene=timeline.scenes.find(s=>s.id===sceneId);if(!scene)throw Error('Choose an existing scene to export.');
+export function sceneExportWindow(timeline,sceneId,audioTracks=[],sceneCount=1){
+ const index=timeline.scenes.findIndex(s=>s.id===sceneId),scene=timeline.scenes[index];if(!scene)throw Error('Choose an existing scene to export.');
+ if(!Number.isInteger(sceneCount)||sceneCount<1||index+sceneCount>timeline.scenes.length)throw Error('Choose a scene with enough following scenes to export.');
+ const last=timeline.scenes[index+sceneCount-1],duration=last.startSeconds+last.durationSeconds-scene.startSeconds;
  const startSeconds=scene.startSeconds;
- return {startSeconds,timeline:{...timeline,duration:scene.durationSeconds,audioStart:timeline.audioStart-startSeconds},audioTracks:audioTracks.map(t=>({...t,startSeconds:t.startSeconds-startSeconds}))};
+ return {startSeconds,timeline:{...timeline,duration,audioStart:timeline.audioStart-startSeconds},audioTracks:audioTracks.map(t=>({...t,startSeconds:t.startSeconds-startSeconds}))};
 }
 export function studioVideoBitrate({width,height,duration,maxBytes,channels=0}){
  const normal=width*height*30*.18;

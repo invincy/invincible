@@ -116,6 +116,11 @@ test('library export reserves audio and encoder headroom without changing full q
  assert.throws(()=>studioVideoBitrate({...base,maxBytes:1000}),/too small/);
 });
 
+test('paired scene export keeps the complete boundary and original audio window',()=>{
+ const timeline={duration:25,audioStart:0,scenes:[{id:'a',startSeconds:0,durationSeconds:4.68},{id:'b',startSeconds:4.68,durationSeconds:3.38},{id:'c',startSeconds:8.06,durationSeconds:6}]},tracks=[{startSeconds:0,trimStart:0,durationSeconds:25}],before=JSON.stringify({timeline,tracks});
+ const clip=sceneExportWindow(timeline,'b',tracks,2);assert.equal(clip.startSeconds,4.68);assert.equal(clip.timeline.duration,9.38);assert.equal(clip.audioTracks[0].startSeconds,-4.68);assert.equal(JSON.stringify({timeline,tracks}),before);assert.throws(()=>sceneExportWindow(timeline,'c',tracks,2),/following scenes/);assert.throws(()=>sceneExportWindow(timeline,'b',tracks,0),/following scenes/);
+});
+
 test('reusable profiles carry only referenced logo/template assets into a new video',()=>{
  const b={...PRESETS[0],logoAssetId:'logo',intro:{...graphic('intro'),overlays:[{id:'image',type:'image',assetId:'intro-art'}]}},catalog=[{id:'logo',fileId:'original-logo'},{id:'intro-art',fileId:'original-intro'},{id:'unrelated',fileId:'other'}];
  const prior=[{id:'existing',url:'https://example.com/a.png'}],result=assetsForBrand(b,prior,catalog);
