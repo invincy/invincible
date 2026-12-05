@@ -22,11 +22,11 @@ const server=http.createServer((req,res)=>{
    page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)missing.push(r.url());});
    await page.goto(base+'/lic/jeevan-utsav/income-choice.html?view=shared&lang='+lang+'&'+query);
    await page.locator('.opening-cinema').waitFor();
-   for(let i=0;i<(query==='strategy=regular'?4:5);i++)await page.locator('#choiceNext').click();
+   for(let i=0;i<(query==='strategy=regular'?5:6);i++)await page.locator('#choiceNext').click();
    await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0&&document.getElementById('choiceAudio').currentSrc.match(/lifetime-v8|reserve-v10/));
    await page.evaluate(()=>window.LICIncomeChoice.seek(1));
    assert.equal(await page.locator('#lifetimeFinale').isVisible(),true);
-   assert.equal(await page.locator('#choiceCounter').textContent(),query==='strategy=regular'?'5 / 5':'6 / 6');
+   assert.equal(await page.locator('#choiceCounter').textContent(),query==='strategy=regular'?'6 / 6':'7 / 7');
    assert.match(await page.locator('#lifetimeFinale h2').textContent(),/जीवनभर|જીવનભર/);
    assert.match(await page.locator('#lifetimeFinale').textContent(),/50,000/);
    assert.match(await page.locator('#summarySnapshot').textContent(),/25.*Age 55|22.*Age 52/,'cash totals are explicitly dated');

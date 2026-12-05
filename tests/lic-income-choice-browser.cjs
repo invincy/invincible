@@ -26,9 +26,9 @@ const server=http.createServer((req,res)=>{
    await page.locator('.opening-cinema').waitFor();
    if(await page.locator('#choicePlay').getAttribute('aria-label')==='Pause narration')await page.locator('#choicePlay').click();
    assert.equal(await page.locator('#editProfile').isVisible(),false);
-   for(let i=0;i<6;i++){
+   for(let i=0;i<7;i++){
     if(i)await page.locator('#choiceNext').click();
-    assert.equal(await page.locator('#choiceCounter').textContent(),(i+1)+' / 6');
+    assert.equal(await page.locator('#choiceCounter').textContent(),(i+1)+' / 7');
     const sizes=await page.evaluate(()=>{const s=document.querySelector('#choiceScene');return {body:document.body.scrollHeight,height:innerHeight,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,scene:s.clientHeight,content:s.scrollHeight};});
     assert.ok(sizes.body<=height+1&&sizes.scrollWidth<=width+1,JSON.stringify({lang,i,...sizes}));
     assert.ok(sizes.content<=sizes.scene+3,JSON.stringify({lang,i,...sizes}));
@@ -58,7 +58,7 @@ const server=http.createServer((req,res)=>{
      assert.doesNotMatch(await page.locator('#choiceScene').textContent(),/ઉપાડ|निकासी/);
      assert.equal(await page.locator('.policy-choices,.strategy-tabs').count(),0,'the demonstration does not repeat income selection');
     }
-    if(i===5){
+    if(i===6){
      if(width===390){await page.locator('[data-summary-key=remain]').click();await page.waitForFunction(()=>document.getElementById('choiceAudio').currentTime>0&&document.getElementById('choiceScene').dataset.summaryStage==='remain'&&!document.getElementById('choiceAudio').paused);assert.match(await page.locator('#summary-remain').textContent(),/2,70,572/);await page.locator('#choicePlay').click();await page.evaluate(()=>window.LICIncomeChoice.seek(0));}
      await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0);
      const timing=await page.evaluate(()=>window.LICIncomeChoice.getSummaryTiming()),takeCue=timing.cues.find(c=>c.key==='take');
@@ -114,7 +114,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('.cap-warning').count(),0);assert.match(await page.locator('.withdrawal-limit').textContent(),/Actual Withdrawal/);
   await page.evaluate(()=>window.LICIncomeChoice.seek(1));const m=await page.evaluate(()=>window.LICIncomeChoice.getScenario());
   assert.equal(m.drawRows[0].withdrawn,75000);assert.equal(m.capped,true);
-  await page.locator('#choiceNext').click();await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0);assert.equal(await page.locator('[data-summary-key=build]').count(),0);assert.match(await page.locator('#choiceAudio').getAttribute('src'),/journey-take-remain/);await page.evaluate(()=>window.LICIncomeChoice.seek(1));assert.equal(await page.locator('#summary-take').textContent(),'₹'+Math.round(m.totalWithdrawn).toLocaleString('en-IN'));
+  await page.locator('#choiceNext').click();await page.locator('#protectionYear').waitFor();await page.locator('#choiceNext').click();await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0);assert.equal(await page.locator('[data-summary-key=build]').count(),0);assert.match(await page.locator('#choiceAudio').getAttribute('src'),/journey-take-remain/);await page.evaluate(()=>window.LICIncomeChoice.seek(1));assert.equal(await page.locator('#summary-take').textContent(),'₹'+Math.round(m.totalWithdrawn).toLocaleString('en-IN'));
   await page.close();console.log('PASS chooser, preserved old route, custom builder and cap');
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

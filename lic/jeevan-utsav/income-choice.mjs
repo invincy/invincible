@@ -1,3 +1,5 @@
+import {mountFamilyProtection} from './family-protection.mjs';
+import {protectionAudio} from './audio/family-protection.mjs';
 import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=3';
 import {pitchAudio} from './audio/direct-v7.mjs';
 import {pacedAudio} from './audio/flow-v9.mjs';
@@ -35,15 +37,17 @@ $('editProfile').hidden=shared;
 let started=shared;
 let summaryReplay=0;
 let index=0,model=choiceScenario(profile),frame=0,version=0,advance=0,auto=true,paused=false;
-const route=()=>profile.strategy==='regular'?[0,1,2,3,5]:[0,1,2,3,4,5];
+const route=()=>profile.strategy==='regular'?[0,1,2,3,6,5]:[0,1,2,3,4,6,5];
+let protectionMotion=null;
 const adjacent=delta=>{const pages=route();return pages[Math.max(0,Math.min(pages.length-1,pages.indexOf(index)+delta))];};
 function refreshNavigation(){
  const pages=route();$('choiceCounter').textContent=(pages.indexOf(index)+1)+' / '+pages.length;
  $('choiceProgress').style.gridTemplateColumns='repeat('+pages.length+',1fr)';
- $('choiceProgress').innerHTML=pages.map(page=>'<i class="'+(page===index?'active':page<index?'done':'')+'"'+(page===index?' aria-current="step"':'')+'></i>').join('');
+ $('choiceProgress').innerHTML=pages.map(page=>'<i class="'+(page===index?'active':pages.indexOf(page)<pages.indexOf(index)?'done':'')+'"'+(page===index?' aria-current="step"':'')+'></i>').join('');
  $('choicePrev').disabled=index===0;$('choiceNext').textContent=index===5?C.finish:C.next;
 }
 const source=(page=index)=>{
+ if(page===6)return protectionAudio[language][profile.strategy==='regular'?'regular':'flexi'].path;
  if(page===0)return openingAudio[language];
  if(page===1||page===2)return pitchAudio[language][page===1?'commitment':'benefit'].path;
  if(page===3)return optionsAudio[language].path;
@@ -132,7 +136,8 @@ function timelineMarkup(){return '<aside class="reserve-timeline" aria-label="Ye
 function cylinder(){return '<div class="reserve-cinema"><div class="reserve-visual"><button class="reserve-replay" id="reserveReplay" aria-label="Replay reserve animation">↻</button><div class="choice-cylinder"><svg viewBox="45 15 190 230" role="img" aria-label="Life Reserve balance"><defs><linearGradient id="choiceGlass"><stop stop-color="#8ff8ed" stop-opacity=".22"/><stop offset=".35" stop-color="#8ff8ed" stop-opacity=".02"/><stop offset="1" stop-color="#8ff8ed" stop-opacity=".2"/></linearGradient><linearGradient id="choiceWater" x2="0" y2="1"><stop stop-color="#00e5ff" stop-opacity=".5"/><stop offset="1" stop-color="#078f91" stop-opacity=".65"/></linearGradient><clipPath id="choiceClip"><path d="M54 40V209Q140 242 226 209V40Z"/></clipPath></defs><ellipse cx="140" cy="235" rx="110" ry="14" fill="#00e5ff" opacity=".08"/><path d="M54 40V209Q140 242 226 209V40Z" fill="url(#choiceGlass)" stroke="#a0e9e2" stroke-width="1.5"/><g clip-path="url(#choiceClip)"><rect id="choiceFill" x="54" y="225" width="172" height="0" fill="url(#choiceWater)"/><ellipse id="choiceSurface" cx="140" cy="225" rx="86" ry="20" fill="#00e5ff" fill-opacity=".23" stroke="#73f4e4" stroke-width="1.5"/>'+Array.from({length:7},(_,i)=>'<path d="M54 '+(205-i*24)+'Q140 '+(238-i*24)+' 226 '+(205-i*24)+'" fill="none" stroke="#5fd4ca" stroke-opacity=".18"/>').join('')+'</g><ellipse cx="140" cy="40" rx="86" ry="22" fill="#d5fffc" fill-opacity=".035" stroke="#c6fffa" stroke-width="1.5"/><path d="M62 44v165M218 44v165" stroke="#e5fff9" stroke-opacity=".12" stroke-width="3"/></svg><div class="cylinder-amount"><small>'+C.reserve+'</small><strong id="reserveBalance">₹0</strong></div></div><div class="interest-callout" aria-hidden="true"><b>5.5%</b><small>p.a.*</small></div></div>'+timelineMarkup()+'<svg class="withdraw-route" aria-hidden="true"><path id="withdrawRoute" pathLength="1"/></svg><span id="withdrawTransfer" class="withdraw-transfer" aria-hidden="true"></span><span id="reserveYear" class="sr-only"></span></div>';}
 
 function render(){
- if(index===4&&profile.strategy==='regular')index=5;
+ protectionMotion=null;
+ if(index===4&&profile.strategy==='regular')index=6;
  scene.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
  for(const key of ['focusStage','optionStage','flow','summaryStage','paymentCount'])delete scene.dataset[key];
  scene.removeAttribute('style');
@@ -151,6 +156,7 @@ function render(){
   scene.innerHTML=title(profile.strategy==='regular'?C.receive:gu?'તમારો Flexi Reserve.':'आपका Flexi Reserve.')+(profile.strategy==='regular'?'':'<span class="usage-label">'+(profile.strategy==='reserve'?C.once:C.annualUse)+'</span>')+(profile.strategy==='regular'?'<div class="choice-amount">'+money(p.annualIncome)+'</div><span class="choice-sub">'+C.annual+'</span><div class="regular-stream">'+[0,1,2].map(i=>'<div><span class="payout-receipt" aria-hidden="true">'+icon('receipt')+'</span><small>'+year(p.startYear+i)+'</small><b>'+money(p.annualIncome)+'</b></div>').join('')+'</div>':buildHistory()+cylinder()+'<div class="reserve-phase"><span id="reservePhase"></span><b id="reserveBuild"></b></div><div class="flow-values"><div><small>10% BSA</small><b id="creditValue"></b></div><div><small>'+C.interest+'</small><b id="interestValue"></b></div><div class="withdraw-value"><small>'+C.withdraw+'</small><b id="withdrawValue"></b></div></div><span class="withdrawal-limit">* Illustration</span>')+(model.capped?'<p class="cap-warning">'+C.capped+'</p>':'');
   if($('reserveReplay'))$('reserveReplay').onclick=()=>{auto=true;audio.currentTime=0;void play();};
  }
+ if(index===6){protectionMotion=mountFamilyProtection(scene,{profile,language,mode:profile.strategy==='regular'?'regular':'flexi',rows:model.rows,year:model.lastYear,lastYear:model.lastYear,onInspect:()=>{auto=false;paused=true;stopClock();audio.pause();}}).seek;}
  if(index===5){
   const url=choiceUrl(profile,location.href),request=C.quoteMessage+'\nAge: '+p.age+' · PPT: '+p.ppt+' · BSA: '+money(p.bsa)+'\n'+url;
   const regular=profile.strategy==='regular';
@@ -218,6 +224,7 @@ function updateMotion(f){
  }
  if(index===4&&profile.strategy!=='regular')drawReserve(f);
  if(index===5)animateSummary(f);
+ if(index===6)protectionMotion?.(f);
 }
 function stopClock(){cancelAnimationFrame(frame);clearTimeout(advance);advance=0;}
 function tick(){if(Number.isFinite(audio.duration)&&audio.duration>0){const f=clamp(audio.currentTime/audio.duration);$('choiceAudioProgress').style.transform='scaleX('+f+')';updateMotion(f);}if(!audio.paused)frame=requestAnimationFrame(tick);}
@@ -225,11 +232,11 @@ async function play(){paused=false;const ticket=version;try{await audio.play();i
 const upcoming=new Audio();upcoming.preload='auto';
 function preloadNext(){const next=route()[route().indexOf(index)+1];if(next!==undefined){upcoming.src=new URL(source(next),import.meta.url).href;upcoming.load();}else{upcoming.removeAttribute('src');upcoming.load();}}
 function loadAudio(shouldPlay=true){version++;stopClock();audio.pause();audio.src=new URL(source(),import.meta.url).href;audio.defaultPlaybackRate=1;audio.playbackRate=1;audio.load();preloadNext();$('choiceAudioProgress').style.transform='scaleX(0)';if(shouldPlay)void play();}
-function go(next){if(!started)return;stopClock();index=clamp(next/5)*5;index=Math.round(index);auto=!paused;render();loadAudio(!paused);}
+function go(next){if(!started)return;stopClock();index=clamp(next/6)*6;index=Math.round(index);auto=!paused;render();loadAudio(!paused);}
 audio.addEventListener('play',()=>{$('choicePlay').innerHTML=icon('pause');$('choicePlay').setAttribute('aria-label','Pause narration');stopClock();tick();});
 audio.addEventListener('pause',()=>{$('choicePlay').innerHTML=icon('play');$('choicePlay').setAttribute('aria-label','Play narration');cancelAnimationFrame(frame);});
 audio.addEventListener('timeupdate',()=>{if(audio.duration>0)updateMotion(audio.currentTime/audio.duration);});
-audio.addEventListener('ended',()=>{updateMotion(1);if(auto&&index<5){const completed=index,ticket=version;advance=setTimeout(()=>{if(ticket===version&&index===completed&&auto&&!paused&&!$('choiceSettings').open&&!$('choiceNotes').open&&!$('choiceShareDialog').open)go(adjacent(1));},300);}});
+audio.addEventListener('ended',()=>{updateMotion(1);if(auto&&index!==5){const completed=index,ticket=version;advance=setTimeout(()=>{if(ticket===version&&index===completed&&auto&&!paused&&!$('choiceSettings').open&&!$('choiceNotes').open&&!$('choiceShareDialog').open)go(adjacent(1));},300);}});
 audio.addEventListener('error',()=>{$('choiceStatus').textContent=C.recordingError;$('choicePlay').innerHTML=icon('play');});
 $('choicePlay').onclick=()=>{if(audio.paused){auto=true;if(audio.ended)audio.currentTime=0;void play();}else{paused=true;auto=false;stopClock();audio.pause();}};
 $('choicePrev').onclick=()=>go(adjacent(-1));$('choiceNext').onclick=()=>go(index===5?0:adjacent(1));
