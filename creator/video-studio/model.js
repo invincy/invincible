@@ -3,7 +3,7 @@ import {validateShortCuts} from './short-cuts.js';
 import {validateThreeScene} from './three-scene.js';
 import {validateCanvas,CANVAS_FONTS,BACKGROUND_FIELDS} from './canvas.js?v=2026111813';
 import {compileAnimation} from '../map-animation-import.js?v=2026111910';
-import {safeAssetUrl} from '../map-editor-model.js?v=2026120604';
+import {safeAssetUrl} from '../map-editor-model.js?v=2026120605';
 import {validateMap,durationOf} from '../history-model.js?v=2026111910';
 import {validateBattlefield} from './battlefield.js?v=2026111014';
 import {exportDimensions} from '../map-video-export.js';

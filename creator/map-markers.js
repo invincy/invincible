@@ -4,8 +4,9 @@ export function clipLabelReveal(ctx,layer,width,height,elapsed){
  const u=Math.max(0,Math.min(1,(elapsed-.12)/.4)),progress=1-Math.pow(1-u,3),left=layer.labelPlacement==='left';
  ctx.beginPath();ctx.rect(left?width/2-width*progress:-width/2,-height/2-3,width*progress,height+6);ctx.clip();
 }
-export const LOCATION_MARKERS=['dot','city','battle'];
+export const LOCATION_MARKERS=['dot','city','battle','none'];
 export function drawLocationMarker(ctx,{style,emblem,x,y,color='#d8b777',background='#101b2b',size=58,motion='none',elapsed=0}){
+ if(style==='none')return true;
  if(!['city','battle'].includes(style))return false;
  ctx.save();ctx.translate(x,y);ctx.scale(size/58,size/58);ctx.lineJoin='round';ctx.lineCap='round';
  if(emblem==='fort'){

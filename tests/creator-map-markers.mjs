@@ -7,6 +7,12 @@ const plan=()=>({format:'invincible-map-animation',version:1,duration:3,layers:[
 test('marker selection survives animation import and scene packaging without moving its location',()=>{const p=compileAnimation({scenes:[]},plan()).project,l=p.historicalMap.visual.layers.find(l=>l.name==='City');assert.equal(l.markerStyle,'city');assert.deepEqual(l.position,[77,29]);const next=appendScenePackage({scenes:[]},scenePackage(p,p.historicalMap,p.scenes[0].id));assert.equal(next.historicalMap.visual.layers.find(l=>l.name==='City').markerStyle,'city');validateMap(next.historicalMap,next);});
 test('invalid marker choices are rejected before import mutation',()=>{const p={scenes:[]},input=plan();input.layers[0].markerStyle='crown';assert.throws(()=>compileAnimation(p,input),/location marker/);assert.deepEqual(p,{scenes:[]});});
 test('legacy dot markers leave the existing compositor in charge',()=>{const ctx=new Proxy({},{get(){throw Error('Legacy marker must not touch the canvas');}});assert.equal(drawLocationMarker(ctx,{style:undefined}),false);assert.equal(drawLocationMarker(ctx,{style:'dot'}),false);});
+test('framed labels retain their font and can explicitly hide the location icon',()=>{
+ const input=plan();Object.assign(input.layers[0],{markerStyle:'none',labelFrame:'cartouche',fontFamily:'Georgia, serif'});
+ const p=compileAnimation({scenes:[]},input).project;validateMap(p.historicalMap,p);const l=p.historicalMap.visual.layers[0];assert.equal(l.fontFamily,'Georgia, serif');assert.equal(l.labelFrame,'cartouche');
+ const ctx=new Proxy({},{get(){throw Error('Hidden marker must not draw an icon');}});assert.equal(drawLocationMarker(ctx,{style:'none'}),true);
+ const bad=structuredClone(p);bad.historicalMap.visual.layers[0].labelFrame='unknown';assert.throws(()=>validateMap(bad.historicalMap,bad),/label frame/);
+});
 test('animated fort metadata survives native import with bounded values',()=>{
  const input=plan();Object.assign(input.layers[0],{markerEmblem:'fort',markerSize:76,markerMotion:'build',labelReveal:'wipe'});
  const p=compileAnimation({scenes:[]},input).project;validateMap(p.historicalMap,p);
