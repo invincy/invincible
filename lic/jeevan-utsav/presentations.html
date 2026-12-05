@@ -3,9 +3,9 @@
 <body><main class="stage choice-stage chooser">
  <header class="top"><a class="back" href="../agent/" aria-label="Back to LIC plans">←</a><div class="brand"><img src="../jeevan-lakshya/assets/lic-logo.svg" alt="LIC" width="196" height="97"><span>Life Reserve<small>Jeevan Utsav · 771</small></span></div><span></span></header>
  <section class="presentation-picker"><p class="eyebrow">Jeevan Utsav</p><h1>Choose your<br>presentation.</h1>
-  <a class="presentation-card" id="goalsPresentation" href="./"><span class="picker-art goals-art" aria-hidden="true"></span><span><strong>Goals Journey</strong><small>Life Reserve · Existing presentation</small></span><b aria-hidden="true">01</b></a>
-  <a class="presentation-card new-presentation" id="incomePresentation" href="income-choice.html"><span class="picker-art income-art" aria-hidden="true">₹<i></i><i></i><i></i></span><span><strong>Income &amp; Choice</strong><small>Annual income · Build your reserve</small></span><b aria-hidden="true">02</b></a>
- </section><p class="picker-note">Two presentations. The same LIC plan.</p>
+  <a class="presentation-card new-presentation" id="incomePresentation" href="income-choice.html?rev=20261205-flow"><span class="picker-art income-art" aria-hidden="true">₹<i></i><i></i><i></i></span><span><strong>Life Reserve</strong><small>Income &amp; Choice · Updated presentation</small></span><b aria-hidden="true">01</b></a>
+  <a class="presentation-card" id="goalsPresentation" href="./"><span class="picker-art goals-art" aria-hidden="true"></span><span><strong>Original Goals Journey</strong><small>Earlier presentation · Personal goals</small></span><b aria-hidden="true">02</b></a>
+ </section><p class="picker-note">Start with Life Reserve for the updated income presentation.</p>
 </main><script type="module">
  const params=new URLSearchParams(location.search);
  for(const id of ['goalsPresentation','incomePresentation']){const link=document.getElementById(id),url=new URL(link.href);for(const key of ['lang','age','ppt','bsa'])if(params.has(key))url.searchParams.set(key,params.get(key));link.href=url.href;}

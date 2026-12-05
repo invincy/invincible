@@ -49,6 +49,50 @@ export const lifetimeAudio = {
     ]
   }
 };
+export const optionsAudio = {
+  "hi": {
+    "path": "audio/lifetime-v8-hi-options.mp3",
+    "duration": 8.64,
+    "decodedDuration": 8.64,
+    "bytes": 173804,
+    "sha256": "794f30cb6b559f338b823990bb26a5bde2273fb3bd713ff39e5b635d9276c21b",
+    "cues": [
+      {
+        "key": "regular",
+        "start": 0,
+        "duration": 4.690375,
+        "speechDuration": 4.340375
+      },
+      {
+        "key": "flexi",
+        "start": 4.690375,
+        "duration": 3.949625,
+        "speechDuration": 3.4882916666666666
+      }
+    ]
+  },
+  "gu": {
+    "path": "audio/lifetime-v8-gu-options.mp3",
+    "duration": 8.879999999999999,
+    "decodedDuration": 8.879999999999999,
+    "bytes": 178604,
+    "sha256": "b4dfb8fdb76c9ded01ba51ab1922ab339792e50b6b36e4027641ee511c8b4fbc",
+    "cues": [
+      {
+        "key": "regular",
+        "start": 0,
+        "duration": 5.291083333333333,
+        "speechDuration": 4.941083333333333
+      },
+      {
+        "key": "flexi",
+        "start": 5.291083333333333,
+        "duration": 3.588916666666667,
+        "speechDuration": 3.13625
+      }
+    ]
+  }
+};
 export const summaryAudio = {
   "hi": {
     "clips": {
@@ -65,14 +109,19 @@ export const summaryAudio = {
       },
       "take": {
         "language": "hi",
-        "key": "summary-take",
-        "filename": "direct-v7-hi-summary-take.mp3",
-        "jobId": "vo_08f88204f90ee3de9e4676efd649d3d89365695a460cf6151cc665c527da5492",
-        "sha256": "939676424d5219780e5a44bb7e515f8da02699659999662c415bfbb7404a3a55",
-        "bytes": 158444,
-        "durationSeconds": 7.825958333333333,
-        "decodedSamples": 375646,
-        "decodedDuration": 7.825958333333333
+        "key": "take",
+        "filename": "lifetime-v8-hi-take.mp3",
+        "jobId": "vo_1df0fa31740da1292517dfc0297131771ef3f36a54934a5948895885e2bdf6f5",
+        "mimeType": "audio/mpeg",
+        "durationSeconds": 4.378708333333333,
+        "finalSpeed": 1.2,
+        "speedApplied": true,
+        "playbackRate": 1,
+        "sha256": "92f3c286829c1f797a0bafe94fccfeb75a336cad54a435ffbdc2abdc8e5513ad",
+        "bytes": 89324,
+        "decodedSamples": 210178,
+        "decodedDuration": 4.378708333333333,
+        "path": "audio/lifetime-v8-hi-take.mp3"
       },
       "remain": {
         "language": "hi",
@@ -110,97 +159,64 @@ export const summaryAudio = {
     "variants": {
       "build-take-remain": {
         "path": "audio/lifetime-v8-hi-journey-build-take-remain.mp3",
-        "duration": 35.31308333333333,
-        "decodedDuration": 35.31308333333333,
-        "bytes": 707564,
-        "sha256": "51c1b31af984a27ce2caa67f608f57f78f083c2c358a044c1d4b10f4d034afb6",
+        "duration": 24.407999999999998,
+        "decodedDuration": 24.407999999999998,
+        "bytes": 489164,
+        "sha256": "369d933b8ed0db3d21306adea0792d6bc98f83888d510589193ce4ff49bc7f8e",
         "cues": [
           {
-            "key": "build",
-            "start": 0,
-            "duration": 6.772666666666667,
-            "speechDuration": 6.1226666666666665
-          },
-          {
             "key": "take",
-            "start": 6.772666666666667,
-            "duration": 9.325958333333332,
-            "speechDuration": 7.825958333333333
+            "start": 0,
+            "duration": 5.178708333333334,
+            "speechDuration": 4.378708333333333
           },
           {
             "key": "remain",
-            "start": 16.098625,
+            "start": 5.178708333333334,
             "duration": 4.771083333333333,
             "speechDuration": 4.421083333333334
           },
           {
             "key": "lifetime",
-            "start": 20.86970833333333,
-            "duration": 14.443375,
+            "start": 9.949791666666666,
+            "duration": 14.458208333333333,
             "speechDuration": 13.793375
           }
         ]
       },
       "take-remain": {
         "path": "audio/lifetime-v8-hi-journey-take-remain.mp3",
-        "duration": 28.540416666666665,
-        "decodedDuration": 28.540416666666665,
-        "bytes": 572204,
-        "sha256": "424b3d61e082c01291a81b68b4f0eff236f5b9d54ba0af6677371637337a16ff",
+        "duration": 24.407999999999998,
+        "decodedDuration": 24.407999999999998,
+        "bytes": 489164,
+        "sha256": "369d933b8ed0db3d21306adea0792d6bc98f83888d510589193ce4ff49bc7f8e",
         "cues": [
           {
             "key": "take",
             "start": 0,
-            "duration": 9.325958333333332,
-            "speechDuration": 7.825958333333333
+            "duration": 5.178708333333334,
+            "speechDuration": 4.378708333333333
           },
           {
             "key": "remain",
-            "start": 9.325958333333332,
+            "start": 5.178708333333334,
             "duration": 4.771083333333333,
             "speechDuration": 4.421083333333334
           },
           {
             "key": "lifetime",
-            "start": 14.097041666666666,
-            "duration": 14.443375,
+            "start": 9.949791666666666,
+            "duration": 14.458208333333333,
             "speechDuration": 13.793375
           }
         ]
       },
       "build-remain": {
         "path": "audio/lifetime-v8-hi-journey-build-remain.mp3",
-        "duration": 25.987125,
-        "decodedDuration": 25.987125,
-        "bytes": 520844,
-        "sha256": "b82293cbee3583357815cc55c7c1c7ecf57e318a7ca7106a673bcf6b00cd7975",
-        "cues": [
-          {
-            "key": "build",
-            "start": 0,
-            "duration": 6.772666666666667,
-            "speechDuration": 6.1226666666666665
-          },
-          {
-            "key": "remain",
-            "start": 6.772666666666667,
-            "duration": 4.771083333333333,
-            "speechDuration": 4.421083333333334
-          },
-          {
-            "key": "lifetime",
-            "start": 11.54375,
-            "duration": 14.443375,
-            "speechDuration": 13.793375
-          }
-        ]
-      },
-      "remain": {
-        "path": "audio/lifetime-v8-hi-journey-remain.mp3",
-        "duration": 19.214458333333333,
-        "decodedDuration": 19.214458333333333,
+        "duration": 19.224,
+        "decodedDuration": 19.224,
         "bytes": 385484,
-        "sha256": "5fe06718935593516b1c3de7ddedf33a332c745ab99b20451e89b10593fb6918",
+        "sha256": "1d5c4841f54c082a8d21e59dd008ec02086d63ff9546072ce40efe174f061952",
         "cues": [
           {
             "key": "remain",
@@ -211,7 +227,28 @@ export const summaryAudio = {
           {
             "key": "lifetime",
             "start": 4.771083333333333,
-            "duration": 14.443375,
+            "duration": 14.452916666666667,
+            "speechDuration": 13.793375
+          }
+        ]
+      },
+      "remain": {
+        "path": "audio/lifetime-v8-hi-journey-remain.mp3",
+        "duration": 19.224,
+        "decodedDuration": 19.224,
+        "bytes": 385484,
+        "sha256": "1d5c4841f54c082a8d21e59dd008ec02086d63ff9546072ce40efe174f061952",
+        "cues": [
+          {
+            "key": "remain",
+            "start": 0,
+            "duration": 4.771083333333333,
+            "speechDuration": 4.421083333333334
+          },
+          {
+            "key": "lifetime",
+            "start": 4.771083333333333,
+            "duration": 14.452916666666667,
             "speechDuration": 13.793375
           }
         ]
@@ -233,14 +270,19 @@ export const summaryAudio = {
       },
       "take": {
         "language": "gu",
-        "key": "summary-take",
-        "filename": "direct-v7-gu-summary-take.mp3",
-        "jobId": "vo_944d2fdc93f033bec9ad7bb5f6ff9b6081a824aa75a8d55d2667bf5c63feb167",
-        "sha256": "9a2bf4cce028f7c3c28d83f77923a29b0eba1e6d3afef51da26457c5c960fb99",
-        "bytes": 188684,
-        "durationSeconds": 9.338833333333334,
-        "decodedSamples": 448264,
-        "decodedDuration": 9.338833333333334
+        "key": "take",
+        "filename": "lifetime-v8-gu-take.mp3",
+        "jobId": "vo_95d1ab619b41ff955376fb7a26719c7c60b89effbf20d42187d7bd6cda445048",
+        "mimeType": "audio/mpeg",
+        "durationSeconds": 4.606333333333334,
+        "finalSpeed": 1.2,
+        "speedApplied": true,
+        "playbackRate": 1,
+        "sha256": "01a01e0c2bd13adde4120e5ef1b79525cceb3470a0c3af7d685f74f49d7d0843",
+        "bytes": 93644,
+        "decodedSamples": 221104,
+        "decodedDuration": 4.606333333333334,
+        "path": "audio/lifetime-v8-gu-take.mp3"
       },
       "remain": {
         "language": "gu",
@@ -278,97 +320,64 @@ export const summaryAudio = {
     "variants": {
       "build-take-remain": {
         "path": "audio/lifetime-v8-gu-journey-build-take-remain.mp3",
-        "duration": 38.25120833333333,
-        "decodedDuration": 38.25120833333333,
-        "bytes": 766124,
-        "sha256": "b8490377aee3798f9a2f9edaa9b9692c5c99e65d215e695c80c559bef496c2d9",
+        "duration": 25.368000000000002,
+        "decodedDuration": 25.368000000000002,
+        "bytes": 508364,
+        "sha256": "13d29d6b3bad5b414212979be025bdd9460dfd7aea54429e4305511e93b3da4d",
         "cues": [
           {
-            "key": "build",
-            "start": 0,
-            "duration": 7.474291666666667,
-            "speechDuration": 6.824291666666666
-          },
-          {
             "key": "take",
-            "start": 7.474291666666667,
-            "duration": 10.838833333333334,
-            "speechDuration": 9.338833333333334
+            "start": 0,
+            "duration": 5.406333333333333,
+            "speechDuration": 4.606333333333334
           },
           {
             "key": "remain",
-            "start": 18.313125,
+            "start": 5.406333333333333,
             "duration": 4.7283333333333335,
             "speechDuration": 4.378333333333333
           },
           {
             "key": "lifetime",
-            "start": 23.04145833333333,
-            "duration": 15.20975,
+            "start": 10.134666666666668,
+            "duration": 15.233333333333333,
             "speechDuration": 14.55975
           }
         ]
       },
       "take-remain": {
         "path": "audio/lifetime-v8-gu-journey-take-remain.mp3",
-        "duration": 30.776916666666665,
-        "decodedDuration": 30.776916666666665,
-        "bytes": 616844,
-        "sha256": "57e1ba2145b49e33af8890b11d2e4d05565a5fc7d099786ef04d95c0854c9128",
+        "duration": 25.368000000000002,
+        "decodedDuration": 25.368000000000002,
+        "bytes": 508364,
+        "sha256": "13d29d6b3bad5b414212979be025bdd9460dfd7aea54429e4305511e93b3da4d",
         "cues": [
           {
             "key": "take",
             "start": 0,
-            "duration": 10.838833333333334,
-            "speechDuration": 9.338833333333334
+            "duration": 5.406333333333333,
+            "speechDuration": 4.606333333333334
           },
           {
             "key": "remain",
-            "start": 10.838833333333334,
+            "start": 5.406333333333333,
             "duration": 4.7283333333333335,
             "speechDuration": 4.378333333333333
           },
           {
             "key": "lifetime",
-            "start": 15.567166666666667,
-            "duration": 15.20975,
+            "start": 10.134666666666668,
+            "duration": 15.233333333333333,
             "speechDuration": 14.55975
           }
         ]
       },
       "build-remain": {
         "path": "audio/lifetime-v8-gu-journey-build-remain.mp3",
-        "duration": 27.412375,
-        "decodedDuration": 27.412375,
-        "bytes": 549644,
-        "sha256": "51dfe36be595ad8d0ecfc053847186494331e97d2b6d9d9dfb928b68cd3b7840",
-        "cues": [
-          {
-            "key": "build",
-            "start": 0,
-            "duration": 7.474291666666667,
-            "speechDuration": 6.824291666666666
-          },
-          {
-            "key": "remain",
-            "start": 7.474291666666667,
-            "duration": 4.7283333333333335,
-            "speechDuration": 4.378333333333333
-          },
-          {
-            "key": "lifetime",
-            "start": 12.202625000000001,
-            "duration": 15.20975,
-            "speechDuration": 14.55975
-          }
-        ]
-      },
-      "remain": {
-        "path": "audio/lifetime-v8-gu-journey-remain.mp3",
-        "duration": 19.93808333333333,
-        "decodedDuration": 19.93808333333333,
+        "duration": 19.944,
+        "decodedDuration": 19.944,
         "bytes": 399884,
-        "sha256": "519a5a5b0cd99c6c626b108e00d314f29f649a5d5c1e14161d9eee902ea7d243",
+        "sha256": "956676c776b7dd0d34b2b170b0ffc7152b9698797df55abe480ed68bb0d8c5e0",
         "cues": [
           {
             "key": "remain",
@@ -379,7 +388,28 @@ export const summaryAudio = {
           {
             "key": "lifetime",
             "start": 4.7283333333333335,
-            "duration": 15.20975,
+            "duration": 15.215666666666666,
+            "speechDuration": 14.55975
+          }
+        ]
+      },
+      "remain": {
+        "path": "audio/lifetime-v8-gu-journey-remain.mp3",
+        "duration": 19.944,
+        "decodedDuration": 19.944,
+        "bytes": 399884,
+        "sha256": "956676c776b7dd0d34b2b170b0ffc7152b9698797df55abe480ed68bb0d8c5e0",
+        "cues": [
+          {
+            "key": "remain",
+            "start": 0,
+            "duration": 4.7283333333333335,
+            "speechDuration": 4.378333333333333
+          },
+          {
+            "key": "lifetime",
+            "start": 4.7283333333333335,
+            "duration": 15.215666666666666,
             "speechDuration": 14.55975
           }
         ]

@@ -56,6 +56,32 @@
       "playbackRate": 1,
       "sha256": "134ba7da5da2f6fadaa9756ae12146e658acba0a13450792161acfff84f8c979",
       "bytes": 292844
+    },
+    {
+      "language": "hi",
+      "key": "take",
+      "filename": "lifetime-v8-hi-take.mp3",
+      "jobId": "vo_1df0fa31740da1292517dfc0297131771ef3f36a54934a5948895885e2bdf6f5",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 4.378708333333333,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "92f3c286829c1f797a0bafe94fccfeb75a336cad54a435ffbdc2abdc8e5513ad",
+      "bytes": 89324
+    },
+    {
+      "language": "gu",
+      "key": "take",
+      "filename": "lifetime-v8-gu-take.mp3",
+      "jobId": "vo_95d1ab619b41ff955376fb7a26719c7c60b89effbf20d42187d7bd6cda445048",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 4.606333333333334,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "01a01e0c2bd13adde4120e5ef1b79525cceb3470a0c3af7d685f74f49d7d0843",
+      "bytes": 93644
     }
   ]
 }
