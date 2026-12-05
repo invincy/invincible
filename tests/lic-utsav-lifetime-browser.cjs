@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
    await page.goto(base+'/lic/jeevan-utsav/income-choice.html?view=shared&lang='+lang+'&'+query);
    await page.locator('.opening-cinema').waitFor();
    for(let i=0;i<(query==='strategy=regular'?4:5);i++)await page.locator('#choiceNext').click();
-   await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0&&document.getElementById('choiceAudio').currentSrc.includes('lifetime-v8'));
+   await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0&&document.getElementById('choiceAudio').currentSrc.match(/lifetime-v8|reserve-v10/));
    await page.evaluate(()=>window.LICIncomeChoice.seek(1));
    assert.equal(await page.locator('#lifetimeFinale').isVisible(),true);
    assert.equal(await page.locator('#choiceCounter').textContent(),query==='strategy=regular'?'5 / 5':'6 / 6');

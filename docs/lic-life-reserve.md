@@ -770,3 +770,38 @@ Build, site references, syntax and whitespace pass. Root checks: 378 pass, two
 skipped, the same two baseline opening-expectation failures; Functions 46 and
 media five pass. Broad browser checks pass through Finance before the unchanged
 historical Focus Orb fixture fails. Physical Android/iOS playback remains unverified.
+
+### Explain the remaining reserve and illustrative withdrawals — December 5, 2026
+
+The closing receipt now says “after N withdrawals” within the example instead of
+N/10 or a ten-times multiplication caption. Ten illustrated withdrawals are not
+a lifetime quota. The balance is labeled remaining Flexi Reserve, with a
+future-needs/emergency purpose line, and becomes “Future Reserve” in the compact
+lifetime ending. Fresh Hindi/Gujarati narration explains that this is the reserve
+left after withdrawals and can support future needs/emergencies through withdrawals
+under the policy rules. It does not describe a new payout or unrestricted cash.
+For BSA ₹10 lakh, the example still accumulates ₹3,16,802.50 in PY13–15,
+withdraws ₹10 lakh over PY16–25, and retains ₹5,41,144.44 at PY25. No calculation,
+withdrawal cap, illustration horizon, theme, font or strategy-control behavior changed.
+
+Two Aoede/Social recordings at final 1.2x are retained with source identities and
+scripts in `audio/reserve-v10-recordings.json` and `reserve-v10-scripts.json`.
+`scripts/build-utsav-reserve-purpose.py` replaces only the remaining-reserve speech
+and creates eight measured closing tracks in `audio/reserve-v10.mjs`, retaining
+the existing withdrawal and lifetime speech. No-draw examples reuse the previous
+generic reserve explanation so they do not claim withdrawals occurred. Source
+hashes, fully decoded PCM joins and final decoded sample counts were verified;
+playback rate remains 1. Signed download URLs are not retained.
+
+Verification: three new unit cases check the unchanged totals, an eligible
+eleventh withdrawal after the illustrated ten, conditional audio and recording
+identities. Eight new responsive/language cases check the after-N receipt,
+reserve-purpose copy, lifetime label, amounts and zero-scroll layout. All eight
+existing responsive walks, four real-audio outflows, five focus/pause/seek cases,
+32 lifetime endings, four sequence/settings cases and both-language sharing pass.
+Phone receipt and remaining-reserve frames were visually reviewed. Build, site
+references and whitespace pass. Root checks: 381 pass, two skipped, the same two
+baseline opening-expectation failures; Functions 46 and media five pass. Broad
+browser checks pass through Finance before the unchanged historical Focus Orb
+fixture fails. Physical Android/iOS playback and human pronunciation/listening
+review remain unverified.

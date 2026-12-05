@@ -1,7 +1,8 @@
 import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=3';
 import {pitchAudio} from './audio/direct-v7.mjs';
 import {pacedAudio} from './audio/flow-v9.mjs';
-import {summaryAudio,lifetimeAudio,optionsAudio} from './audio/lifetime-v8.mjs';
+import {lifetimeAudio,optionsAudio} from './audio/lifetime-v8.mjs';
+import {summaryAudio} from './audio/reserve-v10.mjs';
 import {reserveFrame,reserveVariant,optionFrame} from './choice-motion.mjs?v=4';
 import {readChoice,validateChoice,choiceScenario,choiceUrl} from './choice-model.mjs';
 import {validPpts} from './eligibility.mjs';
@@ -61,6 +62,7 @@ const buildHistory=()=>'<p class="reserve-history"><span>Premium · '+model.plan
 
 const motionTiming=(page=index)=>page===3?optionsAudio[language]:pacedAudio[language].variants[reserveVariant(model)];
 const summaryTiming=()=>summaryAudio[language].variants[summaryVariant(model)];
+const withdrawalCaption=count=>{const noun=count===1?'Withdrawal':'Withdrawals';return gu?'ઉદાહરણમાં '+count+' '+noun+' પછી':'उदाहरण में '+count+' '+noun+' के बाद';};
 function lifetimeMarkup(){
  const caption=gu?'આંકડા '+year(model.lastYear)+' સુધીનું ઉદાહરણ છે.':'आंकड़े '+year(model.lastYear)+' तक का उदाहरण हैं।';
  return '<p id="summarySnapshot" class="summary-snapshot" hidden>'+caption+' · '+ageText(model.lastYear)+'</p>'+
@@ -78,11 +80,11 @@ function animateLifetime(seconds,cue){
  scene.style.setProperty('--lifetime-travel',String((local%3)/3));
 }
 function summaryJourney(){
- const names=gu?{build:'પહેલાં Income જમા રાખી',take:'Total Withdrawn',remain:'હજુ Flexi માં બાકી'}:{build:'पहले Income जमा रखी',take:'Total Withdrawn',remain:'अब भी Flexi में बचा'};
+ const names=gu?{build:'પહેલાં Income જમા રાખી',take:'ઉદાહરણમાં મળેલી રકમ',remain:'બાકી Flexi Reserve'}:{build:'पहले Income जमा रखी',take:'उदाहरण में मिली रकम',remain:'बचा Flexi Reserve'};
  return '<div class="summary-journey summary-figures" aria-label="Income journey explained">'+summarySteps(model).map(step=>{
   const tag=step.key==='build'?'div':'button';
   const period=year(step.from)+(step.to>step.from?'–'+step.to:'')+' · Age '+(profile.age+step.from)+(step.to>step.from?'–'+(profile.age+step.to):'');
-  const detail=step.key==='build'?step.count+' Income Benefits':step.key==='take'?(step.uniform?step.count+' × '+money(step.uniform):step.count+' Withdrawals'):(gu?'બાકી રહેલું Flexi Balance':'बाकी Flexi Balance');
+  const detail=step.key==='build'?step.count+' Income Benefits':step.key==='take'?withdrawalCaption(step.count):(gu?'જરૂરિયાતો અને emergency માટે':'ज़रूरतों और emergency के लिए');
   return '<'+tag+(tag==='button'?' type="button"':'')+' class="summary-step" data-summary-key="'+step.key+'" aria-label="'+(tag==='button'?'Replay '+step.key+' explanation':'Previously retained benefits')+'"><span class="summary-marker" aria-hidden="true">'+icon(step.key==='remain'?'future':'receipt')+'</span><span class="summary-step-content"><span class="summary-step-label">'+names[step.key]+'</span><small class="summary-step-period" data-period="'+period+'">'+period+'</small><strong id="summary-'+step.key+'">—</strong><small class="summary-step-detail" data-detail="'+detail+'">'+detail+'</small></span></'+tag+'>';
  }).join('')+'</div>';
 }
@@ -99,14 +101,14 @@ function animateSummary(f){
   const cueIndex=timing.cues.findIndex(c=>c.key===key);
   const label=el.querySelector('.summary-step-label');
   if(!label.dataset.full)label.dataset.full=label.textContent;
-  label.textContent=state.active==='lifetime'?({build:gu?'જમા Benefits':'जमा Benefits',take:'Withdrawn',remain:'Flexi Balance'}[key]):label.dataset.full;
+  label.textContent=state.active==='lifetime'?({build:gu?'જમા Benefits':'जमा Benefits',take:'Withdrawn',remain:'Future Reserve'}[key]):label.dataset.full;
   el.classList.toggle('current',key===state.active);el.classList.toggle('complete',cueIndex<state.index);el.dataset.revealed=String(value!==null);
   el.style.setProperty('--summary-enter',String(key===state.active?enter:cueIndex<state.index?1:0));
   if(key===state.active)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
   $('summary-'+key).textContent=value===null?'—':money(value);
   const period=el.querySelector('.summary-step-period'),detail=el.querySelector('.summary-step-detail');
   period.textContent=key==='take'&&state.payment?year(state.payment.year)+' · '+ageText(state.payment.year):period.dataset.period;
-  detail.textContent=key==='take'&&state.payment?'+'+money(state.payment.amount)+' · '+state.payment.count+'/'+state.payment.total:detail.dataset.detail;
+  detail.textContent=key==='take'&&state.payment?withdrawalCaption(state.payment.count):detail.dataset.detail;
   if(key==='take'&&state.payment&&el.dataset.receipt!==String(state.payment.count)){el.dataset.receipt=String(state.payment.count);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('summary-take').animate?.([{opacity:.6,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});}
  });
  scene.style.setProperty('--summary-enter',String(enter));

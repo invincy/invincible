@@ -9,7 +9,8 @@
     "options": "इस Income के दो विकल्प हैं। Regular Income में हर साल Benefit मिलता है। Flexi Income में वही Benefit जमा रहने दे सकते हैं।",
     "annual": "हर साल का Income Benefit जमा होता है, और जमा Benefits पर साढ़े पाँच प्रतिशत सालाना चक्रवृद्धि Interest जुड़ता है। इससे आपका Flexi Reserve बनता है। ज़रूरत पड़ने पर, अपनी चुनी हुई रकम Withdraw कीजिए। बाकी रकम आपके Flexi Reserve में रहती है।",
     "needed": "हर साल का Income Benefit जमा होता है, और जमा Benefits पर साढ़े पाँच प्रतिशत सालाना चक्रवृद्धि Interest जुड़ता है। इससे आपका Flexi Reserve बनता है। ज़रूरत पड़ने पर, अपनी चुनी हुई रकम Withdraw कीजिए। बाकी रकम आपके Flexi Reserve में रहती है।",
-    "closing": "यह कुछ वर्षों का उदाहरण है। पॉलिसी की शर्तों के अनुसार, आपका Income Benefit हर साल जीवनभर जारी रहता है। Regular Income लीजिए, या Flexi में जमा रखिए। अपने लिए Official LIC Quote और Benefit Illustration मंगवाइए।"
+    "closing": "यह कुछ वर्षों का उदाहरण है। पॉलिसी की शर्तों के अनुसार, आपका Income Benefit हर साल जीवनभर जारी रहता है। Regular Income लीजिए, या Flexi में जमा रखिए। अपने लिए Official LIC Quote और Benefit Illustration मंगवाइए।",
+    "reserve-purpose": "यह Withdrawals के बाद बचा Flexi Reserve है। आगे की ज़रूरतों और emergency में, पॉलिसी के नियमों के अनुसार इससे Withdrawal ले सकते हैं।"
   },
   "gu": {
     "commitment": "પસંદ કરેલા વર્ષો સુધી Premium ભરો. નક્કી Waiting Period પછી Income શરૂ થાય છે. પરિવાર માટે Life Cover સાથે રહે છે.",
@@ -17,11 +18,13 @@
     "options": "આ Income ના બે વિકલ્પ છે. Regular Income માં દર વર્ષે Benefit મળે છે. Flexi Income માં એ જ Benefit જમા રહેવા દઈ શકો છો.",
     "annual": "દર વર્ષનો Income Benefit જમા થાય છે, અને જમા Benefits પર સાડા પાંચ ટકા વાર્ષિક ચક્રવૃદ્ધિ Interest ઉમેરાય છે. આ રીતે તમારો Flexi Reserve બને છે. જરૂર પડે ત્યારે, તમારી પસંદ કરેલી રકમ Withdraw કરો. બાકી રકમ તમારા Flexi Reserve માં રહે છે.",
     "needed": "દર વર્ષનો Income Benefit જમા થાય છે, અને જમા Benefits પર સાડા પાંચ ટકા વાર્ષિક ચક્રવૃદ્ધિ Interest ઉમેરાય છે. આ રીતે તમારો Flexi Reserve બને છે. જરૂર પડે ત્યારે, તમારી પસંદ કરેલી રકમ Withdraw કરો. બાકી રકમ તમારા Flexi Reserve માં રહે છે.",
-    "closing": "આ થોડાં વર્ષોનું ઉદાહરણ છે. પૉલિસીની શરતો મુજબ, તમારો Income Benefit દર વર્ષે જીવનભર ચાલુ રહે છે. Regular Income લો, અથવા Flexi માં જમા રાખો. તમારા માટે Official LIC Quote અને Benefit Illustration મંગાવો."
+    "closing": "આ થોડાં વર્ષોનું ઉદાહરણ છે. પૉલિસીની શરતો મુજબ, તમારો Income Benefit દર વર્ષે જીવનભર ચાલુ રહે છે. Regular Income લો, અથવા Flexi માં જમા રાખો. તમારા માટે Official LIC Quote અને Benefit Illustration મંગાવો.",
+    "reserve-purpose": "આ Withdrawals પછી બાકી રહેલું Flexi Reserve છે. આગળની જરૂરિયાતો અને emergency માં, પૉલિસીના નિયમો મુજબ તેમાંથી Withdrawal લઈ શકો છો."
   },
   "activeAudioManifests": {
     "basics": "direct-v7.mjs",
-    "optionsAndClosing": "lifetime-v8.mjs",
-    "reserve": "flow-v9.mjs"
+    "optionsAndRegularClosing": "lifetime-v8.mjs",
+    "reserve": "flow-v9.mjs",
+    "flexiClosing": "reserve-v10.mjs"
   }
 }
