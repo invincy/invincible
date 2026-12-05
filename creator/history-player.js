@@ -135,17 +135,20 @@ export async function createHistoryPlayer(host,project,spec,{onTime=()=>{},onErr
   if(!visual.native)throw Error('HD rendering requires WebGL2. This browser is showing the basic 2D fallback.');
   if(providerError)throw Error(providerError);
   await new Promise((resolve,reject)=>{
-   const finish=error=>{clearTimeout(timer);map.off('render',check);signal?.removeEventListener('abort',aborted);error?reject(error):resolve();};
+   let finished=false,queued=false;const pump=typeof map.redraw==='function'?new MessageChannel():null;
+   const repaint=()=>{if(finished)return;if(pump){if(!queued){queued=true;pump.port2.postMessage(null);}}else map.triggerRepaint();};
+   if(pump)pump.port1.onmessage=()=>{queued=false;if(!finished)try{map.redraw();}catch(error){finish(error);}};
+   const finish=error=>{if(finished)return;finished=true;clearTimeout(timer);pump?.port1.close();pump?.port2.close();map.off('render',check);signal?.removeEventListener('abort',aborted);error?reject(error):resolve();};
    const aborted=()=>finish(signal.reason||new DOMException('Render cancelled','AbortError'));
    const check=()=>{
     const pluginError=(activePlugin?.errors?.()||[])[0];
     const error=renderError||visual.assetErrors[0]||pluginError;
     if(error){finish(error instanceof Error?error:Error(String(error)));return;}
     const pluginReady=activePlugin?.ready?!!activePlugin.ready():true;
-    if(map.areTilesLoaded()&&map.isStyleLoaded()&&visual.assetsReady&&pluginReady)finish();else map.triggerRepaint();
+    if(map.areTilesLoaded()&&map.isStyleLoaded()&&visual.assetsReady&&pluginReady)finish();else repaint();
    };
    const timer=setTimeout(()=>finish(Error('Map tiles or artwork did not finish loading. Check the provider/asset URL and retry.')),30000);
-   map.on('render',check);signal?.addEventListener('abort',aborted,{once:true});if(signal?.aborted)aborted();else map.triggerRepaint();
+   map.on('render',check);signal?.addEventListener('abort',aborted,{once:true});if(signal?.aborted)aborted();else repaint();
   });
  }
  async function renderVideo(ratio='16:9',resolution='1080p',onProgress=()=>{}){

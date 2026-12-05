@@ -1,7 +1,7 @@
 import {initializeMapProject} from './map-defaults.js?v=2026110903';
 import {productionId,emptyMap,validateMap,sceneTimeline,durationOf,createClip,clipTiming,exportManifest,safeUrl,timeOf} from './history-model.js?v=2026111910';
 const archiveSource='https://commons.wikimedia.org/wiki/File:India1765and1805b.jpg';
-import {createHistoryPlayer,downloadBlob,sizeMapFrame} from './history-player.js?v=2026112201';
+import {createHistoryPlayer,downloadBlob,sizeMapFrame} from './history-player.js?v=2026120504';
 import {mountMapEditor} from './map-editor.js?v=2026112201';
 import {mapExportPanel,handleMapExport} from './map-editor-panels.js?v=2026112201';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

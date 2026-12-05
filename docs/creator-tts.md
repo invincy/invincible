@@ -345,3 +345,9 @@ Motion Studio preserves the saved project aspect ratio when applying a sync plan
 Export options → **Export first minute** renders up to 60 seconds through the same
 native MP4/audio encoder without changing the saved manifest, timing or audio.
 The preview filename is marked `review-first-minute`.
+
+Native map export uses MapLibre's public synchronous redraw through a task queue,
+so background-tab animation-frame throttling does not delay every encoded frame.
+Tile, style, artwork and plugin readiness checks, cancellation and the loading
+timeout still apply. The composition browser check suspends animation frames
+and verifies native rendering and the narration-pause hold before encoding.

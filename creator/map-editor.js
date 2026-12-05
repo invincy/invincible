@@ -5,7 +5,7 @@ import {resolveMapAsset,uploadMapAsset} from './map-assets-client.js?v=202611220
 import {cameraPreset,surfacePosition,locationVisible} from './map-globe.js';
 import {validateMap,sceneTimeline,durationOf,productionId,mapFrame} from './history-model.js?v=2026111910';
 import {visualMap,icons,uid,imageCorners,moveLayer,scenePackage,appendScenePackage,assetLibrary,importAssetLibrary} from './map-editor-model.js?v=2026111910';
-import {createHistoryPlayer,downloadBlob,sizeMapFrame} from './history-player.js?v=2026112201';
+import {createHistoryPlayer,downloadBlob,sizeMapFrame} from './history-player.js?v=2026120504';
 import {mapStyles,defaultTerrain} from './map-style-library.js?v=2026111506';
 import {readAnimation,compileAnimation,animationBrief} from './map-animation-import.js?v=2026111910';
 import {mapLibraryPanel,instructionPanel,mapExportPanel,handleMapExport} from './map-editor-panels.js?v=2026112201';

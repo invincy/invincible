@@ -20,6 +20,11 @@ const ready=page=>page.waitForFunction(()=>{const b=document.querySelector('[dat
   const input={format:'invincible-map-animation',version:1,duration:2,aspectRatio:'9:16',basemap:'physical',terrain:false,camera:[{time:0,center:[72,28],zoom:4,pitch:0,bearing:0},{time:2,center:[78,31],zoom:5,pitch:0,bearing:0}],layers:[{id:'route',type:'route',name:'Test route',start:0,end:2,coordinates:[[72,28],[78,31]],color:'#edc46a'}]},project=compileAnimation({scenes:[]},input).project;
   project.scenes=[{id:project.scenes[0].id,duration:1},{id:'second-map',duration:1}];project.historicalMap.camera[1].sceneId='second-map';project.historicalMap.camera[1].offset=1;
   const voice=await decodeVoiceover(voiceFixture()),files=new Map(),canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const m=appendProjectMaps(newStudioVideo(),project);m.audioClips=[{id:'voice',fileId:'voice',name:'Synthetic voice',role:'voiceover',startSeconds:.25,trimStart:0,durationSeconds:1,gain:1,fadeIn:0,fadeOut:0}];const t=compileTimeline(m,PRESETS[0]),renderer=await createStudioRenderer(canvas,m,t,PRESETS[0],{getFile:id=>files.get(id)});
+  // Export must render when Chrome suspends background-tab animation frames.
+  await renderer.draw(0,{exporting:true});
+  const previousRaf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;
+  try{await Promise.race([renderer.draw(.5,{exporting:true}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Native export waited for a suspended animation frame')),2000))]);}finally{window.requestAnimationFrame=previousRaf;}
+  console.log('PROOF native map frame rendered without requestAnimationFrame');
   // Test a measured narration pause through the actual native compositor.
   t.scenes[1].startSeconds+=.25;t.duration+=.25;
   await renderer.draw(.999999,{exporting:true});const pauseReference=canvas.toDataURL();
