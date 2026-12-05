@@ -101,6 +101,7 @@ function refreshAvailability(){
  const voice=selectedVoice(),ready=!!user&&!busy&&!loading&&!!voice?.capabilities.supported;
  for(const id of controls)$(id).disabled=busy||loading||!user;
  $('reloadVoices').disabled=busy||loading||!user;
+ $('importRecording').disabled=busy||speedBusy||analysisBusy||scenePlanBusy||!user;
  $('voiceDemo').disabled=busy||loading||!user||!voiceDemo.available();
  $('voiceFields').disabled=busy||loading||!user||!voices.length;
  $('generate').disabled=!ready||!$('script').value.trim();$('analyzeLocal').disabled=!audioBytes||audioIsPreview||busy||loading||speedBusy||analysisBusy||scenePlanBusy||!user||(timingProvider==='cloud'&&!projectVoiceoverId);
@@ -360,6 +361,34 @@ async function record(preview){
  }catch(error){if(current===epoch)status(friendly(error),true);}
  finally{if(current===epoch){busy=false;refreshAvailability();}}
 }
+// Imported recordings are already final: retain their bytes and play them at 1x.
+async function importFinalRecording(file){
+ if(!file||!user||busy||speedBusy||analysisBusy||scenePlanBusy)return;
+ const current=epoch,owner=user.uid;
+ busy=true;refreshAvailability();
+ let context;
+ try{
+  if(!/\.mp3$/i.test(file.name)||!file.size)throw Error('Choose a non-empty MP3 recording.');
+  if(file.size>32*1024*1024)throw Error('Choose an MP3 smaller than 32 MB. OpenAI timing accepts up to 8 MB.');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  context=new AudioContext();
+  const decoded=await context.decodeAudioData(bytes.buffer.slice(0));
+  if(!Number.isFinite(decoded.duration)||decoded.duration<=0)throw Error('This MP3 has no playable audio.');
+  if(current!==epoch||user?.uid!==owner)return;
+  voiceDemo.stop();
+  if(projectVoiceoverId)clearScriptSyncCheckpoint(owner,projectVoiceoverId);
+  clearAudio();audioBytes=bytes;sourceAudioBytes=bytes;sourceDuration=decoded.duration;
+  sourceFilename=file.name;recordingLabel='Imported final recording';appliedSpeed=1;audioIsPreview=false;
+  $('playbackSpeed').value='1';
+  audioUrl=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+  $('player').src=audioUrl;applyPlaybackSpeed();$('download').href=audioUrl;$('download').download=file.name;
+  $('recording').hidden=false;$('recordingInfo').textContent=decoded.duration.toFixed(1)+' sec · '+recordingLabel;
+  status('Final MP3 imported at its existing speed. Continue to timing.');
+ }catch(error){if(current===epoch&&user?.uid===owner)status(error.message,true);}
+ finally{if(context)await context.close().catch(()=>{});if(current===epoch){busy=false;refreshAvailability();updateAiFlow();}}
+}
+$('importRecording').addEventListener('click',()=>$('recordingFile').click());
+$('recordingFile').addEventListener('change',async()=>{const file=$('recordingFile').files?.[0];$('recordingFile').value='';await importFinalRecording(file);});
 function bytesBase64(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);}
 function audioBase64(){return bytesBase64(audioBytes);}
 function scriptSyncSnapshot(){return{script:$('script').value,title:$('title').value,creativeInstructions:$('creativeInstructions').value,transcript:structuredClone(timedTranscript),scenePlan:scenePlanPayload?structuredClone(scenePlanPayload):null,aiProvider,timingProvider,appliedSpeed,playbackSpeed:$('playbackSpeed').value,sourceDuration,sourceFilename,recordingLabel,finalDuration:Number(timedTranscript?.duration)||0,downloadFilename:$('download').download||sourceFilename};}

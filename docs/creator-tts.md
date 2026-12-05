@@ -326,3 +326,12 @@ modules are migrated or modified by opening this page.
 ## Sample playback speed
 
 The stock Google voice sample follows the speed slider, including changes during playback. Preview opening and Generate MP3 send the selected speed to synthesis. Their audio starts at its recorded rate by default. The separate Playback speed control changes only listening speed. Classic voices with rate support receive a numeric speaking rate. Gemini receives a performance direction with an approximate speaking pace.
+
+## Import a final recording — 5 December 2026
+
+Script → **Import final MP3** loads an existing final recording without TTS or
+retiming. Decode validation happens before replacing the current recording; a
+failed import retains the prior audio. Imported bytes stay unchanged, playback
+starts at 1×, and the selected timestamp provider handles timing through the
+existing checkpoint and sync-plan workflow. Paste its approved narration in Script.
+OpenAI-only timing retains the existing 8 MB limit.
