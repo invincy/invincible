@@ -340,3 +340,8 @@ Measured checkpoints and pending plans also persist in the existing IndexedDB
 audio store when localStorage is full; legacy localStorage records remain readable.
 Timing recovery accepts existing measured segment JSON with unique IDs, checks
 its duration against the loaded final MP3, and saves without another transcription.
+
+Motion Studio preserves the saved project aspect ratio when applying a sync plan.
+Export options → **Export first minute** renders up to 60 seconds through the same
+native MP4/audio encoder without changing the saved manifest, timing or audio.
+The preview filename is marked `review-first-minute`.
