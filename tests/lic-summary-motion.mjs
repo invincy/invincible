@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {choiceScenario} from '../lic/jeevan-utsav/choice-model.mjs';
 import {summarySteps,summaryVariant,summaryFrame} from '../lic/jeevan-utsav/summary-motion.mjs';
-import {summaryAudio} from '../lic/jeevan-utsav/audio/summary-v4.mjs';
+import {summaryAudio} from '../lic/jeevan-utsav/audio/direct-v7.mjs';
 
 test('closing journey explains the ten-lakh example with its actual build, withdrawals and remaining balance',()=>{
  const model=choiceScenario({bsa:1000000,draw:100000}),steps=summarySteps(model);

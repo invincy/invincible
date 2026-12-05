@@ -552,3 +552,51 @@ actual full receipt, bounded moving label and held remaining balance at four
 viewports. Custom/capped, shared-link, builder and closing-replay checks passed.
 Site references, source syntax and whitespace passed. Phone build/outflow/hold
 frames and Gujarati held receipt were visually reviewed.
+
+### Share from the beginning and direct pitch — December 5, 2026
+
+Income & Choice has a permanent 44 px Share action beside Edit in the header,
+including on the initial details form and read-only shared presentations. Sharing
+before playback validates and uses the live Age/PPT/BSA fields without starting
+narration or silently substituting a default profile. During the presentation it
+retains current language, usage strategy, build years, annual draw and one-time
+draw. Native sharing pauses narration; cancellation neither copies a link nor
+opens an error. Desktop clipboard success gets a short confirmation. If clipboard
+access is unavailable, a native dialog provides the selectable public URL and a
+Copy link action; background scene shortcuts are blocked while it is open.
+The final-page Share action uses the same function. Header branding now names
+Jeevan Utsav; its compact logo/text/actions remain separate at 320 px.
+
+Goals Journey already had a persistent authoring-header Share action. Both Hindi
+and Gujarati tests verified that its existing dialog remains available from the
+opening. No Goals Journey narration, servicing controls or shared-link rules were
+changed.
+
+The active Income & Choice Hindi/Gujarati pitch no longer says to look at the
+screen, read the figures below or watch a particular number. Premium, benefit,
+Withdrawal, 5.5% transition and all three closing-recap sections state their
+meaning directly. The Regular closing is also shorter and direct. Sixteen new
+Aoede/Social/final-1.2x recordings replace only those spoken sections; other speech
+segments are reused. `audio/direct-v7-scripts.json` and
+`audio/direct-v7-recordings.json` keep text and source identities;
+`audio/direct-v7.mjs` is the active basic/options/drum/closing audio manifest.
+`audio/income-choice-scripts.json` reflects the current scripts; earlier v4–v6
+recordings/manifests are historical and retained with their original metadata.
+
+`scripts/build-utsav-direct-pitch.py` verifies every source checksum/size and full
+decode, reuses unchanged v6 clips, and rebuilds only affected paced joins plus the
+closing variants. It concatenates decoded final-speed mono 48 kHz PCM with short
+reading holds, with no tempo filter. Every output decodes to exactly the joined
+sample count. New joins report decoded duration as their playback/cue duration;
+container duration is kept separately. Existing one-withdrawal choreography,
+canonical financial amounts, per-payment closing totals and replay behavior are
+preserved. Measured semantic joins are verified; new word-level alignment or
+human pronunciation review is not claimed.
+
+Validation: 16 focused model/motion/script/timing tests, all eight Hindi/Gujarati
+responsive walkthroughs and all four normal-motion outflow checks passed.
+Additional Hindi/Gujarati sharing checks cover pre-playback/current/custom and
+read-only recipient links, native cancellation, clipboard and manual fallback,
+invalid input, modal keyboard isolation and the preserved Goals Journey header.
+Site references, syntax and whitespace passed. The opening authoring header and
+pre-playback clipboard confirmation were reviewed at phone size.

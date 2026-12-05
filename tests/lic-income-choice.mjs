@@ -33,3 +33,10 @@ test('shared URLs round-trip the new presentation, language and custom strategy'
  assert.equal(readChoice('?bsa=1000000').draw,100000);
  for(const query of ['?age=66','?ppt=20','?bsa=510000','?build=-1','?draw=NaN','?strategy=business','?lang=en','?age=65&ppt=16'])assert.throws(()=>readChoice(query),RangeError);
 });
+
+test('active narration states the pitch without screen-reading prompts',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const pitch=JSON.parse(await readFile(new URL('../lic/jeevan-utsav/audio/direct-v7-scripts.json',import.meta.url),'utf8'));
+ const current=JSON.parse(await readFile(new URL('../lic/jeevan-utsav/audio/income-choice-scripts.json',import.meta.url),'utf8'));
+ for(const lang of ['hi','gu'])for(const text of [...Object.values(pitch.segments[lang]),...Object.values(current[lang])])assert.doesNotMatch(text,/स्क्रीन|સ્ક્રીન|screen|देखिए|જુઓ|नीचे दिख|નીચે દેખ/i);
+});

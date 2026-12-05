@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {choiceScenario} from '../lic/jeevan-utsav/choice-model.mjs';
 import {reserveFrame,reserveVariant,buildAnchors,optionFrame} from '../lic/jeevan-utsav/choice-motion.mjs';
-import {pacedAudio} from '../lic/jeevan-utsav/audio/paced-v6.mjs';
+import {pacedAudio} from '../lic/jeevan-utsav/audio/direct-v7.mjs';
 
 const frame=(model,key,local=0,lang='hi')=>{
  const timing=pacedAudio[lang].variants[reserveVariant(model)],cue=timing.cues.find(c=>c.key===key);
