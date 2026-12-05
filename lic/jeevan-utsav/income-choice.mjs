@@ -1,5 +1,6 @@
 import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=3';
-import {pitchAudio,pacedAudio,summaryAudio} from './audio/direct-v7.mjs';
+import {pitchAudio,pacedAudio} from './audio/direct-v7.mjs';
+import {summaryAudio,lifetimeAudio} from './audio/lifetime-v8.mjs';
 import {reserveFrame,reserveVariant,optionFrame} from './choice-motion.mjs?v=3';
 import {readChoice,validateChoice,choiceScenario,choiceUrl} from './choice-model.mjs';
 import {validPpts} from './eligibility.mjs';
@@ -33,9 +34,9 @@ let summaryReplay=0;
 let index=0,model=choiceScenario(profile),optionRows=[],frame=0,version=0,advance=0,auto=true,paused=false;
 const source=(page=index)=>{
  if(page===0)return openingAudio[language];
- if(page===1||page===2||page===5&&profile.strategy==='regular')return pitchAudio[language][page===1?'commitment':page===2?'benefit':'closing'].path;
+ if(page===1||page===2)return pitchAudio[language][page===1?'commitment':'benefit'].path;
  if(page===3||page===4&&profile.strategy!=='regular')return motionTiming(page).path;
- if(page===5&&profile.strategy!=='regular')return summaryTiming().path;
+ if(page===5)return profile.strategy==='regular'?lifetimeAudio[language].path:summaryTiming().path;
  if(page===4&&profile.strategy==='regular')return 'audio/v2-'+language+'-experience-regular.mp3';
  throw new RangeError('Unknown presentation scene.');
 };
@@ -50,6 +51,22 @@ const buildHistory=()=>model.buildRows.length?'<p class="reserve-history">'+year
 
 const motionTiming=(page=index)=>page===3?pacedAudio[language].options:pacedAudio[language].variants[reserveVariant(model)];
 const summaryTiming=()=>summaryAudio[language].variants[summaryVariant(model)];
+function lifetimeMarkup(){
+ const caption=gu?'આંકડા '+year(model.lastYear)+' સુધીનું ઉદાહરણ છે.':'आंकड़े '+year(model.lastYear)+' तक का उदाहरण हैं।';
+ return '<p id="summarySnapshot" class="summary-snapshot" hidden>'+caption+' · '+ageText(model.lastYear)+'</p>'+
+ '<section id="lifetimeFinale" class="lifetime-banner" hidden aria-label="Income Benefit continues throughout life">'+
+ '<svg class="lifetime-symbol" viewBox="0 0 120 60" role="img" aria-label="Lifetime"><path class="infinity-track" d="M60 30C40 0 5 0 5 30S40 60 60 30S115 0 115 30S80 60 60 30"/><path class="infinity-light" pathLength="1" d="M60 30C40 0 5 0 5 30S40 60 60 30S115 0 115 30S80 60 60 30"/></svg>'+
+ '<div class="lifetime-copy"><h2>'+(gu?'દર વર્ષે. જીવનભર.':'हर साल। जीवनभर।')+'</h2><strong>'+money(model.plan.annualIncome)+' / '+C.year+'</strong><span>Income Benefit · '+(profile.strategy==='regular'?'Regular':'Flexi')+'</span></div>'+
+ '<div class="lifetime-years" aria-hidden="true">'+[1,2,3].map((n,i)=>'<span style="--year-slot:'+i+'">'+year(model.lastYear+n)+'</span>').join('')+'<b>→ ∞</b></div>'+
+ '<small class="lifetime-condition">'+(gu?'જીવિત રહેવા અને બધા due Premium ભરવાની શરતે.*':'जीवित रहने और सभी due Premium भरने पर।*')+'</small></section>';
+}
+function animateLifetime(seconds,cue){
+ const showing=seconds>=cue.start,local=Math.max(0,seconds-cue.start);
+ scene.classList.toggle('lifetime-finale',showing);
+ $('lifetimeFinale').hidden=!showing;$('summarySnapshot').hidden=!showing;
+ scene.style.setProperty('--lifetime-progress',String(clamp(local/2.4)));
+ scene.style.setProperty('--lifetime-travel',String((local%3)/3));
+}
 function summaryJourney(){
  const names=gu?{build:'પહેલાં Income જમા રાખી',take:'Total Withdrawn',remain:'હજુ Flexi માં બાકી'}:{build:'पहले Income जमा रखी',take:'Total Withdrawn',remain:'अब भी Flexi में बचा'};
  return '<div class="summary-journey summary-figures" aria-label="Income journey explained">'+summarySteps(model).map(step=>{
@@ -59,12 +76,18 @@ function summaryJourney(){
  }).join('')+'</div>';
 }
 function animateSummary(f){
- if(profile.strategy==='regular')return;
+ if(profile.strategy==='regular'){
+  scene.dataset.summaryStage='lifetime';animateLifetime(f*lifetimeAudio[language].duration,lifetimeAudio[language].cues[0]);return;
+ }
  const timing=summaryTiming(),state=summaryFrame(model,f*timing.duration,timing.cues);
  const enter=clamp(state.progress*timing.cues[state.index].duration/.45);
  scene.dataset.summaryStage=state.active;scene.dataset.paymentCount=String(state.payment?.count??0);
+ animateLifetime(f*timing.duration,timing.cues.find(c=>c.key==='lifetime'));
  scene.querySelectorAll('.summary-step').forEach((el,i)=>{
   const key=el.dataset.summaryKey,value=state.values[key];
+  const label=el.querySelector('.summary-step-label');
+  if(!label.dataset.full)label.dataset.full=label.textContent;
+  label.textContent=state.active==='lifetime'?({build:gu?'જમા Benefits':'जमा Benefits',take:'Withdrawn',remain:'Flexi Balance'}[key]):label.dataset.full;
   el.classList.toggle('current',key===state.active);el.classList.toggle('complete',i<state.index);el.dataset.revealed=String(value!==null);
   el.style.setProperty('--summary-enter',String(key===state.active?enter:i<state.index?1:0));
   if(key===state.active)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
@@ -118,7 +141,7 @@ function render(){
   const url=choiceUrl(profile,location.href),request=C.quoteMessage+'\nAge: '+p.age+' · PPT: '+p.ppt+' · BSA: '+money(p.bsa)+'\n'+url;
   const regular=profile.strategy==='regular';
   const figures=regular?'<div class="summary-figures"><div><small>'+C.regularReceived+'</small><strong>'+money(model.totalWithdrawn)+'</strong></div><div><small>'+C.balance+'</small><strong>'+money(model.reserve)+'</strong></div></div>':summaryJourney();
-  scene.innerHTML=title(regular?C.summary:'Life Reserve')+'<p class="summary-profile summary-details">'+profileLine()+'</p>'+figures+(regular?'<span class="choice-sub">'+year(model.lastYear)+' '+C.after+' · '+ageText(model.lastYear)+'</span><p class="summary-profile">'+C.regular+'</p>':'')+'<div class="summary-actions"><a id="choiceQuote" href="https://wa.me/?text='+encodeURIComponent(request)+'" target="_blank" rel="noopener">'+C.quote+'</a><button id="choiceShare" aria-label="Share this illustration" title="Share illustration">↥</button></div><button id="openNotes" class="footnote-link">'+C.notes+'</button>';
+  scene.innerHTML=title('Life Reserve')+'<p class="summary-profile summary-details">'+profileLine()+'</p>'+figures+(regular?'<span class="choice-sub">'+year(model.lastYear)+' '+C.after+' · '+ageText(model.lastYear)+'</span><p class="summary-profile">'+C.regular+'</p>':'')+lifetimeMarkup()+'<div class="summary-actions"><a id="choiceQuote" href="https://wa.me/?text='+encodeURIComponent(request)+'" target="_blank" rel="noopener">'+C.quote+'</a><button id="choiceShare" aria-label="Share this illustration" title="Share illustration">↥</button></div><button id="openNotes" class="footnote-link">'+C.notes+'</button>';
   scene.classList.toggle('connected-summary',!regular);
   scene.querySelectorAll('[data-summary-key]').forEach(el=>el.onclick=()=>replaySummary(el.dataset.summaryKey));
   $('openNotes').onclick=()=>openDialog('choiceNotes');$('choiceShare').onclick=share;

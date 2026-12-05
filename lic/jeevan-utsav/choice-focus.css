@@ -69,3 +69,36 @@
 @media(max-height:450px){.choice-stage .summary-step{min-height:70px;padding-block:4px}.summary-step-content{gap:1px}.choice-stage .scene-1 .commitment-orbit{height:150px}.choice-stage .scene-1 .choice-timeline{grid-column:2;grid-row:1/3}.choice-stage .scene-1 .choice-start{grid-column:2;grid-row:3}.choice-stage .scene-1 .commitment-orbit{grid-column:1;grid-row:2/4}.choice-stage .regular-stream b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.choice-stage .scene [data-focus],.choice-stage .scene-3 .policy-card[data-focus],.choice-stage .summary-step,.choice-stage .summary-step.current,.commitment-stack{transform:none!important}.choice-stage .commitment-orbit:before,.choice-stage .commitment-orbit:after,.premium-satellite{transform:none!important}.choice-stage .policy-card .policy-symbol i{transform:none!important}.benefit-cash,.choice-timeline:after{display:none}}
 @media(max-height:450px){.choice-stage .summary-step{padding-block:2px;min-height:64px}.summary-step-content{gap:0}.choice-stage .summary-step strong{font-size:20px}}
+
+/* A dated illustration becomes a lifetime message, never a lifetime total. */
+.choice-stage .summary-snapshot{margin:0;font-size:12px;line-height:1.35;color:var(--lic-secondary);text-align:center}
+.lifetime-banner{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:8px 12px;width:100%;padding:14px;border-radius:18px;background:linear-gradient(135deg,var(--lic-wash),#fff7d9);border:1px solid #d5dfef;text-align:left}
+.lifetime-symbol{width:66px;height:50px;overflow:visible;fill:none;stroke-width:5;stroke-linecap:round}
+.infinity-track{stroke:#1d4e9e20}
+.infinity-light{stroke:var(--lic-blue);stroke-dasharray:.2 .8;stroke-dashoffset:calc(-1 * var(--lifetime-travel,0));filter:drop-shadow(0 0 3px #1d4e9e30)}
+.lifetime-copy{display:grid;gap:3px;min-width:0}
+.choice-stage .lifetime-copy h2{font-size:clamp(22px,6vw,29px);line-height:1.25;margin:0;color:var(--lic-blue);letter-spacing:-.025em}
+.lifetime-copy strong{font-size:clamp(20px,5.6vw,27px);line-height:1.2;color:var(--lic-ink);overflow-wrap:anywhere}
+.lifetime-copy span{font-size:12px;color:var(--lic-secondary)}
+.lifetime-years{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:5px;padding-top:8px;border-top:1px solid #1d4e9e20;color:var(--lic-blue);font-size:13px}
+.lifetime-years span{opacity:clamp(.2,calc(3 * var(--lifetime-progress,0) - var(--year-slot,0)),1);transform:translateX(calc(8px * (1 - var(--lifetime-progress,0))))}
+.lifetime-years b{font-size:21px;color:var(--lic-blue);white-space:nowrap}
+.choice-stage .lifetime-condition{grid-column:1/-1;font-size:12px;line-height:1.35;color:var(--lic-secondary)}
+.choice-stage .scene-5.lifetime-finale{gap:10px;padding:4px 0}
+.choice-stage .scene-5.lifetime-finale>.choice-title{font-size:27px;line-height:1.25}
+.choice-stage .lifetime-finale .summary-journey{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lifetime-finale .summary-journey:before,.lifetime-finale .summary-journey:after,.lifetime-finale .summary-marker,.lifetime-finale .summary-step-period,.lifetime-finale .summary-step-detail{display:none}
+.choice-stage .lifetime-finale .summary-step{min-height:70px;padding:8px 5px;gap:0;border-radius:12px;border-width:1px;text-align:center;opacity:.85;transform:none;box-shadow:none}
+.lifetime-finale .summary-step-content{gap:6px;width:100%}
+.choice-stage .lifetime-finale .summary-step-label{font-size:12px;line-height:1.2}
+.choice-stage .lifetime-finale .summary-step strong{font-size:clamp(15px,4.2vw,21px);line-height:1.2}
+.choice-stage .lifetime-finale .summary-actions{opacity:1!important;transform:none!important}
+.choice-stage .lifetime-finale>.choice-sub,.choice-stage .lifetime-finale>.summary-profile:not(.summary-details){display:none}
+.choice-stage .lifetime-finale .summary-details span:last-child{display:none}
+.choice-stage .lifetime-finale .summary-figures:not(.summary-journey){gap:6px}
+.choice-stage .lifetime-finale .summary-figures:not(.summary-journey)>div{padding:9px 6px;gap:5px}
+.choice-stage .lifetime-finale .summary-figures:not(.summary-journey) strong{font-size:22px}
+@media(max-height:640px){.choice-stage .scene-5.lifetime-finale{gap:6px}.lifetime-banner{padding:10px;gap:6px 10px}.choice-stage .lifetime-copy h2{font-size:23px}.choice-stage .lifetime-finale .summary-step{min-height:61px;padding:7px 4px}.choice-stage .lifetime-finale .summary-step-content{gap:4px}.lifetime-years{padding-top:5px}.choice-stage .lifetime-finale .footnote-link{min-height:30px}}
+@media(max-height:450px){.choice-stage .scene-5.lifetime-finale{grid-template-columns:1fr 1fr;column-gap:20px;row-gap:5px}.choice-stage .lifetime-finale>.choice-title{grid-column:1;grid-row:1}.choice-stage .lifetime-finale>.summary-profile{grid-column:1;grid-row:2}.choice-stage .lifetime-finale>.summary-figures{grid-column:1;grid-row:3}.choice-stage .lifetime-finale>.summary-snapshot{grid-column:1;grid-row:4}.choice-stage .lifetime-finale>.lifetime-banner{grid-column:2;grid-row:1/4}.choice-stage .lifetime-finale>.summary-actions{grid-column:2;grid-row:4}.choice-stage .lifetime-finale>.footnote-link{grid-column:1/-1;grid-row:5}.lifetime-banner{padding:9px;gap:5px 9px}}
+@media(prefers-reduced-motion:reduce){.infinity-light{stroke-dasharray:none;stroke-dashoffset:0;filter:none}.lifetime-years span{transform:none}}
+@media(max-height:450px){.lifetime-banner{padding:7px}.choice-stage .lifetime-copy h2{font-size:22px}.lifetime-copy strong{font-size:22px;line-height:1.15}.lifetime-years b{font-size:18px}}

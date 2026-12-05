@@ -1,0 +1,61 @@
+{
+  "revision": "lifetime-ending-v8",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "recordings": [
+    {
+      "language": "hi",
+      "key": "balance",
+      "filename": "lifetime-v8-hi-balance.mp3",
+      "jobId": "vo_856ca1f41436672eea65cfa52b65a6a2e74477d641753d853e4cd3e299694474",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 4.421083333333334,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "01ed5d51718d189a325d3469001a57aa0895b993562d278ad5bd5a74da393da5",
+      "bytes": 90284
+    },
+    {
+      "language": "hi",
+      "key": "lifetime",
+      "filename": "lifetime-v8-hi-lifetime.mp3",
+      "jobId": "vo_aa500e662ca728f4e025cf66636e4d7fe2d2068770db6aecd18d7c850a323234",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 13.793375,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "7ff0cceacd15b1ef4923027b284179d0bbdb99b4f284d443b17468e656bd0091",
+      "bytes": 277484
+    },
+    {
+      "language": "gu",
+      "key": "balance",
+      "filename": "lifetime-v8-gu-balance.mp3",
+      "jobId": "vo_6f86bba083bbdd0f91fde7efe2cffe62dfe790005b9a321da2fdadbb13f6021a",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 4.378333333333333,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "6f5b413ba940ad4cb950e968aa504fc8a631655ab7123fe995056410909ea56a",
+      "bytes": 89324
+    },
+    {
+      "language": "gu",
+      "key": "lifetime",
+      "filename": "lifetime-v8-gu-lifetime.mp3",
+      "jobId": "vo_3ee8ea349170758a738eafe50dc469b83343e39ca59cb19a80dd4421b6dd71a3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 14.55975,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "134ba7da5da2f6fadaa9756ae12146e658acba0a13450792161acfff84f8c979",
+      "bytes": 292844
+    }
+  ]
+}

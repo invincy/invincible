@@ -1,0 +1,16 @@
+{
+  "revision": "lifetime-ending-v8",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "segments": {
+    "hi": {
+      "balance": "आपके Flexi Reserve में बची रकम, आगे की ज़रूरतों के लिए जमा रहती है।",
+      "lifetime": "यह कुछ वर्षों का उदाहरण है। पॉलिसी की शर्तों के अनुसार, आपका Income Benefit हर साल जीवनभर जारी रहता है। Regular Income लीजिए, या Flexi में जमा रखिए। अपने लिए Official LIC Quote और Benefit Illustration मंगवाइए।"
+    },
+    "gu": {
+      "balance": "તમારા Flexi Reserve માં બાકી રકમ, આગળની જરૂરિયાતો માટે જમા રહે છે.",
+      "lifetime": "આ થોડાં વર્ષોનું ઉદાહરણ છે. પૉલિસીની શરતો મુજબ, તમારો Income Benefit દર વર્ષે જીવનભર ચાલુ રહે છે. Regular Income લો, અથવા Flexi માં જમા રાખો. તમારા માટે Official LIC Quote અને Benefit Illustration મંગાવો."
+    }
+  }
+}

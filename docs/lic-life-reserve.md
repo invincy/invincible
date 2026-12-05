@@ -644,3 +644,46 @@ on historical commit `2acf40fa` (the referenced file is absent). No unrelated
 fixture, opening narration or historical repository content was changed to mask
 those failures. Physical Android/iOS playback and human pronunciation/exact
 word-onset listening remain unverified.
+
+### Lifetime continuation in the closing — December 5, 2026
+
+Income & Choice now closes with an explicit lifetime phase after the dated Flexi
+receipts. The receipt totals remain a snapshot through their displayed policy
+year; the closing then brings forward the configured annual Income Benefit,
+“हर साल। जीवनभर।” / “દર વર્ષે. જીવનભર.”, and subsequent years leading toward an
+infinity symbol. Regular Income uses the same lifetime ending. No projected
+lifetime total or repeated automatic withdrawals were added to the finite model.
+A concise survival/all-due-premiums qualification remains visible.
+
+The financial basis was checked against LIC's Jeevan Utsav 771 / UIN 512N363V02
+[official brochure, survival benefits on page 5](https://licindia.in/documents/20121/1319704/Jeevan%2BUtsav%2BSales%2BBrochure.pdf/7d6a89ca-68cc-a86e-6ccb-f1910506da35?t=1760092288795&version=1.0).
+The in-force plan provides the annual Regular/Flexi Income Benefit on survival
+from the specified starting year, subject to all due premiums being paid; the
+illustration's ten-withdrawal window is not the end of that benefit.
+
+Four new account-owned recordings were generated serially through the Invincible
+Creator Connection: balance and lifetime segments in Hindi and Gujarati, Aoede,
+Social delivery, final speed 1.2x. `audio/lifetime-v8-scripts.json` keeps the exact
+plain text. `audio/lifetime-v8-recordings.json` retains job IDs, byte identities,
+final-speed metadata and checksums without private download URLs. The builder
+`scripts/build-utsav-lifetime-audio.py` verifies original bytes, decodes mono 48 kHz
+PCM, reuses the previous build/take speech, and joins balance + lifetime with
+short reading holds for all eight Flexi closing variants. No tempo conversion
+is applied. Each joined MP3 fully decodes to the exact joined sample count.
+`audio/lifetime-v8.mjs` is the active closing manifest; earlier v7 recordings and
+non-closing speech are retained. The lifetime visual starts at its measured PCM
+segment join, so pause/seek/replay share the same boundary.
+
+Verification: 19 focused unit checks passed, including snapshot values during
+the lifetime phase, conditional stories, raw/joined audio identities, and measured
+contiguous cues. All 32 Hindi/Gujarati closing combinations passed at 320x568,
+390x844, desktop and landscape, across Regular, annual Flexi, one-time Flexi and
+no-build/no-withdrawal examples. The existing eight responsive walkthroughs,
+four real-audio outflows, five focus/pause/seek/automatic-continuation scenarios
+and both-language sharing checks passed. Hindi/Gujarati lifetime phone frames
+and the Regular ending were reviewed visually. Build, site references, syntax
+and whitespace passed. Full root checks report 373 pass, two skipped and the
+same two pre-existing opening expectations; 46 Functions and five media checks
+pass. The broad browser suite again passes through Finance before the unchanged
+historical Focus Orb fixture fails. Physical Android/iOS playback and human
+pronunciation/listening review are not established by these automated checks.

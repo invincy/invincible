@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
   for(const lang of ['hi','gu'])for(const [width,height] of [[320,568],[390,844],[1366,768],[844,390]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[],missing=[];
    page.on('pageerror',e=>errors.push(e.message));
-   if(width===390)await page.route('**/audio/direct-v7-*-journey-*.mp3',async route=>{await new Promise(r=>setTimeout(r,250));await route.continue();});page.on('response',r=>{if(r.status()>=400)missing.push(r.url());});
+   if(width===390)await page.route('**/audio/lifetime-v8-*-journey-*.mp3',async route=>{await new Promise(r=>setTimeout(r,250));await route.continue();});page.on('response',r=>{if(r.status()>=400)missing.push(r.url());});
    await page.goto(base+'/lic/jeevan-utsav/income-choice.html?view=shared&age=30&ppt=10&bsa=500000&lang='+lang);
    await page.locator('.opening-cinema').waitFor();
    if(await page.locator('#choicePlay').getAttribute('aria-label')==='Pause narration')await page.locator('#choicePlay').click();
