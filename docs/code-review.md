@@ -1,5 +1,23 @@
 # Cleanup review — 2026-10-03
 
+## Jeevan Utsav Income & Choice — December 5, 2026
+
+Added a separate, narration-led six-scene presentation and a two-card selector
+under the existing LIC plan card. Original presentation code, audio and links are
+preserved. New validated profile/scenario code reuses the canonical financial
+engine; its shared view locks authoring inputs, preserves usage selection in quote
+links, identifies capped withdrawals and moves detailed conditions to the closing
+disclosure. No Firebase writes, rules or schema changes.
+
+Thirteen focused unit tests, eight new responsive/language walkthroughs, six
+original shared walkthroughs, the eight-viewport LIC hub matrix, React build,
+site references, 46 Functions tests and five media tests passed. Twelve final-speed
+Aoede MP3s passed checksum, duration and complete-decode checks. Root unit suite:
+358 pass, two unchanged opening expectations fail. Broad browser suite passed
+through Finance, then its historical Focus Orb fixture could not read a commit
+absent from this shallow clone. Full details and audio-review limits are recorded
+in [Life Reserve](lic-life-reserve.md#income--choice--december-5-2026).
+
 ## Creator connector voiceover jobs — 2 December 2026
 
 Added Gemini catalogue, idempotent generation and account-owned MP3 retrieval to

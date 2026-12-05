@@ -74,7 +74,14 @@ Creator Studio → **Voiceover** opens the Google TTS workspace: paste narration
 
 ## LIC Life Reserve
 
-LIC → Plans → Life Reserve opens the seven-scene Jeevan Utsav 771 planner, with multi-goal annual-anniversary Flexi simulations and a downloadable portrait summary. See [model, limitations and tests](docs/lic-life-reserve.md).
+LIC → Plans → Life Reserve opens the Jeevan Utsav 771 presentation chooser. The
+original Goals Journey retains its multi-goal annual-anniversary Flexi simulations
+and downloadable portrait summary. See [model, limitations and tests](docs/lic-life-reserve.md).
+
+The Plans card first offers **Goals Journey** (the preserved presentation) or
+**Income & Choice**, a concise six-scene Hindi/Gujarati walkthrough of annual
+benefits, deferred reserve growth and optional annual/one-time withdrawals.
+Original direct and shared links keep their current behavior.
 
 ## Firebase and sign-in
 
