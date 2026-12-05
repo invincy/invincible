@@ -1,5 +1,5 @@
 // Additive visual metadata. Historical events/features remain in the original schema.
-import {LABEL_PLACEMENTS} from './map-label-layout.js?v=2026120606';
+import {LABEL_FLAGS,LABEL_PLACEMENTS} from './map-label-layout.js?v=2026120607';
 export const icons = {gold:'◆',diamond:'◇',ship:'⛵',fort:'♜',army:'⚑',bsf:'BSF',itbp:'ITBP',ssb:'SSB',assamRifles:'AR',mountain:'⛰',cloud:'☁',rain:'☂',highPressure:'H',lowPressure:'L',heatZone:'♨'};
 export const uid = () => crypto.randomUUID();
 export function assetLibrary(map){return {format:'invincible-map-assets',version:1,assets:structuredClone(map.visual?.assets||[])};}
@@ -24,6 +24,8 @@ export function validateVisual(map,project){
   if(l.markerSize!==undefined&&!finite(l.markerSize,24,160))throw Error('Marker size must be 24–160.');
   if(l.markerMotion!==undefined&&!['none','build'].includes(l.markerMotion))throw Error('Choose none or build marker motion.');
   if(l.labelReveal!==undefined&&!['fade','wipe'].includes(l.labelReveal))throw Error('Choose fade or wipe label reveal.');
+  if(l.labelFlag!==undefined&&!LABEL_FLAGS.includes(l.labelFlag))throw Error('Choose a supported label flag.');
+  if(l.labelFlagKeyframes!==undefined){if(!Array.isArray(l.labelFlagKeyframes)||l.labelFlagKeyframes.length>8)throw Error('Use up to eight flag changes.');let previous=-1;for(const k of l.labelFlagKeyframes){if(!finite(k.timeSeconds,0,600)||k.timeSeconds<=previous||!LABEL_FLAGS.includes(k.flag))throw Error('Flag changes need increasing native-map times and a supported flag.');previous=k.timeSeconds;}}
   if(l.labelFrame!==undefined&&!['plain','cartouche'].includes(l.labelFrame))throw Error('Choose plain or cartouche label frame.');
   if(l.fontFamily!==undefined&&(typeof l.fontFamily!=='string'||!l.fontFamily.trim()||l.fontFamily.length>200))throw Error('Choose a label font family.');
   if(l.labelPlacement!==undefined&&(!['label','event'].includes(l.kind)||!LABEL_PLACEMENTS.includes(l.labelPlacement)))throw Error('Choose auto, right, left, top or bottom label placement.');

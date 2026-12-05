@@ -1,6 +1,6 @@
-import {createShortManifest} from './short-manifest.js?v=2026120606';
-import {compileTimeline,exportDimensions} from './model.js?v=2026120606';
-import {createStudioRenderer} from './adapters.js?v=2026120606';
+import {createShortManifest} from './short-manifest.js?v=2026120607';
+import {compileTimeline,exportDimensions} from './model.js?v=2026120607';
+import {createStudioRenderer} from './adapters.js?v=2026120607';
 import {decodeVoiceover,loadAudioTracks,scheduleAudioTracks} from './audio.js?v=2026112201';
 import {encodeStudioVideo} from './export.js?v=2026112201';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -1,8 +1,8 @@
-import {clipLabelReveal,drawLocationMarker} from './map-markers.js?v=2026120606';
-import {drawCartouche,fixedLabelRect,labelPresentation} from './map-label-layout.js?v=2026120606';
+import {clipLabelReveal,drawLocationMarker} from './map-markers.js?v=2026120607';
+import {drawCartouche,drawLabelFlag,fixedLabelRect,labelFlagInset,labelPresentation} from './map-label-layout.js?v=2026120607';
 import {locationVisible} from './map-globe.js';
-import {icons,layerActive,layerAlpha,layerStart} from './map-editor-model.js?v=2026120606';
-import {mapFrame,timeOf} from './history-model.js?v=2026120606';
+import {icons,layerActive,layerAlpha,layerStart} from './map-editor-model.js?v=2026120607';
+import {mapFrame,timeOf} from './history-model.js?v=2026120607';
 // Reference units are pixels at a 1080-pixel short edge. Preview and export share this compositor.
 function wrap(ctx,text,maxWidth){
  const lines=[];let line='';const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'});
@@ -21,7 +21,7 @@ export function drawDefaultLabels(ctx,{map,project,spec,time,width,height}){
   const at=map.project(position),x=at.x/factor,y=at.y/factor;if(x<0||x>w||y<0||y>h)continue;
   const lp=labelPresentation(p,l);const text=event?(l?.name||event.label):l.kind==='icon'?icons[l.icon]:l.name,size=(l?.fontSize??p.labelSize)*(l?.scale??1),padding=p.padding;
   ctx.font='600 '+size+'px '+(l?.fontFamily||p.fontFamily);ctx.textBaseline='middle';ctx.textAlign='left';
-  const lines=wrap(ctx,text,Math.max(size,w-2*margin-2*padding)),lineHeight=size*1.22,bw=Math.max(...lines.map(s=>ctx.measureText(s).width),0)+2*padding+(l?.labelFrame==='cartouche'?24:0),bh=lines.length*lineHeight+2*padding;
+  const lines=wrap(ctx,text,Math.max(size,w-2*margin-2*padding)),lineHeight=size*1.22,bw=Math.max(...lines.map(s=>ctx.measureText(s).width),0)+2*padding+(l?.labelFrame==='cartouche'?24:0)+labelFlagInset(l),bh=lines.length*lineHeight+2*padding;
   const rotation=(l?.rotation||0)*Math.PI/180,rw=Math.abs(Math.cos(rotation))*bw+Math.abs(Math.sin(rotation))*bh,rh=Math.abs(Math.sin(rotation))*bw+Math.abs(Math.cos(rotation))*bh;
   const fixed=fixedLabelRect(l,x,y,rw,rh,l?.markerStyle==='none'?18:l?.markerStyle&&l.markerStyle!=='dot'?(l.markerSize?l.markerSize/2+20:48):24);let bx=Math.max(margin,Math.min(w-margin-rw,x+(l?.markerStyle==='none'?18:l?.markerStyle&&l.markerStyle!=='dot'?(l.markerSize?l.markerSize/2+20:48):24))),by=Math.max(margin,Math.min(bottom-rh,y-rh/2));
   if(fixed){bx=fixed.x;by=fixed.y;}let tries=0;while(!fixed&&occupied.some(r=>bx<r.x+r.w+12&&bx+rw+12>r.x&&by<r.y+r.h+12&&by+rh+12>r.y)&&tries++<10)by+=rh+12;
@@ -32,7 +32,7 @@ export function drawDefaultLabels(ctx,{map,project,spec,time,width,height}){
   if(!drawLocationMarker(ctx,{style:l?.markerStyle,emblem:l?.markerEmblem,x,y,color:l?.color||lp.accentColor,background:lp.cardColor,size:l?.markerSize??58,motion:l?.markerMotion,elapsed})){ctx.fillStyle=l?.inheritTextColor?p.textColor:(l?.color||p.textColor);ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();}
   ctx.save();ctx.translate(bx+rw/2,by+rh/2);ctx.rotate(rotation);clipLabelReveal(ctx,l,bw,bh,elapsed);
   if(!drawCartouche(ctx,{x:-bw/2,y:-bh/2,w:bw,h:bh},lp,alpha,l)){ctx.globalAlpha=alpha*p.cardOpacity;ctx.fillStyle=lp.cardColor;ctx.beginPath();ctx.roundRect(-bw/2,-bh/2,bw,bh,p.cardRadius);ctx.fill();ctx.globalAlpha=alpha;ctx.stroke();}
-  ctx.fillStyle=l?.inheritTextColor?p.textColor:(l?.color||p.textColor);lines.forEach((s,i)=>ctx.fillText(s,-bw/2+padding+(l?.labelFrame==='cartouche'?12:0),-bh/2+padding+lineHeight*(i+.5)));ctx.restore();
+  drawLabelFlag(ctx,{x:-bw/2,y:-bh/2,w:bw,h:bh},l,time,alpha);ctx.fillStyle=l?.inheritTextColor?p.textColor:(l?.color||p.textColor);lines.forEach((s,i)=>ctx.fillText(s,-bw/2+padding+(l?.labelFrame==='cartouche'?12:0)+labelFlagInset(l),-bh/2+padding+lineHeight*(i+.5)));ctx.restore();
  }
  ctx.restore();return occupied;
 }

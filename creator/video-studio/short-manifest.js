@@ -1,5 +1,5 @@
-import {validateManifest} from './model.js?v=2026120606';
-import {upgradeVideo} from './composition.js?v=2026120606';
+import {validateManifest} from './model.js?v=2026120607';
+import {upgradeVideo} from './composition.js?v=2026120607';
 import {audioClipsForManifest} from './audio.js?v=2026112201';
 import {validateShortCuts,cutAudio} from './short-cuts.js';
 
