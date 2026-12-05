@@ -1,0 +1,153 @@
+{
+  "revision": "direct-pitch-v7",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "recordings": [
+    {
+      "language": "hi",
+      "key": "commitment",
+      "filename": "direct-v7-hi-commitment.mp3",
+      "jobId": "vo_335136164cc167e9c975e183504ea33ee67bc5534655bf309f324a4a5edce525",
+      "sha256": "aac33f8cc462c701cb6fac5419bf71f8f25fdac47ecd6f1c610a0cad2c80d30a",
+      "bytes": 147884,
+      "durationSeconds": 7.316916666666667
+    },
+    {
+      "language": "hi",
+      "key": "benefit",
+      "filename": "direct-v7-hi-benefit.mp3",
+      "jobId": "vo_b30e6d95f54e2b1d228e2f7c7fc778efc8e8c03130b03f43168fcb117760ef2e",
+      "sha256": "37191f9b892807cd98a7b1b204ec6ccf74e55388fc9d560b2744d3406cad516a",
+      "bytes": 111404,
+      "durationSeconds": 5.473958333333333
+    },
+    {
+      "language": "hi",
+      "key": "withdraw",
+      "filename": "direct-v7-hi-withdraw.mp3",
+      "jobId": "vo_82b582ec7ddc5f797bb802b888512bdb35960dac207df7346aeba22f08d2a13e",
+      "sha256": "c21e9ffc6fd445f7ca3bf7c4a5937c1f476605ae3c037646b416fc55bf526996",
+      "bytes": 70124,
+      "durationSeconds": 3.413875
+    },
+    {
+      "language": "hi",
+      "key": "rate",
+      "filename": "direct-v7-hi-rate.mp3",
+      "jobId": "vo_d4c0a9ee466f7e2aa0b0009d56b76b31ce1faec326b6d378ea544ee35aecdb1f",
+      "sha256": "4291f42094960e09394cce458535d1a7f292afaa70dc2afab6f1bc4317b8b0f8",
+      "bytes": 92204,
+      "durationSeconds": 4.528458333333333
+    },
+    {
+      "language": "hi",
+      "key": "summary-build",
+      "filename": "direct-v7-hi-summary-build.mp3",
+      "jobId": "vo_6867545ec47fe73a41baf7e578a10ce6316cdf10194fd7c32a17ea7ec10aedf3",
+      "sha256": "9777cd00a48b9f8e8cd68ba3f42b827d6d7b19280354c3898f0d6568b297ceaa",
+      "bytes": 124364,
+      "durationSeconds": 6.1226666666666665
+    },
+    {
+      "language": "hi",
+      "key": "summary-take",
+      "filename": "direct-v7-hi-summary-take.mp3",
+      "jobId": "vo_08f88204f90ee3de9e4676efd649d3d89365695a460cf6151cc665c527da5492",
+      "sha256": "939676424d5219780e5a44bb7e515f8da02699659999662c415bfbb7404a3a55",
+      "bytes": 158444,
+      "durationSeconds": 7.825958333333333
+    },
+    {
+      "language": "hi",
+      "key": "summary-remain",
+      "filename": "direct-v7-hi-summary-remain.mp3",
+      "jobId": "vo_9acdaafc30f9836f770ccf65693a8d64c053dcff6fe8d85605b7070cca756e18",
+      "sha256": "c8331a3f539e39a833f57a1f1fb19b5f666db3e5e3cebc9f2a30eb5a54f94442",
+      "bytes": 173804,
+      "durationSeconds": 8.612333333333334
+    },
+    {
+      "language": "hi",
+      "key": "closing",
+      "filename": "direct-v7-hi-closing.mp3",
+      "jobId": "vo_0d70ba4eb9d5270a7c93ada16611f2b63b260c6795397722f83312f5c9debf34",
+      "sha256": "3291b81f394d438292dcd74efab4478b099a4f46f810e30ee4db9b1fe5eb2ff3",
+      "bytes": 185324,
+      "durationSeconds": 9.182416666666667
+    },
+    {
+      "language": "gu",
+      "key": "commitment",
+      "filename": "direct-v7-gu-commitment.mp3",
+      "jobId": "vo_de52bf4e0a4a6e82bd060986efd6e187e42da3dac2f7cc080493a5f6a49b72e7",
+      "sha256": "1450ecb060a321458c351949b52d8d139954f0b9dd1fcf922bb009f37610f307",
+      "bytes": 161324,
+      "durationSeconds": 7.988333333333333
+    },
+    {
+      "language": "gu",
+      "key": "benefit",
+      "filename": "direct-v7-gu-benefit.mp3",
+      "jobId": "vo_a43d7e46ea7d169ec57637919288eb7e5083922eef6ad5b682666c1f910d1578",
+      "sha256": "d52c0c3765e0477fab991fb02fad932f5c52d6f735b7f708b10b8780ba13feea",
+      "bytes": 130604,
+      "durationSeconds": 6.452333333333334
+    },
+    {
+      "language": "gu",
+      "key": "withdraw",
+      "filename": "direct-v7-gu-withdraw.mp3",
+      "jobId": "vo_443f46ba31ab4f3e94649e8fd88ef62a6699786a5d6a0f159c7515d442fbc377",
+      "sha256": "3c1f34584b720c52e4d5a61c5069b73208505589688510407bdb802b695d2921",
+      "bytes": 77804,
+      "durationSeconds": 3.7973333333333334
+    },
+    {
+      "language": "gu",
+      "key": "rate",
+      "filename": "direct-v7-gu-rate.mp3",
+      "jobId": "vo_6da6571c1f8713943fcb00097f1a215a2edfd876128f5612f6b70abc3c444cf4",
+      "sha256": "bd97976c250cd13581a99c6ed690ac9513557e3e9125438c5e31f5dd1da1a3dd",
+      "bytes": 95084,
+      "durationSeconds": 4.67225
+    },
+    {
+      "language": "gu",
+      "key": "summary-build",
+      "filename": "direct-v7-gu-summary-build.mp3",
+      "jobId": "vo_482520b54cc16937f2ac24a9ce2fbf4237a7a2bef263c4ec176753e732150175",
+      "sha256": "9dc18ca1e70b8b63d87ec21bbcf8fe8d8ad13deccfc0bb1385cffce705240fbe",
+      "bytes": 138284,
+      "durationSeconds": 6.824291666666666
+    },
+    {
+      "language": "gu",
+      "key": "summary-take",
+      "filename": "direct-v7-gu-summary-take.mp3",
+      "jobId": "vo_944d2fdc93f033bec9ad7bb5f6ff9b6081a824aa75a8d55d2667bf5c63feb167",
+      "sha256": "9a2bf4cce028f7c3c28d83f77923a29b0eba1e6d3afef51da26457c5c960fb99",
+      "bytes": 188684,
+      "durationSeconds": 9.338833333333334
+    },
+    {
+      "language": "gu",
+      "key": "summary-remain",
+      "filename": "direct-v7-gu-summary-remain.mp3",
+      "jobId": "vo_5d10ba06eac2d3b7e6ef04f2ea9942b0880f0450ddd36c7d3f34c304245f41d5",
+      "sha256": "409eb5b82b2548348417c035165f5360f29557ef05c05488792190d1c23aa87a",
+      "bytes": 171404,
+      "durationSeconds": 8.48875
+    },
+    {
+      "language": "gu",
+      "key": "closing",
+      "filename": "direct-v7-gu-closing.mp3",
+      "jobId": "vo_fb5bd1696d8ec37d57fca3f60cd3c2a878ee817030d502b09ee970da398bc8b5",
+      "sha256": "653940b2dc73cc52d310967dc502408b0c6c81ca474416d2acac27e3a378570a",
+      "bytes": 213164,
+      "durationSeconds": 10.583416666666666
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=3';
-import {summaryAudio} from './audio/summary-v4.mjs?v=1';
+import {pitchAudio,pacedAudio,summaryAudio} from './audio/direct-v7.mjs';
 import {reserveFrame,reserveVariant,optionFrame} from './choice-motion.mjs?v=3';
-import {pacedAudio} from './audio/paced-v6.mjs';
 import {readChoice,validateChoice,choiceScenario,choiceUrl} from './choice-model.mjs';
 import {validPpts} from './eligibility.mjs';
 import {premiumFor} from './premium.mjs?v=2';
@@ -15,7 +14,7 @@ const clamp=n=>Math.max(0,Math.min(1,n)),mix=(a,b,t)=>a+(b-a)*clamp(t);
 const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const icons={back:'M15 5l-7 7 7 7',play:'M8 5l11 7-11 7Z',pause:'M8 5v14M16 5v14',edit:'M4 20l4-1L20 7l-3-3L5 16Z M14 7l3 3',share:'M12 16V3M7 8l5-5 5 5M5 13v8h14v-8',replay:'M4 10a8 8 0 1 1 1 9M4 4v6h6'};
 const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
-$('backToPresentations').innerHTML=icon('back');$('choicePrev').innerHTML=icon('back');$('choicePlay').innerHTML=icon('play');$('editProfile').innerHTML=icon('edit');
+$('backToPresentations').innerHTML=icon('back');$('choicePrev').innerHTML=icon('back');$('choicePlay').innerHTML=icon('play');$('editProfile').innerHTML=icon('edit');$('choiceQuickShare').innerHTML=icon('share');$('choiceQuickShare').onclick=share;
 let profile;
 try{profile=readChoice(location.search);}catch(error){scene.innerHTML='<h1>Check this illustration</h1><p>The link contains an invalid age, term, sum assured or withdrawal setting.</p><a href="presentations.html">Choose a presentation</a>';$('choiceNext').disabled=true;$('editProfile').hidden=true;throw error;}
 const language=profile.lang,gu=language==='gu';
@@ -33,12 +32,11 @@ let summaryReplay=0;
 let index=0,model=choiceScenario(profile),optionRows=[],frame=0,version=0,advance=0,auto=true,paused=false;
 const source=()=>{
  if(index===0)return openingAudio[language];
+ if(index===1||index===2||index===5&&profile.strategy==='regular')return pitchAudio[language][index===1?'commitment':index===2?'benefit':'closing'].path;
  if(index===3||index===4&&profile.strategy!=='regular')return motionTiming().path;
  if(index===5&&profile.strategy!=='regular')return summaryTiming().path;
  if(index===4&&profile.strategy==='regular')return 'audio/v2-'+language+'-experience-regular.mp3';
- const key=['opening','commitment','benefit','options',profile.strategy==='reserve'?'needed':'annual','closing'][index];
- const revision=['commitment','annual','needed'].includes(key)?'v5':key==='benefit'||gu&&['annual','needed','closing'].includes(key)?'v3':!gu&&['annual','closing'].includes(key)?'v2':'v1';
- return 'audio/choice-'+revision+'-'+language+'-'+key+'.mp3';
+ throw new RangeError('Unknown presentation scene.');
 };
 const title=text=>'<h1 class="choice-title">'+text+'</h1>';
 const labels=()=>['regular','reserve','annual'].map(strategy=>'<button type="button" data-strategy="'+strategy+'" aria-pressed="'+(profile.strategy===strategy)+'">'+({regular:C.regular,reserve:C.needed,annual:C.annualUse}[strategy])+'</button>').join('');
@@ -199,8 +197,25 @@ $('takeInterest').onclick=()=>{try{const form=$('choiceForm'),p={...profile};for
 $('closeNotes').onclick=()=>$('choiceNotes').close();
 $('notesContent').innerHTML=gu?'<p>આ શૈક્ષણિક annual-anniversary illustration છે; official quotation કે servicing calculation નથી. Premium indicative હોઈ શકે છે. Riders, extras અને લાગુ taxes સામેલ નથી.</p><p>10% એ Basic Sum Assured નો annual Income Benefit છે. Benefit જીવિત રહેવા અને બધા due Premium ભરવાની શરતે છે. પહેલી Income નો policy year મુખ્ય timeline માં છે; ઉંમર અંદાજિત છે.</p><p>Flexi ના deferred benefits પર 5.5% p.a. yearly compounding છે. વાસ્તવિક interest completed months મુજબ ગણાય છે. લેખિત અરજી દ્વારા એક Policy Year માં એક વખત, eligible accumulated benefits અને interest ના 75% સુધી Withdrawal. Custom request વધુ હોય તો illustration તેને cap કરે છે.</p><p>Regular અને Flexi બે policy options છે; presets Flexi ઉપયોગનાં ઉદાહરણ છે. Option બદલી શકાય તે deadline: પ્રથમ Benefit વાળા policy year ની શરૂઆતના છ મહિના પહેલાં. પછીથી Withdrawal કરવાથી શરૂઆતની Income deferred થાય છે; તે વધારાનું મફત return નથી.</p><p>Summary એ બતાવેલા policy year સુધીની કુલ actual model withdrawals અને બાકી Flexi reserve છે; તેમાં death benefit કે surrender value સામેલ નથી. Guaranteed Additions Flexi balance માં ઉમેરાતા નથી. Loans, lapse, paid-up અને tax adjustments સામેલ નથી. Whole-life cover policy terms મુજબ છે.</p><p>ટેક્સ લાભ લાગુ કાયદા અને પાત્રતા મુજબ. નિર્ણય પહેલાં official LIC Benefit Illustration વાંચો. UIN 512N363V02.</p>':'<p>यह शैक्षणिक annual-anniversary illustration है; official quotation या servicing calculation नहीं। Premium indicative हो सकता है। Riders, extras और लागू taxes शामिल नहीं हैं।</p><p>10% Basic Sum Assured का annual Income Benefit है। Benefit जीवित रहने और सभी due Premium भरने की शर्त पर है। पहली Income का policy year मुख्य timeline में है; उम्र अनुमानित है।</p><p>Flexi के deferred benefits पर 5.5% p.a. yearly compounding है। वास्तविक interest completed months के अनुसार होता है। लिखित अनुरोध से एक Policy Year में एक बार eligible accumulated benefits और interest का 75% तक निकाला जा सकता है। अधिक custom request को illustration cap करता है।</p><p>Regular और Flexi दो policy options हैं; presets Flexi के इस्तेमाल के उदाहरण हैं। Option बदलने की deadline: पहले Benefit वाले policy year की शुरुआत से छह महीने पहले। देर से Withdrawal के लिए शुरुआती Income deferred होती है; यह अतिरिक्त मुफ्त return नहीं।</p><p>Summary दिखाए गए policy year तक की कुल actual model withdrawals और बचा Flexi reserve है; इसमें death benefit या surrender value शामिल नहीं। Guaranteed Additions Flexi balance में नहीं जुड़ते। Loans, lapse, paid-up और tax adjustments शामिल नहीं हैं। Whole-life cover policy terms के अनुसार है।</p><p>Tax benefits लागू कानून और पात्रता पर निर्भर हैं। निर्णय से पहले official LIC Benefit Illustration पढ़ें। UIN 512N363V02.</p>';
 const official=document.createElement('a');official.href='https://licindia.in/en/web/guest/lic-s-jeevan-utsav2';official.target='_blank';official.rel='noopener';official.textContent='Official LIC Plan 771 documents';$('notesContent').append(official);
-async function share(){const url=choiceUrl(profile,location.href);try{if(navigator.share){await navigator.share({title:'Life Reserve · Income & Choice',url});}else{await navigator.clipboard.writeText(url);$('choiceShare').textContent='✓';$('choiceStatus').textContent=C.copied;}}catch(error){if(error.name!=='AbortError'){$('choiceStatus').textContent=url;const link=document.createElement('a');link.href=url;link.textContent=C.sharing;link.className='choice-share-fallback';scene.append(link);}}}
-document.addEventListener('keydown',e=>{if(!started||$('choiceSettings').open||$('choiceNotes').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();go(Math.min(5,index+1));}if(e.key==='ArrowLeft'){e.preventDefault();go(index-1);}});
+let shareNoticeTimer=0;
+function shareNotice(text){clearTimeout(shareNoticeTimer);$('choiceShareNotice').textContent=text;$('choiceShareNotice').hidden=false;shareNoticeTimer=setTimeout(()=>{$('choiceShareNotice').hidden=true;},2400);}
+function setupProfile(){
+ const form=$('setupForm'),next={...profile};for(const key of ['age','ppt','bsa'])next[key]=Number(form.elements[key].value);
+ if(profile.draw===profile.bsa/10)next.draw=next.bsa/10;if(profile.lump===profile.bsa/5)next.lump=next.bsa/5;
+ return validateChoice(next);
+}
+async function share(){
+ let selected=profile;
+ if(!started){if(!$('setupForm').reportValidity())return;try{selected=setupProfile();$('setupError').textContent='';}catch(error){$('setupError').textContent=error.message;return;}}
+ const url=choiceUrl(selected,location.href);auto=false;stopClock();audio.pause();
+ if(navigator.share){try{await navigator.share({title:'Jeevan Utsav · Income & Choice',url});return;}catch(error){if(error.name==='AbortError')return;}}
+ try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(url);shareNotice(C.copied);}
+ catch{$('choiceShareLink').value=url;$('choiceShareMessage').textContent='';$('choiceShareDialog').showModal();$('choiceShareLink').focus();$('choiceShareLink').select();}
+}
+$('closeChoiceShare').onclick=()=>$('choiceShareDialog').close();
+$('copyChoiceLink').onclick=async()=>{const input=$('choiceShareLink');try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(input.value);$('choiceShareMessage').textContent=C.copied;}catch{input.focus();input.select();$('choiceShareMessage').textContent='Select and copy the link.';}};
+
+document.addEventListener('keydown',e=>{if(!started||$('choiceSettings').open||$('choiceNotes').open||$('choiceShareDialog').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();go(Math.min(5,index+1));}if(e.key==='ArrowLeft'){e.preventDefault();go(index-1);}});
 window.addEventListener('pagehide',()=>{version++;stopClock();audio.pause();});
 // Presentation inspection and clock-consistent seek for composition/QA.
 window.LICIncomeChoice={getProfile:()=>({...profile}),getScenario:()=>choiceScenario(profile),getSummaryTiming:()=>profile.strategy==='regular'?null:summaryTiming(),getMotionTiming:()=>index===3||index===4&&profile.strategy!=='regular'?motionTiming():null,seek:f=>{const at=clamp(f);stopClock();audio.pause();if(audio.duration>0)audio.currentTime=at*audio.duration;updateMotion(at);}};
@@ -213,9 +228,8 @@ function showSetup(){
  function terms(){const allowed=validPpts(Number(form.elements.age.value)),selected=Number(form.elements.ppt.value)||profile.ppt;form.elements.ppt.innerHTML=allowed.map(p=>'<option value="'+p+'">'+p+' '+C.years+'</option>').join('');form.elements.ppt.value=allowed.includes(selected)?selected:(allowed.at(-1)??'');}
  terms();form.elements.age.oninput=terms;
  form.onsubmit=e=>{
-  e.preventDefault();const next={...profile};for(const key of ['age','ppt','bsa'])next[key]=Number(form.elements[key].value);
-  if(profile.draw===profile.bsa/10)next.draw=next.bsa/10;if(profile.lump===profile.bsa/5)next.lump=next.bsa/5;
-  try{profile=validateChoice(next);started=true;index=0;auto=true;paused=false;$('choiceSetup').hidden=true;$('choiceProgress').hidden=false;scene.hidden=false;document.querySelector('.choice-footer').hidden=false;$('editProfile').hidden=shared;render();loadAudio(true);}catch(error){$('setupError').textContent=error.message;}
+  e.preventDefault();
+  try{profile=setupProfile();started=true;index=0;auto=true;paused=false;$('choiceSetup').hidden=true;$('choiceProgress').hidden=false;scene.hidden=false;document.querySelector('.choice-footer').hidden=false;$('editProfile').hidden=shared;render();loadAudio(true);}catch(error){$('setupError').textContent=error.message;}
  };
 }
 if(shared){render();loadAudio(true);}else showSetup();

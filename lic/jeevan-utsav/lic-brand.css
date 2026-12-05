@@ -175,3 +175,21 @@ body.opening-active{background:#071426}
 .choice-stage .reserve-cinema[data-flow=withdrawal] #choiceFill,.choice-stage .reserve-cinema[data-flow=withdrawal] #choiceSurface{transition:none}
 @media(prefers-reduced-motion:reduce){.choice-stage #choiceFill,.choice-stage #choiceSurface{transition:none}.withdraw-transfer{display:none}}
 .withdraw-transfer:after{content:'';display:inline-block;width:6px;height:6px;margin-left:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);vertical-align:1px}
+
+/* Share is reachable on every scene and before playback, beside Edit. */
+.choice-stage .top .brand{flex:1;min-width:0;justify-content:center;gap:7px}
+.choice-stage .top .brand>img{width:44px}
+.choice-stage .top .brand>span{font-size:15px;white-space:nowrap;min-width:0}
+.choice-stage .top .brand small{font-size:12px}
+.choice-header-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.choice-stage .choice-header-actions .small-btn{flex-shrink:0;width:44px;height:44px;min-height:44px}
+.choice-share-notice{position:absolute;right:20px;top:65px;z-index:12;padding:9px 13px;border-radius:10px;background:#15366b;color:#fff;font-size:14px;box-shadow:0 3px 18px #15366b30;pointer-events:none}
+.choice-stage #choiceShareDialog{width:min(440px,calc(100vw - 24px));padding:18px;border-radius:18px}
+#choiceShareDialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#choiceShareDialog h2{font-size:21px;margin:0}
+#choiceShareDialog header button{width:44px;min-height:44px;padding:0;font-size:25px;border-radius:50%}
+#choiceShareDialog label{display:block;margin:14px 0 7px;font-size:14px}
+#choiceShareDialog input{width:100%;min-height:44px;padding:10px;font:14px system-ui}
+#choiceShareDialog #copyChoiceLink{margin-top:12px;min-height:44px;padding:9px 14px;border-radius:10px}
+#choiceShareMessage{min-height:20px;font-size:14px;margin:10px 0 0}
+@media(max-width:350px){.choice-stage .top .brand>img{display:none}.choice-stage .top .brand>span{font-size:14px}.choice-stage .top{gap:6px}}
