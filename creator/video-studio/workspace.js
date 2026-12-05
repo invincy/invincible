@@ -9,7 +9,7 @@ import {emptyVideo,PRESETS,validateManifest,validateBrand,compileTimeline,export
 import {createStudioRenderer} from './adapters.js?v=2026120504';
 import {decodeVoiceover,loadAudioTracks,scheduleAudioTracks,audioClipsForManifest} from './audio.js?v=2026112201';
 import {mountAssembly} from './assembly.js?v=2026112204';
-import {encodeStudioVideo} from './export.js?v=2026112201';
+import {encodeStudioVideo} from './export.js?v=2026120505';
 import {openStudioStore} from './storage.js';
 import {compileAiStoryboardManifest} from '../ai-preview.js?v=2026112204';
 import {runAiProduction} from '../ai-production-runner.mjs?v=2026111203';
@@ -86,6 +86,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
  audioWarning.after(allowPlaceholders);
  const jpgButton=document.createElement('button');jpgButton.type='button';jpgButton.dataset.vs='jpg-previews';jpgButton.textContent='Export JPG previews';$('[data-vs=export]').before(jpgButton);
  const reviewMinuteButton=document.createElement('button');reviewMinuteButton.type='button';reviewMinuteButton.dataset.vs='export-minute';reviewMinuteButton.textContent='Export first minute';
+ const libraryExportButton=document.createElement('button');libraryExportButton.type='button';libraryExportButton.dataset.vs='export-library';libraryExportButton.textContent='Export MP4 for library (100 MB)';
  const jpgSceneButton=document.createElement('button');jpgSceneButton.type='button';jpgSceneButton.dataset.vs='jpg-scene';jpgSceneButton.textContent='Export selected scene JPG';jpgButton.before(jpgSceneButton);
  const jpgOffsetLabel=document.createElement('label');jpgOffsetLabel.className='vs-help';jpgOffsetLabel.textContent='JPG moment (s; blank = midpoint)';const jpgOffset=document.createElement('input');jpgOffset.type='number';jpgOffset.min='0';jpgOffset.step='.1';jpgOffset.placeholder='midpoint';jpgOffset.dataset.vsJpgOffset='';jpgOffset.setAttribute('aria-label','JPG moment within selected scene in seconds');jpgOffsetLabel.append(jpgOffset);jpgButton.before(jpgOffsetLabel);
  const account=getAccountId(),projectId=getProject()?.id;const store=account?openStudioStore(account):null;
@@ -176,7 +177,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   }
   menu('▧ Styles','vs-styles-menu',[styles]);
   menu('⚙ Settings','vs-settings-menu',[advanced]);
-  menu('↓ Export options','vs-export-menu',[reviewMinuteButton,jpgSceneButton,jpgOffsetLabel,jpgButton,allowPlaceholders,lastExport,saveLastExport,cloudExport]);
+  menu('↓ Export options','vs-export-menu',[reviewMinuteButton,libraryExportButton,jpgSceneButton,jpgOffsetLabel,jpgButton,allowPlaceholders,lastExport,saveLastExport,cloudExport]);
   create.addEventListener('toggle',()=>{
    if(create.open)for(const other of actions.querySelectorAll('.vs-tool-menu'))other.open=false;
   });
@@ -505,8 +506,8 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   $('[data-vs-review]').textContent='';
  }
  const run=async fn=>{if(busy||disposed)return;lock(true);stop();try{if(drawing)await drawing.catch(()=>{});await fn();}catch(e){if(!disposed)sync();status(e.name==='AbortError'?'Export cancelled.':e.message);}finally{if(!disposed)lock(false);}};
- async function renderExport({reviewMinute=false}={}){
-  stop();controller=new AbortController();$('[data-vs=cancel]').disabled=false;root.dataset.exporting='true';let codec=null;try{await prepare();if(renderer.shortClipWarnings.length)throw Error(renderer.shortClipWarnings[0]);if(!placeholderConsent.checked&&(!audioWarning.hidden||renderer.missingAssets.length))throw Error('Resolve unavailable media or enable Allow placeholders before exporting.');status('Rendering MP4…');const blob=await encodeStudioVideo({canvas,timeline:reviewMinute?{...timeline,duration:Math.min(60,timeline.duration)}:timeline,audioBuffer,audioTracks,audioGain:state.manifest.audio?.gain??1,signal:controller.signal,onAudioCodec:value=>{codec=value;status(`Rendering H.264 + ${value.toUpperCase()} audio…`);},onProgress:p=>{if(!disposed)$('[data-vs-progress]').value=p.progress;},drawFrame:(t,signal)=>renderer.draw(t,{exporting:true,allowPlaceholders:placeholderConsent.checked,signal})});if(!disposed){const name=(state.manifest.title||'video').replace(/[^\p{L}\p{N}_-]/gu,'_')+(reviewMinute?'-review-first-minute':'')+'.mp4';if(lastExportUrl)URL.revokeObjectURL(lastExportUrl);lastExportBlob=blob;lastExportName=name;lastExportUrl=URL.createObjectURL(blob);lastExport.href=lastExportUrl;lastExport.download=name;lastExport.hidden=false;saveLastExport.hidden=false;cloudExport.hidden=true;download(blob,name);status(audioBuffer||audioTracks.length?`MP4 exported with synchronized ${codec.toUpperCase()} voiceover and audio. Download it now or save it to your private library.${codec==='opus'?' Opus MP4 needs a compatible player.':''}`:(audioWarning.hidden?'MP4 exported without audio.':'MP4 exported with unavailable audio muted.')+' Download it now or save it to your private library.');}return blob;}finally{if(controller?.signal.aborted)invalidate();controller=null;$('[data-vs=cancel]').disabled=true;root.dataset.exporting='false';if(!disposed)await draw();}
+ async function renderExport({reviewMinute=false,librarySize=false}={}){
+  stop();controller=new AbortController();$('[data-vs=cancel]').disabled=false;root.dataset.exporting='true';let codec=null;try{await prepare();if(renderer.shortClipWarnings.length)throw Error(renderer.shortClipWarnings[0]);if(!placeholderConsent.checked&&(!audioWarning.hidden||renderer.missingAssets.length))throw Error('Resolve unavailable media or enable Allow placeholders before exporting.');status('Rendering MP4…');const blob=await encodeStudioVideo({canvas,timeline:reviewMinute?{...timeline,duration:Math.min(60,timeline.duration)}:timeline,audioBuffer,audioTracks,audioGain:state.manifest.audio?.gain??1,maxBytes:librarySize?100*1024*1024:undefined,signal:controller.signal,onAudioCodec:value=>{codec=value;status(`Rendering H.264 + ${value.toUpperCase()} audio…`);},onProgress:p=>{if(!disposed)$('[data-vs-progress]').value=p.progress;},drawFrame:(t,signal)=>renderer.draw(t,{exporting:true,allowPlaceholders:placeholderConsent.checked,signal})});if(!disposed){const name=(state.manifest.title||'video').replace(/[^\p{L}\p{N}_-]/gu,'_')+(reviewMinute?'-review-first-minute':'')+'.mp4';if(lastExportUrl)URL.revokeObjectURL(lastExportUrl);lastExportBlob=blob;lastExportName=name;lastExportUrl=URL.createObjectURL(blob);lastExport.href=lastExportUrl;lastExport.download=name;lastExport.hidden=false;saveLastExport.hidden=false;cloudExport.hidden=true;download(blob,name);status(audioBuffer||audioTracks.length?`MP4 exported with synchronized ${codec.toUpperCase()} voiceover and audio. Download it now or save it to your private library.${codec==='opus'?' Opus MP4 needs a compatible player.':''}`:(audioWarning.hidden?'MP4 exported without audio.':'MP4 exported with unavailable audio muted.')+' Download it now or save it to your private library.');}return blob;}finally{if(controller?.signal.aborted)invalidate();controller=null;$('[data-vs=cancel]').disabled=true;root.dataset.exporting='false';if(!disposed)await draw();}
  }
  async function renderJpgPreviews(){
   stop();await prepare();if(!renderer||!timeline?.scenes?.length)throw Error('Add or apply a video scene before generating previews.');
@@ -589,7 +590,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
    if(action==='reuse'){const a=mapAssets().find(a=>a.id===$('[data-vs-library]').value);if(!a)throw Error('Choose a map image first.');invalidate();if(!state.manifest.assets.some(x=>x.libraryId===a.id))state.manifest.assets.push({id:uid(),name:a.name,libraryId:a.id});sync();}
    if(action==='remove-audio'){const next=structuredClone(state.manifest);next.audio=null;if(next.audioClips)next.audioClips=next.audioClips.filter(a=>a.role!=='voiceover');await applyManifest(next);}
    if(action==='play')await play();if(action==='pause'){stop();await draw();}
-   if(action==='export')await renderExport();if(action==='export-minute')await renderExport({reviewMinute:true});if(action==='jpg-previews')await renderJpgPreviews();
+   if(action==='export')await renderExport();if(action==='export-minute')await renderExport({reviewMinute:true});if(action==='export-library')await renderExport({librarySize:true});if(action==='jpg-previews')await renderJpgPreviews();
   });
  });
  root.addEventListener('input',event=>{

@@ -351,3 +351,9 @@ so background-tab animation-frame throttling does not delay every encoded frame.
 Tile, style, artwork and plugin readiness checks, cancellation and the loading
 timeout still apply. The composition browser check suspends animation frames
 and verifies native rendering and the narration-pause hold before encoding.
+
+Export options → **Export MP4 for library (100 MB)** retains the current resolution
+and 30 fps while budgeting video bitrate for the private media limit. It reserves
+AAC audio and 20% encoder/container headroom. Standard **Export MP4** retains its
+full-quality bitrate. Actual file size is still checked by the existing media
+upload validation; no storage limits or ownership rules are bypassed.

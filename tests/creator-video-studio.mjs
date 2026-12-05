@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {emptyVideo,PRESETS,validateManifest,validateBrand,compileTimeline,layerFrame,sceneAt,exportDimensions,assetsForBrand} from '../creator/video-studio/model.js';
 import {DEFAULT_PARALLAX,parallaxTransform,projectLayer,trainTemplate} from '../creator/video-studio/parallax.js';
 import {audioChunk} from '../creator/video-studio/audio.js';
-import {encodeStudioVideo} from '../creator/video-studio/export.js';
+import {encodeStudioVideo,studioVideoBitrate} from '../creator/video-studio/export.js';
 import {compileAiStoryboardManifest} from '../creator/ai-preview.js';
 import {createStartingVoiceoverManifest} from '../creator/media-library.js';
 const graphic=(id,start=0,duration=2)=>({id,startSeconds:start,durationSeconds:duration,engineType:'graphic',engineData:{},overlays:[]});
@@ -102,6 +102,15 @@ test('audio resampling uses timeline seconds, including nonzero chunk starts',()
  assert.deepEqual(Array.from(audioChunk(b,0,1,1,3,4).data),[.5,1,.5]);
 });
 test('unsupported MP4 capability fails explicitly instead of exporting silent media',async()=>{await assert.rejects(encodeStudioVideo({canvas:{},timeline:{duration:2}}),/WebCodecs/);});
+test('library export reserves audio and encoder headroom without changing full quality',()=>{
+ const base={width:1920,height:1080,duration:252.0333333333,channels:1},cap=100*1024*1024;
+ assert.equal(studioVideoBitrate(base),1920*1080*30*.18);
+ const rate=studioVideoBitrate({...base,maxBytes:cap});
+ assert.ok(rate>2400000&&rate<2700000);
+ assert.ok((rate+128000)*base.duration/8<=cap*.8);
+ assert.equal(studioVideoBitrate({...base,duration:2,maxBytes:cap}),1920*1080*30*.18);
+ assert.throws(()=>studioVideoBitrate({...base,maxBytes:1000}),/too small/);
+});
 
 test('reusable profiles carry only referenced logo/template assets into a new video',()=>{
  const b={...PRESETS[0],logoAssetId:'logo',intro:{...graphic('intro'),overlays:[{id:'image',type:'image',assetId:'intro-art'}]}},catalog=[{id:'logo',fileId:'original-logo'},{id:'intro-art',fileId:'original-intro'},{id:'unrelated',fileId:'other'}];

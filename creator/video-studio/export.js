@@ -1,8 +1,17 @@
 import {audioChunk,mixAudioChunk} from './audio.js?v=2026112201';
-export async function checkStudioEncoding({width,height,channels=0}){
+export function studioVideoBitrate({width,height,duration,maxBytes,channels=0}){
+ const normal=width*height*30*.18;
+ if(maxBytes===undefined)return normal;
+ if(!Number.isFinite(maxBytes)||maxBytes<=0||!Number.isFinite(duration)||duration<=0)throw Error('Choose a positive export size and duration.');
+ // Reserve audio, container overhead and room for the encoder's rate variation.
+ const budget=(maxBytes*8*.80/duration)-(channels?128000:0);
+ if(budget<500000)throw Error('This size is too small for the video duration.');
+ return Math.min(normal,Math.floor(budget));
+}
+export async function checkStudioEncoding({width,height,channels=0,duration,maxBytes}){
  if(!globalThis.VideoEncoder)throw Error('MP4 export needs WebCodecs in current Chrome or Edge.');
  const {canEncodeVideo,canEncodeAudio}=await import('../vendor/studio-video.mjs');
- const bitrate=width*height*30*.18;
+ const bitrate=studioVideoBitrate({width,height,channels,duration,maxBytes});
  if(!await canEncodeVideo('avc',{width,height,bitrate}))throw Error('H.264 export at 1080p is unavailable in this browser.');
  if(!channels)return {bitrate,audioCodec:null};
  if(!globalThis.AudioEncoder)throw Error('MP4 audio encoding is unavailable. Use current Chrome or Edge.');
@@ -11,10 +20,10 @@ export async function checkStudioEncoding({width,height,channels=0}){
  throw Error('AAC and Opus audio encoders are unavailable. Use current Chrome or Edge.');
 }
 // Dedicated audio-inclusive path; the existing Map Editor exporter stays unchanged.
-export async function encodeStudioVideo({canvas,timeline,drawFrame,audioBuffer,audioTracks=[],audioGain=1,onProgress=()=>{},onAudioCodec=()=>{},signal}){
+export async function encodeStudioVideo({canvas,timeline,drawFrame,audioBuffer,audioTracks=[],audioGain=1,maxBytes,onProgress=()=>{},onAudioCodec=()=>{},signal}){
  if(!Number.isFinite(timeline.duration)||timeline.duration<=0||timeline.duration>600)throw Error('Use a video from one frame to ten minutes.');
  const channels=audioBuffer?Math.min(2,audioBuffer.numberOfChannels):Math.max(0,...audioTracks.map(t=>t.buffer.numberOfChannels));
- const {bitrate,audioCodec}=await checkStudioEncoding({width:canvas.width,height:canvas.height,channels});
+ const {bitrate,audioCodec}=await checkStudioEncoding({width:canvas.width,height:canvas.height,channels,duration:timeline.duration,maxBytes});
  const {Output,Mp4OutputFormat,BufferTarget,CanvasSource,AudioSampleSource,AudioSample}=await import('../vendor/studio-video.mjs');
  if(audioCodec)onAudioCodec(audioCodec);
  const output=new Output({format:new Mp4OutputFormat({fastStart:'in-memory'}),target:new BufferTarget()});
