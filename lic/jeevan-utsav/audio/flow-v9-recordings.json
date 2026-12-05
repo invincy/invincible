@@ -1,0 +1,35 @@
+{
+  "revision": "single-accumulation-v9",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "recordings": [
+    {
+      "language": "hi",
+      "key": "accumulate",
+      "filename": "flow-v9-hi-accumulate.mp3",
+      "jobId": "vo_847aacbf2b9a89b2d0a7fd0e431c756b3a6fe4171d95ea106ae657f864bfc48f",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 9.943791666666666,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "85232c3d6ae8c320a42a4fbd3c4ea9553aa32e266c88a3bfbf73b047182d3c25",
+      "bytes": 200684
+    },
+    {
+      "language": "gu",
+      "key": "accumulate",
+      "filename": "flow-v9-gu-accumulate.mp3",
+      "jobId": "vo_8a85e68c000bc3cbfbb3b8066a105a462825d1533703aff6dd5fa1389789fd98",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 10.606791666666666,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "726e0b7dbe5b6d00948df75f886ff2d512daa6d8cb8602579f73546f4b76cae4",
+      "bytes": 213644
+    }
+  ]
+}

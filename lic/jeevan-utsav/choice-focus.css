@@ -39,9 +39,6 @@
    switches the customer's chosen option or restarts its audio. */
 .choice-stage .scene-3 .policy-card[data-focus=past]{opacity:.32;filter:grayscale(1);transform:scale(.95);box-shadow:none}
 .choice-stage .scene-3 .policy-card[data-focus=current]{opacity:1;filter:none;transform:translateY(calc(12px * (1 - var(--focus-enter,1)))) scale(calc(.95 + .05 * var(--focus-enter,1)));border-color:var(--lic-blue);box-shadow:0 10px 28px #1d4e9e1a,inset 0 3px var(--lic-yellow)}
-.policy-card .policy-symbol{position:relative;overflow:hidden}
-.choice-stage .policy-card[data-focus=current] .policy-symbol i{opacity:1;transform:translateY(calc(-7px + 14px * var(--cash-flight,0)))}
-.choice-stage .policy-card[data-focus=current] .policy-symbol i:nth-child(2){transform:translateY(calc(7px - 14px * var(--cash-flight,0)))}
 .choice-stage .policy-card[data-focus=current] .mini-cylinder{box-shadow:0 0 0 5px #1d4e9e08,0 8px 20px #1d4e9e12}
 .choice-stage .scene-3[data-option-stage=rate] [data-policy=flexi]{border-color:#cda820;box-shadow:0 8px 30px #fbc70730,inset 0 3px var(--lic-yellow)}
 .payout-receipt{display:grid;place-items:center;width:38px;height:38px;background:var(--lic-wash);border-radius:12px;color:var(--lic-blue)}
@@ -104,9 +101,21 @@
 @media(max-height:450px){.lifetime-banner{padding:7px}.choice-stage .lifetime-copy h2{font-size:22px}.lifetime-copy strong{font-size:22px;line-height:1.15}.lifetime-years b{font-size:18px}}
 
 /* Options are a simple receive/save decision. The next scene owns the drum. */
-.policy-save{position:relative;display:grid;place-items:center;width:85px;height:76px;color:var(--lic-blue)}
-.choice-stage .policy-save svg{width:67px;height:67px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.policy-save i{position:absolute;top:9px;left:27px;font-size:20px;font-weight:750;font-style:normal;transform:translateY(calc(-10px + 20px * var(--cash-flight,0)));opacity:calc(1 - .7 * var(--cash-flight,0));background:var(--lic-surface);border-radius:50%;line-height:1}
 .usage-label{font-size:14px;color:var(--lic-secondary);padding:5px 12px;background:var(--lic-wash);border-radius:20px}
 .summary-step[data-summary-key=build]:not(button){cursor:default}
-@media(prefers-reduced-motion:reduce){.policy-save i{transform:none;opacity:1}}
+
+/* One-way receipt and wallet transfers; audio time drives a finite sequence. */
+.option-transfer{position:relative;display:block;flex-shrink:0;width:120px;height:84px;overflow:hidden;color:var(--lic-blue)}
+.choice-stage .option-transfer svg{display:block;width:120px;height:84px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.transfer-route{stroke-dasharray:2 5;stroke-opacity:.28}
+.transfer-coins{position:absolute;inset:0;z-index:1;pointer-events:none}
+.transfer-coins i{position:absolute;left:0;top:0;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:14px;font-style:normal;font-weight:750;line-height:1;color:var(--lic-blue);background:#fff3bd;box-shadow:0 1px 4px #15366b20;opacity:0;will-change:transform,opacity}
+.choice-stage .option-transfer .transfer-front{position:absolute;inset:0;z-index:2;pointer-events:none}
+.wallet-face{fill:var(--lic-wash)}
+.wallet-level{stroke-width:3;opacity:var(--wallet-charge,0)}
+.transfer-flexi{filter:drop-shadow(0 2px 4px rgb(29 78 158 / calc(.12 * var(--wallet-charge,0))))}
+.reserve-history span{display:block;line-height:1.35}.choice-stage .reserve-history span:first-child{font-size:13px;color:var(--lic-blue);font-weight:650}.choice-stage .reserve-history span:last-child{font-size:12px;color:var(--lic-secondary)}
+.choice-stage .scene-4[data-flow=accumulating] .flow-values>div:not(:last-child){background:var(--lic-wash);border-color:var(--lic-blue);opacity:1;filter:none}
+.choice-stage .scene-4[data-flow=accumulating] .flow-values>div:last-child{opacity:.35;filter:grayscale(1)}
+.choice-stage .reserve-cinema[data-flow=accumulating] #choiceFill,.choice-stage .reserve-cinema[data-flow=accumulating] #choiceSurface,.choice-stage .reserve-cinema[data-flow=accumulating] .rail-list{transition:none}
+@media(prefers-reduced-motion:reduce){.transfer-coins{display:none}.wallet-level{opacity:1}.transfer-flexi{filter:none}}

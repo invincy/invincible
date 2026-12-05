@@ -716,3 +716,57 @@ the same two pre-existing opening expectations; 46 Functions and five media
 checks pass. The broad browser suite passes through Finance before the unchanged
 historical Focus Orb fixture fails. Physical Android/iOS playback and human
 pronunciation/listening review remain unverified.
+
+### Finite rupee transfers and one accumulation phase — December 5, 2026
+
+The comparison's rupees no longer use the shared 1.6-second modulo/bounce. A
+renderer-independent `option-transfer.mjs` samples three finite, staggered paths
+from the actual Regular/Flexi narration cue. Regular transfers go from a bank to
+a hand and settle. Flexi transfers enter behind the wallet face, fade inside,
+and leave a held saved state. Completed symbols never respawn; pause and seek
+sample the same position/opacity. Reduced motion uses the still illustration.
+The rest of the previously approved opening and Premium-ring motion is retained.
+
+The Flexi demonstration previously showed retained benefits in PY13–15, then
+separately narrated another credit and another interest stage in PY16. It now
+explains accumulation once, walks through the same annual ledger through the
+first withdrawal year, and then withdraws once and holds the remainder. Default
+PPT 10 therefore remains Premiums for 10 years, with Income-example policy years
+13–16 clearly labeled separately. The extra PY16 credit/interest explanation is
+removed. No financial assumption changed: for BSA ₹5 lakh and a ₹50,000 draw,
+PY16 available reserve is still ₹2,17,113.32 and remaining reserve ₹1,67,113.32.
+
+`choice-motion.mjs` supports the new `accumulate` cue alongside historical cues.
+The phase uses up to four whole annual balance anchors, including the first-draw
+year's already-due credit and interest. Only the water level eases briefly; the
+amounts stay canonical whole ledger events. The CSS water/rail transition is
+removed for this phase because the audio clock supplies the easing and must
+freeze on pause/seek. Zero-build examples reuse the existing Income-only speech
+and never narrate interest that is absent. No-draw/capped/one-time/long-build
+profiles retain their model and the existing lifetime closing.
+
+Two new Invincible Creator Connection recordings provide the single accumulation
+explanation in Hindi and Gujarati: Aoede, Social, final 1.2x applied once.
+`audio/flow-v9-scripts.json` and `audio/flow-v9-recordings.json` retain text and source
+identities without signed download URLs. `scripts/build-utsav-flow-audio.py`
+checks source bytes, reuses the existing withdrawal/hold or Income-only recordings,
+and creates eight conditional tracks with PCM-derived joins and frame-aligned
+final reading holds. Every joined MP3 fully decodes to the exact joined sample
+count, with no second speed conversion. The default demonstration is now 18.864s
+Hindi / 20.016s Gujarati. `audio/flow-v9.mjs` is active for the reserve; the prior
+options/closing audio remains active. New word-level alignment and human
+pronunciation/listening review are not claimed.
+
+Verification: four new unit cases test continuity across former loop resets,
+permanently settled transfers, default years 13/14/15/16 in one phase, unchanged
+cash amounts, conditional examples and recording identities. Eight new normal-
+motion responsive/language checks verify the rendered paths, pause/seek, wallet
+settlement, reduced motion, captions, a single accumulation phase, and water
+matching the final available amount. All eight existing responsive walkthroughs,
+four real-audio outflows, four sequence/settings cases, five focus/pause/seek
+checks, both-language sharing and 32 lifetime-ending combinations pass. Phone
+Regular-transfer, wallet-transfer and full-reserve frames were visually reviewed.
+Build, site references, syntax and whitespace pass. Root checks: 378 pass, two
+skipped, the same two baseline opening-expectation failures; Functions 46 and
+media five pass. Broad browser checks pass through Finance before the unchanged
+historical Focus Orb fixture fails. Physical Android/iOS playback remains unverified.
