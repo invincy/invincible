@@ -1,5 +1,70 @@
 # Life Reserve — Jeevan Utsav 771
 
+## Income & Choice — December 5, 2026
+
+The LIC Plans card now opens `lic/jeevan-utsav/presentations.html` with two choices:
+**Goals Journey** (the original `index.html`) and **Income & Choice**
+(`income-choice.html`). Language carries through the chooser. Existing original
+presentation URLs, scripts, MP3s, financial engine and sharing behavior are unchanged.
+
+The new six-scene presentation reuses the existing opening imagery/recording and
+the canonical eligibility, premium lookup and anniversary Flexi ledger. Its flow
+is opening → premium/wait/exact first-benefit year → 10% of BSA → two policy
+options → reserve usage examples → personal summary and quote request. No default
+Travel/Family/Business events or age-based goal assumptions are introduced.
+
+Regular Income, a one-time Flexi withdrawal and annual Flexi withdrawals are
+**illustration strategies**, not three policy options. The default annual example
+retains the first three annual benefit credits, then requests the annual benefit
+amount each year while interest remains in the reserve. The authoring dialog can
+change entry age/PPT/BSA, accumulation years, annual draw and one-time draw. Its
+shortcuts select the annual benefit alone or the benefit plus interest on the
+built reserve. Every Flexi request passes through the existing 75% cap; capped
+requests are identified. No automatic policy servicing or withdrawal is performed.
+
+`choice-model.mjs` validates and round-trips the complete new presentation profile.
+Shared links stay on `income-choice.html`, hide authoring settings and retain the
+three clean usage presets. The quote request and share link reflect the currently
+selected scenario. Summary totals and remaining reserve refer to the stated
+policy-year endpoint, which is ten anniversary withdrawals after the selected
+build period. Regular comparisons use that same endpoint. Figures exclude death
+benefit and surrender value. No customer details are stored or sent to Firebase.
+
+The screens use one headline and key figures; detailed conditions are available
+from the asterisk on the last page. Exact benefit commencement and 10% BSA remain
+in the main journey, and the withdrawal screen retains its 75%/once-per-policy-year
+limit. Notes distinguish premium from BSA, deferred benefits from premiums,
+guaranteed additions from the reserve, option deadlines, written requests,
+anniversary versus completed-month calculation and conditional tax treatment.
+
+Twelve new Gemini Aoede recordings cover Hindi and Gujarati at final speed 1.2x,
+applied once. `audio/income-choice-scripts.json` holds the final plain-text scripts;
+`audio/income-choice-recordings.json` holds durable job IDs, checksums, sizes and
+measured durations, without signed URLs. Existing opening and Regular experience
+audio are reused. The backend permits only one active recording per account;
+terminal active-limit failures were retried sequentially, without regenerating
+completed clips. All twelve downloaded originals matched their SHA-256 checksums,
+decoded fully and matched their measured final durations. No additional speed
+filter or alternative voice provider was used.
+
+Animation follows each scene's actual audio playback fraction, including annual
+credits, interest, withdrawals and carryover; it is not a newly measured word-level
+alignment. Human listening/pronunciation review remains for the owner. The old
+video-export path remains attached to the old presentation; this new interactive
+presentation does not claim a new MP4 export feature.
+
+Validation: 13 focused model/eligibility/premium/growth tests passed; eight new
+Hindi/Gujarati walkthroughs passed at 320x568, 390x844, 1366x768 and 844x390,
+including containment, presets, exact model balances, matching-language MP3
+requests, preserved original chooser target, authoring/caps and quote links.
+All six original shared-presentation walkthroughs passed. The LIC hub/Plans matrix
+passed all eight existing viewports. React build and site references passed;
+Functions (46 tests) and media Functions (5 tests) passed. The broad root unit
+suite reported 358 passes and two unchanged opening-test failures already recorded
+below. The broad browser suite passed through Finance, then stopped because its
+Focus Orb fixture requests a historical commit absent from this shallow checkout.
+No unrelated application code, Firebase rules or production data were changed.
+
 Native presentation: `lic/jeevan-utsav/`, launched from LIC → Plans → Life Reserve. It is a local, session-only educational planner; no customer data is saved or sent to Firebase. The seven full-viewport scenes follow the approved aspiration → plan → activation → income option → multi-goal simulator → summary progression. The reserve is original SVG artwork, not a bank account or a depiction of a surrender value.
 
 ## Canonical rules and model

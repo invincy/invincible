@@ -1,0 +1,117 @@
+{
+  "revision": "income-choice-v1",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "recordings": [
+    {
+      "language": "hi",
+      "key": "commitment",
+      "sha256": "3667da70a23f8b167f68eb2cb4be8ce89b420eec92e174a901d2ec8e856475cd",
+      "bytes": 245324,
+      "durationSeconds": 12.173208333333333,
+      "jobId": "vo_74282f18384a2ee13fbed044436bc92841292d6d2202fac0ea79695bd2997d8c",
+      "filename": "choice-v1-hi-commitment.mp3"
+    },
+    {
+      "language": "gu",
+      "key": "commitment",
+      "sha256": "48aaf949bc4a8e9dfb7214e37ccc362b157945542a96afc970f57e318a36e411",
+      "bytes": 263564,
+      "durationSeconds": 13.082958333333334,
+      "jobId": "vo_3341714514b0a67dfd04b95ca0ca59de979d5ffe8f6edb6604e2cbe88b704f8c",
+      "filename": "choice-v1-gu-commitment.mp3"
+    },
+    {
+      "language": "hi",
+      "key": "benefit",
+      "sha256": "39a36237368eac1a95a52aad75c80aab88e72612d0ebc7768186932a2977b794",
+      "bytes": 268844,
+      "durationSeconds": 13.350041666666666,
+      "jobId": "vo_2f002096224e6b08c096807587f0b17568f104168dd8cec5878f25a5ea5d53d7",
+      "filename": "choice-v1-hi-benefit.mp3"
+    },
+    {
+      "language": "gu",
+      "key": "benefit",
+      "sha256": "1fce869649895d105559010d061d5b42073cf3eca470ec401c9b069c7acc2825",
+      "bytes": 296684,
+      "durationSeconds": 14.739458333333333,
+      "jobId": "vo_d4a7f1705e3a5b0913beefaa7e0ba96bff2715393e49e4e3efbec105107c6dac",
+      "filename": "choice-v1-gu-benefit.mp3"
+    },
+    {
+      "language": "hi",
+      "key": "options",
+      "sha256": "c1e9ae9730541789c73452f623039320c54464da2f0525fbc3b4a1c889075f1e",
+      "bytes": 289004,
+      "durationSeconds": 14.357125,
+      "jobId": "vo_488ebe333d3a9366204df33dfbdd94813864ab0fba5f9db2abc55b7140854ed9",
+      "filename": "choice-v1-hi-options.mp3"
+    },
+    {
+      "language": "gu",
+      "key": "options",
+      "sha256": "2edc7c538f423b5334738406495088ecbc54aa19049d3200195a2ee2c846b3a2",
+      "bytes": 289964,
+      "durationSeconds": 14.417458333333334,
+      "jobId": "vo_1468dd2284a706ef556e72fab51ed13217eaf8b81f7e22d66c01cf8019dd37bb",
+      "filename": "choice-v1-gu-options.mp3"
+    },
+    {
+      "language": "hi",
+      "key": "annual",
+      "sha256": "9844f538a8264df65d3272ce09c80ee9ef1299d7d48fdf18317e31456dca0ab8",
+      "bytes": 610124,
+      "durationSeconds": 30.420833333333334,
+      "jobId": "vo_79af9d31446ff85c25100ad3f8527d34f5648bbc4530afff556ad0d72cb9c292",
+      "filename": "choice-v1-hi-annual.mp3"
+    },
+    {
+      "language": "gu",
+      "key": "annual",
+      "sha256": "4e7bd7057c7f184536a890f8d70d2761a238f93243dd855c80621104207e6dea",
+      "bytes": 617804,
+      "durationSeconds": 30.802958333333333,
+      "jobId": "vo_5e5ecd7172deb8abc183710c0a3458eca6ef60efd1332ef996e22e5ffd16cbb2",
+      "filename": "choice-v1-gu-annual.mp3"
+    },
+    {
+      "language": "hi",
+      "key": "needed",
+      "sha256": "c1c14864855a753e96dcde22edba8b3af181e4b83286e354ba91057925df89f7",
+      "bytes": 409484,
+      "durationSeconds": 20.388666666666666,
+      "jobId": "vo_906084e778db521bb7fc606484cbf46014aadef257ffcbb321230a59fc965ac5",
+      "filename": "choice-v1-hi-needed.mp3"
+    },
+    {
+      "language": "gu",
+      "key": "needed",
+      "sha256": "e469218a2767868608b44958488bf3a6f59c784f533cd703c2e881a62f6a3104",
+      "bytes": 415244,
+      "durationSeconds": 20.685666666666666,
+      "jobId": "vo_2d5ea1d7220a7d8105ebae26c7cd5e16ff9448dbeebef2d9510dd95717b4ee36",
+      "filename": "choice-v1-gu-needed.mp3"
+    },
+    {
+      "language": "hi",
+      "key": "closing",
+      "sha256": "2a851fe6ceb95189481b29cd2f7526531110534a8df40453c89aaa18cd5c5558",
+      "bytes": 314924,
+      "durationSeconds": 15.670083333333332,
+      "jobId": "vo_da25fefc6750a9252043a3239adbe99e2b75d220c6dc1c4880603755bc67a200",
+      "filename": "choice-v1-hi-closing.mp3"
+    },
+    {
+      "language": "gu",
+      "key": "closing",
+      "sha256": "09a0b552d8cbec61e53d18543f42a6eaac2748b2393366b5441fdcc2b7bd6d9d",
+      "bytes": 336524,
+      "durationSeconds": 16.744291666666665,
+      "jobId": "vo_8e01ca625a3d8fd2504e871e129706a28e6044638d0d5539d9ec4be0f59dc5da",
+      "filename": "choice-v1-gu-closing.mp3"
+    }
+  ]
+}

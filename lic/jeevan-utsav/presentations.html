@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071013"><title>Choose a presentation · Jeevan Utsav</title><link rel="icon" href="../../favicon.ico"><link rel="stylesheet" href="life-reserve.css?v=22"><link rel="stylesheet" href="income-choice.css?v=1"></head>
+<body><main class="stage choice-stage chooser">
+ <header class="top"><a class="back" href="../agent/" aria-label="Back to LIC plans">←</a><div class="brand">LIFE RESERVE<small>JEEVAN UTSAV · 771</small></div><span></span></header>
+ <section class="presentation-picker"><p class="eyebrow">Jeevan Utsav</p><h1>Choose your<br>presentation.</h1>
+  <a class="presentation-card" id="goalsPresentation" href="./"><span class="picker-art goals-art" aria-hidden="true"></span><span><strong>Goals Journey</strong><small>Life Reserve · Existing presentation</small></span><b aria-hidden="true">01</b></a>
+  <a class="presentation-card new-presentation" id="incomePresentation" href="income-choice.html"><span class="picker-art income-art" aria-hidden="true">₹<i></i><i></i><i></i></span><span><strong>Income &amp; Choice</strong><small>Annual income · Build your reserve</small></span><b aria-hidden="true">02</b></a>
+ </section><p class="picker-note">Two presentations. The same LIC plan.</p>
+</main><script type="module">
+ const params=new URLSearchParams(location.search);
+ for(const id of ['goalsPresentation','incomePresentation']){const link=document.getElementById(id),url=new URL(link.href);for(const key of ['lang','age','ppt','bsa'])if(params.has(key))url.searchParams.set(key,params.get(key));link.href=url.href;}
+ document.querySelector('.back').href='../agent/';
+</script></body></html>
