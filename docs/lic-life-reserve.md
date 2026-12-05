@@ -357,3 +357,7 @@ labels, presets, narration and financial calculations are unchanged. Four model
 checks, eight responsive/language walkthroughs, chooser/custom-cap checks and
 the site-reference check passed. Revised Hindi/Gujarati reserve and summary
 frames were visually reviewed at 390×844; the changes remain on the draft PR.
+
+The LIC Plans card now uses the product name **Jeevan Utsav** with **Plan 771**
+beneath it, as requested. This changes only the launch-card label; both
+presentation routes, language selection and the other plan cards are preserved.
