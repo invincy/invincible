@@ -1,4 +1,4 @@
-import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=1';
+import {summarySteps,summaryVariant,summaryFrame} from './summary-motion.mjs?v=2';
 import {summaryAudio} from './audio/summary-v4.mjs?v=1';
 import {reserveFrame,optionFrame} from './choice-motion.mjs?v=1';
 import {readChoice,validateChoice,choiceScenario,choiceUrl} from './choice-model.mjs';
@@ -35,7 +35,7 @@ const source=()=>{
  if(index===5&&profile.strategy!=='regular')return summaryTiming().path;
  if(index===4&&profile.strategy==='regular')return 'audio/v2-'+language+'-experience-regular.mp3';
  const key=['opening','commitment','benefit','options',profile.strategy==='reserve'?'needed':'annual','closing'][index];
- const revision=key==='benefit'||gu&&['annual','needed','closing'].includes(key)?'v3':!gu&&['annual','closing'].includes(key)?'v2':'v1';
+ const revision=['commitment','annual','needed'].includes(key)?'v5':key==='benefit'||gu&&['annual','needed','closing'].includes(key)?'v3':!gu&&['annual','closing'].includes(key)?'v2':'v1';
  return 'audio/choice-'+revision+'-'+language+'-'+key+'.mp3';
 };
 const title=text=>'<h1 class="choice-title">'+text+'</h1>';
@@ -49,22 +49,26 @@ const buildHistory=()=>model.buildRows.length?'<p class="reserve-history">'+year
 
 const summaryTiming=()=>summaryAudio[language].variants[summaryVariant(model)];
 function summaryJourney(){
- const names=gu?{build:'પહેલાં Income જમા રાખી',take:'પછી Withdrawal લીધાં',remain:'હજુ Flexi માં બાકી'}:{build:'पहले Income जमा रखी',take:'फिर Withdrawal लिए',remain:'अब भी Flexi में बचा'};
+ const names=gu?{build:'પહેલાં Income જમા રાખી',take:'Total Withdrawn',remain:'હજુ Flexi માં બાકી'}:{build:'पहले Income जमा रखी',take:'Total Withdrawn',remain:'अब भी Flexi में बचा'};
  return '<div class="summary-journey summary-figures" aria-label="Income journey explained">'+summarySteps(model).map((step,i)=>{
   const period=year(step.from)+(step.to>step.from?'–'+step.to:'')+' · Age '+(profile.age+step.from)+(step.to>step.from?'–'+(profile.age+step.to):'');
   const detail=step.key==='build'?step.count+' Income Benefits':step.key==='take'?(step.uniform?step.count+' × '+money(step.uniform):step.count+' Withdrawals'):(gu?'બાકી રહેલું Flexi Balance':'बाकी Flexi Balance');
-  return '<button type="button" class="summary-step" data-summary-key="'+step.key+'" aria-label="Replay '+step.key+' explanation"><span class="summary-marker" aria-hidden="true">'+(i+1)+'</span><span class="summary-step-content"><span class="summary-step-label">'+names[step.key]+'</span><small class="summary-step-period">'+period+'</small><strong id="summary-'+step.key+'">—</strong><small class="summary-step-detail">'+detail+'</small></span>'+(step.key==='remain'?'<span class="summary-mini-reserve" aria-hidden="true"><i></i></span>':'')+'</button>';
+  return '<button type="button" class="summary-step" data-summary-key="'+step.key+'" aria-label="Replay '+step.key+' explanation"><span class="summary-marker" aria-hidden="true">'+(i+1)+'</span><span class="summary-step-content"><span class="summary-step-label">'+names[step.key]+'</span><small class="summary-step-period" data-period="'+period+'">'+period+'</small><strong id="summary-'+step.key+'">—</strong><small class="summary-step-detail" data-detail="'+detail+'">'+detail+'</small></span>'+(step.key==='remain'?'<span class="summary-mini-reserve" aria-hidden="true"><i></i></span>':'')+'</button>';
  }).join('')+'</div>';
 }
 function animateSummary(f){
  if(profile.strategy==='regular')return;
  const timing=summaryTiming(),state=summaryFrame(model,f*timing.duration,timing.cues);
- scene.dataset.summaryStage=state.active;
+ scene.dataset.summaryStage=state.active;scene.dataset.paymentCount=String(state.payment?.count??0);
  scene.querySelectorAll('.summary-step').forEach((el,i)=>{
   const key=el.dataset.summaryKey,value=state.values[key];
   el.classList.toggle('current',key===state.active);el.classList.toggle('complete',i<state.index);el.dataset.revealed=String(value!==null);
   if(key===state.active)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
   $('summary-'+key).textContent=value===null?'—':money(value);
+  const period=el.querySelector('.summary-step-period'),detail=el.querySelector('.summary-step-detail');
+  period.textContent=key==='take'&&state.payment?year(state.payment.year)+' · '+ageText(state.payment.year):period.dataset.period;
+  detail.textContent=key==='take'&&state.payment?'+'+money(state.payment.amount)+' · '+state.payment.count+'/'+state.payment.total:detail.dataset.detail;
+  if(key==='take'&&state.payment&&el.dataset.receipt!==String(state.payment.count)){el.dataset.receipt=String(state.payment.count);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('summary-take').animate?.([{opacity:.6,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});}
  });
  scene.style.setProperty('--summary-fill',String(state.active==='remain'?clamp(state.progress*3):0));
  scene.style.setProperty('--summary-progress',String((state.index+state.progress)/timing.cues.length));
@@ -96,7 +100,7 @@ function render(){
  if(index===2){scene.innerHTML=title(C.benefit)+'<div class="benefit-equation"><span class="equation-bsa"><small>'+C.bsa+'</small><b>'+money(p.bsa)+'</b></span><span class="equation-rate">× 10%</span></div><div class="choice-amount">'+money(p.annualIncome)+'<sup>*</sup></div><span class="choice-sub">'+C.annual+'</span><div class="benefit-payouts">'+[0,1,2].map(i=>'<span>'+year(p.startYear+i)+ageCaption(p.startYear+i)+'<b>'+money(p.annualIncome)+'</b></span>').join('')+'</div>';}
  if(index===3){scene.innerHTML=title(C.options)+'<div class="policy-choices"><button class="policy-card" data-policy="regular" aria-pressed="'+(profile.strategy==='regular')+'"><span class="policy-symbol"><i>₹</i><i>₹</i><i>₹</i></span><strong>'+C.regular+'</strong><small>'+C.receive+'</small></button><button class="policy-card" data-policy="flexi" aria-pressed="'+(profile.strategy!=='regular')+'"><span class="mini-cylinder" aria-hidden="true"></span><strong>'+C.flexi+'</strong><small>'+C.accumulate+'</small></button></div><div class="choice-amount gold interest-reveal" id="optionInterest">5.5%<small> p.a.*</small></div><span class="choice-sub option-interest-caption">'+(gu?'જમા Flexi Benefits પર':'जमा Flexi Benefits पर')+'</span>';scene.querySelectorAll('[data-policy]').forEach(b=>b.onclick=()=>{profile.strategy=b.dataset.policy==='regular'?'regular':'annual';render();});}
  if(index===4){
-  scene.innerHTML=title(profile.strategy==='regular'?C.receive:C.build)+'<div class="strategy-tabs" aria-label="Benefit usage examples">'+labels()+'</div>'+(profile.strategy==='regular'?'<div class="choice-amount">'+money(p.annualIncome)+'</div><span class="choice-sub">'+C.annual+'</span><div class="regular-stream">'+[0,1,2].map(i=>'<div><small>'+year(p.startYear+i)+'</small><b>'+money(p.annualIncome)+'</b></div>').join('')+'</div>':buildHistory()+cylinder()+'<div class="reserve-phase"><span id="reservePhase"></span><b id="reserveBuild"></b></div><div class="flow-values"><div><small>'+C.credit+'</small><b id="creditValue"></b></div><div><small>'+C.interest+'</small><b id="interestValue"></b></div><div class="withdraw-value"><small>'+C.withdraw+'</small><b id="withdrawValue"></b></div></div><span class="withdrawal-limit">'+C.limit+'</span>')+(model.capped?'<p class="cap-warning">'+C.capped+'</p>':'');
+  scene.innerHTML=title(profile.strategy==='regular'?C.receive:C.build)+'<div class="strategy-tabs" aria-label="Benefit usage examples">'+labels()+'</div>'+(profile.strategy==='regular'?'<div class="choice-amount">'+money(p.annualIncome)+'</div><span class="choice-sub">'+C.annual+'</span><div class="regular-stream">'+[0,1,2].map(i=>'<div><small>'+year(p.startYear+i)+'</small><b>'+money(p.annualIncome)+'</b></div>').join('')+'</div>':buildHistory()+cylinder()+'<div class="reserve-phase"><span id="reservePhase"></span><b id="reserveBuild"></b></div><div class="flow-values"><div><small>'+C.credit+'</small><b id="creditValue"></b></div><div><small>'+C.interest+'</small><b id="interestValue"></b></div><div class="withdraw-value"><small>'+C.withdraw+'</small><b id="withdrawValue"></b></div></div><span class="withdrawal-limit">* Illustration</span>')+(model.capped?'<p class="cap-warning">'+C.capped+'</p>':'');
   scene.querySelectorAll('[data-strategy]').forEach(b=>b.onclick=()=>{const wasPlaying=!audio.paused;profile.strategy=b.dataset.strategy;render();loadAudio(wasPlaying);});
   if($('reserveReplay'))$('reserveReplay').onclick=()=>{auto=false;audio.currentTime=0;void play();};
  }
@@ -110,7 +114,7 @@ function render(){
   $('openNotes').onclick=()=>openDialog('choiceNotes');$('choiceShare').onclick=share;
  }
 
- if(index===4&&profile.strategy!=='regular'){$('reserveReplay').innerHTML=icon('replay');if(model.capped){scene.querySelector('.cap-warning')?.remove();scene.querySelector('.withdrawal-limit').textContent=gu?'75% મર્યાદા લાગુ*':'75% सीमा लागू*';}}
+ if(index===4&&profile.strategy!=='regular'){$('reserveReplay').innerHTML=icon('replay');if(model.capped){scene.querySelector('.cap-warning')?.remove();scene.querySelector('.withdrawal-limit').textContent='* Actual Withdrawal shown';}}
  if(index===5)$('choiceShare').innerHTML=icon('share');
  updateMotion(0);
 }
@@ -121,7 +125,7 @@ function drawReserve(f){
  $('choiceFill').setAttribute('y',y);$('choiceFill').setAttribute('height',225-y);$('choiceSurface').setAttribute('cy',y);
  $('reserveBalance').textContent=money(bal);$('reserveYear').textContent=year(row.year)+' · '+ageText(row.year);
  $('reservePhase').textContent=flow==='credit'?C.credit:flow==='interest'?'5.5% Interest':flow==='withdrawal'?(profile.strategy==='reserve'?C.once:C.drawing):C.growing;
- $('reserveBuild').textContent=row.year<model.firstDraw?(row.year-model.plan.startYear+1)+' / '+profile.build:profile.strategy==='annual'?money(profile.draw)+' / '+C.year:'';
+ $('reserveBuild').textContent=row.year<model.firstDraw?(row.year-model.plan.startYear+1)+' / '+profile.build:profile.strategy==='annual'?money(model.capped?row.withdrawn:profile.draw)+' / '+C.year:'';
  $('creditValue').textContent='+'+money(credit);$('interestValue').textContent='+'+money(interest);$('withdrawValue').textContent=draw>0?'−'+money(draw):'—';
  const cinema=scene.querySelector('.reserve-cinema');cinema.dataset.flow=flow;
  cinema.style.setProperty('--interest-progress',String(flow==='interest'?Math.sin(clamp((part-.28)/.27)*Math.PI):0));
