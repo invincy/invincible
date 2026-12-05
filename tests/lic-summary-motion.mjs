@@ -37,3 +37,15 @@ test('each language and valid story variant has contiguous measured narration cu
   assert.ok(Math.abs(end-audio.duration)<1e-7);
  }
 });
+
+test('withdrawal totals advance in complete actual payments rather than rupee increments',()=>{
+ const model=choiceScenario({bsa:1000000,draw:100000});
+ const cues=[{key:'build',start:0,duration:6},{key:'take',start:6,duration:10},{key:'remain',start:16,duration:10}];
+ for(let i=0;i<10;i++){
+  const frame=summaryFrame(model,6+10*.82*(i+.02)/10,cues);
+  assert.equal(frame.values.take,(i+1)*100000);assert.equal(frame.payment.amount,100000);
+  assert.equal(frame.payment.count,i+1);assert.equal(frame.payment.year,16+i);
+ }
+ const capped=choiceScenario({build:0,draw:200000}),actual=summaryFrame(capped,.01,[{key:'take',start:0,duration:10},{key:'remain',start:10,duration:5}]);
+ assert.equal(actual.values.take,37500);assert.equal(actual.payment.amount,37500);
+});

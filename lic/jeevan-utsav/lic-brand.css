@@ -131,3 +131,6 @@ body:is([data-lic-theme=navy],[data-lic-theme=blue]) .choice-stage .choice-amoun
 @media(max-height:450px){.choice-stage .scene-5.connected-summary{gap:7px 22px}.choice-stage .scene-5.connected-summary>.summary-journey{grid-column:2;grid-row:1/5}.choice-stage .scene-5.connected-summary>.summary-actions{grid-column:1;grid-row:3}.choice-stage .scene-5.connected-summary>.footnote-link{grid-column:1;grid-row:4}.choice-stage .scene-5.connected-summary>.summary-profile{display:grid;grid-column:1;grid-row:2}.choice-stage .summary-journey{gap:6px}.choice-stage .summary-step{min-height:62px}}
 @media(prefers-reduced-motion:reduce){.choice-stage .summary-step{transition:none;transform:none}}
 @media(max-height:640px){.choice-stage .summary-step{padding-block:5px}.summary-step-content{gap:1px}.choice-stage .summary-journey{gap:6px}}
+
+/* The current receipt stays distinct from the running total. */
+.summary-step[data-summary-key=take].current .summary-step-detail{font-weight:750;color:var(--lic-blue)}

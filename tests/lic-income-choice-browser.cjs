@@ -54,6 +54,8 @@ const server=http.createServer((req,res)=>{
      const timing=await page.evaluate(()=>window.LICIncomeChoice.getSummaryTiming());
      assert.equal(await page.locator('#choiceScene').getAttribute('data-summary-stage'),'build');assert.equal(await page.locator('#summary-remain').textContent(),'—');
      await page.evaluate(f=>window.LICIncomeChoice.seek(f),(timing.cues[1].start+.3)/timing.duration);assert.equal(await page.locator('#choiceScene').getAttribute('data-summary-stage'),'take');assert.equal(await page.locator('#summary-remain').textContent(),'—');
+     assert.equal(await page.locator('#summary-take').textContent(),'₹50,000');assert.match(await page.locator('[data-summary-key=take] .summary-step-detail').textContent(),/50,000.*1\/10/);
+     await page.evaluate(f=>window.LICIncomeChoice.seek(f),(timing.cues[1].start+timing.cues[1].duration*.82*.11)/timing.duration);assert.equal(await page.locator('#summary-take').textContent(),'₹1,00,000');
      await page.evaluate(()=>window.LICIncomeChoice.seek(1));
      assert.match(await page.locator('.summary-figures').textContent(),/5,00,000.*2,70,572/);
      assert.equal(await page.locator('#choiceScene').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'closing recap has no horizontal scrollbar');
@@ -79,7 +81,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#choiceForm [name=ppt] option').last().getAttribute('value'),'10');
   await page.locator('#choiceForm [name=bsa]').fill('1000000');await page.locator('#choiceForm [name=build]').selectOption('0');await page.locator('#choiceForm [name=draw]').fill('200000');await page.locator('#choiceForm [type=submit]').click();
   for(let i=0;i<4;i++)await page.locator('#choiceNext').click();
-  assert.equal(await page.locator('.cap-warning').count(),0);assert.match(await page.locator('.withdrawal-limit').textContent(),/75%/);
+  assert.equal(await page.locator('.cap-warning').count(),0);assert.match(await page.locator('.withdrawal-limit').textContent(),/Actual Withdrawal/);
   await page.evaluate(()=>window.LICIncomeChoice.seek(1));const m=await page.evaluate(()=>window.LICIncomeChoice.getScenario());
   assert.equal(m.drawRows[0].withdrawn,75000);assert.equal(m.capped,true);
   await page.locator('#choiceNext').click();await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0);assert.equal(await page.locator('[data-summary-key=build]').count(),0);assert.match(await page.locator('#choiceAudio').getAttribute('src'),/journey-take-remain/);await page.evaluate(()=>window.LICIncomeChoice.seek(1));assert.equal(await page.locator('#summary-take').textContent(),'₹'+Math.round(m.totalWithdrawn).toLocaleString('en-IN'));

@@ -16,17 +16,23 @@ export const summaryVariant=model=>summarySteps(model).map(step=>step.key).join(
 export function summaryFrame(model,seconds,cues){
  const at=Math.max(0,cues.findLastIndex(cue=>seconds>=cue.start));
  const cue=cues[at],progress=clamp((seconds-cue.start)/cue.duration);
- const values={};
+ const values={};let payment=null;
  for(const step of summarySteps(model)){
   const i=cues.findIndex(c=>c.key===step.key);
   if(i>at){values[step.key]=null;continue;}
   if(i<at||step.key==='remain'){values[step.key]=step.value;continue;}
   const rows=step.key==='build'?model.buildRows:model.rows.filter(row=>row.withdrawn>0);
+  if(step.key==='take'){
+   const count=Math.min(rows.length,1+Math.floor(clamp(progress/.82)*rows.length));
+   values.take=Math.round(rows.slice(0,count).reduce((sum,row)=>sum+row.withdrawn,0)*100)/100;
+   const row=rows[count-1];payment={count,total:rows.length,amount:row.withdrawn,year:row.year};
+   continue;
+  }
   const position=clamp(progress/.82)*rows.length;
   const n=Math.min(rows.length-1,Math.floor(position)),part=position>=rows.length?1:position-n;
   const before=step.key==='build'?rows[n].opening:rows.slice(0,n).reduce((sum,row)=>sum+row.withdrawn,0);
   const target=step.key==='build'?rows[n].remaining:before+rows[n].withdrawn;
   values[step.key]=before+(target-before)*ease(part);
  }
- return {active:cue.key,index:at,progress,values};
+ return {active:cue.key,index:at,progress,values,payment};
 }

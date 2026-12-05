@@ -445,3 +445,31 @@ Immediate closing-card replay now waits for MP3 metadata before seeking, so a
 quick tap cannot restart the build segment while the requested balance segment
 is loading. The newest replay request wins; navigation cancels pending seeks.
 Responsive browser checks include delayed audio metadata in both languages.
+
+### Simple pitch and complete-payment tally — December 5, 2026
+
+Withdrawals on the closing page now advance one actual payment at a time. For
+the ₹1 lakh annual example, the receipt shows +₹1 lakh while Total Withdrawn
+steps through ₹1 lakh, ₹2 lakh, ₹3 lakh … ₹10 lakh. The active receipt includes
+its policy year, age and payment count; after that stage, the full period and
+10 × ₹1 lakh caption remain. A short whole-value entrance marks each receipt,
+with decorative movement disabled for reduced motion. Capped/custom examples
+use actual ledger payments, never a rounded or assumed ₹1 lakh increment.
+
+The six affected Hindi/Gujarati annual, on-demand and premium-introduction
+recordings now keep the spoken pitch positive: the over-withdrawal warning,
+spoken policy-limit/request clauses and generic policy-condition qualifier
+were removed. The reserve scene uses a compact illustration marker, with an
+actual-withdrawal marker for capped custom examples. The configured request
+label also displays the actual applicable payment in those examples. Conditions
+remain in the closing disclosure, and the canonical 75%/once-per-policy-year
+calculation is unchanged. No unlimited access claim was added.
+
+The existing scripts/recording manifests point to six new choice-v5 MP3s,
+Aoede social delivery and final 1.2× speed applied once. Byte counts, SHA-256
+and complete FFmpeg decode checks passed. Eleven financial/motion/timing checks
+and all eight Hindi/Gujarati responsive walkthroughs passed, including complete
+payment increments, per-receipt labels, replay loading, custom/capped amounts
+and retained profile/shared-link behavior. Site references and whitespace passed.
+First/second/third ₹1 lakh receipt frames were visually reviewed. No new word
+alignment or human pronunciation review is claimed.
