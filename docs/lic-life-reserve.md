@@ -361,3 +361,10 @@ frames were visually reviewed at 390×844; the changes remain on the draft PR.
 The LIC Plans card now uses the product name **Jeevan Utsav** with **Plan 771**
 beneath it, as requested. This changes only the launch-card label; both
 presentation routes, language selection and the other plan cards are preserved.
+
+Hindi Income & Choice now uses Withdrawal, Annual Withdrawal, One-time Withdrawal
+and Total Withdrawn in place of the formal Hindi term. Two revised Aoede clips
+(annual example and closing) use the same English word with the existing social
+delivery and final 1.2× speed. New v2 filenames preserve the old recordings,
+and recording metadata tracks the active bytes and durations. Motion continues
+to follow each new clip’s measured duration. No financial calculations changed.
