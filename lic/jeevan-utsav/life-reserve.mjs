@@ -1,3 +1,5 @@
+import {mountFamilyProtection} from './family-protection.mjs';
+import {protectionAudio} from './audio/family-protection.mjs';
 import {premiumFor} from './premium.mjs?v=2';
 import {mountFlexiJourney} from './flexi-journey.mjs?v=5';
 import {hasNarratedCadence} from './flexi-growth.mjs';
@@ -20,10 +22,10 @@ let goalEditor = false;
 let configTimer=0;
 let advanceTimer=0;
 function clearAdvance(){clearTimeout(advanceTimer);advanceTimer=0;}
-function canAdvance(){return narration.enabled && state.scene!==2 && !exploring && state.scene<6 && !$('next').disabled && !$('voiceSetup').open;}
+function canAdvance(){return narration.enabled && state.scene!==2 && !exploring && state.scene!==6 && !$('next').disabled && !$('voiceSetup').open;}
 function stopConfig(){clearInterval(configTimer);configTimer=0;const e=$('configCountdown');if(e)e.textContent='Ready when you are';}
 function startConfig(){stopConfig();let remaining=15;const e=$('configCountdown');if(!e)return;e.textContent=`Continuing in ${remaining}s`;configTimer=setInterval(()=>{if(state.scene!==2){stopConfig();return;}e.textContent=`Continuing in ${--remaining}s`;if(remaining<=0){stopConfig();if(!$('next').disabled)go(3);}},1000);}
-const route=shareView.result&&!composition?[0,3,4,5,6]:[0,2,3,4,5,6];
+const route=shareView.result&&!composition?[0,3,4,5,7,6]:[0,2,3,4,5,7,6];
 let showGoal = null;
 let flexiMotion=null,flexiCleanup=null;
 let showCredit = null;
@@ -43,7 +45,7 @@ function beginOpening(){
  openingFrame($('scene'),0,language); if(!openingAudio[language])previewOpening(); void narration.play();
 }
 
-const narrationSource=n => n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : n===5&&state.mode==='flexi'&&state.goals.length>0&&!hasNarratedCadence(state.goals,plan().startAge) ? 'audio/v5-'+language+'-experience-flexi.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null;
+const narrationSource=n => n===7 ? protectionAudio[language][state.mode].path : n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : n===5&&state.mode==='flexi'&&state.goals.length>0&&!hasNarratedCadence(state.goals,plan().startAge) ? 'audio/v5-'+language+'-experience-flexi.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null;
 const narration = createNarration({
  audio: $('voiceAudio'), button: $('narrate'), status: $('voiceStatus'), progress: $('voiceProgress'),
  source: narrationSource,
@@ -145,7 +147,7 @@ function render(){
  showGoal = null;
  showCredit = null;
  stage.classList.remove('directed','voice-directed-v2');
- const p=plan(),s=state.scene; $('progress').innerHTML=route.map(i=>'<i class="'+(i===s?'active':i<s?'done':'')+'"></i>').join(''); $('progress').style.gridTemplateColumns=`repeat(${route.length},1fr)`;
+ const p=plan(),s=state.scene; $('scene').classList.remove('family-protection-scene'); delete $('scene').dataset.protectionStage; $('progress').innerHTML=route.map(i=>'<i class="'+(i===s?'active':route.indexOf(i)<route.indexOf(s)?'done':'')+'"></i>').join(''); $('progress').style.gridTemplateColumns=`repeat(${route.length},1fr)`;
  $('counter').textContent=(goalEditor?'Goals':(route.indexOf(s)+1)+' / '+route.length);$('prev').disabled=s===0;
  $('next').innerHTML=(s===6?'Start over':'Continue')+' <span>→</span>';
  $('scene').className='scene scene-'+s+' '+(s===0?'hero-center':''); document.querySelector('.stage').dataset.scene=s;
@@ -193,6 +195,12 @@ function render(){
  flexiMotion=journey.seek;flexiCleanup=journey.destroy;
  }}
 
+ if(s===7){
+  const rows=ledger(),lastYear=rows.at(-1).year;
+  const year=state.mode==='flexi'&&state.goals.length?Math.max(...state.goals.map(g=>g.age-p.age)):p.startYear+2;
+  const protection=mountFamilyProtection(el,{profile:sharedProfile(),language,mode:state.mode,rows,year,lastYear,onInspect:()=>{clearAdvance();exploring=true;narration.stop();}});
+  motion=protection.seek;
+ }
  if(s===6){const rows=ledger(),goals=[...state.goals].sort((a,b)=>a.age-b.age);
  el.innerHTML=headline('Jeevan Utsav · 771',language==='gu'?'એક Plan. જીવનના અનેક Chapters.':'एक Plan. ज़िंदगी के कई Chapters।')+
  '<div class="family-hero closing-reserve">'+reserve({rings:5,fill:state.mode==='flexi'?1:0,structure:state.mode==='regular'})+'</div>'+
@@ -209,12 +217,12 @@ function render(){
  $('share').parentElement.prepend(quote);
  $('edit').outerHTML='<a href="https://licindia.in/en/web/guest/lic-s-jeevan-utsav2" target="_blank" rel="noopener">'+(language==='gu'?'LIC Plan ની માહિતી':'LIC Plan की जानकारी')+'</a>';}
  }
- motion = s >= 3 && !flexiMotion ? directRevisedScene(el,s,{language,mode:state.mode,active:()=>!exploring&&!$('voiceAudio').paused,showGoal}) : directScene(el, s, {
+ if(s!==7)motion = s >= 3 && !flexiMotion ? directRevisedScene(el,s,{language,mode:state.mode,active:()=>!exploring&&!$('voiceAudio').paused,showGoal}) : directScene(el, s, {
    language,
    active: () => !exploring && !$('voiceAudio').paused,
    goalCount: state.goals.length, showGoal, showCredit
  });
- if(shareView.shared){el.querySelectorAll('input,select,#bsaDown,#bsaUp,#edit').forEach(e=>e.disabled=true);}
+ if(shareView.shared){el.querySelectorAll('input,select:not(#protectionYear),#bsaDown,#bsaUp,#edit').forEach(e=>e.disabled=true);}
  localize(el,language);localize(document.querySelector('.footer'),language);
  $('next').disabled=false;
 }
@@ -231,7 +239,7 @@ async function shareSummary(rows,goals){
  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');const file=new File([blob],'Life-Reserve-771.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Life Reserve · Jeevan Utsav'});$('shareStatus').textContent='';return;}catch(e){if(e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
 }
-function go(s){clearAdvance();stopOpeningPreview();stopConfig();state.scene=Math.min(6,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();if(state.scene===2)startConfig();}
+function go(s){clearAdvance();stopOpeningPreview();stopConfig();state.scene=Math.min(7,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();if(state.scene===2)startConfig();}
 function reset(){clearAdvance();stopConfig();goalEditor=false;state.demoInitialized=false;stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:shareView.result?.age??30,ppt:shareView.result?.ppt??10,bsa:shareView.result?.bsa??500000,selected:new Set(),goals:[],mode:shareView.result?.mode??'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
 $('next').onclick=()=>{stopConfig();if(goalEditor){goalEditor=false;go(5);return;}if(state.scene===6){reset();}else go(route[route.indexOf(state.scene)+1]);};$('prev').onclick=()=>{if(goalEditor){goalEditor=false;go(5);return;}go(route[Math.max(0,route.indexOf(state.scene)-1)]);};
  $('voiceSettings').onclick=()=>{clearAdvance();$('voiceSetup').showModal();};$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Existing recordings loaded; revised scenes await new narration.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();if(!composition){narration.scene(0);beginOpening();}
@@ -243,4 +251,4 @@ if (new URLSearchParams(location.search).has('studio') || document.referrer.spli
 // Native sharing uses the same deterministic rendering bridge as Plans 770 and 733.
 document.addEventListener('lic:share-open',()=>{stopConfig();narration.stop();});
 if(shareView.shared&&!shareView.result){const note=document.createElement('p');note.className='note';note.textContent='Invalid shared plan link. Default educational example shown.';stage.prepend(note);}
-if(composition){document.body.classList.add('composition-export');let seekMotion=null;window.LICPresentationComposition={root:stage,setScene(page){state.scene=Number(page);if(state.scene===5&&state.mode==='flexi'&&!state.goals.length){state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();seekMotion=state.scene>=3?directRevisedScene($('scene'),state.scene,{language,mode:state.mode,active:()=>true,showGoal}):null;},seek(seconds,duration){const f=duration>0?seconds/duration:0;if(state.scene===0)openingFrame($('scene'),f,language);if(flexiMotion)flexiMotion(f,true);else seekMotion?.(f);for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop(){narration.stop();stopConfig();}};}
+if(composition){document.body.classList.add('composition-export');let seekMotion=null;window.LICPresentationComposition={root:stage,setScene(page){state.scene=Number(page);if(state.scene===5&&state.mode==='flexi'&&!state.goals.length){state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();seekMotion=state.scene===7?motion:state.scene>=3?directRevisedScene($('scene'),state.scene,{language,mode:state.mode,active:()=>true,showGoal}):null;},seek(seconds,duration){const f=duration>0?seconds/duration:0;if(state.scene===0)openingFrame($('scene'),f,language);if(flexiMotion)flexiMotion(f,true);else seekMotion?.(f);for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop(){narration.stop();stopConfig();}};}

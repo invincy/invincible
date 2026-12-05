@@ -1,0 +1,12 @@
+{
+  "hi": {
+    "base": "इस प्लान में Income के साथ परिवार की सुरक्षा भी है। मृत्यु पर नॉमिनी को Sum Assured on Death और जमा Guaranteed Additions मिलते हैं। Guaranteed Additions सिर्फ Premium भरने के वर्षों में जुड़ते हैं।",
+    "flexi": "Flexi में बचा Life Reserve और उस पर जमा ब्याज भी परिवार को मिलता है। इसलिए Reserve बढ़ने पर मृत्यु पर मिलने वाली कुल रकम बढ़ती है। निकाली हुई रकम Reserve में शामिल नहीं रहती।",
+    "regular": "Regular Income में पहले मिली Income, Death Benefit से नहीं घटती। मृत्यु के बाद सालाना Income बंद हो जाती है, और नॉमिनी को पॉलिसी की शर्तों के अनुसार Death Benefit मिलता है।"
+  },
+  "gu": {
+    "base": "આ પ્લાનમાં Income સાથે પરિવારની સુરક્ષા પણ છે. મૃત્યુ પર નોમિનીને Sum Assured on Death અને જમા થયેલા Guaranteed Additions મળે છે. Guaranteed Additions ફક્ત Premium ભરવાના વર્ષોમાં જ ઉમેરાય છે.",
+    "flexi": "Flexi માં બાકી Life Reserve અને તેના પર જમા થયેલું વ્યાજ પણ પરિવારને મળે છે. એટલે Reserve વધે તેમ મૃત્યુ પર મળતી કુલ રકમ વધે છે. ઉપાડેલી રકમ Reserve માં સામેલ રહેતી નથી.",
+    "regular": "Regular Income માં અગાઉ મળેલી Income, Death Benefit માંથી કપાતી નથી. મૃત્યુ પછી વાર્ષિક Income બંધ થાય છે, અને નોમિનીને પૉલિસીની શરતો મુજબ Death Benefit મળે છે."
+  }
+}

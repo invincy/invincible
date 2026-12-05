@@ -1,5 +1,25 @@
 # Cleanup review — 2026-10-03
 
+## Jeevan Utsav Family Protection — December 6, 2026
+
+Added one profile/year-driven Family Protection page to both existing Life Reserve
+presentations. It separates Sum Assured on Death, accrued GA, the 105% minimum
+adjustment when applicable and the actual post-withdrawal Flexi balance. Regular
+payments are never deducted. Six Creator Studio Aoede recordings produce four
+Hindi/Gujarati option-specific tracks at final 1.2×, with measured PCM joins and
+playback at 1. Shared profile inputs, existing scene IDs, summaries and audio remain
+intact. The existing native video list includes the new page; no new exporter,
+Firebase data, rules, credentials or server deployment.
+
+31 focused unit tests and the 32-case new-page browser matrix pass, as do the
+existing Income & Choice, shared Goals Journey, lifetime and reserve-purpose
+browser suites. Real MP3 handoff checks pass for both presentations. Local fonts,
+selected years, indicative status, capped withdrawals and actual remaining balance
+are covered. Source/combined MP3 checksums and full decode/sample lengths pass.
+Site references and whitespace pass. Physical devices, subjective listening and a
+new full MP4 export remain unverified. Details and rerun commands are in
+[Life Reserve](lic-life-reserve.md#family-protection--december-6-2026).
+
 ## Jeevan Utsav Income & Choice — December 5, 2026
 
 Added a separate, narration-led six-scene presentation and a two-card selector

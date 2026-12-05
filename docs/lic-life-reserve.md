@@ -1,5 +1,59 @@
 # Life Reserve — Jeevan Utsav 771
 
+## Family Protection — December 6, 2026
+
+Both presentations now insert a dedicated Family Protection page before their
+existing closing summary. Income & Choice has seven Flexi pages / six Regular
+pages; Goals Journey has seven authoring pages / six shared pages. Existing scene
+IDs and closing audio stay intact. The original native video recording list also
+includes the new scene with the same absolute-time motion.
+
+`protection-model.mjs` applies LIC 512N363V02 Part C 1.A, 1.B and 2 to an assumed
+in-force adult policy at the selected policy-year end. Sum Assured on Death is
+max(BSA, 7 × annualized base premium). Guaranteed Additions accrue at ₹40 per
+₹1,000 BSA through min(illustrated year, PPT). The 105% premium floor is applied
+to the death benefit before adding any remaining Flexi Reserve. The reserve is
+read from that year's canonical ledger after its actual capped withdrawal; no
+premiums, paid income or withdrawn reserve are added again. Before income starts,
+the reserve is zero. Regular Income has no Flexi addition and previously received
+income is not deducted. Riders, loans, lapse/paid-up and servicing adjustments
+remain excluded. Indicative premium status is visible next to the figures.
+
+The page defaults to the scenario endpoint (or last illustrated goal in Goals
+Journey) and allows changing the year without unlocking the prospect profile.
+Changing it pauses narration and recalculates the whole breakdown. The base cover
+stays distinct from the increasing total family payout. This does not change any
+existing income, withdrawal, summary or eligibility calculation.
+
+Six approved plain-text Gemini Aoede source recordings cover base protection,
+Regular and Flexi in Hindi and Gujarati. Final speed 1.2× is applied once by the
+existing Creator Studio connection; public playback remains 1. The four combined
+tracks use decoded PCM joins with a 0.35-second reading gap and 0.5-second ending
+hold. `scripts/build-family-protection-audio.py` verifies originals and rebuilds
+these files without synthesis or retiming. Retained job IDs, hashes, sizes and
+measured durations are in `audio/family-protection-recordings.json` and
+`audio/family-protection.mjs`; there are no signed URLs or account credentials.
+The visual reserve addition starts at the measured join. This is semantic-segment
+synchronization, not a claim of word-level alignment. Subjective pronunciation
+review remains with the owner.
+
+The page loads a local OFL Noto Sans Gujarati font (Google Fonts source:
+https://github.com/google/fonts/tree/main/ofl/notosansgujarati), with its license,
+and reuses the existing Noto Devanagari font. This does not rely on installed
+Gujarati fonts. The landscape reflow is scoped to the new page.
+
+Verification: 31 affected unit tests pass, including source-backed and indicative
+premiums, short-PPT 7× cover, early-year and PPT-complete GA, the 105% floor,
+zero/capped withdrawals, actual Flexi balance and all ten audio byte identities.
+All four combined tracks fully decode with exact retained PCM sample counts.
+The Family Protection browser suite covers both presentations, both languages,
+both options and four screen sizes (32 combinations), year changes, profile edits,
+local font loading, Back/Next and actual-audio automatic handoff. Existing Income
+& Choice, shared Goals Journey, lifetime-finale and reserve-purpose browser suites
+also pass. Site-reference and whitespace checks pass. Production mobile devices,
+Safari/iOS, subjective listening and a new full MP4 export are not established by
+these browser checks. Live release evidence is recorded on the release PR.
+
 ## Income & Choice — December 5, 2026
 
 The LIC Plans card now opens `lic/jeevan-utsav/presentations.html` with two choices:
