@@ -81,7 +81,7 @@ and downloadable portrait summary. See [model, limitations and tests](docs/lic-l
 The Plans card first offers **Goals Journey** (the preserved presentation) or
 **Income & Choice**, a concise Hindi/Gujarati walkthrough of annual
 benefits, deferred reserve growth and optional annual/one-time withdrawals.
-Both presentations include a year-specific Family Protection breakdown, with the remaining Flexi Reserve added to the nominee payout. Original direct and shared links keep their current behavior.
+Both presentations end with one combined page: income already received in blue, and a separate red family-protection payout at the same year, including the remaining Flexi Reserve. Original direct and shared links keep their current behavior.
 
 ## Firebase and sign-in
 

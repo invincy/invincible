@@ -1,5 +1,22 @@
 # Cleanup review — 2026-10-03
 
+## Jeevan Utsav combined closing — December 6, 2026
+
+Merged the separate protection/summary pages in both existing presentations.
+One blue figure shows actual income/withdrawals already received; one red figure
+shows the family's separate death payout at the same illustrated year. The
+remaining post-withdrawal reserve is included once, with GA and the 105% safeguard.
+Quote/share, year selection, profile editing, lifetime conditions and old scene
+identities remain. New Hindi/Gujarati Aoede tracks replace both former ending
+recordings, with a measured semantic join and no second speed conversion.
+
+35 affected unit tests; 32 new-page language/mode/presentation/viewport cases;
+real-audio ending transitions; profile editing; existing Income & Choice, shared
+Goals, lifetime and reserve-purpose regressions; source/combined MP3 identities,
+full decode and bounded gapless sample padding; site-reference/whitespace checks
+passed. No backend, Firebase, shared navigation or unrelated Creator changes.
+Full details and limitations are in [Life Reserve](lic-life-reserve.md#combined-income-and-family-protection--december-6-2026).
+
 ## Jeevan Utsav Family Protection — December 6, 2026
 
 Added one profile/year-driven Family Protection page to both existing Life Reserve

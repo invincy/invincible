@@ -1,5 +1,5 @@
-import {mountFamilyProtection} from './family-protection.mjs';
-import {protectionAudio} from './audio/family-protection.mjs';
+import {mountFamilyProtection} from './family-protection.mjs?v=2';
+import {protectionAudio} from './audio/family-value-v2.mjs';
 import {premiumFor} from './premium.mjs?v=2';
 import {mountFlexiJourney} from './flexi-journey.mjs?v=5';
 import {hasNarratedCadence} from './flexi-growth.mjs';
@@ -25,7 +25,7 @@ function clearAdvance(){clearTimeout(advanceTimer);advanceTimer=0;}
 function canAdvance(){return narration.enabled && state.scene!==2 && !exploring && state.scene!==6 && !$('next').disabled && !$('voiceSetup').open;}
 function stopConfig(){clearInterval(configTimer);configTimer=0;const e=$('configCountdown');if(e)e.textContent='Ready when you are';}
 function startConfig(){stopConfig();let remaining=15;const e=$('configCountdown');if(!e)return;e.textContent=`Continuing in ${remaining}s`;configTimer=setInterval(()=>{if(state.scene!==2){stopConfig();return;}e.textContent=`Continuing in ${--remaining}s`;if(remaining<=0){stopConfig();if(!$('next').disabled)go(3);}},1000);}
-const route=shareView.result&&!composition?[0,3,4,5,7,6]:[0,2,3,4,5,7,6];
+const route=shareView.result&&!composition?[0,3,4,5,6]:[0,2,3,4,5,6];
 let showGoal = null;
 let flexiMotion=null,flexiCleanup=null;
 let showCredit = null;
@@ -45,7 +45,7 @@ function beginOpening(){
  openingFrame($('scene'),0,language); if(!openingAudio[language])previewOpening(); void narration.play();
 }
 
-const narrationSource=n => n===7 ? protectionAudio[language][state.mode].path : n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : n===5&&state.mode==='flexi'&&state.goals.length>0&&!hasNarratedCadence(state.goals,plan().startAge) ? 'audio/v5-'+language+'-experience-flexi.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null;
+const narrationSource=n => n===6 ? protectionAudio[language][state.mode].path : n===0 ? openingAudio[language] : n===1 ? null : n===2 ? 'audio/'+language+'-config.mp3' : n===5&&state.mode==='flexi'&&state.goals.length>0&&!hasNarratedCadence(state.goals,plan().startAge) ? 'audio/v5-'+language+'-experience-flexi.mp3' : revisedAudio[language][n===5?'experience-'+state.mode:n] || null;
 const narration = createNarration({
  audio: $('voiceAudio'), button: $('narrate'), status: $('voiceStatus'), progress: $('voiceProgress'),
  source: narrationSource,
@@ -195,29 +195,21 @@ function render(){
  flexiMotion=journey.seek;flexiCleanup=journey.destroy;
  }}
 
- if(s===7){
-  const rows=ledger(),lastYear=rows.at(-1).year;
-  const year=state.mode==='flexi'&&state.goals.length?Math.max(...state.goals.map(g=>g.age-p.age)):p.startYear+2;
+ if(s===6){
+  const rows=ledger(),goals=[...state.goals].sort((a,b)=>a.age-b.age),lastYear=rows.at(-1).year;
+  const year=state.mode==='flexi'&&goals.length?Math.max(...goals.map(g=>g.age-p.age)):p.startYear+2;
   const protection=mountFamilyProtection(el,{profile:sharedProfile(),language,mode:state.mode,rows,year,lastYear,onInspect:()=>{clearAdvance();exploring=true;narration.stop();}});
   motion=protection.seek;
+  el.insertAdjacentHTML('beforeend','<div class="actions"><button id="share">'+(language==='gu'?'સારાંશ શેર કરો':'सारांश शेयर करें')+'</button><button id="edit">'+(language==='gu'?'Plan બદલો':'Plan बदलें')+'</button></div><p class="message" id="shareStatus" role="status"></p>');
+  $('share').onclick=()=>shareSummary(rows,goals,protection.getState());$('edit').onclick=()=>go(2);
+  if(shareView.shared){
+   const quoteUrl=new URL(location.href);quoteUrl.searchParams.set('mode',state.mode);
+   const request=(language==='gu'?'મને LIC Jeevan Utsav 771 માટે official quote અને Benefit Illustration જોઈએ છે.':'मुझे LIC Jeevan Utsav 771 का official quote और Benefit Illustration चाहिए।')+'\nAge: '+p.age+' · PPT: '+p.ppt+' years · BSA: '+money(p.bsa)+' · '+(state.mode==='flexi'?'Flexi Income':'Regular Income')+'\n'+quoteUrl.href;
+   const quote=document.createElement('a');quote.id='requestQuote';quote.className='quote-cta';quote.target='_blank';quote.rel='noopener noreferrer';quote.href='https://wa.me/?text='+encodeURIComponent(request);quote.textContent=language==='gu'?'Official LIC quote મેળવો':'Official LIC quote मंगवाएं';
+   $('edit').replaceWith(quote);
+  }
  }
- if(s===6){const rows=ledger(),goals=[...state.goals].sort((a,b)=>a.age-b.age);
- el.innerHTML=headline('Jeevan Utsav · 771',language==='gu'?'એક Plan. જીવનના અનેક Chapters.':'एक Plan. ज़िंदगी के कई Chapters।')+
- '<div class="family-hero closing-reserve">'+reserve({rings:5,fill:state.mode==='flexi'?1:0,structure:state.mode==='regular'})+'</div>'+
- '<div class="summary-story"><div><span class="story-kicker">'+(state.mode==='flexi'?'ANNUAL ELIGIBLE FLEXI BENEFIT':'REGULAR ANNUAL INCOME')+'</span><strong class="cyan">'+money(p.annualIncome)+'</strong><small>From policy year '+p.startYear+' end</small></div><div class="summary-protection">'+symbol(symbols.shield)+'<div><b>Family protection</b><small>Death benefit payable to nominee under policy terms.</small></div></div></div>'+
- (state.mode==='flexi'&&goals.length?'<div class="closing-goals">'+goals.map(g=>'<div style="background-image:linear-gradient(0deg,#071013ed,transparent),url(assets/'+goalPhoto(g.id)+')"><small>Age '+g.age+'</small><b>'+money(actual(g,rows).result.draw)+'</b><span>'+goalLabel(g.id)+'</span></div>').join('')+'</div>':'')+'<p class="story-foot">'+conditions+' Confirm premium with official LIC illustration.</p>'+
- details('<p>Basic Sum Assured: '+money(p.bsa)+' · Premium-paying term: '+p.ppt+' years. Death benefit: Sum Assured on Death (higher of Basic Sum Assured or 7× annualized premium) plus accrued guaranteed additions; at least 105% of eligible premiums paid. Any due unwithdrawn Flexi balance plus interest is also payable on death. This is non-linked, non-participating whole-life savings insurance; there is no maturity benefit. Illustrative anniversary model, not a bank account.</p><a class="official" target="_blank" rel="noopener" href="https://licindia.in/en/web/guest/lic-s-jeevan-utsav2">Official LIC Plan 771 documents ↗</a>')+
- '<div class="actions"><button id="share">Share summary image</button><button id="edit">Edit plan</button></div><p class="message" id="shareStatus" role="status"></p>';
- $('share').onclick=()=>shareSummary(rows,goals);$('edit').onclick=()=>go(2);if(shareView.shared){
- const quoteUrl=new URL(location.href);
- quoteUrl.searchParams.set('mode',state.mode);
- const request=(language==='gu'?'મને LIC Jeevan Utsav 771 માટે official quote અને Benefit Illustration જોઈએ છે.':'मुझे LIC Jeevan Utsav 771 का official quote और Benefit Illustration चाहिए।')+'\nAge: '+p.age+' · PPT: '+p.ppt+' years · BSA: '+money(p.bsa)+' · '+(state.mode==='flexi'?'Flexi Income':'Regular Income')+'\n'+quoteUrl.href;
- const quote=document.createElement('a');quote.id='requestQuote';quote.className='quote-cta';quote.target='_blank';quote.rel='noopener noreferrer';quote.href='https://wa.me/?text='+encodeURIComponent(request);
- quote.textContent=language==='gu'?'WhatsApp પર LIC quote માંગો':'WhatsApp पर LIC quote माँगें';
- $('share').parentElement.prepend(quote);
- $('edit').outerHTML='<a href="https://licindia.in/en/web/guest/lic-s-jeevan-utsav2" target="_blank" rel="noopener">'+(language==='gu'?'LIC Plan ની માહિતી':'LIC Plan की जानकारी')+'</a>';}
- }
- if(s!==7)motion = s >= 3 && !flexiMotion ? directRevisedScene(el,s,{language,mode:state.mode,active:()=>!exploring&&!$('voiceAudio').paused,showGoal}) : directScene(el, s, {
+ if(s!==6)motion = s >= 3 && !flexiMotion ? directRevisedScene(el,s,{language,mode:state.mode,active:()=>!exploring&&!$('voiceAudio').paused,showGoal}) : directScene(el, s, {
    language,
    active: () => !exploring && !$('voiceAudio').paused,
    goalCount: state.goals.length, showGoal, showCredit
@@ -226,20 +218,21 @@ function render(){
  localize(el,language);localize(document.querySelector('.footer'),language);
  $('next').disabled=false;
 }
-async function shareSummary(rows,goals){
+async function shareSummary(rows,goals,family){
  const p=plan(),canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const c=canvas.getContext('2d');
  c.fillStyle='#071013';c.fillRect(0,0,1080,1920);c.fillStyle='#00e5ff';c.fillRect(72,72,936,5);
  const line=(txt,y,size=38,color='#eaf5f5',weight=500)=>{c.fillStyle=color;c.font=weight+' '+size+'px system-ui';c.fillText(txt,72,y,936);};
  line('INVINCIBLE · LIC JEEVAN UTSAV 771',156,32,'#00e5ff',750);line('One plan. Many chapters of life.',242,49,'#eaf5f5',800);line('Educational planning summary · not an official quote',302,29,'#a7bcc0');
  const entries=[['Entry age (nearer birthday)',String(p.age)],['Basic Sum Assured',money(p.bsa)],['Premium-paying term',p.ppt+' years'],['First benefit', 'Year '+p.startYear+' end · age ≈ '+p.startAge],['Annual eligible benefit',money(p.annualIncome)],['Annual premium',premiumFor(p.age,p.ppt,p.bsa)?money(premiumFor(p.age,p.ppt,p.bsa).annual)+(premiumFor(p.age,p.ppt,p.bsa).status==='indicative'?' (indicative; verify LIC quote)':' (base; verify LIC quote)'):'Awaiting official quote'],['Income option',state.mode==='flexi'?'Flexi':'Regular']];
- let y=400;for(const [key,value] of entries){line(key,y,29,'#a7bcc0');line(value,y+44,39,'#eaf5f5',650);y+=105;}
- if(state.mode==='flexi'&&goals.length){line('Illustrative multi-goal withdrawals',y+8,34,'#e6b84c',700);y+=70;for(const g of goals){const {row,result}=actual(g,rows);line('Age '+g.age+' · '+goalLabel(g.id)+' — '+money(result.draw)+(result.status==='blocked'?' (blocked)':result.status==='capped'?' (capped)':''),y,28,'#e6b84c');line('Reserve after: '+money(row.remaining),y+30,23,'#a7bcc0');y+=67;}}
+ if(family)entries.push(['Illustrated policy year / approximate age',family.year+' / '+(p.age+family.year)],['Income already received',money(family.incomeReceived)],['Family payout if death at this age',family.amounts?money(family.amounts.total):'Official LIC quote required']);
+ let y=400;for(const [key,value] of entries){line(key,y,29,'#a7bcc0');line(value,y+44,39,key==='Family payout if death at this age'?'#ffb4b9':key==='Income already received'?'#b4d0ff':'#eaf5f5',650);y+=105;}
+ if(!family&&state.mode==='flexi'&&goals.length){line('Illustrative multi-goal withdrawals',y+8,34,'#e6b84c',700);y+=70;for(const g of goals){const {row,result}=actual(g,rows);line('Age '+g.age+' · '+goalLabel(g.id)+' — '+money(result.draw)+(result.status==='blocked'?' (blocked)':result.status==='capped'?' (capped)':''),y,28,'#e6b84c');line('Reserve after: '+money(row.remaining),y+30,23,'#a7bcc0');y+=67;}}
  const notes=['Whole-life cover: death benefit payable under policy terms.','Non-linked, non-participating; no maturity benefit.','Income on survival and payment of all due premiums.','Flexi: 5.5% p.a. on deferred benefits; up to 75% once per','policy year by written application. Anniversary illustration only.','Confirm terms with official LIC BI. UIN 512N363V02.'];
  let fy=1600;for(const n of notes){line(n,fy,25,'#a7bcc0');fy+=40;}
  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');const file=new File([blob],'Life-Reserve-771.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Life Reserve · Jeevan Utsav'});$('shareStatus').textContent='';return;}catch(e){if(e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
 }
-function go(s){clearAdvance();stopOpeningPreview();stopConfig();state.scene=Math.min(7,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();if(state.scene===2)startConfig();}
+function go(s){clearAdvance();stopOpeningPreview();stopConfig();state.scene=Math.min(6,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();if(state.scene===2)startConfig();}
 function reset(){clearAdvance();stopConfig();goalEditor=false;state.demoInitialized=false;stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:shareView.result?.age??30,ppt:shareView.result?.ppt??10,bsa:shareView.result?.bsa??500000,selected:new Set(),goals:[],mode:shareView.result?.mode??'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
 $('next').onclick=()=>{stopConfig();if(goalEditor){goalEditor=false;go(5);return;}if(state.scene===6){reset();}else go(route[route.indexOf(state.scene)+1]);};$('prev').onclick=()=>{if(goalEditor){goalEditor=false;go(5);return;}go(route[Math.max(0,route.indexOf(state.scene)-1)]);};
  $('voiceSettings').onclick=()=>{clearAdvance();$('voiceSetup').showModal();};$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Existing recordings loaded; revised scenes await new narration.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();if(!composition){narration.scene(0);beginOpening();}
@@ -251,4 +244,4 @@ if (new URLSearchParams(location.search).has('studio') || document.referrer.spli
 // Native sharing uses the same deterministic rendering bridge as Plans 770 and 733.
 document.addEventListener('lic:share-open',()=>{stopConfig();narration.stop();});
 if(shareView.shared&&!shareView.result){const note=document.createElement('p');note.className='note';note.textContent='Invalid shared plan link. Default educational example shown.';stage.prepend(note);}
-if(composition){document.body.classList.add('composition-export');let seekMotion=null;window.LICPresentationComposition={root:stage,setScene(page){state.scene=Number(page);if(state.scene===5&&state.mode==='flexi'&&!state.goals.length){state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();seekMotion=state.scene===7?motion:state.scene>=3?directRevisedScene($('scene'),state.scene,{language,mode:state.mode,active:()=>true,showGoal}):null;},seek(seconds,duration){const f=duration>0?seconds/duration:0;if(state.scene===0)openingFrame($('scene'),f,language);if(flexiMotion)flexiMotion(f,true);else seekMotion?.(f);for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop(){narration.stop();stopConfig();}};}
+if(composition){document.body.classList.add('composition-export');let seekMotion=null;window.LICPresentationComposition={root:stage,setScene(page){state.scene=Number(page);if(state.scene===5&&state.mode==='flexi'&&!state.goals.length){state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();seekMotion=state.scene===6?motion:state.scene>=3?directRevisedScene($('scene'),state.scene,{language,mode:state.mode,active:()=>true,showGoal}):null;},seek(seconds,duration){const f=duration>0?seconds/duration:0;if(state.scene===0)openingFrame($('scene'),f,language);if(flexiMotion)flexiMotion(f,true);else seekMotion?.(f);for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}},stop(){narration.stop();stopConfig();}};}

@@ -26,3 +26,17 @@ export function protectionFor(profile,{year,mode,rows=[]}){
  if(!premium)return {plan,year,premium,amounts:null};
  return {plan,year,premium,amounts:protectionAmounts({bsa:plan.bsa,ppt:plan.ppt,year,annualizedPremium:premium.annual,flexiReserve:row?.remaining??0})};
 }
+
+// Income actually paid by this anniversary, kept distinct from the death claim.
+export function familyValueFor(profile,{year,mode,rows=[]}){
+ const result=protectionFor(profile,{year,mode,rows});
+ const eligibleYears=Math.max(0,year-result.plan.startYear+1);
+ let incomeReceived;
+ if(mode==='regular')incomeReceived=Math.round(result.plan.annualIncome*100)*eligibleYears/100;
+ else{
+  const paid=rows.filter(r=>r.year<=year);
+  if(paid.some(r=>!Number.isFinite(r.withdrawn)||r.withdrawn<0))throw new RangeError('Invalid withdrawal history.');
+  incomeReceived=paid.reduce((sum,r)=>sum+Math.round(r.withdrawn*100),0)/100;
+ }
+ return {...result,incomeReceived,eligibleYears};
+}
