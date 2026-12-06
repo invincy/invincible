@@ -60,3 +60,42 @@ test('published bilingual recordings match byte identities and measured semantic
   if(clip.baseDuration)assert.ok(clip.baseDuration>0&&clip.baseDuration<clip.duration);
  }
 });
+
+test('combined page separates paid income from the claim at the same year',async()=>{
+ const {familyValueFor}=await import('../lic/jeevan-utsav/protection-model.mjs');
+ const p={age:30,ppt:10,bsa:1000000};
+ const m=choiceScenario({...p,draw:100000});
+ const v=familyValueFor(p,{year:25,mode:'flexi',rows:m.rows});
+ assert.equal(v.incomeReceived,1000000);assert.equal(v.amounts.total,1941144.44);
+ assert.equal(familyValueFor(p,{year:15,mode:'flexi',rows:m.rows}).incomeReceived,0);
+ assert.equal(familyValueFor(p,{year:16,mode:'flexi',rows:m.rows}).incomeReceived,100000);
+ const r=familyValueFor(p,{year:25,mode:'regular',rows:[]});
+ assert.equal(r.incomeReceived,1300000);assert.equal(r.amounts.total,1400000);
+ assert.equal(familyValueFor(p,{year:12,mode:'regular'}).incomeReceived,0);
+});
+test('zero/capped/single withdrawals use actual paid sums, never credited reserve',async()=>{
+ const {familyValueFor}=await import('../lic/jeevan-utsav/protection-model.mjs');
+ for(const profile of [{draw:0},{build:0,draw:200000},{strategy:'reserve',lump:1e9}]){
+  const m=choiceScenario(profile),v=familyValueFor(m.profile,{year:m.lastYear,mode:'flexi',rows:m.rows});
+  assert.equal(v.incomeReceived,m.totalWithdrawn);assert.equal(v.amounts.reserve,m.reserve);
+ }
+});
+test('combined closing recordings preserve bytes, joins and final playback speed',async()=>{
+ const {protectionAudio}=await import('../lic/jeevan-utsav/audio/family-value-v2.mjs');
+ const raw=JSON.parse(await readFile(new URL('../lic/jeevan-utsav/audio/family-value-v2-recordings.json',import.meta.url),'utf8'));
+ assert.equal(raw.recordings.length,6);
+ for(const clip of [...raw.recordings,...Object.values(protectionAudio).flatMap(Object.values)]){
+  const b=await readFile(new URL('../lic/jeevan-utsav/'+clip.path,import.meta.url));
+  assert.equal(b.length,clip.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),clip.sha256);
+  assert.equal(clip.playbackRate,1);assert.equal(clip.finalSpeed,1.2);
+  if(clip.baseDuration){assert.ok(clip.baseDuration<clip.duration);assert.ok(clip.paddingSamples<=10);}
+ }
+});
+
+test('the 31-year illustration uses that profile term and the same paid-income cutoff',async()=>{
+ const {familyValueFor}=await import('../lic/jeevan-utsav/protection-model.mjs');
+ const m=choiceScenario({age:30,ppt:16,bsa:1000000,draw:100000});
+ assert.equal(m.lastYear,31);
+ const v=familyValueFor(m.profile,{year:31,mode:'flexi',rows:m.rows});
+ assert.equal(v.incomeReceived,1000000);assert.equal(v.amounts.guaranteedAdditions,640000);assert.equal(v.amounts.total,2181144.44);
+});

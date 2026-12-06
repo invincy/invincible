@@ -21,31 +21,15 @@ const server=http.createServer((req,res)=>{
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base+'/lic/jeevan-utsav/income-choice.html?view=shared&lang='+lang+'&bsa=1000000&build=3&draw=100000');
-   for(let i=0;i<6;i++)await page.locator('#choiceNext').click();
-   await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0&&document.getElementById('choiceAudio').currentSrc.includes('reserve-v10'));
-   const timing=await page.evaluate(()=>window.LICIncomeChoice.getSummaryTiming()),take=timing.cues.find(c=>c.key==='take'),remain=timing.cues.find(c=>c.key==='remain');
-   const seek=t=>page.evaluate(f=>window.LICIncomeChoice.seek(f),t/timing.duration);
-   const checkSize=async()=>{
-    const s=await page.locator('#choiceScene').evaluate(e=>({height:e.clientHeight,content:e.scrollHeight,width:e.clientWidth,scroll:e.scrollWidth}));
-    assert.ok(s.content<=s.height+3&&s.scroll<=s.width+1,JSON.stringify({lang,width,height,...s}));
-   };
-   await seek(take.start+.1);
-   assert.match(await page.locator('[data-summary-key=take] .summary-step-label').textContent(),/उदाहरण|ઉદાહરણ/);
-   assert.match(await page.locator('[data-summary-key=take] .summary-step-detail').textContent(),/1 Withdrawal/);
-   assert.equal(await page.locator('#summary-take').textContent(),'₹1,00,000');
-   await seek(take.start+take.duration*.95);
-   assert.match(await page.locator('[data-summary-key=take] .summary-step-detail').textContent(),/10 Withdrawals/);
-   assert.match(await page.locator('[data-summary-key=take] .summary-step-detail').textContent(),/के बाद|પછી/);
-   assert.doesNotMatch(await page.locator('.summary-journey').textContent(),/\d+\s*\/\s*10|10\s*×/);
-   assert.equal(await page.locator('#summary-take').textContent(),'₹10,00,000');await checkSize();
-   if(process.env.LIC_PURPOSE_SCREENSHOT_DIR&&width===390)await page.screenshot({path:path.join(process.env.LIC_PURPOSE_SCREENSHOT_DIR,lang+'-after-withdrawals.png')});
-   await seek(remain.start+.7);
-   assert.equal(await page.locator('#summary-remain').textContent(),'₹5,41,144');
-   assert.match(await page.locator('[data-summary-key=remain]').textContent(),/Flexi Reserve.*5,41,144.*emergency/s);
-   assert.equal(await page.locator('[data-summary-key=remain]').getAttribute('aria-current'),'step');await checkSize();
-   if(process.env.LIC_PURPOSE_SCREENSHOT_DIR&&width===390)await page.screenshot({path:path.join(process.env.LIC_PURPOSE_SCREENSHOT_DIR,lang+'-future-reserve.png')});
-   await seek(timing.duration);assert.equal(await page.locator('#lifetimeFinale').isVisible(),true);
-   assert.equal(await page.locator('[data-summary-key=remain] .summary-step-label').textContent(),'Future Reserve');await checkSize();
+   for(let i=0;i<5;i++)await page.locator('#choiceNext').click();
+   await page.waitForFunction(()=>document.getElementById('choiceAudio').duration>0&&document.getElementById('choiceAudio').currentSrc.includes('value-v2'));
+   await page.evaluate(()=>window.LICIncomeChoice.seek(1));
+   assert.equal(await page.locator('#incomeReceived').textContent(),'₹10,00,000.00');
+   assert.equal(await page.locator('#protectionReserve').textContent(),'₹5,41,144.44');
+   assert.equal(await page.locator('#protectionTotal').textContent(),'₹19,41,144.44');
+   assert.equal(await page.locator('.protection-lifetime').isVisible(),true);
+   const size=await page.locator('#choiceScene').evaluate(e=>({h:e.clientHeight,content:e.scrollHeight,w:e.clientWidth,scroll:e.scrollWidth}));
+   assert.ok(size.content<=size.h+3&&size.scroll<=size.w+1,JSON.stringify({lang,width,height,...size}));
    assert.deepEqual(errors,[]);await page.close();console.log('PASS illustrative withdrawal wording and future-reserve meaning',lang,width,height);
   }
  }finally{await browser.close();await new Promise(r=>server.close(r));}

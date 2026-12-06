@@ -1,5 +1,52 @@
 # Life Reserve — Jeevan Utsav 771
 
+## Combined income and family protection — December 6, 2026
+
+The former final two pages are now one closing page in both presentations.
+Income & Choice uses six Flexi / five Regular pages; the shared Goals Journey
+uses five pages. The existing closing scene IDs (5 / 6) remain; the separate
+protection page is removed from the interactive routes and native recording list.
+
+The blue figure is **Income already received** through the selected policy-year
+end: Regular Income counts actual eligible anniversary payments, while Flexi
+counts only actual capped withdrawals. It never includes deferred credits or
+unwithdrawn interest. The red panel is a separate **family payout if death occurs
+at that same age**, broken into Sum Assured on Death, accrued GA, any applicable
+105% minimum adjustment and the remaining post-withdrawal Flexi Reserve. Past
+income is neither added to nor deducted from the claim. No combined headline
+misrepresents lifetime payments as death-claim proceeds. Before income starts,
+received income and reserve are both zero. Eligibility, premium and ledger rules
+are unchanged. The year selector recomputes both amounts together.
+
+The page retains a compact conditional lifetime annual-benefit line, quote/share
+controls, detailed conditions and indicative-premium marking. Goals Journey's
+share image now includes the selected year, paid income and separate family payout.
+The title/cards and red shield replace the duplicate cylinder/summary ending.
+The view holds both figures when narration ends. Portrait and short-landscape
+layouts reflow with text at least 12px; local Hindi/Gujarati fonts are reused.
+
+Six new Aoede source recordings (Hindi/Gujarati × income/Regular/Flexi) produce
+four mode-specific closing tracks. Original final speed is 1.2×, playback is 1.
+`audio/family-value-v2-scripts.json` and `audio/family-value-v2-recordings.json`
+retain text, job IDs and identities. `scripts/build-family-value-audio.py` rebuilds
+the joined tracks without synthesis or retiming. The visual handoff uses the
+measured PCM join between received-income and protection speech, not an estimated
+word schedule. The Gujarati Regular encode rounds its gapless tail by three samples;
+the build checks nonnegative padding of at most 10 samples and records it. Old
+recordings remain available but no longer play over the revised ending.
+
+Validation: 35 affected unit tests passed, including the selected 31-year/PPT-16
+example, separate lifetime/claim amounts, zero and capped withdrawals and all new
+source/combined audio identities. All 32 Hindi/Gujarati × option × presentation ×
+viewport cases passed, including exact amounts, red protection, year selection,
+local fonts, Back/replay and share download. Real-audio transitions to the merged
+ending pass in both presentations; the ending remains on screen. Profile editing
+recalculates paid income, reserve, protection and indicative status. Existing
+Income & Choice, shared Goals Journey, lifetime and reserve-purpose browser suites
+passed. Site-reference and whitespace checks passed. Physical phones, Safari/iOS,
+subjective pronunciation review and a newly encoded full MP4 remain unverified.
+Release/live evidence is recorded on the release PR.
+
 ## Family Protection — December 6, 2026
 
 Both presentations now insert a dedicated Family Protection page before their

@@ -1,0 +1,88 @@
+{
+  "recordings": [
+    {
+      "filename": "Life Reserve combined value Hindi income-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 7.8235,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "dcb15389c16a945a6bf896b94c0d64b89d8601a6b7ac05e03f43a58cf839c9ea",
+      "bytes": 157964,
+      "language": "hi",
+      "key": "income",
+      "jobId": "vo_7d755a069e090888294e344f80c998cb84fccb59878c257e8f564cf86f4be863",
+      "path": "audio/value-v2-hi-income-source.mp3"
+    },
+    {
+      "filename": "Life Reserve combined value hi flexi-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 17.349708333333332,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "b6f26074f256997c5ed60aa81b58963973970bb47a95c33f8a25b12acac4e330",
+      "bytes": 348524,
+      "language": "hi",
+      "key": "flexi",
+      "jobId": "vo_ccf958a87075f34f04381236f94f2a76bddb373e2c304bdc4c6f5139b5efeca2",
+      "path": "audio/value-v2-hi-flexi-source.mp3"
+    },
+    {
+      "filename": "Life Reserve combined value hi regular-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 16.103833333333334,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "80af69bc37dab9c2a822b8e6b245e5d8213c2cff9d0149700461aa129f80675e",
+      "bytes": 323564,
+      "language": "hi",
+      "key": "regular",
+      "jobId": "vo_f10e0be3dbefde63d2553514a8904343b14fe5dcb88cf17ff79c484a3c6b17ac",
+      "path": "audio/value-v2-hi-regular-source.mp3"
+    },
+    {
+      "filename": "Life Reserve combined value gu income-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 8.370458333333334,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "b218c5c9b4bbd0e02647bf00fd5d9778c416a912cb1f5906253bc96df8d37419",
+      "bytes": 169004,
+      "language": "gu",
+      "key": "income",
+      "jobId": "vo_4c99a49a151e82fd0b9897874d5855f31fbbe2b0174ba1634a230323a680bca3",
+      "path": "audio/value-v2-gu-income-source.mp3"
+    },
+    {
+      "filename": "Life Reserve combined value gu flexi-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 16.350666666666665,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "630e800f733710838d5e1098c388f652238e97fac69236cf1ec8b381654105e9",
+      "bytes": 328844,
+      "language": "gu",
+      "key": "flexi",
+      "jobId": "vo_c15a8f110939a06786f04e7da044fac240fdc75f3aa259ffd62b91d5f36fc817",
+      "path": "audio/value-v2-gu-flexi-source.mp3"
+    },
+    {
+      "filename": "Life Reserve combined value gu regular-1.20x.mp3",
+      "mimeType": "audio/mpeg",
+      "durationSeconds": 15.692458333333333,
+      "finalSpeed": 1.2,
+      "speedApplied": true,
+      "playbackRate": 1,
+      "sha256": "2a17926399573cb852f4d6de62f03e772f681dcfb6d73efd43dfad50101856fc",
+      "bytes": 315404,
+      "language": "gu",
+      "key": "regular",
+      "jobId": "vo_2e83e646b9552047f41157fad0fb80ffa9b3b28db1ef51ddb0fc41a2d454f2ef",
+      "path": "audio/value-v2-gu-regular-source.mp3"
+    }
+  ]
+}

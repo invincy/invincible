@@ -43,11 +43,11 @@ const server=http.createServer((req,res)=>{
    await page.locator('[data-mode="regular"]').click();
    assert.equal(await page.locator('[data-mode="regular"]').getAttribute('aria-pressed'),'true');
    await next();assert.equal(await page.locator('.regular-hero').count(),1);
-   await next();await page.locator('#protectionYear').waitFor();await fits();await next();await fits();
+   await next();await page.locator('#protectionYear').waitFor();await fits();
    let link=new URL(await page.locator('#requestQuote').getAttribute('href'));
    assert.equal(link.hostname,'wa.me');assert.match(link.searchParams.get('text'),/mode=regular/);
    assert.match(link.searchParams.get('text'),/Age: 30.*PPT: 10 years.*BSA: ₹5,00,000/);
-   await page.locator('#prev').click();await page.locator('#prev').click();await page.locator('#prev').click();
+   await page.locator('#prev').click();await page.locator('#prev').click();
    await page.locator('[data-mode="flexi"]').click();await next();
    assert.equal(await page.locator('#flexiJourney').count(),1);await fits();
    await page.locator('#journeyImage').evaluate(img=>img.decode());
@@ -65,12 +65,12 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>document.querySelector('#flexiJourney').dataset.phase==='withdrawing');
 
    }
-   await next();await page.locator('#protectionYear').waitFor();await fits();await next();await fits();
+   await next();await page.locator('#protectionYear').waitFor();await fits();
    link=new URL(await page.locator('#requestQuote').getAttribute('href'));
    assert.match(link.searchParams.get('text'),/mode=flexi/);
    if(width===390){
     await page.waitForFunction(()=>document.querySelector('#voiceAudio').currentTime>.05&&!document.querySelector('#voiceAudio').paused);
-    assert.match(await page.locator('#voiceAudio').getAttribute('src'),new RegExp('v3-'+lang+'-6'));
+    assert.match(await page.locator('#voiceAudio').getAttribute('src'),new RegExp('value-v2-'+lang+'-flexi'));
     assert.equal(await page.locator('audio').count(),1,'Preloaded future audio never creates an extra playing element');
    }
 

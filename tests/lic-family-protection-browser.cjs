@@ -16,6 +16,9 @@ const amount=s=>Number(s.replace(/[^\d.]/g,''));
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base=process.env.LIC_PROTECTION_ORIGIN||'http://127.0.0.1:'+server.address().port+'/invincible';
  const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const {familyValueFor}=await import('../lic/jeevan-utsav/protection-model.mjs');
+ const {flexiLedger}=await import('../lic/jeevan-utsav/flexiLedger.mjs');
+ const {choiceScenario}=await import('../lic/jeevan-utsav/choice-model.mjs');
  try{
   for(const legacy of (process.env.LIC_PROTECTION_AUTO_ONLY?[]:[false,true]))for(const lang of ['hi','gu'])for(const mode of ['regular','flexi'])for(const [width,height] of [[320,568],[390,844],[1366,768],[844,390]]){
    const page=await browser.newPage({viewport:{width,height}}),errors=[],missing=[];
@@ -24,74 +27,72 @@ const amount=s=>Number(s.replace(/[^\d.]/g,''));
    await page.goto(base+'/lic/jeevan-utsav/'+file+'?view=shared&age=30&ppt=10&bsa=1000000&lang='+lang+'&'+suffix);
    await page.locator('.opening-cinema').waitFor();
    const audio=legacy?'#voiceAudio':'#choiceAudio',next=legacy?'#next':'#choiceNext',prev=legacy?'#prev':'#choicePrev';
-   // Exercise the normal route, including Regular skipping the Flexi experience.
    for(let i=0;i<(legacy?4:mode==='regular'?4:5);i++)await page.locator(next).click();
-   await page.locator('#protectionYear').waitFor();
-   assert.equal(await page.locator('#protectionYear').isEnabled(),true);
-   await page.waitForFunction(id=>document.querySelector(id).readyState>0,audio);
+   await page.locator('#protectionYear').waitFor();await page.waitForFunction(id=>document.querySelector(id).readyState>0,audio);
    const meta=await page.locator(audio).evaluate(a=>({duration:a.duration,src:a.currentSrc,rate:a.playbackRate}));
-   assert.ok(meta.duration>15);assert.match(meta.src,new RegExp('family-v1-'+lang+'-'+mode+'\\.mp3'));assert.equal(meta.rate,1);
-   const read=async()=>page.locator('.family-protection-scene').evaluate(e=>({year:+e.dataset.protectionYear,total:+e.dataset.protectionTotal,reserve:+e.dataset.protectionReserve,stage:e.dataset.protectionStage}));
-   const snapshot=await read();
-   assert.equal(snapshot.total,Math.round((1400000+snapshot.reserve)*100)/100);
-   if(mode==='regular')assert.equal(snapshot.reserve,0);
-   else assert.ok(snapshot.reserve>0);
-   if(!legacy&&mode==='flexi')assert.equal(snapshot.total,1941144.44);
-   await page.locator('#protectionYear').selectOption('5');
-   assert.equal((await read()).total,1200000);assert.equal((await read()).reserve,0);
-   assert.equal(amount(await page.locator('#protectionGa').textContent()),200000);
-   await page.locator('#protectionYear').selectOption('10');assert.equal((await read()).total,1400000);
-   await page.locator('#protectionYear').selectOption(String(snapshot.year));
-   assert.equal((await read()).total,snapshot.total);
-   // A year change pauses narration, cancels auto-navigation and shows the total.
+   assert.ok(meta.duration>20);assert.match(meta.src,new RegExp('value-v2-'+lang+'-'+mode+'\\.mp3'));assert.equal(meta.rate,1);
+   const snapshot=await page.locator('.combined-value-scene').evaluate(e=>({year:+e.dataset.protectionYear,total:+e.dataset.protectionTotal,reserve:+e.dataset.protectionReserve,income:+e.dataset.incomeReceived}));
+   const p={age:30,ppt:10,bsa:1000000};
+   const rows=legacy?flexiLedger({firstYear:13,annualIncome:100000,lastYear:70,goals:mode==='regular'?[]:[{id:'travel',year:15,requested:150000},{id:'family',year:19,requested:300000},{id:'venture',year:23,requested:400000}]}):choiceScenario({...p,draw:100000,strategy:mode==='regular'?'regular':'annual'}).rows;
+   const expected=familyValueFor(p,{year:snapshot.year,mode,rows});
+   assert.equal(snapshot.total,expected.amounts.total);assert.equal(snapshot.income,expected.incomeReceived);
+   assert.equal(amount(await page.locator('#protectionTotal').textContent()),snapshot.total);
+   assert.equal(amount(await page.locator('#incomeReceived').textContent()),snapshot.income);
+   const red=await page.locator('#protectionTotal').evaluate(e=>getComputedStyle(e).color);
+   const channels=red.match(/\d+/g).map(Number);assert.ok(channels[0]>channels[1]&&channels[0]>channels[2],red);
+   assert.equal(await page.locator(legacy?'#requestQuote':'#choiceQuote').isVisible(),true,'quote is on the merged page');
+   assert.match(await page.locator('.protection-lifetime').textContent(),/1,00,000/);
+   for(const y of [5,10,13,16,snapshot.year]){
+    await page.locator('#protectionYear').selectOption(String(y));
+    const v=familyValueFor(p,{year:y,mode,rows});
+    assert.equal(amount(await page.locator('#incomeReceived').textContent()),v.incomeReceived);
+    assert.equal(amount(await page.locator('#protectionTotal').textContent()),v.amounts.total);
+   }
    assert.equal(await page.locator(audio).evaluate(a=>a.paused),true);
-   assert.equal((await read()).stage,'total');
    await page.evaluate(()=>document.fonts.ready);
    assert.equal(await page.evaluate(lang=>document.fonts.check('600 16px '+(lang==='gu'?'LifeReserveGujarati':'LifeReserveDevanagari')),lang),true);
-   const fit=await page.locator('.family-protection-scene').evaluate(e=>({height:e.clientHeight,content:e.scrollHeight,width:e.clientWidth,scroll:e.scrollWidth,body:document.body.scrollHeight,viewport:innerHeight}));
-   assert.ok(fit.content<=fit.height+3&&fit.scroll<=fit.width+1&&fit.body<=fit.viewport+1,JSON.stringify({legacy,lang,mode,width,height,...fit}));
-   await page.locator('.protection-details summary').click();
-   assert.match(await page.locator('.protection-details').textContent(),/105%/);
-   await page.locator('.protection-details summary').click();
-   // Replay seeks both directions across the measured speech join.
-   if(!legacy){await page.evaluate(()=>window.LICIncomeChoice.seek(0));assert.equal((await read()).stage,'cover');await page.evaluate(()=>window.LICIncomeChoice.seek(1));assert.equal((await read()).stage,'total');}
-   await page.locator(next).click();await page.locator(legacy?'#requestQuote':'#choiceQuote').waitFor();
-   await page.locator(prev).click();await page.locator('#protectionYear').waitFor();
-   assert.equal((await read()).total,snapshot.total);
+   const fit=await page.locator('.combined-value-scene').evaluate(e=>({h:e.clientHeight,content:e.scrollHeight,w:e.clientWidth,scroll:e.scrollWidth,body:document.body.scrollHeight,viewport:innerHeight}));
+   assert.ok(fit.content<=fit.h+3&&fit.scroll<=fit.w+1&&fit.body<=fit.viewport+1,JSON.stringify({legacy,lang,mode,width,height,...fit}));
+   await page.locator('.protection-details summary').click();assert.match(await page.locator('.protection-details').textContent(),/105%/);await page.locator('.protection-details summary').click();
+   if(!legacy){await page.evaluate(()=>window.LICIncomeChoice.seek(0));assert.equal(await page.locator('.combined-value-scene').getAttribute('data-protection-stage'),'income');await page.evaluate(()=>window.LICIncomeChoice.seek(1));assert.equal(await page.locator('.combined-value-scene').getAttribute('data-protection-stage'),'total');}
+   await page.locator(prev).click();await page.locator(next).click();await page.locator('#incomeReceived').waitFor();
+   assert.equal(amount(await page.locator('#incomeReceived').textContent()),snapshot.income);
+   assert.equal(await page.locator(legacy?'#counter':'#choiceCounter').textContent(),legacy?'5 / 5':mode==='regular'?'5 / 5':'6 / 6');
    assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
-   if(!legacy&&lang==='gu'&&mode==='flexi'&&width===390&&process.env.LIC_PROTECTION_SCREENSHOT){await page.evaluate(()=>window.LICIncomeChoice.seek(1));await page.screenshot({path:process.env.LIC_PROTECTION_SCREENSHOT});}
-   await page.close();console.log('PASS Family Protection',legacy?'Goals':'Income',lang,mode,width,height);
+   if(!legacy&&lang==='gu'&&mode==='flexi'&&width===390&&process.env.LIC_PROTECTION_SCREENSHOT){await page.waitForFunction(()=>document.getElementById('choiceAudio').readyState>0);await page.evaluate(()=>window.LICIncomeChoice.seek(1));await page.screenshot({path:process.env.LIC_PROTECTION_SCREENSHOT});}
+   if(legacy&&lang==='gu'&&mode==='flexi'&&width===390){const d=page.waitForEvent('download');await page.locator('#share').click();assert.match((await d).suggestedFilename(),/Life-Reserve/);}
+   await page.locator(next).click();await page.locator('.opening-cinema').waitFor();
+   await page.close();console.log('PASS merged closing',legacy?'Goals':'Income',lang,mode,width,height);
   }
-  // Real MP3 clock reveals the addition, then advances through the inserted page.
-  const {protectionAudio}=await import('../lic/jeevan-utsav/audio/family-protection.mjs');
   for(const legacy of [false,true]){
    const page=await browser.newPage({viewport:{width:390,height:844}});
    await page.goto(base+'/lic/jeevan-utsav/'+(legacy?'index.html':'income-choice.html')+'?view=shared&age=30&ppt=10&bsa=1000000&lang=hi&mode=flexi');
    await page.locator('.opening-cinema').waitFor();
-   for(let i=0;i<(legacy?4:5);i++)await page.locator(legacy?'#next':'#choiceNext').click();
-   const id=legacy?'#voiceAudio':'#choiceAudio';
-   await page.waitForFunction(id=>document.querySelector(id).readyState>0,id);
-   if(await page.locator(id).evaluate(a=>a.paused))await page.locator(legacy?'#narrate':'#choicePlay').click();
-   await page.waitForFunction(id=>document.querySelector(id).currentTime>.05,id);
-   await page.locator(id).evaluate((a,t)=>a.currentTime=t,protectionAudio.hi.flexi.baseDuration+1.1);
-   await page.waitForFunction(()=>document.querySelector('.family-protection-scene').dataset.protectionStage==='total');
-   const total=amount(await page.locator('#protectionTotal').textContent());
-   assert.equal(total,Number(await page.locator('.family-protection-scene').getAttribute('data-protection-total')));
-   await page.locator(id).evaluate(a=>a.currentTime=a.duration-.08);
-   await page.locator(legacy?'#requestQuote':'#choiceQuote').waitFor({timeout:4000});
-   await page.close();console.log('PASS real audio reveal and automatic family-to-closing handoff',legacy?'Goals':'Income');
+   const next=legacy?'#next':'#choiceNext',audio=legacy?'#voiceAudio':'#choiceAudio';
+   for(let i=0;i<(legacy?3:4);i++)await page.locator(next).click();
+   await page.waitForFunction(id=>document.querySelector(id).readyState>0,audio);
+   if(await page.locator(audio).evaluate(a=>a.paused))await page.locator(legacy?'#narrate':'#choicePlay').click();
+   await page.waitForFunction(id=>document.querySelector(id).currentTime>.05,audio);
+   await page.locator(audio).evaluate(a=>a.currentTime=a.duration-.08);
+   await page.locator('#incomeReceived').waitFor({timeout:4000});
+   await page.waitForFunction(id=>document.querySelector(id).readyState>0,audio);
+   const {protectionAudio}=await import('../lic/jeevan-utsav/audio/family-value-v2.mjs');
+   await page.locator(audio).evaluate((a,t)=>a.currentTime=t,protectionAudio.hi.flexi.baseDuration+.8);
+   await page.waitForFunction(()=>document.querySelector('.combined-value-scene')?.dataset.protectionStage==='total');
+   await page.locator(audio).evaluate(a=>a.currentTime=a.duration-.08);
+   await page.waitForFunction(id=>document.querySelector(id).ended,audio);
+   assert.equal(await page.locator('#incomeReceived').isVisible(),true,'ending holds both amounts on the same page');
+   await page.close();console.log('PASS real audio handoff to merged ending',legacy?'Goals':'Income');
   }
-  // Changing the profile invalidates the former cover, GA and reserve figures.
-  const page=await browser.newPage({viewport:{width:390,height:844}});
-  await page.goto(base+'/lic/jeevan-utsav/income-choice.html?age=30&ppt=10&bsa=500000&lang=hi');
-  await page.locator('#startChoice').click();
-  for(let i=0;i<5;i++)await page.locator('#choiceNext').click();
-  await page.locator('#protectionYear').waitFor();await page.locator('#editProfile').click();
-  await page.locator('#choiceForm [name=age]').fill('31');await page.locator('#choiceForm [name=bsa]').fill('1000000');
-  await page.locator('#choiceForm button[type=submit]').click();
-  assert.equal(amount(await page.locator('#protectionCover').textContent()),1000000);
-  assert.equal(amount(await page.locator('#protectionGa').textContent()),400000);
-  assert.match(await page.locator('.protection-assumptions').textContent(),/Indicative/);
-  await page.close();console.log('PASS profile edit recomputes protection and retains indicative status');
+  const edit=await browser.newPage({viewport:{width:390,height:844}});
+  await edit.goto(base+'/lic/jeevan-utsav/income-choice.html?lang=hi');await edit.locator('#startChoice').click();
+  for(let i=0;i<5;i++)await edit.locator('#choiceNext').click();
+  await edit.locator('#incomeReceived').waitFor();await edit.locator('#editProfile').click();
+  await edit.locator('#choiceForm [name=age]').fill('31');await edit.locator('#choiceForm [name=bsa]').fill('1000000');await edit.locator('#choiceForm [type=submit]').click();
+  const edited=await edit.evaluate(()=>window.LICIncomeChoice.getScenario());
+  assert.equal(amount(await edit.locator('#incomeReceived').textContent()),edited.totalWithdrawn);
+  assert.equal(amount(await edit.locator('#protectionTotal').textContent()),1400000+edited.reserve);
+  assert.match(await edit.locator('.protection-assumptions').textContent(),/Indicative/);
+  await edit.close();console.log('PASS merged ending recomputes after profile edit');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
