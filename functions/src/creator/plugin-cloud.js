@@ -11,11 +11,16 @@ const {plannerPack}=require('./semantic-plan');
 const {buildPlan,projectCatalog}=require('./openai-video-callables');
 const oauth=require('./plugin-oauth');
 const {enqueueTask}=require('../local-ai/task-bridge');
+const {createCloudRenderApi}=require('./cloud-render-api');
 const {createVoiceoverApi,LANGUAGES,SPEAKERS,DELIVERIES,MODELS}=require('./voiceover-jobs');
 
 const REGION='asia-south1';
 const creatorStorageBucket=defineString('CREATOR_STORAGE_BUCKET',{default:''});
 const creatorTtsAccountUid=defineString('CREATOR_TTS_ACCOUNT_UID',{default:''});
+const renderWorker=defineString('CREATOR_RENDER_WORKER_URL',{default:''});
+const renderQueue=defineString('CREATOR_RENDER_QUEUE',{default:''});
+const renderInvoker=defineString('CREATOR_RENDER_INVOKER',{default:''});
+const renderBucket=defineString('CREATOR_MEDIA_BUCKET',{default:''});
 const CREATOR_TIMING_TASK_PREFIX='invincible:creator-timing:v1:';
 const CREATOR_SCENE_JPG_TASK_PREFIX='invincible:creator-scene-jpg:v1:';
 const BUILTIN_VISUAL_STYLES=Object.freeze([
@@ -125,7 +130,7 @@ async function authenticate(request){
 }
 function contract(){
  const pack=plannerPack();
- return {...pack,workflow:['Read the saved Motion Studio draft and its revision','Read the selected scene with its resolved map source','Patch only the requested scene','Request a timestamped scene JPG and inspect the result'],
+ return {...pack,cloudRender:{provider:'Invincible-owned Cloud Run',requiresHeyGenAccount:false,arbitraryHtmlSupported:false,capabilitiesTool:'get_creator_cloud_render_capabilities',submitTool:'request_creator_cloud_render',statusTool:'get_creator_cloud_render_status',latestTool:'get_creator_latest_cloud_render',cancelTool:'cancel_creator_cloud_render',downloadTool:'get_creator_cloud_render_download',sourceOfTruth:'Owned saved Motion Studio draft revision'},workflow:['Read the saved Motion Studio draft and its revision','Read the selected scene with its resolved map source','Patch only the requested scene','Request a timestamped scene JPG and inspect the result'],
   agentConnection:{sourceOfTruth:'Saved Motion Studio draft shared with the AI Agent Panel',readSceneTool:'get_creator_resolved_scene',writeSceneTool:'apply_creator_scene_patch',previewTools:['request_creator_scene_jpg','get_creator_scene_jpg_status'],revisionRule:'Read expectedRevision again after every write. To edit a shared map for one scene, patch changes.engineData.project; the scene is detached from the shared source.'},
   motionStudio:{
    effectLayer:{type:'effect',seed:'Optional unsigned 32-bit integer',color:'Optional #rrggbb',params:{
@@ -329,11 +334,33 @@ async function applyCompiledDraft(identity,input){
   return{compiled:{...compiled,creatorStudio},nextRevision,replacedSceneCount:input.replaceExisting?existing.length:0,patchedSceneCount:isPartialPatch?plannedScenes.length:0,sceneCount:scenes.length};
  });
 }
-function createServer(identity){
+function cloudRenderApi(){
+ const worker=renderWorker.value(),queue=renderQueue.value(),invoker=renderInvoker.value();
+ return createCloudRenderApi({db:db(),bucket:{file:path=>getStorage().bucket(renderBucket.value()||creatorStorageBucket.value()||undefined).file(path)},enabled:Boolean(worker&&queue&&invoker),enqueue:async payload=>{
+  const {CloudTasksClient}=require('@google-cloud/tasks');
+  await new CloudTasksClient().createTask({parent:queue,task:{dispatchDeadline:{seconds:1800},httpRequest:{httpMethod:'POST',url:worker+'/render',headers:{'Content-Type':'application/json'},body:Buffer.from(JSON.stringify(payload)).toString('base64'),oidcToken:{serviceAccountEmail:invoker,audience:worker}}}});
+ }});
+}
+function createServer(identity,{renderApi=cloudRenderApi}={}){
  const server=new McpServer({name:'invincible-creator-studio-cloud',version:'1.0.0'},{instructions:'Operate the existing Creator Studio project through bounded reads and revision-safe scene patches. Preserve project IDs, voiceover timing, stable scene IDs and unrelated scenes. Never replace the full video by default, invent asset IDs or bypass project ownership. Use the saved Motion Studio draft for scene JSON operations; browser control is only for visual review.'});
  const readScopes=['creator.read'],compileScopes=['creator.read','creator.compile'],writeScopes=['creator.read','creator.compile','creator.write'];
  server.registerTool('get_my_profile',{title:'Get Invincible profile',description:'Confirm which Invincible Firebase account authorized this private connection.',inputSchema:{},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},_meta:toolMeta(readScopes,{'openai/profile':true})},async()=>identity?textResult({id:identity.uid,email:identity.email,privateConnection:true,scopes:identity.scope},`Connected privately as ${identity.email||'an Invincible user'}.`):authenticationRequired(readScopes));
  server.registerTool('get_creator_contract',{title:'Get Creator visual contract',description:'Read the authoritative Invincible planning schema, style presets and renderer capabilities.',inputSchema:{},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},_meta:toolMeta(readScopes)},async()=>identity?textResult(contract(),'Loaded the Invincible visual contract.'):authenticationRequired(readScopes));
+ const renderProject=z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),renderJob=z.string().regex(/^render-[a-f0-9]{40}$/);
+ const renderTools=[
+  ['get_creator_cloud_render_capabilities','Cloud render availability','Check configuration and limits of Invincible-owned cloud rendering. No HeyGen account is required. Configuration is not a live worker/IAM probe.','capabilities',z.object({}).strict(),false],
+  ['request_creator_cloud_render','Render saved video in our cloud','Render an owned saved Motion Studio revision through the existing private queue. Repeating the same revision reuses the job; do not resubmit on an uncertain response. Does not change the draft or use HeyGen services.','submit',z.object({projectId:renderProject,expectedRevision:z.number().int().min(1)}).strict(),true],
+  ['get_creator_latest_cloud_render','Latest cloud render','Recover the latest render for an owned project after closing the app or changing devices.','latest',z.object({projectId:renderProject}).strict(),false],
+  ['get_creator_cloud_render_status','Cloud render progress','Read an owned job and its exact saved revision. Queued/rendering is not a completed MP4.','status',z.object({projectId:renderProject,jobId:renderJob}).strict(),false],
+  ['cancel_creator_cloud_render','Cancel cloud render','Cancel an owned active render without editing the saved project.','cancel',z.object({projectId:renderProject,jobId:renderJob}).strict(),true],
+  ['get_creator_cloud_render_download','Private cloud MP4 download','Issue a fresh 15-minute private download only after an owned render completes.','download',z.object({projectId:renderProject,jobId:renderJob}).strict(),false]
+ ];
+ for(const [name,title,description,action,schema,write]of renderTools)server.registerTool(name,{title,description,inputSchema:schema.shape,annotations:{readOnlyHint:!write,destructiveHint:false,idempotentHint:true,openWorldHint:false},_meta:toolMeta(write?writeScopes:readScopes)},async raw=>{
+  if(!identity)return authenticationRequired(write?writeScopes:readScopes);
+  try{const input=schema.parse(raw);if(action==='submit'){input.revision=input.expectedRevision;delete input.expectedRevision;}
+   return textResult(await renderApi().execute(identity,{...input,action}),'Loaded Invincible cloud render state. A queued job is not a verified MP4.');
+  }catch(error){return{isError:true,content:[{type:'text',text:error.message}]};}
+ });
  server.registerTool('list_creator_projects',{title:'List my Creator projects',description:'List the Creator Studio projects available to the signed-in Invincible account.',inputSchema:{},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},_meta:toolMeta(readScopes)},async()=>{if(!identity)return authenticationRequired(readScopes);const projects=await listProjects(identity);return textResult({projects,readOnly:true},`Found ${projects.length} available Creator Studio project${projects.length===1?'':'s'}.`);});
  server.registerTool('get_creator_project_context',{title:'Read Creator project context',description:'Read bounded script, timing, instructions and verified asset context for one accessible project.',inputSchema:{projectId:z.string().regex(/^[A-Za-z0-9_-]{1,100}$/)},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},_meta:toolMeta(readScopes)},async({projectId})=>{if(!identity)return authenticationRequired(readScopes);try{return textResult(await readProject(identity,projectId),'Loaded the project context without changing it.');}catch(error){return{isError:true,content:[{type:'text',text:error.message}]};}});
  server.registerTool('get_creator_video_draft',{title:'Read Motion Studio draft',description:'Read the saved canonical Motion Studio manifest, revision and current private asset catalogue for one Creator project.',inputSchema:{projectId:projectIdSchema},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},_meta:toolMeta(readScopes)},async({projectId})=>{if(!identity)return authenticationRequired(readScopes);try{return textResult(await readVideoDraft(identity,projectId),'Loaded the saved Motion Studio draft and asset catalogue.');}catch(error){return{isError:true,content:[{type:'text',text:error.message}]};}});

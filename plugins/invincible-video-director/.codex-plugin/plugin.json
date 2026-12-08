@@ -1,8 +1,8 @@
 {
   "interface": {
     "displayName": "Invincible Video Director",
-    "shortDescription": "Direct Creator Studio videos",
-    "longDescription": "Uses ChatGPT for editorial decisions and the existing Invincible compiler to review, compile and explicitly apply validated Map Editor and Motion Studio drafts.",
+    "shortDescription": "Edit Creator Studio scenes",
+    "longDescription": "Reads the existing Motion Studio draft and private asset library, then applies bounded scene patches while preserving project IDs, voiceover timing, stable scene IDs and unrelated layers.",
     "developerName": "Invincible",
     "category": "Creativity",
     "capabilities": [
@@ -22,8 +22,8 @@
     }
   },
   "name": "invincible-video-director",
-  "version": "0.6.0",
-  "description": "Privately read and compile reviewed Invincible Creator Studio videos with Firebase authentication and the existing deterministic renderers.",
+  "version": "1.1.0",
+  "description": "Operate existing Invincible Creator Studio projects with bounded reads, asset lookup, revision-safe scene patches and preview export.",
   "author": {
     "name": "Invincible"
   },
@@ -33,7 +33,8 @@
     "creator-studio",
     "whisper",
     "maps",
-    "motion-studio"
+    "motion-studio",
+    "hyperframes"
   ],
   "repository": "https://github.com/invincy/invincible",
   "skills": "./skills",

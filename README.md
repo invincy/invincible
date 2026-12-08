@@ -54,6 +54,11 @@ Its worker reuses the native scene renderer and audio mixer with HyperFrames
 encoding. Activating the private Cloud Run worker and creatorRender callable is a
 separate Google Cloud deployment; the UI reports unavailable until configured.
 
+The existing Video Director plugin has controls for our own saved-revision cloud
+queue, after backend activation. No HeyGen account or hosted service is used.
+See [HyperFrames capabilities, plan fit and agent routing](docs/hyperframes-integration.md).
+This does not turn native Studio drafts or LIC webpages into HyperFrames projects.
+
 ## Universal Creator Studio
 
 Creator Studio is a shared production workspace for independent videos. Film content stays in each project’s JSON, assets, voiceover and timing; the shared Map Editor never selects rendering by a film title or ID. Optional overlays use explicitly registered, versioned plugin factories. New projects share the saved default style, while older projects retain their appearance.

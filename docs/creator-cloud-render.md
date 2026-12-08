@@ -19,6 +19,12 @@ the export endpoint.
 
 ## Implementation boundary
 
+The existing Invincible plugin now defines availability, submit, latest-job,
+status, cancellation and private-download controls for this same queue. They
+require deployment of the updated MCP backend; a plugin update alone cannot
+activate server code. No HeyGen account, OAuth, API or hosted service is used.
+Read [HyperFrames integration and plan fit](hyperframes-integration.md).
+
 `creatorRender` is a new authenticated callable in the existing `creator-media`
 codebase. It checks the owning Creator project, saved draft revision, one active
 job per account, at most 20 submissions per UTC day and the existing ten-minute /
@@ -68,9 +74,10 @@ pre-installed, authenticated gcloud and Firebase tools. Open Cloud Shell while
 signed in with the project's owner account, and run:
 
 ```bash
-git clone --depth 1 --branch codex/creator-cloud-render https://github.com/invincy/invincible.git invincible-cloud-setup
+git clone --depth 1 --branch master https://github.com/invincy/invincible.git invincible-cloud-setup
 cd invincible-cloud-setup
 bash scripts/deploy-cloud-render.sh
+bash scripts/deploy-creator-render-controls.sh
 ```
 
 If that directory already exists, reuse it after preserving any local edits and
@@ -83,11 +90,12 @@ The Windows PowerShell alternative remains:
 gcloud auth login
 npx firebase-tools login
 ./scripts/deploy-cloud-render.ps1
+./scripts/deploy-creator-render-controls.ps1
 ```
 
 The script reads the deployed creatorMedia function's configured bucket. If that
 lookup is unavailable, pass `-Bucket <existing-CREATOR_MEDIA_BUCKET>` explicitly.
-It preserves other environment parameters, publishes only the new creatorRender
+It preserves other environment parameters, publishes the creatorRender
 callable, and does not deploy rules, TTS, the default Functions codebase or a new
 media bucket. Cloud Build receives only Creator runtime assets, shared modules
 and cloud-render runtime files; credentials and node_modules are not uploaded.
@@ -166,3 +174,41 @@ real signed-in cross-device use, extended-duration renders and subjective audio
 listening remain unverified. The current environment has neither an authenticated
 Google Cloud CLI nor Firebase deployment credentials. No cloud resources, billing,
 production projects or media were changed by local verification.
+
+
+## Agent controls on our own cloud
+
+After the existing renderer is activated, the controls deployment reads its four
+nonsecret parameters and the deployed MCP service account. It adds task enqueue,
+permission to act as the dedicated invoker, read-only access to the existing media
+bucket and signing permission on the MCP identity itself. The worker remains
+IAM-private. It merges only renderer parameters into the existing ignored default-
+Functions environment file and deploys only `creatorPluginMcp`; OAuth endpoints,
+rules, TTS and unrelated Functions are unchanged.
+
+`get_creator_cloud_render_capabilities` reports configuration and limits, not a
+live IAM/worker probe. `request_creator_cloud_render` takes an owned `projectId`
+and the saved draft's `expectedRevision`. The latest/status/cancel/download tools
+reuse the same jobs as the browser controls. Submission/cancel require existing
+Creator write+compile scopes; reads need Creator read. A shared canonical queue
+service is copied into each independent Functions deployment bundle; check it
+with `node scripts/sync-cloud-render-service.mjs --check`.
+
+A cloud-only session can use deployed MCP controls without a laptop. This does
+not let it import arbitrary HTML or silently migrate an LIC page into Studio.
+After deployment, discover the live tools and verify an owned short job,
+revision, recovery, cancellation, private download and cross-account denial.
+Prepared code and local tests alone are not live cloud acceptance.
+
+### Plugin controls activation evidence — 8 December 2026
+
+A direct deployment read confirmed creatorRender was already ACTIVE with its
+worker/queue/invoker/bucket configured. The MCP identity was granted its bounded
+queue/invoker/read/signing permissions, existing application environment values
+were preserved, and only creatorPluginMcp was deployed successfully. Its live
+OAuth profile remains connected, its contract describes our Cloud Run renderer
+without a HeyGen account, and tools/list advertises all six cloud controls. The
+private plugin was updated/read back as 1.1.0 with one original Invincible server.
+No worker replacement, public IAM grant, billing change or hosted-provider job
+was made. This chat's cached catalogue still lacks invocation bindings for the
+new controls, so a new full cloud-render/cancel/download cycle is not claimed.

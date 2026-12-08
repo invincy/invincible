@@ -27,6 +27,14 @@ Evaluate motion from absolute time so seeking, replay and continuous playback ag
 
 ## Use the existing render and audio paths
 
+For HyperFrames work, follow [the integration guide](docs/hyperframes-integration.md).
+Use the open-source framework on our infrastructure; do not add HeyGen accounts,
+OAuth, API keys or hosted rendering. Local skills and our native Studio cloud
+queue are different capabilities. Discover the Invincible plugin's actual cloud
+controls and activation status. Keep the existing composition/profile/audio
+source; do not migrate projects or introduce an HTML/capture pipeline merely
+because a tool is installed.
+
 The standalone Map Editor MP4 path is silent. It renders the real map, camera and overlays at every frame timestamp; this deterministic native rendering is required. It is different from capturing a browser screenshot for every frame. Browser automation may operate the exporter and verify UI, but cannot become a substitute production renderer without explicit approval under AGENTS.md.
 
 For a complete video with narration, prefer the existing Studio exporter when it meets the brief. `creator/video-studio/` owns the shared manifest, composition, audio and export; native maps reuse the history player. Reuse its audio clip timing, trimming, gain/fades, original media and account-owned shared library. Read [one video flow](docs/creator-single-flow.md) for current uploads/draft synchronization and [composition](docs/unified-studio-composition.md) for timing/encoding. Earlier local-only notes are historical. Missing originals or unavailable encoders must surface as errors.

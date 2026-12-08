@@ -1,6 +1,6 @@
 ---
 name: direct-invincible-video
-description: Use for Invincible Creator Studio video-production requests involving existing projects, scene JSON, private assets, Motion Studio previews or selected-scene JPG export. Preserve the existing project and use bounded, revision-safe operations.
+description: Use for Invincible Creator Studio video-production requests involving existing projects, scene JSON, private assets, Motion Studio previews or selected-scene JPG export, and HyperFrames evaluation for existing LIC presentations. Preserve the existing project and use bounded, revision-safe operations.
 ---
 
 # Operate an Invincible Creator Studio project
@@ -24,6 +24,13 @@ Use the browser for operations the live tools cannot perform, new-project setup,
 Use only tools exposed in the current session. The deployed server may lag behind repository source. Inspect get_creator_contract when available. Feature-detect resolved-scene reads and visual-style tools before invoking them. If absent, use get_creator_video_draft for supported scene reads and the existing native editor for remaining work.
 
 Legacy create_creator_project, compile_creator_plan, apply_creator_plan and local timing tools may be retired. Their names in an older skill are not evidence that they are available. Use the live schema and the saved native workflow.
+
+
+## HyperFrames, existing presentations and cloud sessions
+
+For HyperFrames, cloud render or LIC/presentation work, read [the integration guide](references/hyperframes.md). Use HyperFrames as an open-source dependency on Invincible infrastructure; do not add HeyGen accounts, OAuth, API keys or hosted services. The original Invincible endpoint and authorization remain authoritative.
+
+Discover the actual cloud-render controls in the current tool catalogue. The saved-revision private queue and our own worker are shared with Studio; a packaged plugin or repository tool definition is not evidence that its backend was deployed. Preserve project IDs, audio, timing and ownership. For 733, edit its existing page/controller and reuse the shared presentation bridge, rather than creating a duplicate video or silently importing arbitrary HTML into the native worker.
 
 ## Read first
 
