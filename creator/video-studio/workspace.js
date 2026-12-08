@@ -20,6 +20,7 @@ import {startBrowserSceneJpgBridge} from './browser-scene-jpg-bridge.js?v=202611
 import {mountStyleGallery} from './style-gallery.js?v=2026111813';
 import {mountShortsPanel} from './shorts-panel.js?v=2026120607';
 import {mountQuickReview} from './quick-review.js';
+import {createCloudRenderClient,mountCloudRender} from './cloud-render.js?v=2026120801';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID();
 const template=(name,text)=>({id:name,startSeconds:0,durationSeconds:2,engineType:'graphic',engineData:{},transition:{type:'fade',durationSeconds:.3},overlays:[{id:'title',type:'text',text,x:.5,y:.5,fontSize:64}]});
@@ -61,6 +62,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
  const lastExport=document.createElement('a');lastExport.dataset.vsLastExport='';lastExport.className='secondary';lastExport.textContent='Download last MP4';lastExport.hidden=true;header.querySelector('[data-studio-actions]').append(lastExport);
  const saveLastExport=document.createElement('button');saveLastExport.type='button';saveLastExport.dataset.vs='save-last-export';saveLastExport.textContent='Save MP4 to library';saveLastExport.hidden=true;header.querySelector('[data-studio-actions]').append(saveLastExport);
  const cloudExport=document.createElement('a');cloudExport.dataset.vsCloudExport='';cloudExport.className='secondary';cloudExport.textContent='Download saved MP4';cloudExport.hidden=true;header.querySelector('[data-studio-actions]').append(cloudExport);
+ const remotePanel=document.createElement('section');remotePanel.className='vs-cloud-render';remotePanel.setAttribute('aria-label','Cloud video export');
  $('.vs-layout').append(advanced);advanced.append($('[data-vs-status]'));root.append($('[data-vs-status]'));
  $('.vs-preview .vs-help').textContent='Full HD · 30 fps. Your scenes and audio export together.';
  $('[data-vs=play]').textContent='Preview full video';$('[data-vs=save]').textContent='Save';$('[data-vs=export]').textContent='Export MP4';
@@ -179,7 +181,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   }
   menu('▧ Styles','vs-styles-menu',[styles]);
   menu('⚙ Settings','vs-settings-menu',[advanced]);
-  menu('↓ Export options','vs-export-menu',[selectedVideoButton,pairVideoButton,reviewMinuteButton,libraryExportButton,jpgSceneButton,jpgOffsetLabel,jpgButton,allowPlaceholders,lastExport,saveLastExport,cloudExport]);
+  menu('↓ Export options','vs-export-menu',[remotePanel,selectedVideoButton,pairVideoButton,reviewMinuteButton,libraryExportButton,jpgSceneButton,jpgOffsetLabel,jpgButton,allowPlaceholders,lastExport,saveLastExport,cloudExport]);
   create.addEventListener('toggle',()=>{
    if(create.open)for(const other of actions.querySelectorAll('.vs-tool-menu'))other.open=false;
   });
@@ -231,6 +233,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   empty.querySelector('[data-empty-add]').onclick=()=>assemblyRoot.querySelector('[data-compose=add]')?.click();
   empty.querySelector('[data-empty-create]').onclick=()=>{create.open=true;create.querySelector('summary').focus();};
  }
+ if(!remotePanel.parentNode){const remoteMenu=document.createElement('details');remoteMenu.innerHTML='<summary>Cloud export</summary>';remoteMenu.append(remotePanel);header.querySelector('[data-studio-actions]').append(remoteMenu);}
  setup.ondragover=e=>{e.preventDefault();};setup.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length)run(()=>uploadFiles([...e.dataTransfer.files]));};
  const lifecycle=new AbortController();
  let drawing=null,lastPreviewFrameAt=-Infinity,quickReview=null,reviewScene=null;
@@ -501,7 +504,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   return result;
  }
  function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- function lock(value){busy=value;root.querySelectorAll('button,input,textarea,select').forEach(n=>{if(!imageRoot.contains(n))n.disabled=value;});imageRoot.inert=value;$('[data-vs=cancel]').disabled=!value||!controller;$('[data-vs=apply]').disabled=value||!pending;quickReview?.update(reviewScene,time,value);}
+ function lock(value){busy=value;root.querySelectorAll('button,input,textarea,select').forEach(n=>{if(!imageRoot.contains(n)&&!remotePanel.contains(n))n.disabled=value;});imageRoot.inert=value;$('[data-vs=cancel]').disabled=!value||!controller;$('[data-vs=apply]').disabled=value||!pending;quickReview?.update(reviewScene,time,value);}
  function clearImportReview(){
   pendingCloud=null;pending=null;
   $('[data-vs=apply]').disabled=true;
@@ -731,5 +734,6 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   try{return {cloud:await save(next,{preview:false})};}
   finally{if(!disposed)lock(false);}
  }
- return {ready,save:async()=>{if(busy||disposed)throw Error('Wait for the current editor operation to finish.');lock(true);try{return await save();}finally{if(!disposed)lock(false);}},get manifest(){return state.manifest;},get mapFocused(){return !!assembly?.mapFocused;},saveFocusedMap,importAiProduction,reviewGeneratedMaps,destroy(){if(window.invincibleAgent===exposedAgent)delete window.invincibleAgent;stopBrowserSceneJpgBridge();images.destroy();disposed=true;state.time=time;shortsPanel?.destroy();styleGallery?.destroy();assembly?.destroy();stop();lifecycle.abort(new DOMException('Workspace closed','AbortError'));controller?.abort(new DOMException('Workspace closed','AbortError'));renderer?.destroy();context?.close();if(lastExportUrl)URL.revokeObjectURL(lastExportUrl);store?.close();document.removeEventListener('visibilitychange',hidden);}};
+ const remote=mountCloudRender(remotePanel,{call:mediaService?.render||createCloudRenderClient(account),projectId,getRevision:()=>state.cloudRevision,isCurrent:currentProject,save:async()=>{await ready;if(busy||disposed)throw Error('Finish the current editor operation first.');lock(true);try{return await save(state.manifest,{preview:false});}finally{if(!disposed)lock(false);}}});
+ return {ready,save:async()=>{if(busy||disposed)throw Error('Wait for the current editor operation to finish.');lock(true);try{return await save();}finally{if(!disposed)lock(false);}},get manifest(){return state.manifest;},get mapFocused(){return !!assembly?.mapFocused;},saveFocusedMap,importAiProduction,reviewGeneratedMaps,destroy(){if(window.invincibleAgent===exposedAgent)delete window.invincibleAgent;stopBrowserSceneJpgBridge();remote.destroy();images.destroy();disposed=true;state.time=time;shortsPanel?.destroy();styleGallery?.destroy();assembly?.destroy();stop();lifecycle.abort(new DOMException('Workspace closed','AbortError'));controller?.abort(new DOMException('Workspace closed','AbortError'));renderer?.destroy();context?.close();if(lastExportUrl)URL.revokeObjectURL(lastExportUrl);store?.close();document.removeEventListener('visibilitychange',hidden);}};
 }
