@@ -2059,3 +2059,41 @@ expandable procedural details passed. New MP3 checksum and complete FFmpeg decod
 passed. Web/native GA frames inspected. Site references and whitespace passed.
 Root tests report 409 passed / 2 skipped / 2 unchanged Jeevan Utsav opening failures.
 No new full MP4 encode or physical-phone voice pronunciation check is claimed.
+
+
+## Anniversary first-paint isolation — 8 December 2026
+
+Reproduced the reported Business flash by holding presentation.js at the network
+boundary: before DOMContentLoaded, index.html rendered its default Business scene
+while the Anniversary section was hidden. Selecting Anniversary only in the late
+controller allowed that content to be painted on a cold/slow load.
+
+The head now resolves the allowlisted scenario before external stylesheets and
+preloads the matching opening artwork. Inline startup CSS suppresses Business
+layers and the old modal for Anniversary, showing its poster immediately with a
+brief loading state. Navigation/playback actions wait until the selected profile
+and handlers are ready. The controller releases that gate only after selecting
+the correct scene. Anniversary also hides the Business desktop helper; Business
+keeps its responsive opening preload and advisor image hints.
+
+The Anniversary native-export iframe now initializes at the product reveal rather
+than the Business opening. Its intro still comes from the existing MP4 prefix;
+no audio, timing, artwork, financial model or sharing profile was replaced.
+The interactive presentation continues to use its existing JavaScript/CSS controller
+and native presentation bridge. HyperFrames is part of the separate cloud encoder
+(cloud-render/render.mjs imports @hyperframes/engine), not the interactive player.
+
+Verification: the new delayed-controller regression failed on the original code
+and passed after the fix for direct mobile, shared mobile and shared desktop links.
+It checks pre-init poster visibility, hidden Business content, scenario-specific
+preloading, gated actions, successful initialization and reload. Existing scenario
+checks passed at four sizes, including real opening playback, automatic handoff,
+Back/replay, read-only selected values, sharing/copy, calculator round trip and
+public access. Native export initializes at page 4, decodes the seven clips and
+renders forward/reverse and representative benefit frames. All 37 focused Bima
+unit cases passed. Business real-audio auto/manual navigation and five opening
+viewport cases passed; changing visible-viewport checks passed separately. Updated
+stale opening-suite assertions to match the previously approved preselected-plan
+flow, rather than expecting removed customer selectors. Site and whitespace checks
+passed. Root suite: 409 passed / 2 skipped / 2 unchanged Utsav opening failures.
+No full MP4 encode, physical-device trace or new cloud-render execution is claimed.

@@ -17,6 +17,33 @@ const server=http.createServer((req,res)=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--autoplay-policy=no-user-gesture-required']});
  const inputs='age=35&ppt=12&term=25&bsa=1000000&mode=yearly&channel=agent&existing=false';
  try{
+  // Hold the controller at the network boundary to inspect actual pre-init paint.
+  for(const [width,height,shared] of [[390,844,false],[390,844,true],[1440,900,true]]){
+   const cold=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+   await cold.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,r=>r.abort());
+   let release;
+   const controllerGate=new Promise(resolve=>{release=resolve;});
+   await cold.route(/\/presentation\.js(?:\?|$)/,async route=>{await controllerGate;await route.continue();});
+   try{
+    await cold.goto(base+'/lic/bima-platinum/index.html?scenario=anniversary&'+(shared?'view=shared&'+inputs:''),{waitUntil:'commit'});
+    await cold.locator('#anniversaryOpening').waitFor({state:'attached'});
+    assert.equal(await cold.locator('.layer-stage-3d').isVisible(),false,'Business must be hidden before the controller downloads');
+    assert.equal(await cold.locator('link[rel="preload"][as="image"]').count(),1);
+    assert.match(await cold.locator('link[rel="preload"][as="image"]').getAttribute('href'),/anniversary-opening.webp$/);
+    assert.equal(await cold.locator('#stagePreviewModal').isVisible(),false);
+    assert.equal(await cold.locator('#anniversaryOpening').isVisible(),true,'Anniversary poster is the first visible scene');
+    assert.equal(await cold.locator('#anniversaryContinue').isVisible(),false,'Controls wait for the selected profile and handlers');
+    assert.equal(await cold.locator('.anniversary-nav').isVisible(),false);
+    release();
+    await cold.waitForFunction(()=>document.body.dataset.presentationReady==='true');
+    assert.equal(await cold.locator('#stageContainer').getAttribute('data-story-step'),'anniversary');
+    assert.equal(await cold.locator('#anniversaryContinue').isVisible(),true);
+    assert.equal(await cold.locator('.layer-stage-3d').isVisible(),false);
+    await cold.reload();await cold.locator('#anniversaryOpening:visible').waitFor();
+    assert.equal(await cold.locator('.layer-stage-3d').isVisible(),false);
+    console.log(`PASS no-flash ${width}x${height}, shared=${shared}: pre-init poster, delayed controller, reload`);
+   }finally{release();await cold.close();}
+  }
   for(const [width,height] of [[320,480],[390,844],[844,390],[1440,900]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -39,6 +66,7 @@ const server=http.createServer((req,res)=>{
    if(width===390)await page.screenshot({path:out+'/chooser.png',fullPage:true});
    await page.click('#startPresentation');
    await page.locator('#anniversaryOpening:visible').waitFor();
+   await page.waitForFunction(()=>document.body.dataset.presentationReady==='true');
    assert.equal(await page.locator('body').getAttribute('data-scenario'),'anniversary');
    assert.equal(await page.locator('#anniversaryVideo').evaluate(v=>v.paused),true,'Reduced motion waits for deliberate playback');
    const stage=await page.locator('#stageContainer').boundingBox();assert.ok(stage.height<=height+1&&stage.width<=width+1);
@@ -92,7 +120,7 @@ const server=http.createServer((req,res)=>{
   const business=await browser.newPage({reducedMotion:'reduce'}),filmRequests=[];
   business.on('request',r=>{if(r.url().includes('anniversary-opening.mp4'))filmRequests.push(r.url());});
   await business.goto(base+'/lic/bima-platinum/index.html?scenario=business');
-  await business.locator('#ctaForwardBtn').waitFor();assert.equal(await business.locator('#stageContainer').getAttribute('data-story-step'),'1');assert.deepEqual(filmRequests,[]);await business.close();
+  await business.waitForFunction(()=>document.body.dataset.presentationReady==='true');await business.locator('#ctaForwardBtn').waitFor();assert.equal(await business.locator('#stageContainer').getAttribute('data-story-step'),'1');assert.deepEqual(filmRequests,[]);await business.close();
   // Check native video decoding, exact audio timing, benefits and reverse seeking in the real export adapter.
   const exportPage=await browser.newPage({viewport:{width:390,height:844}}),exportErrors=[];
   exportPage.on('pageerror',e=>exportErrors.push(e.message));
@@ -101,10 +129,12 @@ const server=http.createServer((req,res)=>{
    const module=await import('./video.mjs?v=6');
    window.scenarioPrepared=await module.preparePlanVideo({age:35,ppt:12,term:25,bsa:1000000,mode:'yearly',channel:'agent',existing:false},{requireEncoding:false});
    const p=window.scenarioPrepared;
+   const initialPage=p.frame.contentDocument.querySelector('#stageContainer').dataset.storyStep;
    const canvas=document.createElement('canvas');canvas.width=p.width;canvas.height=p.height;
    await p.draw(3,canvas);await p.draw(21,canvas);await p.draw(9,canvas);
-   return{width:p.width,height:p.height,duration:p.timeline.duration,scenes:p.manifest.scenes.map(s=>({id:s.id,start:s.startSeconds,duration:s.durationSeconds})),clips:p.audioTracks.map(c=>({start:c.startSeconds,duration:c.durationSeconds})),maturity:p.result.maturity};
+   return{initialPage,width:p.width,height:p.height,duration:p.timeline.duration,scenes:p.manifest.scenes.map(s=>({id:s.id,start:s.startSeconds,duration:s.durationSeconds})),clips:p.audioTracks.map(c=>({start:c.startSeconds,duration:c.durationSeconds})),maturity:p.result.maturity};
   });
+  assert.equal(metadata.initialPage,'4','Anniversary export also initializes without the Business scene');
   assert.equal(metadata.scenes[0].id,'bima-anniversary-opening');assert.equal(metadata.scenes[1].id,'bima-story-reveal');
   assert.equal(metadata.clips.length,7);assert.equal(metadata.maturity,1915096);assert.ok(Math.abs(metadata.scenes[0].duration-20.6)<.1);
   assert.equal(metadata.scenes[1].start,metadata.clips[0].duration);assert.deepEqual(exportErrors,[]);

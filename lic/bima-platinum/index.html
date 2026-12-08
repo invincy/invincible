@@ -13,15 +13,42 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="Explore your selected Bima Platinum premiums and benefits. Public shared presentations need no login.">
 
+  <!-- Resolve the story before stylesheets, images or the controller can delay paint. -->
+  <script id="bimaScenarioBootstrap">
+    (() => {
+      const anniversary = new URLSearchParams(location.search).get('scenario') === 'anniversary';
+      document.documentElement.dataset.bimaScenario = anniversary ? 'anniversary' : 'business';
+      const preload = document.createElement('link');
+      preload.rel = 'preload'; preload.as = 'image'; preload.fetchPriority = 'high';
+      preload.href = anniversary ? 'assets/anniversary-opening.webp' : 'assets/scene-1-853.webp';
+      if (!anniversary) {
+        preload.setAttribute('imagesrcset', 'assets/scene-1-480.webp 480w, assets/scene-1-853.webp 853w');
+        preload.setAttribute('imagesizes', '(max-width: 480px) 100vw, 420px');
+      }
+      document.head.appendChild(preload);
+      if (!anniversary) for (const src of ['assets/advisor-concerned-19292.jpg', 'assets/advisor-reassuring-19294.jpg']) {
+        const hint = document.createElement('link');
+        hint.rel = 'preload'; hint.as = 'image'; hint.href = src;
+        document.head.appendChild(hint);
+      }
+    })();
+  </script>
+  <style id="bimaStartupStyle">
+    html[data-bima-scenario="anniversary"] body:not([data-presentation-ready="true"]) .layer-stage-3d,
+    html[data-bima-scenario="anniversary"] body:not([data-presentation-ready="true"]) #stagePreviewModal { visibility:hidden!important; }
+    html[data-bima-scenario="anniversary"] body:not([data-presentation-ready="true"]) #anniversaryOpening { display:flex!important; }
+    html[data-bima-scenario="anniversary"] body:not([data-presentation-ready="true"]) #anniversaryContinue,
+    html[data-bima-scenario="anniversary"] body:not([data-presentation-ready="true"]) .anniversary-nav { visibility:hidden; }
+    html[data-bima-scenario="anniversary"] body:not([data-presentation-ready="true"]) #anniversaryVideo { pointer-events:none; }
+    html[data-bima-scenario="anniversary"] body:not([data-presentation-ready="true"]) #anniversaryStatus::before { content:'Loading your story…'; }
+    html[data-bima-scenario="anniversary"] .desktop-tools-bar { display:none!important; }
+  </style>
+
   <!-- Google Fonts: Hindi + Luxury Serif + Clean Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="preload" as="image" href="assets/scene-1-853.webp" imagesrcset="assets/scene-1-480.webp 480w, assets/scene-1-853.webp 853w" imagesizes="(max-width: 480px) 100vw, 420px" fetchpriority="high">
-
-  <link rel="preload" as="image" href="assets/advisor-concerned-19292.jpg">
-  <link rel="preload" as="image" href="assets/advisor-reassuring-19294.jpg">
   <link rel="stylesheet" href="presentation.css?v=38">
   <link rel="stylesheet" href="../../shared/app-theme.css?v=1">
   <link rel="stylesheet" href="profile.css?v=1">
@@ -109,7 +136,7 @@
             srcset="assets/scene-1-480.webp 480w, assets/scene-1-853.webp 853w"
             sizes="(max-width: 480px) 100vw, 420px"
             width="853" height="1844"
-            fetchpriority="high" loading="eager" decoding="async"
+            fetchpriority="auto" loading="eager" decoding="async"
             alt="Boutique Shop Environment with Businessman and Advisor"
             class="env-background-img"
           >
@@ -378,6 +405,6 @@
 
 <script src="financial-journey.js?v=10"></script>
 <script src="booster.js?v=4"></script>
-<script src="presentation.js?v=45"></script>
+<script src="presentation.js?v=46"></script>
 <script type="module" src="../shared/share-dialog.mjs?v=8"></script></body>
 </html>

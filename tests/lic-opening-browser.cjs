@@ -57,15 +57,13 @@ fs.mkdirSync(out,{recursive:true});
    }
    await auto.waitForFunction(()=>Number.isFinite(window.testAudios[0].duration)&&window.testAudios[0].src.endsWith('page4.mp3'));
    await auto.evaluate(()=>{const a=window.testAudios[0];a.currentTime=a.duration-.03;});
-   await auto.waitForFunction(()=>document.querySelector('#storyChart').dataset.playback==='idle');
-   assert.equal(await auto.locator('#stageContainer').getAttribute('data-story-step'),'4','Wait for the customer to finish setup');
-   await auto.click('#sceneTwoNextBtn');
    await auto.waitForFunction(()=>document.querySelector('#stageContainer').dataset.storyStep==='5');
-   assert.equal(await auto.locator('#stageContainer').getAttribute('data-story-step'),'5');
+   assert.equal(await auto.locator('#stageContainer').getAttribute('data-story-step'),'5','Preselected plan continues without a setup stop');
+   assert.equal(await auto.locator('#policyExampleSelection input,#policyExampleSelection select').count(),0);
    await auto.waitForFunction(()=>document.querySelector('#journeyFinancialGraph svg'));
    assert.equal(await auto.locator('.journey-stage[aria-expanded="true"]').count(),1);
    assert.equal(await auto.evaluate(()=>window.testAudios.length),1,'Journey reuses the unlocked player');
-   await auto.close();console.log('Real audio advances 1–4, waits for setup confirmation, then plays the journey with one player.');
+   await auto.close();console.log('Real audio advances through the reveal into the preselected journey with one player.');
   }
   if(!process.env.LIC_LAYOUT_ONLY) for(const [width,height] of [[320,568],[360,640],[390,844],[320,480],[1440,900]]) {
    const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
@@ -137,7 +135,7 @@ fs.mkdirSync(out,{recursive:true});
    assert.deepEqual(errors,[]);
    await page.close();
   }
-  // Page 4 selection and all five journey stages are exercised in lic-journey-browser.cjs.
+  // The read-only Page 4 summary and all five journey stages are exercised in lic-journey-browser.cjs.
   // Reproduce a phone/WebView whose layout viewport remains taller than its
   // visible screen. CSS vh/dvh alone cannot catch this mismatch.
   const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
@@ -156,9 +154,9 @@ fs.mkdirSync(out,{recursive:true});
     await mobile.evaluate(({height,offsetTop,event})=>{Object.assign(window.viewportMock,{height,offsetTop});window.viewportMock.dispatchEvent(new Event(event));},{height,offsetTop,event});
     if(step>=4) await mobile.locator('#sceneTwoNextBtn').scrollIntoViewIfNeeded();
     if(step===4) {
-     // Custom setup intentionally scrolls; every control must be reachable at
-     // the real visible height, rather than shrinking the form into one frame.
-     for(const selector of ['#sceneTwoDialogueBtn','#policyExampleAge','#policyExampleBsa','#policyExamplePpt','#policyExampleTerm','#policyExampleMode','#policyExampleChannel','#sceneTwoNextBtn']) {
+     // Read-only plan actions remain reachable at the real visible height.
+     assert.equal(await mobile.locator('#policyExampleSelection input,#policyExampleSelection select').count(),0);
+     for(const selector of ['#sceneTwoDialogueBtn','#policyCalculatorLink','#sceneTwoNextBtn']) {
       await mobile.locator(selector).scrollIntoViewIfNeeded();
       const bounds=await mobile.locator(selector).boundingBox();
       assert.ok(bounds.y>=offsetTop-.5&&bounds.y+bounds.height<=offsetTop+height+.5&&bounds.height>=44,JSON.stringify({selector,height,offsetTop,bounds}));

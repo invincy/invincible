@@ -633,7 +633,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   SHARING.summary(exampleSelection,selectedPolicy);
   updatePolicy(selectedPolicy);
-  showPage(!selectedPolicy?4:1, false);
+  showPage(!selectedPolicy || (anniversary && COMPOSITION_EXPORT) ? 4 : 1, false);
+  document.body.dataset.presentationReady = 'true';
   if(COMPOSITION_EXPORT){
     document.documentElement.dataset.compositionExport='true';
     const exportStyle=document.createElement('style');exportStyle.textContent='.stage-footer,.nav-btn,.story-mode-toggle,.lic-share-trigger,#sceneTwoDialogueBtn,#sceneTwoNextBtn,#journeyControls,#boosterControls,#revealCtaIntro,#policyCalculatorLink{visibility:hidden!important}';document.head.append(exportStyle);
