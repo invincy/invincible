@@ -125,3 +125,14 @@ import.
 
 Primary reference:
 [HyperFrames open-source project](https://github.com/heygen-com/hyperframes).
+
+
+## Bima Platinum frame-adapter adoption — 9 December 2026
+
+The Business and Anniversary presentations now use the official core 0.10.22 GSAP
+frame adapter and pinned GSAP 3.13.0. Their paused motion timeline follows the
+original recording clock, and the native LIC bridge seeks the same timeline before
+Canvas/SVG drawing. This supersedes the earlier audit's statement that Bima's
+interactive presentation had no HyperFrames code. It is a bounded adapter adoption,
+not a full HyperFrames Studio/player migration, arbitrary HTML cloud rendering or
+conversion of other LIC plans. See [Bima implementation and validation](lic-bima-platinum.md#hyperframes-motion-upgrade--9-december-2026).

@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const stageContainer = document.getElementById('stageContainer');
   const anniversary = new URLSearchParams(window.location.search).get('scenario') === 'anniversary';
   document.body.dataset.scenario = anniversary ? 'anniversary' : 'business';
+  const motion = window.createBimaMotion?.(stageContainer,{anniversary});
   const storyScenes=anniversary?{...STORY_SCENES,4:{...STORY_SCENES[4],src:'assets/audio/anniversary-reveal.mp3',script:'एक gift, जो आने वाले सालों की planning से जुड़ा है। LIC का Bima Platinum। पहले अपनी ज़रूरत और budget के हिसाब से plan चुनें। Premium, Annual Income और Booster—हर बात समझकर, फ़ैसला साथ करें।'}}:STORY_SCENES;
   const anniversaryAudio=['anniversary-premium','ga-simple','anniversary-income','anniversary-booster','anniversary-maturity'];
   const anniversaryTitles=['आज का commitment','Guaranteed Additions','हर साल, एक छोटा सफ़र','वो बड़ा सफ़र','अगला सपना, साथ'];
@@ -258,6 +259,8 @@ document.addEventListener('DOMContentLoaded', () => {
       baseSA:selectedPolicy.bsa,term,ga,gaRate,installment,period
     });
     else if(root)root.textContent='Select a stage to explore the policy journey';
+    motion?.scene(5,journeyStep,(step?.fallbackDuration||8000)/1000);
+    if (journeyComplete) motion?.seek((step?.fallbackDuration||8000)/1000);
     updateJourneyControls();
   }
   function completeJourney() {
@@ -269,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function scheduleJourneyFallback(delay, generation) {
     if (!journeyAutoplay || currentPage !== 5) return;
     journeyMode = 'fallback';
+    motion?.seek((journeySteps[journeyStep]?.fallbackDuration||8000)/1000);
     journeyRemaining = delay;
     journeyDeadline = Date.now() + delay;
     journeyTimer = setTimeout(() => {
@@ -318,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const options = {signal:journeyEvents.signal};
     audio.addEventListener('ended', () => { if (generation === journeyGeneration && journeyAutoplay) advanceJourney(); }, options);
     audio.addEventListener('error', fallback, options);
+    for (const event of ['playing','pause','timeupdate','seeked','loadedmetadata','durationchange']) audio.addEventListener(event,followChartAudio,options);
     journeyLoadTimer = setTimeout(fallback, 2200);
     audio.play().then(() => {
       if (generation !== journeyGeneration) return;
@@ -335,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clearTimeout(journeyTimer);
       journeyTimer = null;
     }
+    followChartAudio();
     updateJourneyControls();
   }
   function resumeJourney() {
@@ -385,7 +391,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (chartFrame !== null) window.cancelAnimationFrame?.(chartFrame);
     chartFrame = null;
     syncChart();
-    if (currentPage <= 3 && playbackState === 'playing') {
+    const media=currentPage===5?journeyAudio:audioElement;
+    if (motion && media && Number.isFinite(media.duration)) motion.seek(media.currentTime,media.duration);
+    if (!COMPOSITION_EXPORT && currentPage <= 5 && media && !media.paused && !media.ended) {
       chartFrame = window.requestAnimationFrame?.(followChartAudio) ?? null;
     }
   }
@@ -456,6 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isCurrent()) return;
         playbackWanted = false;
         updateAudioUI('idle');
+        motion?.seek(1.5);
         status.textContent = 'इस scene की नई recording अभी जोड़नी है।';
       });
     }
@@ -470,6 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (attempt !== audioAttempt) return;
       playbackWanted = false;
       updateAudioUI('idle');
+      motion?.seek(1.5);
       status.textContent = error.name === 'NotAllowedError' ? 'Audio सुनने के लिए play पर tap करें।' : 'इस scene की नई recording अभी जोड़नी है।';
     }
   }
@@ -482,6 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
     stagePreviewModal.classList.remove('active');
     stagePreviewModal.inert = firstScene.inert = true;
     anniversaryOpening.hidden = false;
+    motion?.scene(0);
     if (!anniversaryVideo.getAttribute('src')) anniversaryVideo.src = 'assets/anniversary-opening.mp4';
     anniversaryVideo.currentTime = 0;
     anniversaryStatus.textContent = '';
@@ -514,6 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
       presenter.alt = page === 2 ? 'Advisor explaining fluctuations with a concerned expression' : 'Advisor introducing stability with a reassuring expression';
     }
     stageContainer.setAttribute('data-story-step', String(page));
+    motion?.scene(page);
     const isReveal = page === 4;
     exampleSelection.hidden = !isReveal;
     shareHost.hidden = !isReveal || shareView.shared;
@@ -653,8 +665,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         return stageContainer;
       },
-      seek(seconds,duration){compositionProgress=Math.max(0,Math.min(1,seconds/duration));syncChart();for(const animation of stageContainer.getAnimations({subtree:true})){animation.pause();animation.currentTime=seconds*1000;}},
-      stop(){stopJourney();stopAllAudio();}
+      seek(seconds,duration){compositionProgress=Math.max(0,Math.min(1,seconds/duration));syncChart();for(const animation of stageContainer.getAnimations({subtree:true})){animation.pause();animation.currentTime=seconds*1000;}motion?.seek(seconds,duration);},
+      stop(){stopJourney();stopAllAudio();motion?.destroy();}
     };
   }
 

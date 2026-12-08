@@ -1,0 +1,25 @@
+/* Restrained motion theme; the narrator owns the clock. */
+#stageContainer.bima-motion-enabled{--motion-accent:#e6d2a9;--motion-line:#cdb98f3b}
+.bima-motion-enabled .layer-env{overflow:hidden}
+.bima-motion-enabled .journey-upper{overflow:clip}
+body[data-scenario="anniversary"] #stageContainer.bima-motion-enabled{--motion-accent:#efc6c0;--motion-line:#d1a7a137}
+.bima-motion-field{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+.bima-motion-field .motion-mote,.bima-motion-field .motion-love{opacity:0}
+.bima-motion-enabled .scene-two-presenter,.bima-motion-enabled .reveal-brand,.bima-motion-enabled #revealProductName,.bima-motion-enabled .reveal-support,.bima-motion-enabled .reveal-deadline,.bima-motion-enabled .reveal-advisor,.bima-motion-enabled .anniversary-reveal-couple,.bima-motion-enabled .journey-stage-body,.bima-motion-enabled .journey-money,.bima-motion-enabled .journey-path,.bima-motion-enabled .journey-reveal,.bima-motion-enabled .anniversary-heart{animation:none!important}
+.bima-motion-enabled .anniversary-planning,.bima-motion-enabled .anniversary-travel,.bima-motion-enabled .anniversary-wishlist{transition:none!important;transform:none}
+.bima-motion-enabled .motion-cash{opacity:0}
+#stageContainer.bima-motion-enabled #planJourneyPage .journey-financial-panel{border:1px solid var(--motion-line);box-shadow:0 14px 40px #0002;background:radial-gradient(ellipse at 70% 20%,#23495599,#0d2534 85%)}
+body[data-scenario="anniversary"] #stageContainer.bima-motion-enabled #planJourneyPage .journey-financial-panel{background:radial-gradient(ellipse at 70% 20%,#365352aa,#142d35 85%)}
+#stageContainer.bima-motion-enabled #planJourneyPage .journey-stage{background:#142a367d;border:1px solid #ffffff08;border-bottom-color:var(--motion-line);box-shadow:none}
+#stageContainer.bima-motion-enabled #planJourneyPage .journey-stage.is-active{background:#33464bd9;border-color:var(--motion-line);border-left:2px solid var(--motion-accent);box-shadow:0 6px 20px #0002}
+#stageContainer.bima-motion-enabled #planJourneyPage .journey-stage-text>b{font-weight:600;color:#e6e7e2}
+#stageContainer.bima-motion-enabled #planJourneyPage .journey-stage.is-active .journey-stage-text>b{color:var(--motion-accent)}
+#stageContainer.bima-motion-enabled .benefit-journey-legend .is-current{background:#e4caa113;box-shadow:inset 0 -1px var(--motion-accent)}
+#stageContainer.bima-motion-enabled .anniversary-beat-title{color:var(--motion-accent);font-size:13px}
+#stageContainer.bima-motion-enabled .anniversary-goal-context{border:0;background:#efc6c00b;color:#e5d0c7}
+body[data-scenario="anniversary"] .bima-motion-enabled .nav-stage-progress>span{background:#efc6c0}
+@media(prefers-reduced-motion:reduce){.bima-motion-enabled .bima-motion-field{display:none}}
+.bima-motion-enabled .anniversary-heart{z-index:2;filter:drop-shadow(0 0 6px #f4b8c266)}
+.bima-motion-enabled .booster-options article{border-color:var(--motion-line);box-shadow:0 8px 24px #0002}
+.bima-motion-enabled .booster-options .booster-grow-option{border-color:var(--motion-accent);box-shadow:none}
+.bima-motion-enabled .booster-hero strong{color:var(--motion-accent)}

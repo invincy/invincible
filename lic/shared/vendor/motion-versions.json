@@ -1,0 +1,16 @@
+{
+  "gsap": {
+    "version": "3.13.0",
+    "source": "https://www.npmjs.com/package/gsap/v/3.13.0",
+    "license": "https://gsap.com/standard-license/",
+    "file": "gsap.min.js",
+    "sha256": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+  },
+  "hyperframes-gsap": {
+    "version": "0.10.22",
+    "source": "https://github.com/heygen-com/hyperframes/tree/main/packages/core",
+    "license": "Apache-2.0",
+    "file": "hyperframes-gsap.mjs",
+    "sha256": "09991fbab032a558fa82f60ae7fe43fb2c0c2e72f5138bbbdd05529b127472b0"
+  }
+}

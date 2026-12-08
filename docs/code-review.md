@@ -2097,3 +2097,47 @@ stale opening-suite assertions to match the previously approved preselected-plan
 flow, rather than expecting removed customer selectors. Site and whitespace checks
 passed. Root suite: 409 passed / 2 skipped / 2 unchanged Utsav opening failures.
 No full MP4 encode, physical-device trace or new cloud-render execution is claimed.
+
+
+## HyperFrames motion upgrade — 9 December 2026
+
+Both existing Bima Platinum stories now use the official HyperFrames core 0.10.22
+`createGSAPFrameAdapter` with GSAP 3.13.0. The vendored distributions, original
+license notices, version manifest and checksums are in `lic/shared/vendor`;
+`scripts/vendor-lic-motion.mjs` reproduces the pinned browser files. No runtime
+CDN, new account, root dependency or backend deployment is required.
+
+`motion.mjs` supplies paused, finite timelines inside the existing controller:
+heading and product arrivals, illustration reframing, progressive benefit graphs,
+premium/income/Booster coin transfers and restrained Anniversary hearts/motes.
+Business uses a cream accent; Anniversary uses rose, shared-planning/travel art
+and softer financial cards. The selected percentage and exact amount retain
+priority. The audio, premium model, share profile and scenario startup gate are
+preserved.
+
+Interactive playback samples the real media clock, including pause/replay/seek.
+The existing native composition calls the same adapter before drawing each frame;
+`__timelines` and `hf-seek` expose the seekable timeline for framework integration.
+These are per-recording cues, not word-level forced alignment. Reduced-motion
+viewers receive settled frames. Failed/unavailable narration also leaves readable
+content, and completed maturity remains settled. Clip the moving Business plate
+inside its own layer. Use non-scrollable clipping for the benefit illustration so
+focus/click cannot horizontally scroll the art and cut off headings or markers.
+
+This adopts HyperFrames' real frame adapter; it does not replace the existing LIC
+player with HyperFrames Studio or migrate other LIC plans. Native Canvas/SVG frames
+remain the production path; no browser screenshot loop is used for encoding.
+
+Verification: focused Bima unit suite 37 passed. The media-clock browser check
+covers both scenarios, paused timelines, completed maturity, coin transfers and
+exact pixel equality after forward/reverse native seeking. Scenario/startup,
+Business opening/real audio, journey and Booster responsive checks passed, including
+fallback narration. Vendor checksums and syntax passed. Root tests report 409 passed,
+2 skipped and 2 unchanged Jeevan Utsav opening failures. Site references and
+whitespace passed. Physical-device audio/visual review remains unverified.
+
+A representative native segment encoded with the same HyperFrames H.264/AAC
+encoder/mixer used by `cloud-render/render.mjs`, with stream/duration checks and
+complete FFmpeg decode. This executor's Chrome lacks direct AAC AudioEncoder;
+that check uses the existing native frames plus HyperFrames/FFmpeg route rather
+than claiming browser AAC or a new authenticated cloud-worker job.
