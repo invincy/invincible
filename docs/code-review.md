@@ -18,8 +18,10 @@ opening's real continuation/pause checks and five-size changing-visible-viewport
 matrix; site reference check and whitespace review. Inspected phone GA foreground
 and booster screenshots. The first native full-video check timed out after five
 minutes, after a representative segment encoded successfully. A bounded diagnostic
-then reached 32% in 20 seconds without page errors; an isolated full-export retry
-is pending. No physical-phone voice quality or new recorded booster MP3 is claimed.
+then reached 32% in 20 seconds without page errors. The isolated retry passed:
+53.01-second 1080×2338 H.264/AAC MP4, all nine measured audio/scene boundaries,
+preview/download/share/cancel/profile-reset checks, and full FFmpeg decoding.
+The exported additions frame was inspected. No physical-phone voice quality or new recorded booster MP3 is claimed.
 
 
 ## Creator remote export integration — December 8, 2026
