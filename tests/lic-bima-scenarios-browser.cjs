@@ -66,7 +66,7 @@ const server=http.createServer((req,res)=>{
    await page.click('[data-journey-step="1"]');
    assert.equal(await page.locator('.journey-ga-percent').textContent(),'8%');
    assert.match(await page.locator('.journey-ga-amount').textContent(),/9,15,096/);
-   assert.match(await page.locator('.journey-ga-focus').textContent(),/cumulative annualized.*premiums paid/s);
+   assert.match(await page.locator('.journey-ga-focus').textContent(),/total Annualized.*Premiums paid so far/s);
    if(width===390)await page.screenshot({path:out+'/anniversary-ga.png'});
    await page.click('[data-journey-step="2"]');
    assert.match(await page.locator('#anniversaryGoalContext').innerText(),/1,00,000.*12–24.*47/s);

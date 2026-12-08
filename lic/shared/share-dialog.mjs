@@ -1,4 +1,4 @@
-import {getPlan,sharingFor} from './plans.mjs?v=10';
+import {getPlan,sharingFor} from './plans.mjs?v=11';
 function start(){
  if(new URLSearchParams(location.search).get('view')==='shared')return;
  const plan=getPlan(document.body.dataset.licPlan),sharing=sharingFor(plan);

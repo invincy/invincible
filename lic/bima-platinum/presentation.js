@@ -31,7 +31,7 @@ const STORY_ADVISORS = { 2: 'assets/advisor-concerned-19292.jpg', 3: 'assets/adv
 
 const JOURNEY_STEPS = [
   { id:'ppt', title:'Premium Paying Period', visual:'pay', audio:'assets/audio/page6-step1.mp3', fallbackDuration:3600, script:'सबसे पहले आप चुनते हैं कि premium कितने साल pay करना है।' },
-  { id:'additions', title:'Guaranteed Additions', visual:'build', audio:'assets/audio/ga-rate.mp3', fallbackDuration:18500, script:'Guaranteed Additions की base rate 7% है; eligible incentives से बढ़ सकती है। Applicable rate cumulative annualized premiums paid पर लगती है, investment yield नहीं है।' },
+  { id:'additions', title:'Guaranteed Additions', visual:'build', audio:'assets/audio/ga-simple.mp3', fallbackDuration:7100, script:'आपके plan की इस rate से, हर साल अब तक pay किए गए कुल Annualized Premiums पर Guaranteed Additions जुड़ते हैं।' },
   { id:'income', title:'Regular Income', visual:'income', audio:'assets/audio/page6-step3.mp3', fallbackDuration:4300, script:'Premium period पूरा होने के बाद हर साल Basic Sum Assured का 10% Regular Income मिलता है।' },
   { id:'booster', title:'70% Booster', visual:'booster', audio:'assets/audio/page6-step4.mp3', fallbackDuration:3600, script:'इसके अलावा plan में 70% का Booster Income Benefit भी मिलता है।' },
   { id:'maturity', title:'Maturity', visual:'maturity', audio:'assets/audio/page6-step5.mp3', fallbackDuration:3900, script:'और policy के अंत में Basic Sum Assured के साथ accrued Guaranteed Additions मिलते हैं।' }
@@ -45,9 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const anniversary = new URLSearchParams(window.location.search).get('scenario') === 'anniversary';
   document.body.dataset.scenario = anniversary ? 'anniversary' : 'business';
   const storyScenes=anniversary?{...STORY_SCENES,4:{...STORY_SCENES[4],src:'assets/audio/anniversary-reveal.mp3',script:'एक gift, जो आने वाले सालों की planning से जुड़ा है। LIC का Bima Platinum। पहले अपनी ज़रूरत और budget के हिसाब से plan चुनें। Premium, Annual Income और Booster—हर बात समझकर, फ़ैसला साथ करें।'}}:STORY_SCENES;
-  const anniversaryAudio=['anniversary-premium','ga-rate','anniversary-income','anniversary-booster','anniversary-maturity'];
+  const anniversaryAudio=['anniversary-premium','ga-simple','anniversary-income','anniversary-booster','anniversary-maturity'];
   const anniversaryTitles=['आज का commitment','Guaranteed Additions','हर साल, एक छोटा सफ़र','वो बड़ा सफ़र','अगला सपना, साथ'];
-  const journeySteps=JOURNEY_STEPS.map((step,index)=>anniversary?{...step,audio:`assets/audio/${anniversaryAudio[index]}.mp3`,fallbackDuration:[9600,18500,14000,16000,12000][index]}:step);
+  const journeySteps=JOURNEY_STEPS.map((step,index)=>anniversary?{...step,audio:`assets/audio/${anniversaryAudio[index]}.mp3`,fallbackDuration:[9600,7100,14000,16000,12000][index]}:step);
 
   const anniversaryOpening = document.getElementById('anniversaryOpening');
   const anniversaryVideo = document.getElementById('anniversaryVideo');
@@ -245,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (anniversary && step) {
       context.textContent = [
         `${ppt} years का commitment · ${money(installment)}/${period} · budget साथ में तय करें।`,
-        `${gaPercent}% GA rate · cumulative annualized premiums paid पर · ${money(ga)} total additions, आपके future benefits के लिए।`,
+        `हर साल की additions, आपके आने वाले कल के लिए।`,
         `${money(regular)}/year · Policy years ${ppt}–${term-1} · पहली Income पर age ${selectedPolicy.age+ppt} · trip budget में मदद कर सकता है।`,
         `${money(booster)} · Policy year ${boosterYear} end · age ${selectedPolicy.age+boosterYear} · बड़े travel goal की ओर।`,
         `${money(maturity)} · Policy year ${term} end · age ${selectedPolicy.age+term} · अगला goal साथ चुनें।`
@@ -542,8 +542,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ? 'Business stays visible as a separate Share Market allocation adds another source of fluctuation. Neither asset is described as bad. Illustrative concept, not projected returns.'
         : 'Business and Share Market stay visible. A gently rising gold Stable Allocation adds stability to part of personal savings. Independent illustrative paths, not combined portfolio returns or projected performance.';
     document.getElementById('balanceChartCaption').textContent = page === 1
-      ? 'Illustrative only · Possible influences, not guaranteed outcomes. Not historical data.'
-      : 'Illustrative concept — not projected returns';
+      ? 'Illustrative business journey'
+      : 'Illustrative financial journey';
     firstScene.inert = page !== 1;
     stagePreviewModal.inert = page === 1;
     if (page === 1) {

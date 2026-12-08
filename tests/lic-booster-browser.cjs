@@ -38,17 +38,17 @@ const server=http.createServer((req,res)=>{
    const expected='₹'+Math.round(700000*Math.pow(1.0578,8)).toLocaleString('en-IN');
    assert.equal(await page.locator('#boosterProjectedValue').innerText(),expected);
    assert.match(await page.locator('.booster-rate-note').innerText(),/2026.*2027/s);
-   assert.match(await page.locator('.booster-rate-note').innerText(),/example.*future rate/s);
+   assert.match(await page.locator('.booster-rate-note').innerText(),/example.*applicable rate/s);
    assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'due');
    const stale=await page.evaluate(()=>{window.staleBooster=window.boosterUtterances.at(-1);window.staleBooster.onend();return window.boosterUtterances.length;});
-   assert.equal(stale,2);assert.match(await page.evaluate(()=>window.boosterUtterances.at(-1).text),/तीन महीने.*loan/s);assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'grow');
+   assert.equal(stale,2);assert.doesNotMatch(await page.evaluate(()=>window.boosterUtterances.at(-1).text),/request|loan|तीन महीने/);assert.match(await page.evaluate(()=>window.boosterUtterances.at(-1).text),/choices.*compound/s);assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'grow');
    await page.click('#boosterPlayPause');assert.equal(await page.evaluate(()=>window.boosterSpeech.paused),true);
    assert.equal(await page.locator('#boosterPage').getAttribute('data-paused'),'true');
    if(width===390)await page.evaluate(()=>window.boosterUtterances.at(-1).onend());
    await page.click('#boosterPlayPause');assert.equal(await page.evaluate(()=>window.boosterSpeech.paused),false);
    if(width!==390)await page.evaluate(()=>window.boosterUtterances.at(-1).onend());
    assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'finish');
-   assert.match(await page.evaluate(()=>window.boosterUtterances.at(-1).text),/due date.*पहले साल.*guaranteed.*अलग/s);
+   assert.match(await page.evaluate(()=>window.boosterUtterances.at(-1).text),/due date.*illustration.*annual rate/s);
    await page.evaluate(()=>window.boosterUtterances.at(-1).onend());
    assert.equal(await page.locator('#boosterPage').getAttribute('data-complete'),'true');
    if([320,390,1440].includes(width)) {

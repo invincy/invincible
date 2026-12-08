@@ -51,23 +51,6 @@
     }
   },
   {
-    "id": "ga",
-    "jobId": "vo_f1a4763cb05d06d4341af68b974b87dc688d8aed29221263904357d0deb069ce",
-    "file": "ga-rate.mp3",
-    "sha256": "434fc7b142021853360110806cd91728a113f0cce57e34ad576bb4433f3e3181",
-    "durationSeconds": 17.815833333333334,
-    "settings": {
-      "text": "Guaranteed Additions की base rate सात प्रतिशत है। Eligible incentives से यह बढ़ सकती है। हर साल, उस समय तक pay किए गए cumulative annualized premiums पर applicable rate से additions जुड़ते हैं। यह investment return की rate नहीं है। Additions सिर्फ़ premium paying term के दौरान accrue होते हैं।",
-      "title": "Bima Platinum Guaranteed Additions Rate",
-      "languageCode": "hi-IN",
-      "speaker": "Aoede",
-      "delivery": "social",
-      "modelName": "gemini-2.5-flash-tts",
-      "direction": "Warm, clear female narration; natural Hindi with English financial terms. Explain the base rate and cumulative premium basis clearly, with brief natural pauses. Understated and conversational.",
-      "finalSpeed": 1.2
-    }
-  },
-  {
     "id": "income",
     "jobId": "vo_9aa1343144ef4eea014a62234f50f7d2a07e8b8cff6854a86bf8fef134950627",
     "file": "anniversary-income.mp3",
@@ -98,6 +81,23 @@
       "delivery": "social",
       "modelName": "gemini-2.5-flash-tts",
       "direction": "Warm, clear, intimate female narration with a gentle smile. Keep financial terms in everyday English, Hindi pronunciation natural. Explain the percentage and its calculation basis clearly. Calm anniversary storytelling, no shouting or hard-sell emphasis, no exaggerated promises. Brief natural sentence pauses.",
+      "finalSpeed": 1.2
+    }
+  },
+  {
+    "id": "ga",
+    "jobId": "vo_8b234c751176af269b7ce9516618b1f01327540330f0c38648b9a2285a186763",
+    "file": "ga-simple.mp3",
+    "sha256": "cc535e63f02b7b955ff379e80304ee81751bbdcbe09ade8b5f7baeef5c21f3c4",
+    "durationSeconds": 7.046625,
+    "settings": {
+      "text": "आपके plan की इस rate से, हर साल अब तक pay किए गए कुल Annualized Premiums पर Guaranteed Additions जुड़ते हैं।",
+      "title": "Bima Platinum · Simple Guaranteed Additions",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, concise and confident female sales narration. Natural Hindi with everyday English financial terms. Gently emphasize 'इस rate से' and 'कुल Annualized Premiums'. One short explanation, no extra commentary. Smooth and conversational, not instructional.",
       "finalSpeed": 1.2
     }
   }

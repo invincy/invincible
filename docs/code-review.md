@@ -2018,3 +2018,44 @@ syntax, site references and whitespace checks passed. The broader root run befor
 the final added invalid-profile case reports 408 passed / 2 skipped / 2 unchanged
 Jeevan Utsav opening failures. Backend code and dependencies were not changed.
 Physical-device share sheets and a complete newly encoded MP4 were not verified.
+
+
+## Concise GA sales explanation — 8 December 2026
+
+Verified the GA basis again against LIC's official Bima Platinum sales brochure,
+section 4 (PDF pages 5–6): each year's applicable GA rate applies to total
+Annualized Premiums in respect of premiums paid up to that point. It is cumulative
+premiums, not just that year's premium. The existing benefit model is unchanged.
+Source: https://www.licindia.in/documents/20121/1860176/LIC%2BBima%2Bplatinum%2BSales%2Bbrochure.pdf/ae9590c9-2c2d-6dca-c180-5bbb3f956dab?t=1788330413553
+
+Both stories now give the selected percentage visual priority, one short basis
+caption (total Annualized Premiums paid so far), and the exact total additions
+with the premium-year count. Removed the base-rate/incentive lecture and the
+investment-yield disclaimer from the GA pitch. The anniversary context is now a
+single shared-future line. The calculator keeps the correct calculation basis.
+
+Replaced the active common GA recording with ga-simple.mp3: Aoede, 1.2× applied
+once, 7.046625 seconds (previous active recording 17.815833 seconds). Its concise
+Hindi-English script refers to the on-screen selected rate, so 7%, 7.6%, 8% and
+other eligible rates remain accurate without an incorrect fixed spoken number.
+Updated recording metadata/hashes and the native export adapter; prior audio
+files remain available but are not the active GA narration. The selected-policy
+Anniversary native timeline now rounds to 89.6 seconds.
+
+Booster narration focuses on the amount, receive/compound choice and an illustrative
+future goal. Removed spoken request/loan procedure and repeated negative rate
+phrasing; the existing expandable option details and official policy link retain
+those terms. Projection cards remain labelled Illustrative, with the assumed rate
+and its applicable reference dates, and state when the policy rate is set. Business
+chart captions use concise positive illustrative wording. Financial calculations,
+share inputs, recipient read-only flow, artwork and other recordings are retained.
+
+Verification: all 37 focused Bima tests passed, including selected GA percentages,
+exact amounts and removal of negative yield wording. Anniversary scenario checks
+passed four sizes, with selected values, sharing, read-only playback, real narration
+and native export preparation/representative frames/reverse seeking. Business journey
+and Booster checks passed seven sizes; Booster voice-unavailable fallback and
+expandable procedural details passed. New MP3 checksum and complete FFmpeg decode
+passed. Web/native GA frames inspected. Site references and whitespace passed.
+Root tests report 409 passed / 2 skipped / 2 unchanged Jeevan Utsav opening failures.
+No new full MP4 encode or physical-phone voice pronunciation check is claimed.

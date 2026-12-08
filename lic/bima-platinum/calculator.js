@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const cards=[['Premium',`${money(r.installment)} / ${r.period}`,`${r.ppt} years तक`],
       ['Regular income',`${money(r.regular)} / year`,`Year ${r.ppt} end से ${r.term-1} तक`],
       ['70% Booster',money(r.booster),`Year ${r.boosterYear} end पर`],
-      [`Guaranteed Additions · ${gaPercent}%`,money(r.ga),'GA rate on cumulative annualized premiums paid · PPT के दौरान जुड़ेंगे'],
+      [`Guaranteed Additions · ${gaPercent}%`,money(r.ga),'हर साल, अब तक pay किए गए कुल Annualized Premiums पर'],
       ['Maturity',money(r.maturity),`Year ${r.term} पर`],
       ['Total premiums',money(r.totalPremium),`${r.frequency} payment${r.frequency===1?'':'s'} / year`]];
     get('benefitSummary').innerHTML=cards.map(([label,value,note])=>`<article><h2>${label}</h2><strong>${value}</strong><p>${note}</p></article>`).join('');

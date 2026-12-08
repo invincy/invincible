@@ -58,9 +58,11 @@ test('GA foreground shows the selected percentage on cumulative annualized premi
   const result=model.calculate(profile),root={dataset:{}};
   ctx.window.renderBimaFinancialJourney(root,{...result,step:1,premium:result.annualPremium,baseSA:result.bsa});
   assert.ok(root.innerHTML.includes('>'+percentage+'</text>'));
-  assert.ok(root.innerHTML.includes(model.money(result.ga)+' total'));
+  assert.ok(root.innerHTML.includes('>'+model.money(result.ga)+'</text>'));
+  assert.match(root.innerHTML,/Total additions/);
   assert.match(root.innerHTML,/cumulative annualized.*premiums paid/s);
-  assert.match(root.innerHTML,/not investment yield/);
+  assert.doesNotMatch(root.innerHTML,/not an investment yield|not investment yield/);
+  assert.match(root.innerHTML,/Premiums paid so far/);
  }
 });
 
@@ -255,7 +257,7 @@ test('page has one chart, original three paths and Hindi-English scripts without
 });
 
 test('all supplied page and journey voice recordings are installed',()=>{
-  const names=[...Array.from({length:3},(_,index)=>`newpage${index+1}.mp3`),...Array.from({length:5},(_,index)=>`page${index+1}.mp3`),...Array.from({length:5},(_,index)=>`page6-step${index+1}.mp3`)];
+  const names=['ga-simple.mp3',...Array.from({length:3},(_,index)=>`newpage${index+1}.mp3`),...Array.from({length:5},(_,index)=>`page${index+1}.mp3`),...Array.from({length:5},(_,index)=>`page6-step${index+1}.mp3`)];
   for(const name of names) assert.equal(existsSync(new URL(`../lic/bima-platinum/assets/audio/${name}`,import.meta.url)),true,name);
 });
 
@@ -277,7 +279,7 @@ test('Presentation keeps the preselected profile read-only; Back preserves its a
 test('narration advances one expanded accordion stage, completes and replays on Page 5',async()=>{
   const s=setup();enterJourney(s);await flush();const audio=s.audios.at(-1);
   for(let stage=0;stage<5;stage++) {
-    assert.match(audio.src,new RegExp(stage===1?'ga-rate.mp3$':`page6-step${stage+1}.mp3$`));
+    assert.match(audio.src,new RegExp(stage===1?'ga-simple.mp3$':`page6-step${stage+1}.mp3$`));
     for(let i=0;i<5;i++)assert.equal(s.el('journey'+i).attrs['aria-expanded'],String(stage===i));
     audio.events.ended();await flush();
   }
