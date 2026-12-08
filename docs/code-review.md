@@ -23,6 +23,39 @@ then reached 32% in 20 seconds without page errors. The isolated retry passed:
 preview/download/share/cancel/profile-reset checks, and full FFmpeg decoding.
 The exported additions frame was inspected. No physical-phone voice quality or new recorded booster MP3 is claimed.
 
+## Self-hosted HyperFrames agent controls — December 8, 2026
+
+Added six controls to the existing Invincible MCP server for configured availability,
+saved-revision submission, latest-job recovery, status, cancellation and private
+download. They use the browser's existing queue/ownership/revision/quota logic;
+one canonical service is synchronized into both Functions deployment bundles.
+Scope checks derive the UID from OAuth and reject supplied account/manifest fields.
+No HeyGen account, OAuth server, API key, hosted endpoint, private upload or paid
+provider generation is introduced. Plugin identity, original connection, audience
+and default prompts are preserved while routing guidance and version are updated.
+
+Repository/AdiChimp rules explain local skills versus our cloud worker, source
+preservation, and the limitations of HTML imports and LIC presentation changes.
+A narrow activation helper reads existing deployed renderer parameters and the
+existing MCP identity, then deploys only creatorPluginMcp. It keeps the worker
+private and never downloads service-account keys. Activation reuses existing project authorization; a later Firebase CLI probe
+confirmed access and the already-configured creatorRender function. Only the
+existing MCP identity's required IAM bindings and application parameters are
+updated; worker resources and saved projects are preserved. The targeted MCP
+deployment succeeded. Existing authenticated profile/contract reads passed, all
+six controls are advertised by the live server, and IAM read-back confirms the
+required bindings. Plugin 1.1.0 read-back retains the original server only. A new
+full cloud render has not been invoked through this chat's cached tool catalogue.
+
+Local evidence: 50 default-Functions cases, 13 media/queue cases and 7 plugin/context
+routing cases pass. CLI 0.10.22 required runtime checks pass using existing Chrome,
+FFmpeg and FFprobe; optional generation components were not installed. Node source,
+PowerShell parse, synchronized-service/context freshness and site/whitespace checks
+are recorded on the PR. Root units report 404 pass / 2 skip / 3 failures: two
+unchanged Life Reserve opening assertions and a Windows environment lacking bash
+for the existing Cloud Shell fixture. Package save/read-back and live acceptance
+are reported separately. A package or configured URL is not an authenticated job.
+No 733 UI, financial model, selected values or original recordings were changed.
 
 ## Creator remote export integration — December 8, 2026
 

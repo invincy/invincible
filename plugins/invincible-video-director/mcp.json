@@ -11,8 +11,15 @@
             "client": {
               "mode": "dcr"
             },
-            "baseScopes": ["creator.read", "creator.compile"],
-            "defaultScopes": ["creator.read", "creator.compile", "creator.write"]
+            "baseScopes": [
+              "creator.read",
+              "creator.compile"
+            ],
+            "defaultScopes": [
+              "creator.read",
+              "creator.compile",
+              "creator.write"
+            ]
           }
         }
       }
