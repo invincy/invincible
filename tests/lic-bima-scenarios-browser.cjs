@@ -41,7 +41,17 @@ const server=http.createServer((req,res)=>{
     assert.equal(await cold.locator('.layer-stage-3d').isVisible(),false);
     await cold.reload();await cold.locator('#anniversaryOpening:visible').waitFor();
     assert.equal(await cold.locator('.layer-stage-3d').isVisible(),false);
-    console.log(`PASS no-flash ${width}x${height}, shared=${shared}: pre-init poster, delayed controller, reload`);
+    await cold.waitForFunction(()=>document.body.dataset.presentationReady==='true');
+    const returnUrl=new URL(await cold.locator('#anniversaryScenarios').getAttribute('href'));
+    assert.equal(returnUrl.searchParams.get('scenario'),'anniversary');
+    await cold.click('#anniversaryScenarios');
+    if(shared){
+     await cold.waitForFunction(()=>document.body.dataset.presentationReady==='true'&&document.body.dataset.scenario==='anniversary');
+     assert.equal(await cold.locator('#stageContainer').getAttribute('data-story-step'),'anniversary');
+    }else{
+     await cold.waitForFunction(()=>document.querySelector('#anniversaryScenario')?.getAttribute('aria-pressed')==='true');
+    }
+    console.log(`PASS no-flash ${width}x${height}, shared=${shared}: pre-init poster, delayed controller, reload and scenario return`);
    }finally{release();await cold.close();}
   }
   for(const [width,height] of [[320,480],[390,844],[844,390],[1440,900]]){

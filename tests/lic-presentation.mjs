@@ -69,6 +69,7 @@ test('GA foreground shows the selected percentage on cumulative annualized premi
 test('anniversary opening hands off to the same setup; Back returns to the opening',async()=>{
   const s=setup(undefined,{automatic:true,scenario:'anniversary'});
   assert.equal(s.el('stageContainer').dataset.storyStep,'anniversary');
+  assert.equal(new URL(s.el('anniversaryScenarios').href).searchParams.get('scenario'),'anniversary');
   assert.equal(s.audios.length,0,'No businessman narration starts behind the film');
   s.click('anniversaryContinue');await flush();
   assert.equal(s.el('stageContainer').attrs['data-story-step'],'4');

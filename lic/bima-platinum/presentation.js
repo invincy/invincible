@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const value = new URLSearchParams(window.location.search).get(key);
     if (value !== null) scenarioUrl.searchParams.set(key, value);
   }
+  if (anniversary) scenarioUrl.searchParams.set('scenario','anniversary');
   document.getElementById('anniversaryScenarios').href = scenarioUrl.href;
   const scenarioBack = document.querySelector('#layerNav > a');
   scenarioBack.href = scenarioUrl.href;

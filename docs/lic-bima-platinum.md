@@ -433,3 +433,5 @@ stale opening-suite assertions to match the previously approved preselected-plan
 flow, rather than expecting removed customer selectors. Site and whitespace checks
 passed. Root suite: 409 passed / 2 skipped / 2 unchanged Utsav opening failures.
 No full MP4 encode, physical-device trace or new cloud-render execution is claimed.
+
+Startup route follow-up: preserve scenario=anniversary on the opening return link. The sender returns to the same selected story; a shared picker redirect restarts Anniversary instead of defaulting to Business. The delayed-start browser regression checks both return paths.
