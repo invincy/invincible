@@ -192,3 +192,38 @@ Compatible AAC audio is required, so a browser with only Opus or no WebCodecs sh
 ## Common Share panel — 29 November 2026
 
 The right-side Share action now opens the shared plan-specific selector and link/video tools. Both current plans use the same sharing/export infrastructure. See [shared architecture and add-plan instructions](lic-plan-sharing.md) and the current verification record in code-review.md. This supersedes the earlier inline Bima share/video controls; its financial calculations and original graph/audio remain intact.
+
+
+## Narrated flow, additions and booster review — December 8, 2026
+
+The four active opening MP3s and five journey MP3s contained 1.77–1.90 seconds
+of trailing silence each (FFmpeg silencedetect, -40 dB, 150 ms minimum). Removed
+only their trailing tails, retaining about 230 ms after detected speech. Existing
+spoken content, recording order, player reuse and playback speed remain. Journey
+clips now last approximately 7.03, 4.17, 3.69, 6.85 and 4.35 seconds; the native
+export continues to measure their decoded durations. The earlier unchanged-byte
+and duration descriptions refer to the recordings before this revision. Prefetch
+starts while the customer selects the plan on the reveal page.
+
+During the additions explanation, the selected total GA and PPT now occupy the
+foreground beside the existing premium-period graph. GA remains accrued during
+PPT, with payment included at maturity; no new cash payout or return is implied.
+The graph, five stages, carried profile and business events remain in place.
+
+The booster device-voice script now explains PPT+5, 70% of BSA and the selected
+rupee amount, receive/defer choices, the written-request deadline and loan
+condition, growth beginning at the booster due date, the illustrated number of
+years and future-rate uncertainty, withdrawal and separation from regular income
+and base maturity. Visible phase captions summarize the narration. Growth draws
+with the growth explanation, follows speech boundaries where supported, and
+otherwise uses an estimated duration. It completes on the voice end event.
+No new paid synthesis, provider switch or generated recording was used. Real
+physical-device pronunciation/voice quality remains unverified; booster device
+speech is still outside the existing recorded MP4 export.
+
+Verification: 30 focused financial/presentation units passed. Seven journey and
+seven booster viewport cases passed, including real journey audio endings,
+selected GA, pause/resume, replay, Back and no horizontal overflow. Booster
+voice-unavailable fallback passed. GA foreground and booster phone screenshots
+were inspected. Site references and whitespace checks passed. Opening and native
+export follow-up results are recorded in docs/code-review.md.

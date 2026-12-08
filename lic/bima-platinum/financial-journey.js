@@ -57,6 +57,7 @@
         </g>
         ${[[100,175],[300,142],[425,93],[570,45]].slice(0,phase+1).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#ffe99c" stroke="#dbac3f" stroke-width="2"/>`).join('')}
         </g>
+        ${stage===1?`<g class="journey-ga-focus" fill="#ffe4a1" font-family="system-ui,sans-serif" text-anchor="middle"><text x="390" y="98" font-size="26">Guaranteed Additions</text><text x="390" y="143" font-size="40" font-weight="700">${money(ga)}</text><text x="390" y="177" font-size="23" fill="#d4e0ea">Accrued during ${ppt}-year PPT</text></g>`:''}
       </svg>
       <div class="benefit-journey-legend">${labels.slice(0,stage+1).map((label,i)=>`<div class="${i===stage?'is-current':''}"><b>${label}</b><strong>${amounts[i]}</strong></div>`).join('')}</div>
       `;

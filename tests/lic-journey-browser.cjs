@@ -21,6 +21,7 @@ const server=http.createServer((req,res)=>{
  try {
   for(const [width,height] of [[320,480],[320,568],[360,640],[390,844],[430,932],[844,390],[1440,900]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:width===320?'reduce':'no-preference'});
+   await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>{const RealAudio=window.Audio;window.testAudios=[];window.Audio=function(...args){const a=new RealAudio(...args);window.testAudios.push(a);return a;};});
    await page.goto(base+'/lic/bima-platinum/');
@@ -53,6 +54,7 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(stage=>document.querySelector('#journeyFinancialGraph').dataset.stage===String(stage),stage);
     await page.waitForFunction(stage=>window.testAudios.at(-1).src.endsWith(`page6-step${stage+1}.mp3`)&&Number.isFinite(window.testAudios.at(-1).duration)&&!window.testAudios.at(-1).paused,stage);
     assert.equal(await page.locator('.journey-stage[aria-expanded="true"]').count(),1);
+    if(stage===1){const ga=await page.locator('.journey-ga-focus').textContent();assert.match(ga,/Guaranteed Additions.*₹.*7-year PPT/s);}
     assert.equal(await page.locator('.journey-path').count(),[1,1,2,3,4][stage],'Additions use the premium phase');
     assert.equal(await page.locator('.premium-in').count(),3);
     assert.equal(await page.locator('.income-out').count(),stage>=2?3:0);

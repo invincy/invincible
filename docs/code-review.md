@@ -1,5 +1,27 @@
 # Cleanup review — 2026-10-03
 
+
+## Bima Platinum narration flow — December 8, 2026
+
+Removed measured trailing silence from the nine active opening/journey recordings;
+kept spoken content and playback speed. Added journey-audio prefetch, prominent
+selected GA/PPT during its explanation, and revised booster device narration with
+selected timing/amounts, receive/defer mechanics, eligibility/request conditions,
+growth period, future-rate uncertainty and separate benefits. Growth animation
+now accompanies its explanation, with speech-boundary support and timed fallback.
+Existing five stages, business event names, financial calculations and profiles
+are preserved. Entry-page asset versions are refreshed.
+
+Passed: 30 focused model/presentation units; seven real-audio journey viewport
+cases; seven booster voice-lifecycle/geometry cases and no-voice fallback; the
+opening's real continuation/pause checks and five-size changing-visible-viewport
+matrix; site reference check and whitespace review. Inspected phone GA foreground
+and booster screenshots. The first native full-video check timed out after five
+minutes, after a representative segment encoded successfully. A bounded diagnostic
+then reached 32% in 20 seconds without page errors; an isolated full-export retry
+is pending. No physical-phone voice quality or new recorded booster MP3 is claimed.
+
+
 ## Creator remote export integration — December 8, 2026
 
 Added the existing Studio's Cloud export controls and a private saved-revision

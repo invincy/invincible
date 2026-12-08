@@ -29,7 +29,10 @@
 .booster-chart>p{margin:7px 0 0;text-align:center;color:#b5c8d7;font:400 12px/1.5 var(--font-sans)}
 .booster-reveal{width:600px}
 #boosterPage[data-phase="due"] .booster-reveal{width:45px}
-#boosterPage[data-phase="grow"] .booster-reveal{animation:booster-grow 4.6s linear both}
+#boosterPage[data-phase="grow"] .booster-reveal{width:45px}
+#boosterPage[data-phase="finish"] .booster-reveal{animation:booster-grow var(--booster-duration,21000ms) linear both;width:var(--booster-reveal-width,600px)}
+#boosterPage[data-complete="true"] .booster-reveal{animation:none;width:600px}
+.booster-narration{margin:16px 0;padding:14px;border-left:2px solid #d6b15f;background:#10273a;border-radius:0 12px 12px 0;font-size:16px;line-height:1.65}
 #boosterPage[data-paused="true"] .booster-reveal{animation-play-state:paused}
 .booster-explanation{font-size:16px;line-height:1.6;margin:18px 0 12px}
 .booster-explanation strong{color:#f4d78e;font-weight:500}
@@ -46,3 +49,5 @@
 #stageContainer[data-story-step="6"] .scene-two-next span{font-size:16px}
 @keyframes booster-grow{from{width:45px}to{width:600px}}
 @media(prefers-reduced-motion:reduce){#boosterPage .booster-reveal{animation:none;width:600px}}
+
+#boosterPage[data-phase="finish"][data-boundaries="true"] .booster-reveal{animation:none}

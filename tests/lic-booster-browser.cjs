@@ -41,13 +41,14 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('.booster-rate-note').innerText(),/example.*future rate/s);
    assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'due');
    const stale=await page.evaluate(()=>{window.staleBooster=window.boosterUtterances.at(-1);window.staleBooster.onend();return window.boosterUtterances.length;});
-   assert.equal(stale,2);assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'grow');
+   assert.equal(stale,2);assert.match(await page.evaluate(()=>window.boosterUtterances.at(-1).text),/तीन महीने.*loan/s);assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'grow');
    await page.click('#boosterPlayPause');assert.equal(await page.evaluate(()=>window.boosterSpeech.paused),true);
    assert.equal(await page.locator('#boosterPage').getAttribute('data-paused'),'true');
    if(width===390)await page.evaluate(()=>window.boosterUtterances.at(-1).onend());
    await page.click('#boosterPlayPause');assert.equal(await page.evaluate(()=>window.boosterSpeech.paused),false);
    if(width!==390)await page.evaluate(()=>window.boosterUtterances.at(-1).onend());
    assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'finish');
+   assert.match(await page.evaluate(()=>window.boosterUtterances.at(-1).text),/due date.*पहले साल.*guaranteed.*अलग/s);
    await page.evaluate(()=>window.boosterUtterances.at(-1).onend());
    assert.equal(await page.locator('#boosterPage').getAttribute('data-complete'),'true');
    if([320,390,1440].includes(width)) {
@@ -76,10 +77,10 @@ const server=http.createServer((req,res)=>{
   await fallback.addInitScript(()=>Object.defineProperty(window,'speechSynthesis',{value:undefined}));
   await fallback.clock.install();await enter(fallback);
   assert.match(await fallback.locator('#boosterVoiceStatus').innerText(),/unavailable/);
-  await fallback.clock.fastForward(2800);assert.equal(await fallback.locator('#boosterPage').getAttribute('data-phase'),'grow');
+  await fallback.clock.fastForward(6500);assert.equal(await fallback.locator('#boosterPage').getAttribute('data-phase'),'grow');
   await fallback.click('#boosterPlayPause');await fallback.clock.fastForward(10000);assert.equal(await fallback.locator('#boosterPage').getAttribute('data-phase'),'grow');
-  await fallback.click('#boosterPlayPause');await fallback.clock.fastForward(4700);assert.equal(await fallback.locator('#boosterPage').getAttribute('data-phase'),'finish');
-  await fallback.clock.fastForward(6000);assert.equal(await fallback.locator('#boosterPage').getAttribute('data-complete'),'true');
+  await fallback.click('#boosterPlayPause');await fallback.clock.fastForward(15100);assert.equal(await fallback.locator('#boosterPage').getAttribute('data-phase'),'finish');
+  await fallback.clock.fastForward(21100);assert.equal(await fallback.locator('#boosterPage').getAttribute('data-complete'),'true');
   await fallback.close();console.log('PASS voice-unavailable animation, pause/resume and completion');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
