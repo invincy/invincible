@@ -1,5 +1,5 @@
 # AdiChimp production direction
-Version: v1.0 | Updated: 2026-12-01
+Version: v1.0 | Updated: 2026-12-08
 
 ## Scope and precedence
 Apply the PLAYBOOK to the approved script and project brief. Preserve existing
@@ -8,6 +8,13 @@ rewrite approved narration to satisfy a new rule without the user's instruction.
 Use CREATIVE_BIBLE.md, VIDEO_PRODUCTION.md, MAP_EDITOR.md and
 `docs/map-editor-production-standard.md` for detailed native production standards.
 This file supplies narrative intent, not a new visual theme or renderer.
+
+For HyperFrames requests, read `docs/hyperframes-integration.md` first. Discover
+the actual session's tools and account connection. Local HyperFrames skills and the native Studio cloud queue are separate
+surfaces. Use our own infrastructure, without HeyGen accounts or hosted services. Keep
+the approved film, narration and editable source; do not recreate the project,
+change financial/factual claims or introduce another renderer just because a
+new framework is installed. Reuse the existing asset and revision-safe workflow.
 
 ## Visual focus and motion
 - Start each beat with one clear thing to notice and a purpose: locate, compare,

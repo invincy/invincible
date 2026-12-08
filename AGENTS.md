@@ -41,6 +41,14 @@ These rules belong to `invincy/invincible`. Keep project knowledge in this repos
 
 ### Read only the context the task needs
 
+- HyperFrames, cloud-session video tools or LIC presentation motion: read
+  [the integration guide](docs/hyperframes-integration.md). Distinguish the
+  existing Invincible connection, local CLI/skills, and the native Studio cloud
+  queue. Use the open-source framework on our infrastructure; do not introduce
+  HeyGen accounts, OAuth, API keys or hosted rendering. Discover live tools
+  and account access; installed skills or a packaged MCP URL are not proof of
+  an authenticated cloud operation. Improve an existing presentation in its
+  own source/controller and preserve its financial model and approved audio.
 - AdiChimp research/story/script: [shared playbook](docs/adichimp/PLAYBOOK.md).
   Animation/audio/packaging: [production direction](docs/adichimp/DIRECTION.md).
   Read [learning evidence](docs/adichimp/LESSONS_LEARNED.md) before drawing retention
