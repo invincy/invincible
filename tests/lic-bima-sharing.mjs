@@ -5,6 +5,18 @@ import vm from 'node:vm';
 const ctx={URL,URLSearchParams,location:{href:'https://invincy.github.io/invincible/lic/bima-platinum/calculator.html?private=ignored#dev'}};
 for(const name of ['premium-rates.js','benefits.js','../shared/sharing.js','sharing.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),ctx);
 const model=ctx.BimaPlatinumBenefits,sharing=ctx.BimaSharing;
+test('anniversary context survives sharing without adding unvalidated financial or identity fields',()=>{
+  ctx.location.search='?scenario=anniversary&customerName=private';
+  const link=new URL(sharing.url(model.calculate({...model.defaults})));
+  assert.equal(link.searchParams.get('scenario'),'anniversary');
+  assert.equal(link.searchParams.has('customerName'),false);
+  assert.equal(sharing.read(link.search).result.installment,32220);
+  const calc=new URL(sharing.url(sharing.read(link.search).result,'calculator.html'));
+  assert.equal(calc.searchParams.get('scenario'),'anniversary');
+  ctx.location.search='?scenario=unknown';
+  assert.equal(new URL(sharing.url(model.calculate({...model.defaults}))).searchParams.has('scenario'),false);
+  ctx.location.search='';
+});
 test('public links round trip every selected input and recalculate actual amounts',()=>{
   for(const ppt of [7,10,12,15,18]) {
     const result=model.calculate({...model.defaults,age:35,ppt,bsa:730000,mode:'monthly',existing:true,channel:'online'});

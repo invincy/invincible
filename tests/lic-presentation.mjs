@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../lic/bima-platinum/presentation.js', import.meta.url), 'utf8');
-function setup(play, {automatic=false, selection=false, clock=null}={}) {
+function setup(play, {automatic=false, selection=false, clock=null, scenario=''}={}) {
   const elements = new Map();
   function el(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -13,7 +13,7 @@ function setup(play, {automatic=false, selection=false, clock=null}={}) {
       classList: { values:new Set(), add(...v) { v.forEach(x=>this.values.add(x)); }, remove(...v) { v.forEach(x=>this.values.delete(x)); }, contains(v) { return this.values.has(v); }, toggle(v,on) { if(on ?? !this.values.has(v)) this.values.add(v); else this.values.delete(v); } },
       appendChild(child) { if(child.parentElement) child.parentElement.children=child.parentElement.children.filter(x=>x!==child); this.children.push(child); child.parentElement=this; },
       addEventListener(k,fn) { this.events[k]=fn; }, setAttribute(k,v) { this.attrs[k]=v; }, getAttribute(k) { return this.attrs[k] ?? null; },
-      focus() {}, querySelector(selector) { return el(id+selector); }, querySelectorAll() { return []; }
+      focus() {}, pause() { this.paused=true; }, async play() { this.paused=false; }, querySelector(selector) { return el(id+selector); }, querySelectorAll() { return []; }
     });
     return elements.get(id);
   }
@@ -21,7 +21,7 @@ function setup(play, {automatic=false, selection=false, clock=null}={}) {
   const pptButtons = [7,10,12,15,18].map(ppt => { const b=el('samplePpt'+ppt); b.dataset={ppt:String(ppt)}; return b; });
   const journeyButtons = [0,1,2,3,4].map(index => { const b=el('journey'+index); b.dataset={journeyStep:String(index)}; return b; });
   const audios=[]; const windowEvents={};
-  const doc={events:{}, hidden:false, getElementById:el, querySelectorAll:selector=>selector==='#incomeAgeOptions button'?ageButtons:selector==='#incomePptOptions button'?pptButtons:selector==='[data-journey-step]'?journeyButtons:[], querySelector:s=>s==='.layer-stage-3d'?el('firstScene'):s==='.scene-two-nav'?el('sceneNav'):s==='.scene-two-footer'?el('sceneFooter'):null,
+  const doc={events:{}, hidden:false, getElementById:el, querySelectorAll:selector=>selector==='#incomeAgeOptions button'?ageButtons:selector==='#incomePptOptions button'?pptButtons:selector==='[data-journey-step]'?journeyButtons:[], querySelector:s=>s==='#layerNav > a'?el('scenarioBackLink'):s==='.layer-stage-3d'?el('firstScene'):s==='.scene-two-nav'?el('sceneNav'):s==='.scene-two-footer'?el('sceneFooter'):null,
     body:el('body'), addEventListener(k,fn) { this.events[k]=fn; }};
   class Audio {
     constructor(src) { this.src=src; this.events={}; this.currentTime=0; this.duration=10; this.ended=false; this.paused=true; audios.push(this); }
@@ -29,8 +29,8 @@ function setup(play, {automatic=false, selection=false, clock=null}={}) {
     async play() { if(play) await play(); this.ended=false; this.paused=false; this.events.playing?.(); }
     pause() { this.paused=true; this.events.pause?.(); }
   }
-  const context={document:doc, Audio, AbortController, URLSearchParams, setTimeout:clock?.setTimeout || setTimeout, clearTimeout:clock?.clearTimeout || clearTimeout,
-    window:{location:{search:'',hash:''},addEventListener(k,fn) { windowEvents[k]=fn; }}};
+  const context={document:doc, Audio, AbortController, URL, URLSearchParams, setTimeout:clock?.setTimeout || setTimeout, clearTimeout:clock?.clearTimeout || clearTimeout,
+    window:{location:{href:'https://invincy.github.io/invincible/lic/bima-platinum/index.html',search:scenario?'?scenario='+scenario:'',hash:''},matchMedia:()=>({matches:true}),addEventListener(k,fn) { windowEvents[k]=fn; }}};
   for(const name of ['premium-rates.js','benefits.js','../shared/sharing.js','sharing.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),context);
   context.BimaSharing.mount=()=>({update(){}});
   context.window.mountBimaProfile=(host,onChange)=>{
@@ -54,6 +54,19 @@ function setup(play, {automatic=false, selection=false, clock=null}={}) {
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const focus=s=>s.el('storyChart').attrs['data-focus'];
+
+test('anniversary opening hands off to the same setup; Back returns to the opening',async()=>{
+  const s=setup(undefined,{automatic:true,scenario:'anniversary'});
+  assert.equal(s.el('stageContainer').dataset.storyStep,'anniversary');
+  assert.equal(s.audios.length,0,'No businessman narration starts behind the film');
+  s.click('anniversaryContinue');await flush();
+  assert.equal(s.el('stageContainer').attrs['data-story-step'],'4');
+  assert.match(s.audios[0].src,/page4.mp3$/);
+  s.click('previewDismissBtn');
+  assert.equal(s.el('anniversaryOpening').hidden,false);
+  assert.equal(s.el('anniversaryVideo').currentTime,0);
+  assert.ok(s.audios.every(a=>a.paused));
+});
 
 test('Auto reaches setup and waits for confirmation before Page 5 using one audio element',async()=>{
   const s=setup(undefined,{automatic:true});

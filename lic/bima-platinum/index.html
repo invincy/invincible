@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="presentation.css?v=37">
   <link rel="stylesheet" href="../../shared/app-theme.css?v=1">
   <link rel="stylesheet" href="profile.css?v=1">
+  <link rel="stylesheet" href="scenarios.css?v=1">
   <link rel="stylesheet" href="booster.css?v=2">
   <link rel="stylesheet" href="../shared/sharing.css?v=1">
 <link rel="stylesheet" href="../shared/share-dialog.css?v=1"></head>
@@ -251,6 +252,7 @@
               <button type="button" class="journey-stage" data-journey-step="4" aria-expanded="false" aria-controls="journeyStageBody4"><span class="journey-stage-number" aria-hidden="true">5</span><span class="journey-stage-text"><b>Maturity</b><span id="journeyStageBody4" class="journey-stage-body" hidden></span></span></button>
             </div>
             </div><!-- /.journey-upper -->
+            <p id="anniversaryGoalContext" class="anniversary-goal-context" aria-live="polite" hidden></p>
             <div class="journey-content">
               <div class="journey-benefit-panel journey-financial-panel">
                 <div id="journeyFinancialGraph" class="journey-financial-graph" aria-live="polite"></div>
@@ -329,6 +331,11 @@
         </footer>
       </section>
 
+      <section id="anniversaryOpening" class="anniversary-opening" aria-label="An Anniversary Promise" hidden>
+        <video id="anniversaryVideo" controls playsinline preload="none" poster="assets/anniversary-opening.webp" aria-label="Anniversary opening with Hindi and English narration"></video>
+        <nav class="anniversary-nav" data-plan-share-header aria-label="Anniversary scenario navigation"><a id="anniversaryScenarios" href="presentations.html">← <span>Scenarios</span></a></nav>
+        <footer class="anniversary-opening-footer"><button id="anniversaryContinue" type="button">अब अपना plan चुनें <span aria-hidden="true">→</span></button><p id="anniversaryStatus" role="status"></p></footer>
+      </section>
     </div><!-- /.stage-container -->
   </div><!-- /.device-frame -->
 
@@ -356,10 +363,10 @@
 
 <script src="premium-rates.js?v=1"></script>
 <script src="benefits.js?v=2"></script>
-<script src="../shared/sharing.js?v=1"></script><script src="sharing.js?v=2"></script><script src="../shared/video-tools.js?v=1"></script><script src="video-tools.js?v=2"></script>
-<script src="profile.js?v=1"></script>
+<script src="../shared/sharing.js?v=2"></script><script src="sharing.js?v=3"></script><script src="../shared/video-tools.js?v=1"></script><script src="video-tools.js?v=2"></script>
+<script src="profile.js?v=2"></script>
 <script src="financial-journey.js?v=8"></script>
 <script src="booster.js?v=2"></script>
-<script src="presentation.js?v=41"></script>
-<script type="module" src="../shared/share-dialog.mjs?v=4"></script></body>
+<script src="presentation.js?v=42"></script>
+<script type="module" src="../shared/share-dialog.mjs?v=5"></script></body>
 </html>

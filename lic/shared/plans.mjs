@@ -17,7 +17,7 @@ const definitions={
   videoNote:'Narrated presentation · illustration only, not a binding quote.',loadVideo:()=>import('../jeevan-utsav/video.mjs?v=3')
  },
  '770':{
-  id:'770',title:'Bima Platinum',folder:'bima-platinum',defaults:{age:25,ppt:15,term:30,bsa:300000,mode:'yearly',channel:'agent',existing:false},keys:['age','ppt','term','bsa','mode','channel','existing'],numeric:['age','ppt','term','bsa'],booleans:['existing'],
+  id:'770',context:{scenario:['anniversary']},title:'Bima Platinum',folder:'bima-platinum',defaults:{age:25,ppt:15,term:30,bsa:300000,mode:'yearly',channel:'agent',existing:false},keys:['age','ppt','term','bsa','mode','channel','existing'],numeric:['age','ppt','term','bsa'],booleans:['existing'],
   model:()=>globalThis.BimaPlatinumBenefits,cover:r=>r.bsa,
   current(){const p={...this.defaults};for(const k of this.keys){const id={age:'Age',ppt:'Ppt',term:'Term',bsa:'Bsa',mode:'Mode',channel:'Channel',existing:'Existing'}[k],el=document.getElementById('policyExample'+id);if(el)p[k]=k==='existing'?el.checked:this.numeric.includes(k)?Number(el.value):el.value;}return p;},
   fields(p){const m=this.model();return [select('age','Entry age',Array.from({length:56},(_,i)=>[i,i===0?'Under 1 (30+ days)':i+' years'])),number('bsa','Cover amount (₹)',300000,1e9,10000),select('ppt','Pay for (PPT)',m.validPpts(p.age)),select('term','Policy term',m.validTerms(p.age,p.ppt)),select('mode','Payment mode',[['yearly','Yearly'],['halfYearly','Half-yearly'],['quarterly','Quarterly'],['monthly','Monthly (NACH / salary)']]),select('channel','Purchase channel',[['agent','Through agent'],['online','Direct online'],['cis','LIC employee (CIS)']]),{key:'existing',label:'Eligible existing LIC policyholder / beneficiary',type:'checkbox'}];},
@@ -25,7 +25,7 @@ const definitions={
   preview:r=>`Premium ${money(r.installment)} / ${r.period} · Pay ${r.ppt} years\nIncome ${money(r.regular)} / year · Booster ${money(r.booster)}\nMaturity ${money(r.maturity)}`,
   note:'Standard-life base plan · riders / extras excluded · LIC quote से final confirmation',
   videoNote:'Presentation layout and original recordings. Booster deferral stays in the interactive link.',
-  loadVideo:()=>import('../bima-platinum/video.mjs?v=4')
+  loadVideo:()=>import('../bima-platinum/video.mjs?v=5')
  },
  '733':{
   id:'733',title:'Jeevan Lakshya',folder:'jeevan-lakshya',defaults:{age:30,term:25,sa:200000,goal:'Education'},keys:['age','term','sa','goal'],numeric:['age','term','sa'],booleans:[],

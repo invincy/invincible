@@ -1912,3 +1912,29 @@ Premiums and payouts now follow a bowed flight with no visible transfer guide. T
 Opening Savings/Life cover visuals now use transparent outline artwork, subtle glow and a short scale/arrival animation, with no filled cards. The same 733 coin, selected financial values, rider conditions, controls and goal-selection sequence remain.
 
 Verification and deployment evidence are recorded on the release PR. Focused model/sharing tests pass; website/native comparisons check the curved transfer, one rider iteration, larger rider asset, distinct income and maturity, incremental/reversible progress and no payout for stopped premiums. Current repository root tests report 340 passed / 2 skipped / 2 failures: unchanged Creator connection-page assertion and stale Adichimp generated context files outside this change. Physical device sharing, Safari/iOS and word-level speech alignment are not established by these checks; visuals are coordinated with the existing recording cues and media clock.
+
+
+## Bima Platinum scenario integration — 8 December 2026
+
+The existing LIC Plans card now opens a Business / Anniversary chooser. Anniversary
+plays the approved 20.6-second film inside the current Bima presentation and then
+hands off to its existing profile setup, model, benefit graph and booster page.
+Back/replay, reduced motion, sharing pause and page-exit audio cleanup are retained.
+Selected policy years/ages and holiday-contribution copy connect the benefit stages
+to the shared-future story. The optional allowlisted scenario survives public links,
+the calculator round trip and video selection; the seven financial fields retain
+their existing strict validation. No customer identity is copied into a link.
+
+Validation: all 35 focused Bima benefits/presentation/sharing cases passed; the new
+scenario browser suite passed 320×480, 390×844, 844×390 and 1440×900 including real
+H.264/AAC playback, automatic handoff, Back/replay, exact values, calculator return,
+share/copy and a public recipient with no auth/Firebase requests. Native export
+prepared the seven original clips, decoded the new intro and drew forward and
+reverse seeks across the intro/product boundary. The source MP4 fully decoded.
+The existing public-share suite passed four sizes; LIC hub/catalog passed eight
+sizes; the existing Business opening suite passed real-audio auto/manual navigation,
+all five presentation sizes and changing visible-viewports. Site references and
+whitespace checks passed. The repository financial model/rate tables and earlier
+approved recordings are unchanged. No new complete selected-policy Anniversary MP4,
+physical-phone share sheet, backend deployment or global test-suite result is
+claimed. The integration is published through the existing Pages workflow.

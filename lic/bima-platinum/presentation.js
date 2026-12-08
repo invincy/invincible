@@ -42,6 +42,21 @@ const SHARING = globalThis.BimaSharing;
 
 document.addEventListener('DOMContentLoaded', () => {
   const stageContainer = document.getElementById('stageContainer');
+  const anniversary = new URLSearchParams(window.location.search).get('scenario') === 'anniversary';
+  document.body.dataset.scenario = anniversary ? 'anniversary' : 'business';
+  const anniversaryOpening = document.getElementById('anniversaryOpening');
+  const anniversaryVideo = document.getElementById('anniversaryVideo');
+  const anniversaryStatus = document.getElementById('anniversaryStatus');
+  const scenarioUrl = new URL('presentations.html', window.location.href);
+  for (const key of ['view','age','ppt','term','bsa','mode','channel','existing']) {
+    const value = new URLSearchParams(window.location.search).get(key);
+    if (value !== null) scenarioUrl.searchParams.set(key, value);
+  }
+  document.getElementById('anniversaryScenarios').href = scenarioUrl.href;
+  const scenarioBack = document.querySelector('#layerNav > a');
+  scenarioBack.href = scenarioUrl.href;
+  scenarioBack.title = 'Choose a Bima Platinum scenario';
+  scenarioBack.setAttribute('aria-label', 'Choose a Bima Platinum scenario');
   const deviceFrame = document.getElementById('deviceFrame');
   const viewportWrapper = document.querySelector('.app-viewport-wrapper');
   if (viewportWrapper) {
@@ -113,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle3DExploded = document.getElementById('toggle3DExploded');
   const toggleDeviceFrame = document.getElementById('toggleDeviceFrame');
   const layerCheckboxes = document.querySelectorAll('.layer-toggle-input');
-  document.addEventListener('lic:share-open',()=>{if(currentPage===6)boosterStory.pause();else if(currentPage===5)pauseJourney();else if(audioElement)audioElement.pause();});
+  document.addEventListener('lic:share-open',()=>{anniversaryVideo.pause();if(currentPage===6)boosterStory.pause();else if(currentPage===5)pauseJourney();else if(audioElement)audioElement.pause();});
   const shareView = SHARING.read(window.location.search);
   document.body.dataset.shared=String(shareView.shared);
   let selectedPolicy = shareView.shared ? shareView.result : BENEFITS.calculate({...BENEFITS.defaults});
@@ -214,6 +229,17 @@ document.addEventListener('DOMContentLoaded', () => {
     journeyPage.style.setProperty('--journey-progress',`${Math.max(0,journeyStep)*25}%`);
     journeyPage.dataset.visual=step?.visual || 'intro';
     journeyPage.dataset.advisor=journeyStep>=3?'celebrate':'explain';
+    const context = document.getElementById('anniversaryGoalContext');
+    context.hidden = !anniversary || !step;
+    if (anniversary && step) {
+      context.textContent = [
+        `${ppt} years का commitment · ${money(installment)}/${period} · budget साथ में तय करें।`,
+        'Guaranteed Additions future benefits में जुड़ते हैं; यह हर साल मिलने वाला travel cash नहीं है।',
+        `${money(regular)}/year · Policy years ${ppt}–${term-1} · पहली Income पर age ${selectedPolicy.age+ppt} · trip budget में मदद कर सकता है।`,
+        `${money(booster)} · Policy year ${boosterYear} end · age ${selectedPolicy.age+boosterYear} · बड़े travel goal की ओर।`,
+        `${money(maturity)} · Policy year ${term} end · age ${selectedPolicy.age+term} · अगला goal साथ चुनें।`
+      ][journeyStep];
+    }
     const root=document.getElementById('journeyFinancialGraph');
     if(step) window.renderBimaFinancialJourney?.(root,{
       step:journeyStep,ppt,premium:selectedPolicy.annualPremium,age:selectedPolicy.age,boosterYear,
@@ -436,8 +462,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function showAnniversary(focus = false) {
+    stopJourney(); stopAllAudio(); boosterStory.stop();
+    currentPage = 1;
+    stageContainer.dataset.storyStep = 'anniversary';
+    stageContainer.classList.remove('scene-two-open');
+    stagePreviewModal.classList.remove('active');
+    stagePreviewModal.inert = firstScene.inert = true;
+    anniversaryOpening.hidden = false;
+    if (!anniversaryVideo.getAttribute('src')) anniversaryVideo.src = 'assets/anniversary-opening.mp4';
+    anniversaryVideo.currentTime = 0;
+    anniversaryStatus.textContent = '';
+    if (focus) document.getElementById('anniversaryContinue').focus();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      anniversaryVideo.play().catch(() => { if (!anniversaryOpening.hidden) anniversaryStatus.textContent = 'Tap Play to begin.'; });
+    }
+  }
+  anniversaryVideo.addEventListener('ended', () => showPage(4));
+  anniversaryVideo.addEventListener('play', () => { anniversaryStatus.textContent = ''; });
+  anniversaryVideo.addEventListener('error', () => { anniversaryStatus.textContent = 'Opening could not load. Continue to your plan.'; });
+  document.getElementById('anniversaryContinue').addEventListener('click', () => showPage(4));
+
   function showPage(page, focus = true, continuation = null) {
     if (!STORY_SCENES[page]) return;
+    if (anniversary && page < 4 && !COMPOSITION_EXPORT) { showAnniversary(focus); return; }
+    anniversaryVideo.pause();
+    anniversaryOpening.hidden = true;
     if (page >= 5 && !selectedPolicy) return;
     const returningFromBooster = currentPage === 6 && page === 5;
     const reusableAudio = continuation || audioElement;
@@ -545,9 +595,9 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (currentPage === 6) boosterStory.replay();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { if (currentPage === 6) boosterStory.pause(); else if (currentPage === 5) pauseJourney(); else stopAllAudio(); }
+    if (document.hidden) { anniversaryVideo.pause(); if (currentPage === 6) boosterStory.pause(); else if (currentPage === 5) pauseJourney(); else stopAllAudio(); }
   });
-  window.addEventListener('pagehide', () => { stopAllAudio(); stopJourney(); boosterStory.stop(); });
+  window.addEventListener('pagehide', () => { anniversaryVideo.pause(); stopAllAudio(); stopJourney(); boosterStory.stop(); });
   function updatePolicy(result) {
     selectedPolicy = result;
     shareTools?.update();
@@ -558,6 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (result) {
       const params = new URLSearchParams();
       for (const key of ['age','ppt','term','bsa','mode','channel','existing']) params.set(key,String(result[key]));
+      if (anniversary) params.set('scenario','anniversary');
       link.href = shareView.shared ? SHARING.url(result,'calculator.html') : `calculator.html?${params}`;
     }
   }
@@ -660,13 +711,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     } else if (e.key === 'Escape') {
+      anniversaryVideo.pause();
       stopAllAudio();
       if (inspectorPanel) inspectorPanel.classList.remove('active');
       if (currentPage > 1) showPage(currentPage - 1);
     } else if (e.key === ' ' && document.activeElement === document.body && !stagePreviewModal.classList.contains('active')) {
       // Spacebar toggles audio
       e.preventDefault();
-      toggleAudioPlayback();
+      if (!anniversaryOpening.hidden) { if (anniversaryVideo.paused) anniversaryVideo.play().catch(() => {}); else anniversaryVideo.pause(); }
+      else toggleAudioPlayback();
     } else if (!shareView.shared && (e.key === 'd' || e.key === 'D')) {
       // Toggle developer mode
       if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {

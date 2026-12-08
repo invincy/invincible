@@ -75,7 +75,7 @@ async function checkAction(locator) {
       await plans.click();
       assert.match(page.url(), /\/lic\/agent\/$/);
       assert.equal(await page.locator('.plan-card').count(), 3);
-      assert.deepEqual(await page.locator('.plan-card .button').evaluateAll(els => els.map(el => el.getAttribute('href'))), ['../jeevan-lakshya/', '../jeevan-lakshya/calculator.html', '../bima-platinum/', '../bima-platinum/calculator.html', null]);
+      assert.deepEqual(await page.locator('.plan-card .button').evaluateAll(els => els.map(el => el.getAttribute('href'))), ['../jeevan-lakshya/', '../jeevan-lakshya/calculator.html', '../bima-platinum/presentations.html', '../bima-platinum/calculator.html', null]);
       assert.equal(await page.locator('.plan-card:last-child form').getAttribute('action'),'../jeevan-utsav/presentations.html');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `plans horizontal overflow ${width}x${height}`);
       const cards = await Promise.all((await page.locator('.plan-card').all()).map(card => card.boundingBox()));

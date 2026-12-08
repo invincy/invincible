@@ -1,7 +1,7 @@
 /* Public presentation links contain only validated plan inputs, never customer records. */
 (function(root){
   'use strict';
-  root.createPlanSharing=function({model,keys,numeric=[],booleans=[],title,cover,base}) {
+  root.createPlanSharing=function({model,keys,numeric=[],booleans=[],title,cover,base,context={}}) {
   function read(search) {
     const params=new URLSearchParams(search),shared=params.get('view')==='shared';
     if(!shared)return {shared:false,result:null};
@@ -26,6 +26,8 @@
     const target=new URL(path,baseUrl);target.search='';target.hash='';
     target.searchParams.set('view','shared');
     for(const key of keys)target.searchParams.set(key,String(result[key]));
+    const params=new URLSearchParams(root.location?.search??new URL(baseUrl).search);
+    for(const [key,allowed] of Object.entries(context))if(allowed.includes(params.get(key)))target.searchParams.set(key,params.get(key));
     return target.href;
   }
   function summary(host,result) {

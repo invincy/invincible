@@ -227,3 +227,48 @@ selected GA, pause/resume, replay, Back and no horizontal overflow. Booster
 voice-unavailable fallback passed. GA foreground and booster phone screenshots
 were inspected. Site references and whitespace checks passed. Opening and native
 export follow-up results are recorded in docs/code-review.md.
+
+
+## Business and Anniversary scenarios — 8 December 2026
+
+LIC → Plans → Bima Platinum → Present now opens `presentations.html`, following
+Jeevan Utsav's existing presentation-picker pattern. It offers Business & Stability
+and An Anniversary Promise. Existing direct and public Business links remain valid.
+Only validated plan fields are carried; the picker excludes customer identifiers.
+
+`index.html?scenario=anniversary` plays the 20.6-second illustrated opening inside
+the existing stage, with layered couple/travel art, warm heart particles and the
+original Aoede 1.2× recording. It uses a 4,617,968-byte H.264/AAC MP4 and a small
+WebP poster. Reduced-motion preference waits for deliberate playback; normal
+playback attempts to start, with native controls if blocked. End or Continue opens
+the existing product setup at Page 4. Back returns to the anniversary opening.
+Sharing, page hiding and page exit pause the film. Business never loads that MP4.
+
+The same `benefits.js`, `premium-rates.js`, selector, journey and booster page remain
+authoritative. Anniversary journey captions connect the selected amounts to shared
+budgeting, holiday contributions and a larger travel goal, including actual policy
+years and illustrated ages. They do not promise a fully funded holiday, immediate
+income, a lifelong payout or that Guaranteed Additions are annual spending cash.
+All earlier approved product recordings and financial calculations remain intact.
+
+Scenario is optional presentation metadata, separately allowlisted from the seven
+required financial fields. Copy/share, public recipient links, calculator links
+and return navigation retain it. Incomplete financial links still show an error.
+No new account, Creator project, database write, auth change or cloud deployment
+is needed. Shared recipients perform no Firebase/auth request.
+
+Create video prefixes the same anniversary film and its audio to the existing
+product-reveal and five-benefit presentation adapter. Native Studio decodes the
+source video; no screen recording or browser screenshots produce video frames.
+The prefix uses the measured video-track duration, excluding trailing AAC padding.
+Its selected-policy amounts, audio clips and product scenes move together.
+
+Validation: 35 focused benefit/presentation/sharing unit checks; scenario browser
+checks at 320×480, 390×844, 844×390 and 1440×900 covering real MP4 playback,
+automatic handoff, Back/replay, share/copy, exact amounts, calculator return,
+read-only public links and zero public Firebase requests. The native export adapter
+prepared all seven clips and drew the opening, product scene and reverse seek.
+The source MP4 fully decoded with FFmpeg. A new complete selected-policy Anniversary
+MP4 was not encoded during these integration checks; physical-phone behavior and
+subjective pronunciation remain owner review items. Existing Business/public/catalog
+regression results are recorded in `docs/code-review.md`.
