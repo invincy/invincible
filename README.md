@@ -48,6 +48,12 @@ the bundled direction for AdiChimp videos. Regenerate both consumers with
 
 Motion Studio includes a small [renderer-native visual styling library](docs/creator-visual-styles.md) for History, Geography, Science and Finance. Presets inherit at video, scene and element scope, preserve existing layout/maps/timing, support saved variants, render identically in preview and MP4, and are available through the authenticated Creator agent/plugin tools.
 
+Motion Studio also has a [cloud export integration](docs/creator-cloud-render.md):
+saved-revision jobs, recoverable progress, cancellation and private MP4 downloads.
+Its worker reuses the native scene renderer and audio mixer with HyperFrames
+encoding. Activating the private Cloud Run worker and creatorRender callable is a
+separate Google Cloud deployment; the UI reports unavailable until configured.
+
 ## Universal Creator Studio
 
 Creator Studio is a shared production workspace for independent videos. Film content stays in each project’s JSON, assets, voiceover and timing; the shared Map Editor never selects rendering by a film title or ID. Optional overlays use explicitly registered, versioned plugin factories. New projects share the saved default style, while older projects retain their appearance.

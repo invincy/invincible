@@ -1,5 +1,26 @@
 # Cleanup review — 2026-10-03
 
+## Creator remote export integration — December 8, 2026
+
+Added the existing Studio's Cloud export controls and a private saved-revision
+render queue/Cloud Run worker. Reuses the native compositor/audio mixer with
+pinned HyperFrames encoding; no independent project schema, HTML editor, frame
+screenshots, auth-rule changes or paid generation. Jobs survive page closure;
+ownership checks, revision conflicts, cancellation, dispatch generations, worker
+leases, expired-worker recovery and short-lived downloads are covered. A bounded
+PowerShell deployment script targets the existing Google Cloud project and media
+bucket. Cloud activation is separate and remains pending deployment credentials.
+
+Local checks: 44 focused Studio/isolation units, 13 media cases, 46 Functions cases,
+two cloud/mobile browser scenarios and two actual worker cases passed. Real Full
+HD portrait graphics and landscape map MP4s contain H.264/AAC, nonzero mixed audio
+and changing decoded frames; complete decoding and representative frame inspection
+passed. Build/site/whitespace checks pass. Root suite retains two unchanged LIC
+opening failures (400 pass / 2 skip / 2 fail). Broad browser checks reach the existing
+FocusOrb timeout after Finance; older Studio entry/Firebase-module checks remain
+blocked. No live permissions, container, deployment script, extended-duration or
+physical-phone acceptance is claimed. See [activation and evidence](creator-cloud-render.md).
+
 ## Jeevan Utsav combined closing — December 6, 2026
 
 Merged the separate protection/summary pages in both existing presentations.

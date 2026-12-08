@@ -1,0 +1,30 @@
+name: Creator cloud render
+on:
+  pull_request:
+    paths: ['creator/**', 'cloud-render/**', 'functions-media/**', 'tests/creator-cloud*', '.github/workflows/creator-cloud-render.yml']
+  push:
+    branches: [master]
+    paths: ['creator/**', 'cloud-render/**', 'functions-media/**', 'tests/creator-cloud*', '.github/workflows/creator-cloud-render.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: '1'
+      HYPERFRAMES_NO_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      HYPERFRAMES_FFMPEG_PATH: /usr/bin/ffmpeg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      - run: npm ci --ignore-scripts && npm ci --prefix functions-media --ignore-scripts && npm ci --prefix cloud-render --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm --prefix functions-media test
+      - run: node --test tests/creator-video-studio.mjs tests/creator-studio-composition.mjs tests/creator-studio-project-isolation.mjs
+      - run: node tests/creator-cloud-render-browser.cjs && node tests/creator-cloud-workspace-browser.cjs
+      - run: npm --prefix cloud-render test
