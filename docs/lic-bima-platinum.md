@@ -479,3 +479,11 @@ encoder/mixer used by `cloud-render/render.mjs`, with stream/duration checks and
 complete FFmpeg decode. This executor's Chrome lacks direct AAC AudioEncoder;
 that check uses the existing native frames plus HyperFrames/FFmpeg route rather
 than claiming browser AAC or a new authenticated cloud-worker job.
+
+Full-export acceptance: the complete Anniversary native render passed: 89.6 seconds,
+2,688 frames at 30 fps, 1080 × 2338 H.264 video with 48 kHz mono AAC audio,
+9,937,720 bytes. Complete FFmpeg decode and duration/stream checks passed; sampled
+middle/end frames and finite audio RMS were inspected. Original recordings feed
+the existing mixer. GitHub Pages workflow 421 succeeded for abec73f; public
+Anniversary startup, reveal, selected 8%/₹9,15,096 GA and paused motion were checked
+on the live site. The local complete render does not assert a new remote-worker job.
