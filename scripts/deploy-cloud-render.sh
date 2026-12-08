@@ -12,9 +12,12 @@ if [[ ! "$project_id" =~ ^[a-z][a-z0-9-]{4,61}[a-z0-9]$ || ! "$region" =~ ^[a-z]
   echo 'Invalid project or region.' >&2; exit 1
 fi
 node -e 'const [major,minor]=process.versions.node.split(".").map(Number);if(major<22||(major===22&&minor<19))throw Error("Use Node.js 22.19+ in Cloud Shell.")'
-[[ -n "$(gcloud auth list --filter=status:ACTIVE --format='value(account)')" ]] || {
-  echo 'Open Cloud Shell while signed in with your project-owner Google account.' >&2; exit 1;
-}
+# Cloud Shell can broker credentials without listing a local active account.
+# An actual project read checks access and triggers its Authorize prompt if needed.
+if ! gcloud projects describe "$project_id" --format='value(projectId)' >/dev/null; then
+  echo 'Cloud Shell could not access this project. Approve its Authorize prompt with your project-owner account, then retry.' >&2
+  exit 1
+fi
 if [[ -z "$media_bucket" ]]; then
   media_bucket="$(gcloud functions describe creatorMedia --gen2 --project="$project_id" --region="$region" --format='value(serviceConfig.environmentVariables.CREATOR_MEDIA_BUCKET)')"
 fi

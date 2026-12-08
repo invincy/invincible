@@ -17,18 +17,24 @@ name=pathlib.Path(sys.argv[0]).name
 args=sys.argv[1:]
 with open(os.environ['INVINCIBLE_DEPLOY_TEST_LOG'],'a') as f: f.write(json.dumps([name,*args])+'\\n')
 if name=='gcloud':
-    if args[:2]==['auth','list']: print('owner@example.invalid')
+    if args[:2]==['projects','describe'] and os.environ.get('INVINCIBLE_DEPLOY_TEST_DENIED'): sys.exit(1)
+    if args[:2]==['auth','list']: pass # Cloud Shell may have no local account rows.
     elif args[:2]==['functions','describe']: print('existing-media.example')
     elif args[:3]==['run','services','describe']: print('https://renderer.example.invalid')
-    elif args[:2]==['projects','describe']: print('123456789')
+    elif args[:2]==['projects','describe']: print('123456789' if '--format=value(projectNumber)' in args else 'life-by-adichimp')
 `;
   for(const tool of ['gcloud','npm','firebase'])await writeFile(path.join(root,'bin',tool),stub,{mode:0o755});
   execFileSync('bash',[path.join(root,'scripts/deploy-cloud-render.sh')],{env:{...process.env,PATH:path.join(root,'bin')+path.delimiter+process.env.PATH,INVINCIBLE_DEPLOY_TEST_LOG:log},stdio:'pipe'});
   const commands=(await readFile(log,'utf8')).trim().split('\n').map(JSON.parse),deploy=commands.find(c=>c[0]==='gcloud'&&c[1]==='run'&&c[2]==='deploy');
+  assert.ok(commands.some(c=>c[0]==='gcloud'&&c[1]==='projects'&&c[2]==='describe'&&c.includes('--format=value(projectId)')),'checks actual project access');
+  assert.ok(!commands.some(c=>c[0]==='gcloud'&&c[1]==='auth'&&c[2]==='list'),'does not reject Cloud Shell brokered credentials');
   for(const flag of ['--no-allow-unauthenticated','--min=0','--max=1','--max-instances=1','--concurrency=1'])assert.ok(deploy.includes(flag));
   assert.deepEqual(commands.find(c=>c[0]==='firebase'),['firebase','deploy','--only','functions:creator-media:creatorRender','--project','life-by-adichimp']);
   assert.ok(commands.some(c=>c[0]==='npm'&&c.includes('functions-media')));
   const env=await readFile(path.join(root,'functions-media/.env.life-by-adichimp'),'utf8');assert.match(env,/KEEP_EXISTING=yes/);assert.match(env,/CREATOR_MEDIA_BUCKET=existing-media.example/);assert.equal(env.match(/^CREATOR_RENDER_QUEUE=/gm).length,1);
   const build=commands.find(c=>c[0]==='gcloud'&&c[1]==='builds'&&c[2]==='submit');await assert.rejects(access(build[3]));
+  assert.throws(()=>execFileSync('bash',[path.join(root,'scripts/deploy-cloud-render.sh')],{env:{...process.env,PATH:path.join(root,'bin')+path.delimiter+process.env.PATH,INVINCIBLE_DEPLOY_TEST_LOG:log,INVINCIBLE_DEPLOY_TEST_DENIED:'1'},stdio:'pipe'}));
+  const denied=(await readFile(log,'utf8')).trim().split('\n').map(JSON.parse).slice(commands.length);
+  assert.deepEqual(denied.map(c=>c.slice(0,3)),[['gcloud','projects','describe']],'genuine access failure stops before resource changes');
  }finally{await rm(root,{recursive:true,force:true});}
 });

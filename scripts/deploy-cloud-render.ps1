@@ -7,8 +7,8 @@ $ErrorActionPreference = 'Stop'
 function Run-Gcloud { & gcloud @args; if ($LASTEXITCODE -ne 0) { throw "gcloud failed: $($args[0..1] -join ' ')" } }
 if (-not (Get-Command gcloud -ErrorAction SilentlyContinue)) { throw 'Install Google Cloud CLI, then run gcloud auth login.' }
 if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { throw 'Install a supported Node.js version first.' }
-$ActiveAccount = (& gcloud auth list --filter=status:ACTIVE --format='value(account)')
-if (-not $ActiveAccount) { throw 'Authenticate first: gcloud auth login; npx firebase-tools login' }
+& gcloud projects describe $Project --format='value(projectId)' | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'This shell cannot access the project. Authorize Cloud Shell or run gcloud auth login, then retry.' }
 $Repo = Split-Path $PSScriptRoot -Parent
 $Worker = "creator-render-worker@$Project.iam.gserviceaccount.com"
 $Invoker = "creator-render-invoker@$Project.iam.gserviceaccount.com"
