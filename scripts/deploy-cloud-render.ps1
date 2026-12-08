@@ -58,7 +58,12 @@ $Values = @{ CREATOR_RENDER_WORKER_URL=$Url; CREATOR_RENDER_QUEUE=$QueuePath; CR
 foreach ($Key in $Values.Keys) { $Lines = @($Lines | Where-Object { $_ -notmatch "^$Key=" }); $Lines += "$Key=$($Values[$Key])" }
 [IO.File]::WriteAllLines($EnvFile, $Lines, (New-Object Text.UTF8Encoding($false)))
 Push-Location $Repo
-try { & npx --yes firebase-tools deploy --only functions:creator-media:creatorRender --project $Project; if ($LASTEXITCODE -ne 0) { throw 'The worker is deployed but creatorRender activation failed. Retry only the Functions deployment.' } }
+try {
+  & npm ci --prefix functions-media --ignore-scripts --no-audit --no-fund
+  if ($LASTEXITCODE -ne 0) { throw 'Media Functions dependencies could not be installed.' }
+  & npx --yes firebase-tools deploy --only functions:creator-media:creatorRender --project $Project
+  if ($LASTEXITCODE -ne 0) { throw 'The worker is deployed but creatorRender activation failed. Retry only the Functions deployment.' }
+}
 finally { Pop-Location }
-Write-Host 'Cloud worker and callable deployed. In Creator Studio open Export options, Refresh, then Render in cloud.'
+Write-Host 'Backend deployment finished. Return to the chat for the frontend release and signed-in acceptance checks.'
 Write-Host 'Complete the signed-in phone acceptance checks in docs/creator-cloud-render.md before calling the release verified.'

@@ -61,7 +61,23 @@ running rendering machine; maximum instances and the queue are limited to one.
 These limits are not a monetary spending cap. No exact per-video price is claimed.
 
 The deployment requires an authenticated Google Cloud administrator, Firebase
-deployment access and an existing billed project. From PowerShell in this checkout:
+deployment access and an existing billed project. A laptop is not required:
+[Google Cloud's mobile app supports Cloud Shell](https://support.google.com/cloud/answer/6143581),
+and [Firebase's Cloud Shell](https://firebase.google.com/docs/cloud-shell) provides
+pre-installed, authenticated gcloud and Firebase tools. Open Cloud Shell while
+signed in with the project's owner account, and run:
+
+```bash
+git clone --depth 1 --branch codex/creator-cloud-render https://github.com/invincy/invincible.git invincible-cloud-setup
+cd invincible-cloud-setup
+bash scripts/deploy-cloud-render.sh
+```
+
+If that directory already exists, reuse it after preserving any local edits and
+updating its branch; do not delete an existing checkout to repeat setup. The Bash
+script accepts optional positional project, region and existing bucket arguments.
+It installs the media Functions dependencies before deploying only creatorRender.
+The Windows PowerShell alternative remains:
 
 ```powershell
 gcloud auth login
@@ -75,6 +91,11 @@ It preserves other environment parameters, publishes only the new creatorRender
 callable, and does not deploy rules, TTS, the default Functions codebase or a new
 media bucket. Cloud Build receives only Creator runtime assets, shared modules
 and cloud-render runtime files; credentials and node_modules are not uploaded.
+
+These scripts deploy the backend. The corresponding frontend must also be merged
+and published through the existing GitHub Pages workflow. Until then, the public
+site will not show the new controls. Report backend deployment completion in the
+chat so that frontend publication and signed-in acceptance can continue.
 
 The new worker identity has Firestore access and access to the existing media
 bucket. The existing media Functions identity gains task-enqueue permission and
@@ -109,6 +130,7 @@ npm --prefix functions-media test
 node --test tests/creator-video-studio.mjs tests/creator-studio-composition.mjs
 node tests/creator-cloud-render-browser.cjs
 node tests/creator-cloud-workspace-browser.cjs
+node --test tests/creator-cloud-deploy.mjs
 npm --prefix cloud-render test
 ```
 
