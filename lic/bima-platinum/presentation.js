@@ -136,7 +136,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('lic:share-open',()=>{anniversaryVideo.pause();if(currentPage===6)boosterStory.pause();else if(currentPage===5)pauseJourney();else if(audioElement)audioElement.pause();});
   const shareView = SHARING.read(window.location.search);
   document.body.dataset.shared=String(shareView.shared);
-  let selectedPolicy = shareView.shared ? shareView.result : BENEFITS.calculate({...BENEFITS.defaults});
+  const selectedParams=new URLSearchParams(window.location.search);
+  const hasProfile=['age','ppt','term','bsa','mode','channel','existing'].some(key=>selectedParams.has(key));
+  selectedParams.set('view','shared');
+  let selectedPolicy = shareView.shared ? shareView.result : hasProfile ? SHARING.read(selectedParams.toString()).result : BENEFITS.calculate({...BENEFITS.defaults});
+  window.BimaPlanContext={getProfile:()=>selectedPolicy};
   const exampleSelection = document.getElementById('policyExampleSelection');
   const shareHost=document.getElementById('policyShareTools');
   const shareTools=null;
@@ -444,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (page <= 3) chartComplete = true;
         audio.currentTime = 0;
         updateAudioUI('idle');
-        if (automaticStory && page <= 3) showPage(page + 1, false, audio);
+        if (automaticStory && (page <= 3 || (page === 4 && selectedPolicy))) showPage(page + 1, false, audio);
       });
       for (const event of ['timeupdate', 'seeked', 'loadedmetadata', 'durationchange']) listen(event, () => { if (isCurrent()) syncChart(); });
       listen('error', () => {
@@ -595,7 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
   storyModeButtons.forEach(button => button.addEventListener('click', () => {
     automaticStory = !automaticStory;
     updateStoryMode();
-    if (automaticStory && currentPage <= 3 && narrationComplete) showPage(currentPage + 1, false, audioElement);
+    if (automaticStory && (currentPage <= 3 || (currentPage === 4 && selectedPolicy)) && narrationComplete) showPage(currentPage + 1, false, audioElement);
   }));
   updateStoryMode();
   advisorAudioBtn.addEventListener('click', () => toggleAudioPlayback());
@@ -624,15 +628,12 @@ document.addEventListener('DOMContentLoaded', () => {
     link.hidden = currentPage !== 4 || !result;
     if (result) {
       document.getElementById('revealGaRate').textContent=(result.gaRate/10).toLocaleString('en-IN',{maximumFractionDigits:3})+'% GA rate';
-      const params = new URLSearchParams();
-      for (const key of ['age','ppt','term','bsa','mode','channel','existing']) params.set(key,String(result[key]));
-      if (anniversary) params.set('scenario','anniversary');
-      link.href = shareView.shared ? SHARING.url(result,'calculator.html') : `calculator.html?${params}`;
+      link.href = SHARING.url(result,'calculator.html');
     }
   }
-  if(shareView.shared) {SHARING.summary(exampleSelection,selectedPolicy);updatePolicy(selectedPolicy);}
-  else window.mountBimaProfile(exampleSelection,updatePolicy);
-  showPage(shareView.shared&&!selectedPolicy?4:1, false);
+  SHARING.summary(exampleSelection,selectedPolicy);
+  updatePolicy(selectedPolicy);
+  showPage(!selectedPolicy?4:1, false);
   if(COMPOSITION_EXPORT){
     document.documentElement.dataset.compositionExport='true';
     const exportStyle=document.createElement('style');exportStyle.textContent='.stage-footer,.nav-btn,.story-mode-toggle,.lic-share-trigger,#sceneTwoDialogueBtn,#sceneTwoNextBtn,#journeyControls,#boosterControls,#revealCtaIntro,#policyCalculatorLink{visibility:hidden!important}';document.head.append(exportStyle);

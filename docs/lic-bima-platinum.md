@@ -317,3 +317,38 @@ suite stopped; missing installed firebase-functions/v2/https dependencies preven
 their complete run in this checkout. No backend files changed. A complete new MP4
 encode, physical-phone behavior and subjective voice pronunciation were not
 verified in this revision.
+
+
+## Select before Present / Share — 8 December 2026
+
+Bima Platinum's presentations.html is now the sender setup screen. Set the seven
+financial inputs, choose Business or Anniversary, then use Present, Share plan or
+Copy link. Present and Share produce exactly the same validated, read-only URL.
+Invalid input disables both launch and sharing. Only allowlisted financial fields
+and story context enter links; customer names and unknown parameters are removed.
+The calculator's sender shortcut returns here with its selected profile.
+
+Both presentation modes now use a fixed profile and a summary, with no mounted
+age/cover/PPT/term/mode/channel selectors during playback. Existing direct links
+still work, using the full encoded profile or the existing default example when
+no financial fields are supplied. Partial or invalid encoded profiles show an
+error; they never become a misleading default illustration. Public calculator
+round trips stay read-only. Old shared picker links redirect to the presentation.
+The existing sender sharing dialog reads the selected presentation profile.
+
+Auto playback advances from the product reveal into the five benefits when its
+recording ends, without a selection/confirmation stop. Manual playback retains
+Next and Back. Existing art, narration, model, GA rates and native export remain.
+This replaces the previous entries' in-presentation setup/selector flow.
+
+Verification: 37 focused Bima unit checks; sender setup/custom-premium checks at
+six sizes, Anniversary scenario checks at four sizes (including actual audio-end
+auto-continuation), Business journey at seven sizes, and public sharing at four
+sizes passed. Checks cover invalid-input blocking, exact Present/Copy URL equality,
+read-only recipient fields, selected values, Back, calculator return, sharing
+fallbacks and no public auth requests. Native export prepared all seven clips and
+drew representative frames/reverse seek. Sender and viewer screenshots inspected;
+syntax, site references and whitespace checks passed. The broader root run before
+the final added invalid-profile case reports 408 passed / 2 skipped / 2 unchanged
+Jeevan Utsav opening failures. Backend code and dependencies were not changed.
+Physical-device share sheets and a complete newly encoded MP4 were not verified.

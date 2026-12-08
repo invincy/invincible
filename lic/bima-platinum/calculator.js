@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     get('riskNote').textContent=r.riskStart?'Below age 8: risk starts after two years or the anniversary at/after age 8, whichever is earlier. Before risk starts, death benefit is premiums paid without interest.':'Risk cover starts on acceptance of risk.';
     get('cashflowCaption').textContent=`${r.term}-year schedule · ${money(r.bsa)} cover`;
     get('cashflowRows').innerHTML=model.schedule(r).map(e=>`<tr><th scope="row">${e.year}</th>${['premium','regular','booster','maturity'].map(k=>`<td>${e[k]?money(e[k]):'—'}</td>`).join('')}</tr>`).join('');
-    if(controller)get('presentationLink').href=controller.url('index.html');
+    if(controller)get('presentationLink').href=controller.url(view.shared?'index.html':'presentations.html');
   }
   if(view.shared) {
     get('policyShareTools').hidden=true;
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     controller={getResult:()=>view.result,url:path=>view.result?sharing.url(view.result,path):path};
     render(view.result);
   } else controller=window.mountBimaProfile(get('policyExampleSelection'),result=>{render(result);});
-  get('presentationLink').href=controller.url('index.html');
+  get('presentationLink').href=controller.url(view.shared?'index.html':'presentations.html');
   shareTools?.update();
   videoTools?.update();
 });

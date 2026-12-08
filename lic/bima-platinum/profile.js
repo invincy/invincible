@@ -1,4 +1,4 @@
-/* One selector, shared between the presentation and calculator; no customer data saved. */
+/* Agent setup and calculator inputs, before presentation playback; no customer data saved. */
 (function(root) {
   'use strict';
   const model=root.BimaPlatinumBenefits;

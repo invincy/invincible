@@ -24,7 +24,7 @@ const server=http.createServer((req,res)=>{
    await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.addInitScript(()=>{const RealAudio=window.Audio;window.testAudios=[];window.Audio=function(...args){const a=new RealAudio(...args);window.testAudios.push(a);return a;};});
-   await page.goto(base+'/lic/bima-platinum/');
+   await page.goto(base+'/lic/bima-platinum/?age=35&ppt=7&term=30&bsa=300000&mode=yearly&channel=agent&existing=false');
    await page.click('#storyModeToggleOne');
    await page.click('#ctaForwardBtn');await page.click('#sceneTwoNextBtn');await page.click('#sceneTwoNextBtn');
    const deadline=page.locator('.reveal-deadline');await deadline.waitFor({state:'visible'});
@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{
    assert.ok(dateBounds.y>=supportBounds.y+supportBounds.height,`date overlaps benefit copy at ${width}x${height}`);
    assert.ok(dateBounds.y+dateBounds.height<=selectionBounds.y,`date overlaps selector/footer at ${width}x${height}`);
    if([320,390,1440].includes(width))await page.screenshot({path:`${out}/${width}x${height}-page4-deadline.png`});
-   await page.selectOption('#policyExampleAge','35');await page.selectOption('#policyExamplePpt','7');
+   assert.equal(await page.locator('#policyExampleSelection input,#policyExampleSelection select').count(),0);
    await page.click('#sceneTwoNextBtn');
    assert.equal(await page.locator('#storyStageCounter').innerText(),'5 / 6');
    assert.equal(await page.locator('#policyExampleSelection').isVisible(),false);
@@ -96,7 +96,7 @@ const server=http.createServer((req,res)=>{
    await page.click('[data-journey-step="1"]');
    assert.equal(await page.locator('.journey-path').count(),1,'Selecting additions returns to the premium period');
    await page.click('#previewDismissBtn');
-   assert.equal(await page.locator('#policyExampleAge').inputValue(),'35');assert.equal(await page.locator('#policyExamplePpt').inputValue(),'7');
+   assert.match(await page.locator('#policyExampleSelection').innerText(),/Age 35.*Pay for 7/s);
    assert.equal(await page.evaluate(()=>window.testAudios.at(-1).paused),false,'Page 4 recording starts');
    await page.click('#sceneTwoNextBtn');assert.match(await page.locator('#journeyStageBody0').innerText(),/87,495/);
    assert.deepEqual(errors,[]);console.log(`PASS ${width}x${height}: all stages, real audio endings, selection, replay, Back and bounds`);

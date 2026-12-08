@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../lic/bima-platinum/presentation.js', import.meta.url), 'utf8');
-function setup(play, {automatic=false, selection=false, clock=null, scenario=''}={}) {
+function setup(play, {automatic=false, selection=false, clock=null, scenario='', profile=null}={}) {
   const elements = new Map();
   function el(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -30,17 +30,12 @@ function setup(play, {automatic=false, selection=false, clock=null, scenario=''}
     pause() { this.paused=true; this.events.pause?.(); }
   }
   const context={document:doc, Audio, AbortController, URL, URLSearchParams, setTimeout:clock?.setTimeout || setTimeout, clearTimeout:clock?.clearTimeout || clearTimeout,
-    window:{location:{href:'https://invincy.github.io/invincible/lic/bima-platinum/index.html',search:scenario?'?scenario='+scenario:'',hash:''},matchMedia:()=>({matches:true}),addEventListener(k,fn) { windowEvents[k]=fn; }}};
+    window:{location:{href:'https://invincy.github.io/invincible/lic/bima-platinum/index.html',search:'?'+new URLSearchParams({...profile,...(scenario?{scenario}:{})}),hash:''},matchMedia:()=>({matches:true}),addEventListener(k,fn) { windowEvents[k]=fn; }}};
+  context.location=context.window.location;
   for(const name of ['premium-rates.js','benefits.js','../shared/sharing.js','sharing.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),context);
   context.BimaSharing.mount=()=>({update(){}});
-  context.window.mountBimaProfile=(host,onChange)=>{
-    const profile={...context.BimaPlatinumBenefits.defaults};
-    for(const [id,key] of [['Age','age'],['Ppt','ppt'],['Bsa','bsa'],['Term','term']])el('policyExample'+id).events.change=event=>{
-      profile[key]=Number(event.target.value);
-      try{onChange(context.BimaPlatinumBenefits.calculate(profile));}catch{onChange(null);}
-    };
-    onChange(context.BimaPlatinumBenefits.calculate(profile));
-  };
+  context.BimaSharing.summary=(host,result)=>{host.textContent=result?`Selected ${result.bsa} / ${result.ppt}`:'Invalid plan';};
+  context.window.mountBimaProfile=()=>{throw Error('Plan selection belongs before playback');};
   vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/booster.js',import.meta.url),'utf8'),context);
   context.window.createBimaBoosterStory=context.createBimaBoosterStory;
   vm.runInNewContext(source,context);
@@ -82,7 +77,15 @@ test('anniversary opening hands off to the same setup; Back returns to the openi
   assert.ok(s.audios.every(a=>a.paused));
 });
 
-test('Auto reaches setup and waits for confirmation before Page 5 using one audio element',async()=>{
+test('incomplete selected profiles show an error rather than silently using default benefits',()=>{
+  const s=setup(undefined,{profile:{bsa:1000000}});
+  assert.equal(s.el('stageContainer').attrs['data-story-step'],'4');
+  assert.equal(s.el('policyExampleSelection').textContent,'Invalid plan');
+  assert.equal(s.el('sceneTwoNextBtn').disabled,true);
+  s.windowEvents.pagehide();
+});
+
+test('Auto carries the preselected plan through the reveal into Page 5 using one audio element',async()=>{
   const s=setup(undefined,{automatic:true});
   await flush();
   const audio=s.audios[0],oldEnded=audio.events.ended;
@@ -95,8 +98,7 @@ test('Auto reaches setup and waits for confirmation before Page 5 using one audi
     assert.equal(s.el('stageContainer').attrs['data-story-step'],String(page+1),'Ignore a stale ended callback');
   }
   audio.ended=true;audio.events.ended();await flush();
-  assert.equal(s.el('stageContainer').attrs['data-story-step'],'4','Setup waits for customer choices');
-  s.click('sceneTwoNextBtn');
+  assert.equal(s.el('stageContainer').attrs['data-story-step'],'5','No customer selection interrupts the reveal');
   assert.equal(s.el('stageContainer').attrs['data-story-step'],'5');
   assert.equal(s.el('planJourneyPage').hidden,false);
   assert.match(audio.src,/page6-step1.mp3$/);
@@ -260,10 +262,10 @@ test('all supplied page and journey voice recordings are installed',()=>{
 
 
 function enterJourney(s) {s.click('ctaForwardBtn');s.click('sceneTwoNextBtn');s.click('sceneTwoNextBtn');s.click('sceneTwoNextBtn');}
-test('Page 4 offers the only selectors; Page 5 opens its chart and Back preserves choices',()=>{
-  const s=setup();s.click('ctaForwardBtn');s.click('sceneTwoNextBtn');s.click('sceneTwoNextBtn');
+test('Presentation keeps the preselected profile read-only; Back preserves its amounts',()=>{
+  const s=setup(undefined,{profile:{age:35,ppt:7,term:30,bsa:300000,mode:'yearly',channel:'agent',existing:false}});s.click('ctaForwardBtn');s.click('sceneTwoNextBtn');s.click('sceneTwoNextBtn');
   assert.equal(s.el('policyExampleSelection').hidden,false);
-  s.change('policyExampleAge','35');s.change('policyExamplePpt','7');s.click('sceneTwoNextBtn');
+  assert.match(s.el('policyExampleSelection').textContent,/300000 \/ 7/);s.click('sceneTwoNextBtn');
   assert.equal(s.el('policyExampleSelection').hidden,true);
   assert.equal(s.el('planJourneyPage').hidden,false);
   assert.match(s.el('journeyStageBody0').textContent,/7 years.*87,495/);
