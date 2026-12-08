@@ -45,8 +45,17 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.storyStep==='4');
    assert.equal(await page.locator('#anniversaryOpening').isVisible(),false);
    assert.equal(await page.locator('#policyExampleAge').inputValue(),'35');
+   await page.locator('.anniversary-reveal-couple').evaluate(img=>img.decode());
+   if(width===390)await page.screenshot({path:out+'/anniversary-reveal.png'});
    await page.click('#previewDismissBtn');await page.locator('#anniversaryOpening:visible').waitFor();
    await page.click('#anniversaryContinue');await page.click('#sceneTwoNextBtn');
+   assert.equal(await page.locator('.anniversary-journey-art').isVisible(),true);
+   assert.equal(await page.locator('#journeyAdvisorExplain').isVisible(),false);
+   await page.click('[data-journey-step="1"]');
+   assert.equal(await page.locator('.journey-ga-percent').textContent(),'8%');
+   assert.match(await page.locator('.journey-ga-amount').textContent(),/9,15,096/);
+   assert.match(await page.locator('.journey-ga-focus').textContent(),/cumulative annualized.*premiums paid/s);
+   if(width===390)await page.screenshot({path:out+'/anniversary-ga.png'});
    await page.click('[data-journey-step="2"]');
    assert.match(await page.locator('#anniversaryGoalContext').innerText(),/1,00,000.*12–24.*47/s);
    await page.click('[data-journey-step="3"]');
@@ -77,7 +86,7 @@ const server=http.createServer((req,res)=>{
   exportPage.on('pageerror',e=>exportErrors.push(e.message));
   await exportPage.goto(base+'/lic/bima-platinum/calculator.html?'+inputs+'&scenario=anniversary');
   const metadata=await exportPage.evaluate(async()=>{
-   const module=await import('./video.mjs?v=5');
+   const module=await import('./video.mjs?v=6');
    window.scenarioPrepared=await module.preparePlanVideo({age:35,ppt:12,term:25,bsa:1000000,mode:'yearly',channel:'agent',existing:false},{requireEncoding:false});
    const p=window.scenarioPrepared;
    const canvas=document.createElement('canvas');canvas.width=p.width;canvas.height=p.height;
@@ -88,6 +97,13 @@ const server=http.createServer((req,res)=>{
   assert.equal(metadata.clips.length,7);assert.equal(metadata.maturity,1915096);assert.ok(Math.abs(metadata.scenes[0].duration-20.6)<.1);
   assert.equal(metadata.scenes[1].start,metadata.clips[0].duration);assert.deepEqual(exportErrors,[]);
   fs.writeFileSync(out+'/export-metadata.json',JSON.stringify(metadata,null,2));
+  for(const id of ['bima-story-reveal','bima-additions','bima-income']){
+   const frame=await exportPage.evaluate(async id=>{
+    const p=window.scenarioPrepared,s=p.manifest.scenes.find(s=>s.id===id),canvas=document.createElement('canvas');
+    canvas.width=p.width;canvas.height=p.height;await p.draw(s.startSeconds+2,canvas);return canvas.toDataURL('image/png');
+   },id);
+   fs.writeFileSync(`${out}/native-${id}.png`,Buffer.from(frame.split(',')[1],'base64'));
+  }
   await exportPage.evaluate(()=>window.scenarioPrepared.dispose());await exportPage.close();console.log('PASS native export: anniversary video decoded with audio; product reveal/benefits follow; reverse seek verified');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

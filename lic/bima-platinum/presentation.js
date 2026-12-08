@@ -31,7 +31,7 @@ const STORY_ADVISORS = { 2: 'assets/advisor-concerned-19292.jpg', 3: 'assets/adv
 
 const JOURNEY_STEPS = [
   { id:'ppt', title:'Premium Paying Period', visual:'pay', audio:'assets/audio/page6-step1.mp3', fallbackDuration:3600, script:'सबसे पहले आप चुनते हैं कि premium कितने साल pay करना है।' },
-  { id:'additions', title:'Guaranteed Additions', visual:'build', audio:'assets/audio/page6-step2.mp3', fallbackDuration:3600, script:'Premium paying period के दौरान Guaranteed Additions जुड़ते रहते हैं।' },
+  { id:'additions', title:'Guaranteed Additions', visual:'build', audio:'assets/audio/ga-rate.mp3', fallbackDuration:18500, script:'Guaranteed Additions की base rate 7% है; eligible incentives से बढ़ सकती है। Applicable rate cumulative annualized premiums paid पर लगती है, investment yield नहीं है।' },
   { id:'income', title:'Regular Income', visual:'income', audio:'assets/audio/page6-step3.mp3', fallbackDuration:4300, script:'Premium period पूरा होने के बाद हर साल Basic Sum Assured का 10% Regular Income मिलता है।' },
   { id:'booster', title:'70% Booster', visual:'booster', audio:'assets/audio/page6-step4.mp3', fallbackDuration:3600, script:'इसके अलावा plan में 70% का Booster Income Benefit भी मिलता है।' },
   { id:'maturity', title:'Maturity', visual:'maturity', audio:'assets/audio/page6-step5.mp3', fallbackDuration:3900, script:'और policy के अंत में Basic Sum Assured के साथ accrued Guaranteed Additions मिलते हैं।' }
@@ -44,6 +44,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const stageContainer = document.getElementById('stageContainer');
   const anniversary = new URLSearchParams(window.location.search).get('scenario') === 'anniversary';
   document.body.dataset.scenario = anniversary ? 'anniversary' : 'business';
+  const storyScenes=anniversary?{...STORY_SCENES,4:{...STORY_SCENES[4],src:'assets/audio/anniversary-reveal.mp3',script:'एक gift, जो आने वाले सालों की planning से जुड़ा है। LIC का Bima Platinum। पहले अपनी ज़रूरत और budget के हिसाब से plan चुनें। Premium, Annual Income और Booster—हर बात समझकर, फ़ैसला साथ करें।'}}:STORY_SCENES;
+  const anniversaryAudio=['anniversary-premium','ga-rate','anniversary-income','anniversary-booster','anniversary-maturity'];
+  const anniversaryTitles=['आज का commitment','Guaranteed Additions','हर साल, एक छोटा सफ़र','वो बड़ा सफ़र','अगला सपना, साथ'];
+  const journeySteps=JOURNEY_STEPS.map((step,index)=>anniversary?{...step,audio:`assets/audio/${anniversaryAudio[index]}.mp3`,fallbackDuration:[9600,18500,14000,16000,12000][index]}:step);
+
   const anniversaryOpening = document.getElementById('anniversaryOpening');
   const anniversaryVideo = document.getElementById('anniversaryVideo');
   const anniversaryStatus = document.getElementById('anniversaryStatus');
@@ -206,14 +211,15 @@ document.addEventListener('DOMContentLoaded', () => {
     journeyNext.disabled = false;
   }
   function renderJourneyStep() {
-    const step = JOURNEY_STEPS[journeyStep];
+    const step = journeySteps[journeyStep];
     if (!selectedPolicy) return;
-    const {ppt,installment,period,ga,regular,booster,boosterYear,term,maturity} = selectedPolicy;
+    const {ppt,installment,period,ga,gaRate,regular,booster,boosterYear,term,maturity} = selectedPolicy;
+    const gaPercent=(gaRate/10).toLocaleString('en-IN',{maximumFractionDigits:3});
     const money = BENEFITS.money;
     const descriptions = [
       `${ppt} years · ${money(installment)}/${period}`,
-      `${money(ga)} · PPT के दौरान जुड़ेंगे`,
-      `${money(regular)}/year · year ${ppt} के end से`,
+      `${gaPercent}% GA rate · ${money(ga)} total`,
+      `${money(regular)}/year · 10% BSA · year ${ppt} end से`,
       `${money(booster)} · year ${boosterYear} के end पर`,
       `Year ${term} · ${money(maturity)}`
     ];
@@ -229,12 +235,13 @@ document.addEventListener('DOMContentLoaded', () => {
     journeyPage.style.setProperty('--journey-progress',`${Math.max(0,journeyStep)*25}%`);
     journeyPage.dataset.visual=step?.visual || 'intro';
     journeyPage.dataset.advisor=journeyStep>=3?'celebrate':'explain';
+    document.getElementById('anniversaryBeatTitle').textContent=anniversary?anniversaryTitles[journeyStep]||'':'';
     const context = document.getElementById('anniversaryGoalContext');
     context.hidden = !anniversary || !step;
     if (anniversary && step) {
       context.textContent = [
         `${ppt} years का commitment · ${money(installment)}/${period} · budget साथ में तय करें।`,
-        'Guaranteed Additions future benefits में जुड़ते हैं; यह हर साल मिलने वाला travel cash नहीं है।',
+        `${gaPercent}% GA rate · cumulative annualized premiums paid पर · ${money(ga)} total additions, आपके future benefits के लिए।`,
         `${money(regular)}/year · Policy years ${ppt}–${term-1} · पहली Income पर age ${selectedPolicy.age+ppt} · trip budget में मदद कर सकता है।`,
         `${money(booster)} · Policy year ${boosterYear} end · age ${selectedPolicy.age+boosterYear} · बड़े travel goal की ओर।`,
         `${money(maturity)} · Policy year ${term} end · age ${selectedPolicy.age+term} · अगला goal साथ चुनें।`
@@ -243,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const root=document.getElementById('journeyFinancialGraph');
     if(step) window.renderBimaFinancialJourney?.(root,{
       step:journeyStep,ppt,premium:selectedPolicy.annualPremium,age:selectedPolicy.age,boosterYear,
-      baseSA:selectedPolicy.bsa,term,ga,installment,period
+      baseSA:selectedPolicy.bsa,term,ga,gaRate,installment,period
     });
     else if(root)root.textContent='Select a stage to explore the policy journey';
     updateJourneyControls();
@@ -264,14 +271,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }, delay);
   }
   function advanceJourney() {
-    if (journeyStep === JOURNEY_STEPS.length - 1) completeJourney();
+    if (journeyStep === journeySteps.length - 1) completeJourney();
     else startJourneyStep(journeyStep + 1);
   }
   let journeyPreloaded = false;
   function preloadJourney() {
     if (journeyPreloaded || COMPOSITION_EXPORT || !document.head) return;
     journeyPreloaded = true;
-    for (const step of JOURNEY_STEPS) {
+    for (const step of journeySteps) {
       const link = document.createElement('link');
       link.rel = 'prefetch'; link.href = step.audio; link.as = 'audio';
       document.head.append(link);
@@ -287,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderJourneyStep();
     if (currentPage !== 5) return;
     const generation = journeyGeneration;
-    const step = JOURNEY_STEPS[index];
+    const step = journeySteps[index];
     const fallback = () => {
       if (generation !== journeyGeneration || currentPage !== 5 || journeyMode === 'fallback') return;
       clearTimeout(journeyLoadTimer);
@@ -330,8 +337,8 @@ document.addEventListener('DOMContentLoaded', () => {
     journeyAutoplay = true;
     if (journeyStep < 0) startJourneyStep(0);
     else if (journeyMode === 'loading') startJourneyStep(journeyStep);
-    else if (journeyMode === 'audio' && journeyAudio) journeyAudio.play().catch(() => scheduleJourneyFallback(JOURNEY_STEPS[journeyStep].fallbackDuration, journeyGeneration));
-    else if (journeyMode === 'fallback') scheduleJourneyFallback(journeyRemaining || JOURNEY_STEPS[journeyStep].fallbackDuration, journeyGeneration);
+    else if (journeyMode === 'audio' && journeyAudio) journeyAudio.play().catch(() => scheduleJourneyFallback(journeySteps[journeyStep].fallbackDuration, journeyGeneration));
+    else if (journeyMode === 'fallback') scheduleJourneyFallback(journeyRemaining || journeySteps[journeyStep].fallbackDuration, journeyGeneration);
     updateJourneyControls();
   }
 
@@ -357,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     let cue = null;
     if (audioElement && ['playing', 'paused'].includes(playbackState)) {
-      for (const candidate of STORY_SCENES[currentPage].cues) {
+      for (const candidate of storyScenes[currentPage].cues) {
         if (audioElement.currentTime >= candidate.start) cue = candidate;
       }
     }
@@ -380,12 +387,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateAudioUI(state) {
     playbackState = state;
-    const label = state === 'playing' ? 'Pause audio' : state === 'paused' ? 'Resume audio' : state === 'loading' ? 'Loading audio…' : 'Advisor की बात सुनें';
+    const label = state === 'playing' ? 'Pause audio' : state === 'paused' ? 'Resume audio' : state === 'loading' ? 'Loading audio…' : anniversary ? 'हमारे plan की कहानी' : 'Advisor की बात सुनें';
     for (const [button, text] of [[advisorAudioBtn, advisorAudioLabel], [sceneTwoDialogueBtn, sceneTwoAudioLabel]]) {
       text.textContent = label;
       button.setAttribute('aria-busy', String(state === 'loading'));
       button.setAttribute('aria-pressed', String(state === 'playing'));
-      button.setAttribute('aria-label', `${state === 'playing' ? 'Pause' : state === 'paused' ? 'Resume' : 'Hear'} Scene ${currentPage} advisor recording`);
+      button.setAttribute('aria-label', `${state === 'playing' ? 'Pause' : state === 'paused' ? 'Resume' : 'Hear'} Scene ${currentPage} ${anniversary?'anniversary':'advisor'} recording`);
       button.classList.remove('is-playing', 'is-paused');
       if (state === 'playing') button.classList.add('is-playing');
       if (state === 'paused') button.classList.add('is-paused');
@@ -412,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function toggleAudioPlayback(continuation = null) {
-    if (!STORY_SCENES[currentPage].src || playbackState === 'loading') return;
+    if (!storyScenes[currentPage].src || playbackState === 'loading') return;
     if (playbackState === 'playing') { audioElement.pause(); return; }
     const attempt = ++audioAttempt;
     const page = currentPage;
@@ -420,8 +427,8 @@ document.addEventListener('DOMContentLoaded', () => {
     status.textContent = '';
     playbackWanted = true;
     if (!audioElement) {
-      const audio = continuation || new Audio(STORY_SCENES[page].src);
-      if (continuation) audio.src = STORY_SCENES[page].src;
+      const audio = continuation || new Audio(storyScenes[page].src);
+      if (continuation) audio.src = storyScenes[page].src;
       audioElement = audio;
       const events = new AbortController();
       audioEvents = events;
@@ -484,7 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('anniversaryContinue').addEventListener('click', () => showPage(4));
 
   function showPage(page, focus = true, continuation = null) {
-    if (!STORY_SCENES[page]) return;
+    if (!storyScenes[page]) return;
     if (anniversary && page < 4 && !COMPOSITION_EXPORT) { showAnniversary(focus); return; }
     anniversaryVideo.pause();
     anniversaryOpening.hidden = true;
@@ -550,6 +557,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const title = document.getElementById('stagePreviewTitle');
       title.textContent = page === 2 ? 'When everything fluctuates…' : page === 3 ? 'Add Stability' : page === 4 ? 'अब Growth के साथ Stability' : page === 5 ? 'How Bima Platinum Works' : 'Your booster. Your choice.';
       previewDismissBtn.setAttribute('aria-label', `Back to Scene ${page - 1}`);
+      if(anniversary){
+        const displayPage=page-2;
+        document.getElementById('storyStageBadge').setAttribute('aria-label',`Scene ${displayPage} of 4`);
+        document.getElementById('storyStageCounter').textContent=`${displayPage} / 4`;
+        document.getElementById('storyProgress').style.width=`${displayPage/4*100}%`;
+        document.getElementById('storyEyebrow').textContent=page===4?'AN ANNIVERSARY PROMISE':page===5?'OUR SHARED FUTURE':'OUR BIGGER JOURNEY';
+        title.textContent=page===4?'आज का gift. कल का साथ।':page===5?'साथ के सफ़र की planning।':'बड़ा सफ़र कब?';
+        previewDismissBtn.setAttribute('aria-label',page===4?'Replay the anniversary opening':'Back to the previous anniversary scene');
+      }
+
       journeyNext.hidden = false;
       document.getElementById('storyNextLabel').textContent = page === 2 ? 'अब Stability कैसे मिलेगी?' : page === 3 ? 'Stability का अगला कदम' : page === 4 ? 'Plan समझें' : page === 6 ? 'Replay explanation' : 'अब Booster की choice देखें';
       sceneThreeStatus.hidden = true;
@@ -562,8 +579,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else journeyNext.disabled = isReveal && !selectedPolicy;
       if (isBooster) {audioElement=reusableAudio;boosterStory.start(selectedPolicy);}
     }
-    advisorAudioBtn.title = STORY_SCENES[1].script;
-    sceneTwoDialogueBtn.title = STORY_SCENES[page].script;
+    advisorAudioBtn.title = storyScenes[1].script;
+    sceneTwoDialogueBtn.title = storyScenes[page].script;
     updateAudioUI('idle');
     if (!COMPOSITION_EXPORT && !isJourney && !isBooster) toggleAudioPlayback(continuation);
   }
@@ -606,6 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const link = document.getElementById('policyCalculatorLink');
     link.hidden = currentPage !== 4 || !result;
     if (result) {
+      document.getElementById('revealGaRate').textContent=(result.gaRate/10).toLocaleString('en-IN',{maximumFractionDigits:3})+'% GA rate';
       const params = new URLSearchParams();
       for (const key of ['age','ppt','term','bsa','mode','channel','existing']) params.set(key,String(result[key]));
       if (anniversary) params.set('scenario','anniversary');

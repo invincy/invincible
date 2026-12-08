@@ -272,3 +272,48 @@ The source MP4 fully decoded with FFmpeg. A new complete selected-policy Anniver
 MP4 was not encoded during these integration checks; physical-phone behavior and
 subjective pronunciation remain owner review items. Existing Business/public/catalog
 regression results are recorded in `docs/code-review.md`.
+
+
+## GA percentage and Anniversary benefit theme — 8 December 2026
+
+Both Business and Anniversary now show the selected Guaranteed Additions rate
+prominently alongside the calculated total additions. The product reveal and
+calculator also identify the applicable percentage. The calculation basis is
+cumulative annualized premiums paid at each year-end during PPT, not Sum Assured
+or investment yield. The base rate is 7% (₹70 per ₹1,000); eligible incentives can
+increase it. The selected age-35 / PPT-12 / term-25 / ₹10 lakh agent example shows
+8% and ₹9,15,096 total GA. Regular Income remains 10% BSA and Booster 70% BSA.
+Verified against LIC's official sales brochure, Guaranteed Additions section:
+https://www.licindia.in/documents/20121/1860176/LIC%2BBima%2Bplatinum%2BSales%2Bbrochure.pdf/ae9590c9-2c2d-6dca-c180-5bbb3f956dab?t=1788330413553
+The premium tables and benefit model are unchanged.
+
+Anniversary now carries its own couple artwork, planning/travel poses, warm
+teal/rose treatment, shared-goal headings, travel wishlist and gentle hearts
+through the reveal, five benefits and Booster choice. The wife participates in
+planning and choosing destinations. Selected amounts, policy years and ages stay
+visible; travel is a budget contribution. The Business advisor theme is retained.
+
+Six new Aoede recordings, retimed once to 1.2×, replace the common GA explanation
+and five Anniversary product/benefit recordings. Scripts, settings, durations and
+SHA-256 hashes are in assets/audio/anniversary-theme-recordings.json. Native export
+uses the same recordings and new artwork; no browser capture creates its frames.
+Prior MP3s remain intact. This supersedes the prior entry's statement that the
+active Anniversary product recordings were unchanged.
+
+Validation: 36 focused Bima unit checks passed, including selected GA rates 7%,
+7.6%, 8% and 10.375% with exact amounts/basis. Business journey checks passed seven
+viewports (320×480 through 1440×900), with real audio endings, pause, replay and
+revised reveal/date spacing. Scenario and public-share checks passed four sizes;
+new Anniversary art, selected 8%/₹9,15,096, calculator return and anonymous sharing
+were checked. Native export decoded seven clips, prepared a 100.367-second
+selected-policy timeline and drew intro/reveal/GA/income frames plus reverse seek.
+Rendered web and native frames were visually inspected. Site references and
+whitespace checks passed.
+
+The broader root test run reports 408 passed, 2 skipped and 2 failures in unchanged
+Jeevan Utsav opening tests (Gujarati script equality and an old animation-property
+expectation). Functions and media tests were attempted separately after the root
+suite stopped; missing installed firebase-functions/v2/https dependencies prevent
+their complete run in this checkout. No backend files changed. A complete new MP4
+encode, physical-phone behavior and subjective voice pronunciation were not
+verified in this revision.

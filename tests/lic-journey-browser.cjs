@@ -52,7 +52,7 @@ const server=http.createServer((req,res)=>{
    for(let stage=0;stage<5;stage++) {
     if(stage) await page.evaluate(()=>{const a=window.testAudios.at(-1);a.currentTime=a.duration-.05;});
     await page.waitForFunction(stage=>document.querySelector('#journeyFinancialGraph').dataset.stage===String(stage),stage);
-    await page.waitForFunction(stage=>window.testAudios.at(-1).src.endsWith(`page6-step${stage+1}.mp3`)&&Number.isFinite(window.testAudios.at(-1).duration)&&!window.testAudios.at(-1).paused,stage);
+    await page.waitForFunction(stage=>window.testAudios.at(-1).src.endsWith(stage===1?'ga-rate.mp3':`page6-step${stage+1}.mp3`)&&Number.isFinite(window.testAudios.at(-1).duration)&&!window.testAudios.at(-1).paused,stage);
     assert.equal(await page.locator('.journey-stage[aria-expanded="true"]').count(),1);
     if(stage===1){const ga=await page.locator('.journey-ga-focus').textContent();assert.match(ga,/Guaranteed Additions.*₹.*7-year PPT/s);}
     assert.equal(await page.locator('.journey-path').count(),[1,1,2,3,4][stage],'Additions use the premium phase');

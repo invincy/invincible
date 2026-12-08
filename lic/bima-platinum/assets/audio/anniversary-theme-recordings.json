@@ -1,0 +1,104 @@
+[
+  {
+    "id": "premium",
+    "jobId": "vo_2d389c3836cc9635fbe8a3c25895bc3b90327e86e8412ea9ce9226a4208323ba",
+    "file": "anniversary-premium.mp3",
+    "sha256": "a83cff0377c0924a992a1c601b6b04df787590819c7fbd73c0b7d17b66595e0b",
+    "durationSeconds": 9.141166666666667,
+    "settings": {
+      "text": "आज का gift, आने वाले सालों का एक commitment है। Premium कितना होगा, और कितने साल भरना होगा—यह आप दोनों अपने budget के हिसाब से तय करें।",
+      "title": "Bima Platinum Anniversary premium",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, intimate, softly conversational female narration. Natural Hindi with everyday English financial terms, brief pauses and a gentle smile. Equal partners planning their future, no hard-sell excitement.",
+      "finalSpeed": 1.2
+    }
+  },
+  {
+    "id": "booster",
+    "jobId": "vo_5e51e96410be8beea01fd29190165ddbb857ed270d00c09acb7274ac5da3efd4",
+    "file": "anniversary-booster.mp3",
+    "sha256": "702a39189a4fd13adc5cf739597c5444dd334786e6ef6ce34b80704e8ed3e517",
+    "durationSeconds": 15.184833333333334,
+    "settings": {
+      "text": "Premium paying term खत्म होने के पाँच साल बाद मिलता है Basic Sum Assured का सत्तर प्रतिशत Booster। किसी बड़े सफ़र, या विदेश की उस trip की तैयारी, जिसे आप कब से सोच रहे हैं। यह रकम आपके travel budget में contribution बन सकती है।",
+      "title": "Bima Platinum Anniversary booster",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, intimate female narration, natural Hindi with English financial terms. Shared future and travel wishes, no hard-sell excitement. Explain seventy percent clearly.",
+      "finalSpeed": 1.2
+    }
+  },
+  {
+    "id": "maturity",
+    "jobId": "vo_ee36d94cf609024624d5047a01e053d854858893e28e4aaa37c8e9e9c2ab3458",
+    "file": "anniversary-maturity.mp3",
+    "sha256": "f95222ac2cadd3da908bc7a645c14bea209da6d85688def756bde8de0b5f7717",
+    "durationSeconds": 11.446541666666667,
+    "settings": {
+      "text": "Policy term पूरी होने पर Basic Sum Assured और accrued Guaranteed Additions मिलते हैं। इस बार भी, अगला goal साथ चुनिए। एक anniversary से शुरू हुई, साथ मिलकर की गई planning।",
+      "title": "Bima Platinum Anniversary maturity",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, intimate female narrator, natural Hindi with English financial terms, a gentle smile. Finish with a hopeful shared-future feeling, no hard-sell excitement.",
+      "finalSpeed": 1.2
+    }
+  },
+  {
+    "id": "ga",
+    "jobId": "vo_f1a4763cb05d06d4341af68b974b87dc688d8aed29221263904357d0deb069ce",
+    "file": "ga-rate.mp3",
+    "sha256": "434fc7b142021853360110806cd91728a113f0cce57e34ad576bb4433f3e3181",
+    "durationSeconds": 17.815833333333334,
+    "settings": {
+      "text": "Guaranteed Additions की base rate सात प्रतिशत है। Eligible incentives से यह बढ़ सकती है। हर साल, उस समय तक pay किए गए cumulative annualized premiums पर applicable rate से additions जुड़ते हैं। यह investment return की rate नहीं है। Additions सिर्फ़ premium paying term के दौरान accrue होते हैं।",
+      "title": "Bima Platinum Guaranteed Additions Rate",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, clear female narration; natural Hindi with English financial terms. Explain the base rate and cumulative premium basis clearly, with brief natural pauses. Understated and conversational.",
+      "finalSpeed": 1.2
+    }
+  },
+  {
+    "id": "income",
+    "jobId": "vo_9aa1343144ef4eea014a62234f50f7d2a07e8b8cff6854a86bf8fef134950627",
+    "file": "anniversary-income.mp3",
+    "sha256": "050b15cf2848fd1d1a787fa349450b6540e29723a36d3f38a8e9377b3518b711",
+    "durationSeconds": 13.538958333333333,
+    "settings": {
+      "text": "Premium paying term के end से Regular Income शुरू होती है—हर साल Basic Sum Assured का दस प्रतिशत, payout period तक। यह आपके हर साल के छोटे सफ़र के budget में मदद कर सकती है। Destination, आप दोनों मिलकर चुनें।",
+      "title": "Bima Platinum Anniversary income",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, clear, intimate female narration with a gentle smile. Keep financial terms in everyday English, Hindi pronunciation natural. Explain the percentage and its calculation basis clearly. Calm anniversary storytelling, no shouting or hard-sell emphasis, no exaggerated promises. Brief natural sentence pauses.",
+      "finalSpeed": 1.2
+    }
+  },
+  {
+    "id": "reveal",
+    "jobId": "vo_232cd628c78f1fbfc41e6e8e19465f05bf45e664ce63d0529e95dbefd1400bac",
+    "file": "anniversary-reveal.mp3",
+    "sha256": "e6f7b892a6718cd10bb3d9d2a415ca6e8e3cafd32cc723963eb8a698f474b368",
+    "durationSeconds": 12.62375,
+    "settings": {
+      "text": "एक gift, जो आने वाले सालों की planning से जुड़ा है। LIC का Bima Platinum। पहले अपनी ज़रूरत और budget के हिसाब से plan चुनें। Premium, Annual Income और Booster—हर बात समझकर, फ़ैसला साथ करें।",
+      "title": "Bima Platinum Anniversary reveal",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, clear, intimate female narration with a gentle smile. Keep financial terms in everyday English, Hindi pronunciation natural. Explain the percentage and its calculation basis clearly. Calm anniversary storytelling, no shouting or hard-sell emphasis, no exaggerated promises. Brief natural sentence pauses.",
+      "finalSpeed": 1.2
+    }
+  }
+]

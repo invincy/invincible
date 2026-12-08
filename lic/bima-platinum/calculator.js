@@ -19,16 +19,17 @@ document.addEventListener('DOMContentLoaded',()=>{
       return;
     }
     const r=result;
+    const gaPercent=(r.gaRate/10).toLocaleString('en-IN',{maximumFractionDigits:3});
     const cards=[['Premium',`${money(r.installment)} / ${r.period}`,`${r.ppt} years तक`],
       ['Regular income',`${money(r.regular)} / year`,`Year ${r.ppt} end से ${r.term-1} तक`],
       ['70% Booster',money(r.booster),`Year ${r.boosterYear} end पर`],
-      ['Guaranteed Additions',money(r.ga),'PPT के दौरान जुड़ेंगे'],
+      [`Guaranteed Additions · ${gaPercent}%`,money(r.ga),'GA rate on cumulative annualized premiums paid · PPT के दौरान जुड़ेंगे'],
       ['Maturity',money(r.maturity),`Year ${r.term} पर`],
       ['Total premiums',money(r.totalPremium),`${r.frequency} payment${r.frequency===1?'':'s'} / year`]];
     get('benefitSummary').innerHTML=cards.map(([label,value,note])=>`<article><h2>${label}</h2><strong>${value}</strong><p>${note}</p></article>`).join('');
     const details=[['Cover amount',money(r.bsa)],['Life cover (Sum Assured on Death)',money(r.deathSA)],
       ['Annualized premium (without modal loading)',money(r.annualPremium)],['Annual outgo in selected mode',money(r.annualOutgo)],
-      ['GA rate per ₹1,000 cumulative annualized premiums',String(r.gaRate)],['Regular income payments',String(r.regularCount)],
+      ['Applicable GA rate on cumulative annualized premiums',`${gaPercent}% (₹${r.gaRate} per ₹1,000)`],['Regular income payments',String(r.regularCount)],
       ['Total scheduled survival benefits',money(r.totalBenefits)]];
     get('policyDetails').innerHTML=details.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
     get('riskNote').textContent=r.riskStart?'Below age 8: risk starts after two years or the anniversary at/after age 8, whichever is earlier. Before risk starts, death benefit is premiums paid without interest.':'Risk cover starts on acceptance of risk.';

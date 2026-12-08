@@ -4,6 +4,7 @@
   'use strict';
   const model=global.BimaPlatinumBenefits;
   global.createBimaBoosterStory=function(root,button,status) {
+    const anniversary=global.document?.body?.dataset?.scenario==='anniversary';
     let policy,projection,generation=0,timer=null,deadline=0,remaining=0,index=0,running=false,paused=false,usingVoice=false,ownsVoice=false,pendingPhaseEnd=false;
     const phases=['due','grow','finish'],durations=[6500,15000,21000];
     const money=model.money;
@@ -27,9 +28,9 @@
         return [x,y];
       });
       const path=points.map(([x,y],i)=>`${i?'L':'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
-      root.innerHTML=`<div class="booster-hero"><div><span class="booster-seal">70% Booster</span><p>Year ${r.boosterYear} के end पर</p><strong>${money(r.booster)}</strong><p>ले सकते हैं।<br>या compound होने दें।</p></div><img src="assets/advisor-anniversary.webp" alt="" width="760" height="759"></div>
-        <div class="booster-options"><article><h3>Receive it</h3><strong>${money(r.booster)}</strong><p>At year ${r.boosterYear}</p></article><article class="booster-grow-option"><h3>Let it grow</h3><strong id="boosterProjectedValue">${money(p.value)}</strong><p>Illustrative · at year ${r.term}</p></article></div>
-        <figure class="booster-chart"><figcaption>Booster को grow होने दें</figcaption><svg viewBox="0 0 600 245" role="img" aria-labelledby="boosterPlotTitle boosterPlotDesc"><title id="boosterPlotTitle">Illustrative booster accumulation</title><desc id="boosterPlotDesc">${money(r.booster)} due at year ${r.boosterYear}, illustrated at ${rateLabel}% annual effective interest for ${r.term-r.boosterYear} years, becomes ${money(p.value)} at year ${r.term}. The future applicable rate is unknown; this is not a guaranteed payout. Regular income and base maturity benefits are separate.</desc><defs><linearGradient id="boosterWash" x2="0" y2="1"><stop stop-color="#e5bd58" stop-opacity=".4"/><stop offset="1" stop-color="#e5bd58" stop-opacity="0"/></linearGradient><clipPath id="boosterClip"><rect class="booster-reveal" x="0" y="0" width="600" height="245"/></clipPath></defs>
+      root.innerHTML=`<div class="booster-hero"><div><span class="booster-seal">70% Booster</span><p>Year ${r.boosterYear} के end पर</p><strong>${money(r.booster)}</strong><p>ले सकते हैं।<br>या compound होने दें।</p></div><img src="${anniversary?'assets/anniversary/couple-travel.webp':'assets/advisor-anniversary.webp'}" alt="" width="760" height="759"></div>
+        <div class="booster-options"><article><h3>${anniversary?'Travel budget में लें':'Receive it'}</h3><strong>${money(r.booster)}</strong><p>At year ${r.boosterYear}</p></article><article class="booster-grow-option"><h3>${anniversary?'अगला goal, साथ':'Let it grow'}</h3><strong id="boosterProjectedValue">${money(p.value)}</strong><p>Illustrative · at year ${r.term}</p></article></div>
+        <figure class="booster-chart"><figcaption>${anniversary?'अगले shared goal की तैयारी':'Booster को grow होने दें'}</figcaption><svg viewBox="0 0 600 245" role="img" aria-labelledby="boosterPlotTitle boosterPlotDesc"><title id="boosterPlotTitle">Illustrative booster accumulation</title><desc id="boosterPlotDesc">${money(r.booster)} due at year ${r.boosterYear}, illustrated at ${rateLabel}% annual effective interest for ${r.term-r.boosterYear} years, becomes ${money(p.value)} at year ${r.term}. The future applicable rate is unknown; this is not a guaranteed payout. Regular income and base maturity benefits are separate.</desc><defs><linearGradient id="boosterWash" x2="0" y2="1"><stop stop-color="#e5bd58" stop-opacity=".4"/><stop offset="1" stop-color="#e5bd58" stop-opacity="0"/></linearGradient><clipPath id="boosterClip"><rect class="booster-reveal" x="0" y="0" width="600" height="245"/></clipPath></defs>
         <path d="M35 195H565M35 175H565" fill="none" stroke="#59728a" stroke-dasharray="4 5"/>
         <g clip-path="url(#boosterClip)"><path d="${path}V195H35Z" fill="url(#boosterWash)"/><path d="${path}" stroke="#f5d382" stroke-width="5" fill="none" stroke-linecap="round"/>${points.filter((_,i)=>i===0||i===points.length-1||i%Math.max(1,Math.floor(points.length/4))===0).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#ffe5a3" stroke="#ba8e31" stroke-width="2"/>`).join('')}</g>
         <g fill="#d4e0ea" font-family="system-ui,sans-serif" font-size="28"><text x="35" y="234">Year ${r.boosterYear}</text><text x="565" y="234" text-anchor="end">Year ${r.term}</text></g></svg><p>${r.term-r.boosterYear} years · ${rateLabel}% p.a. assumed</p></figure>
@@ -43,8 +44,9 @@
     }
     function script() {
       const rateLabel=(projection.annualRate*100).toFixed(2);
+      const travel=anniversary?' यह रकम आपके किसी बड़े सफ़र, या विदेश की trip के budget में मदद कर सकती है। Destination आप दोनों साथ चुनें।':'';
       return [
-        `आपके selected plan में, premium paying period ${policy.ppt} साल है। इसके पाँच साल बाद, यानी policy year ${policy.boosterYear} के end पर, basic sum assured का सत्तर प्रतिशत, ${spokenMoney(policy.booster)} का booster मिलता है।`,
+        `आपके selected plan में, premium paying period ${policy.ppt} साल है। इसके पाँच साल बाद, यानी policy year ${policy.boosterYear} के end पर, basic sum assured का सत्तर प्रतिशत, ${spokenMoney(policy.booster)} का booster मिलता है।${travel}`,
         `आपके पास दो choices हैं। ${spokenMoney(policy.booster)} उस समय ले लें, या LIC के पास defer करके compound होने दें। यह option लेने के लिए booster due होने से कम से कम तीन महीने पहले written request देनी होती है, और कोई policy loan outstanding नहीं होना चाहिए।`,
         `Compounding booster की due date से शुरू होती है, policy के पहले साल से नहीं। ${rateLabel} प्रतिशत सालाना reference rate को केवल example मानें, तो ${policy.term-policy.boosterYear} साल में, year ${policy.term} तक, यही booster करीब ${spokenMoney(projection.value)} हो सकता है। आपके future booster की rate due होने पर तय होगी, और five-year government bond yield से linked होगी। यह future amount guaranteed नहीं है। Regular income और basic maturity benefits इससे अलग हैं। पूरा accumulated booster maturity से पहले भी withdraw कर सकते हैं।`
       ];

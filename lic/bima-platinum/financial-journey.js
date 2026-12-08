@@ -15,6 +15,8 @@
     const {step,ppt,premium,age,boosterYear,baseSA=300000,term=30}=data;
     if (![step,ppt,premium,age,boosterYear,baseSA,term].every(Number.isFinite) || premium<=0) { root.textContent='Premium illustration unavailable'; return; }
     const ga=data.ga ?? premium*.07*ppt*(ppt+1)/2;
+    const gaRate=Number.isFinite(data.gaRate)?data.gaRate:null;
+    const gaPercent=gaRate===null?null:(gaRate/10).toLocaleString('en-IN',{maximumFractionDigits:3});
     const installment=data.installment ?? premium, period=data.period ?? 'year';
     const stage=Math.max(0,Math.min(4,Math.trunc(step)));
     const phase=[0,0,1,2,3][stage];
@@ -29,9 +31,9 @@
     }).join('');
     const paths=['M24 205L185 142','M185 142H370','M370 142L425 93','M425 93L570 45'];
     const icons=[stack(50,212,1)+stack(98,212,2),stack(130,212,3)+stack(162,212,4),stack(206,212,2)+stack(246,212,2)+[286,327,368].map(x=>stack(x,212,2)+arrow(x,187,101,'income-out')).join(''),stack(425,212,7),stack(504,212,9)+bag];
-    const labels=['Premium','Additions','Income','Booster','Maturity'];
+    const labels=['Premium',gaPercent===null?'Additions':`GA · ${gaPercent}%`,'Income · 10% BSA','Booster · 70% BSA','Maturity'];
     const amounts=[money(installment)+'/'+({year:'yr','half-year':'6mo',quarter:'qtr',month:'mo'}[period]),money(ga),money(baseSA*.1)+'/yr',money(baseSA*.7),money(baseSA+ga)];
-    const descriptions=[`Pay ${money(installment)} per ${period} for ${ppt} years.`, `Guaranteed Additions ${money(ga)}.`, `Income ${money(baseSA*.1)} at each year-end from year ${ppt} through ${term-1}.`, `Booster ${money(baseSA*.7)} at year ${boosterYear}.`, `Maturity ${money(baseSA+ga)} at year ${term}.`];
+    const descriptions=[`Pay ${money(installment)} per ${period} for ${ppt} years.`, `Guaranteed Additions ${money(ga)}.${gaPercent===null?'':` Applicable GA rate ${gaPercent}% of cumulative annualized premiums paid, accrued at policy year-end during PPT. This is not an investment yield.`}`, `Income ${money(baseSA*.1)} at each year-end from year ${ppt} through ${term-1}.`, `Booster ${money(baseSA*.7)} at year ${boosterYear}.`, `Maturity ${money(baseSA+ga)} at year ${term}.`];
     root.dataset.stage=String(stage);
     root.dataset.age=String(age);
     root.dataset.ppt=String(ppt);
@@ -57,7 +59,7 @@
         </g>
         ${[[100,175],[300,142],[425,93],[570,45]].slice(0,phase+1).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#ffe99c" stroke="#dbac3f" stroke-width="2"/>`).join('')}
         </g>
-        ${stage===1?`<g class="journey-ga-focus" fill="#ffe4a1" font-family="system-ui,sans-serif" text-anchor="middle"><text x="390" y="98" font-size="26">Guaranteed Additions</text><text x="390" y="143" font-size="40" font-weight="700">${money(ga)}</text><text x="390" y="177" font-size="23" fill="#d4e0ea">Accrued during ${ppt}-year PPT</text></g>`:''}
+        ${stage===1?`<g class="journey-ga-focus" fill="#ffe4a1" font-family="system-ui,sans-serif" text-anchor="middle"><text x="390" y="18" font-size="20">Guaranteed Additions</text>${gaPercent===null?'':`<text class="journey-ga-percent" x="390" y="83" font-size="60" font-weight="700">${gaPercent}%</text><text x="390" y="111" font-size="18" fill="#d4e0ea">of cumulative annualized</text><text x="390" y="132" font-size="18" fill="#d4e0ea">premiums paid</text><text x="390" y="152" font-size="13" fill="#b4c4d2">7% base + applicable incentives</text>`}<text class="journey-ga-amount" x="390" y="183" font-size="30" font-weight="700">${money(ga)} total</text><text x="390" y="207" font-size="17" fill="#d4e0ea">Accrued during ${ppt}-year PPT</text><text x="390" y="227" font-size="13" fill="#b4c4d2">GA rate · not investment yield</text></g>`:''}
       </svg>
       <div class="benefit-journey-legend">${labels.slice(0,stage+1).map((label,i)=>`<div class="${i===stage?'is-current':''}"><b>${label}</b><strong>${amounts[i]}</strong></div>`).join('')}</div>
       `;

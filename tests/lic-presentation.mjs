@@ -55,13 +55,27 @@ function setup(play, {automatic=false, selection=false, clock=null, scenario=''}
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const focus=s=>s.el('storyChart').attrs['data-focus'];
 
+test('GA foreground shows the selected percentage on cumulative annualized premiums and the exact total',()=>{
+ const ctx={window:{}};
+ for(const name of ['premium-rates.js','benefits.js','financial-journey.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),ctx);
+ const model=ctx.BimaPlatinumBenefits;
+ for(const [profile,percentage] of [[{...model.defaults},'7%'],[{...model.defaults,bsa:500000},'7.6%'],[{...model.defaults,age:35,ppt:12,term:25,bsa:1000000},'8%'],[{...model.defaults,bsa:700000,channel:'online',existing:true},'10.375%']]){
+  const result=model.calculate(profile),root={dataset:{}};
+  ctx.window.renderBimaFinancialJourney(root,{...result,step:1,premium:result.annualPremium,baseSA:result.bsa});
+  assert.ok(root.innerHTML.includes('>'+percentage+'</text>'));
+  assert.ok(root.innerHTML.includes(model.money(result.ga)+' total'));
+  assert.match(root.innerHTML,/cumulative annualized.*premiums paid/s);
+  assert.match(root.innerHTML,/not investment yield/);
+ }
+});
+
 test('anniversary opening hands off to the same setup; Back returns to the opening',async()=>{
   const s=setup(undefined,{automatic:true,scenario:'anniversary'});
   assert.equal(s.el('stageContainer').dataset.storyStep,'anniversary');
   assert.equal(s.audios.length,0,'No businessman narration starts behind the film');
   s.click('anniversaryContinue');await flush();
   assert.equal(s.el('stageContainer').attrs['data-story-step'],'4');
-  assert.match(s.audios[0].src,/page4.mp3$/);
+  assert.match(s.audios[0].src,/anniversary-reveal.mp3$/);
   s.click('previewDismissBtn');
   assert.equal(s.el('anniversaryOpening').hidden,false);
   assert.equal(s.el('anniversaryVideo').currentTime,0);
@@ -261,7 +275,7 @@ test('Page 4 offers the only selectors; Page 5 opens its chart and Back preserve
 test('narration advances one expanded accordion stage, completes and replays on Page 5',async()=>{
   const s=setup();enterJourney(s);await flush();const audio=s.audios.at(-1);
   for(let stage=0;stage<5;stage++) {
-    assert.match(audio.src,new RegExp(`page6-step${stage+1}.mp3$`));
+    assert.match(audio.src,new RegExp(stage===1?'ga-rate.mp3$':`page6-step${stage+1}.mp3$`));
     for(let i=0;i<5;i++)assert.equal(s.el('journey'+i).attrs['aria-expanded'],String(stage===i));
     audio.events.ended();await flush();
   }
