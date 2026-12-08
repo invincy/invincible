@@ -9,11 +9,11 @@ function setup(play, {automatic=false, selection=false, clock=null}={}) {
   function el(id) {
     if (!elements.has(id)) elements.set(id, {
       id, textContent:'', inert:false, hidden:false, disabled:false, events:{}, attrs:{}, children:[], dataset:{},
-      style: { values:{}, setProperty(k,v) { this.values[k]=v; } },
+      style: { values:{}, setProperty(k,v) { this.values[k]=v; }, removeProperty(k) { delete this.values[k]; } },
       classList: { values:new Set(), add(...v) { v.forEach(x=>this.values.add(x)); }, remove(...v) { v.forEach(x=>this.values.delete(x)); }, contains(v) { return this.values.has(v); }, toggle(v,on) { if(on ?? !this.values.has(v)) this.values.add(v); else this.values.delete(v); } },
       appendChild(child) { if(child.parentElement) child.parentElement.children=child.parentElement.children.filter(x=>x!==child); this.children.push(child); child.parentElement=this; },
       addEventListener(k,fn) { this.events[k]=fn; }, setAttribute(k,v) { this.attrs[k]=v; }, getAttribute(k) { return this.attrs[k] ?? null; },
-      focus() {}, querySelectorAll() { return []; }
+      focus() {}, querySelector(selector) { return el(id+selector); }, querySelectorAll() { return []; }
     });
     return elements.get(id);
   }

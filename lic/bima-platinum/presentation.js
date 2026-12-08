@@ -241,7 +241,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (journeyStep === JOURNEY_STEPS.length - 1) completeJourney();
     else startJourneyStep(journeyStep + 1);
   }
+  let journeyPreloaded = false;
+  function preloadJourney() {
+    if (journeyPreloaded || COMPOSITION_EXPORT || !document.head) return;
+    journeyPreloaded = true;
+    for (const step of JOURNEY_STEPS) {
+      const link = document.createElement('link');
+      link.rel = 'prefetch'; link.href = step.audio; link.as = 'audio';
+      document.head.append(link);
+    }
+  }
   function startJourneyStep(index, manual = false) {
+    preloadJourney();
     clearJourneyRun();
     journeyStep = index;
     if (manual) journeyAutoplay = true;
@@ -262,6 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     journeyMode = 'loading';
     const audio = audioElement || new Audio();
     audioElement = audio;
+    audio.preload = 'auto';
     audio.src = step.audio;
     journeyAudio = audio;
     journeyEvents = new AbortController();
@@ -430,6 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const returningFromBooster = currentPage === 6 && page === 5;
     const reusableAudio = continuation || audioElement;
     boosterStory.stop();
+    if(page===4)preloadJourney();
     stopJourney();
     stopAllAudio();
     currentPage = page;

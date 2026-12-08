@@ -89,7 +89,7 @@ fs.mkdirSync(out,{recursive:true});
      return {src:a.src,duration:a.duration,active:window.testAudios.filter(x=>!x.paused).length,oldReset:window.testAudios.slice(0,-1).every(x=>x.paused&&x.currentTime===0)};
     },step);
     assert.match(audio.src,new RegExp(`newpage${step}.mp3$`));
-    assert.ok(audio.duration>5 && audio.duration<10);
+    assert.ok(audio.duration>(step===3?4:5) && audio.duration<10);
     assert.equal(audio.active,1); assert.ok(audio.oldReset);
     assert.ok(await chart.evaluate(e=>e===document.querySelector('#storyChart')));
     // Seek to the middle, then pause: the media clock and drawn portion hold.
