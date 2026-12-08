@@ -393,3 +393,5 @@ expandable procedural details passed. New MP3 checksum and complete FFmpeg decod
 passed. Web/native GA frames inspected. Site references and whitespace passed.
 Root tests report 409 passed / 2 skipped / 2 unchanged Jeevan Utsav opening failures.
 No new full MP4 encode or physical-phone voice pronunciation check is claimed.
+
+Live follow-up: renamed the Anniversary opening action to “अब अपना plan समझें” so the button reflects the preselected, read-only presentation. The old “choose” wording no longer appears in this CTA.
