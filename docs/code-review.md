@@ -2149,3 +2149,71 @@ middle/end frames and finite audio RMS were inspected. Original recordings feed
 the existing mixer. GitHub Pages workflow 421 succeeded for abec73f; public
 Anniversary startup, reveal, selected 8%/₹9,15,096 GA and paused motion were checked
 on the live site. The local complete render does not assert a new remote-worker job.
+
+
+## Recorded Booster choices — 9 December 2026
+
+Removed speechSynthesis/SpeechSynthesisUtterance from the separate Booster choice
+section in both Business and Anniversary. Its due/receive-or-compound/growth beats
+now play real MP3s through the already-unlocked presentation audio element. The
+first beat reuses the scenario's approved Booster recording; two new common Aoede,
+Hindi-English recordings cover choices and illustrative growth, with 1.2× final
+speed applied once and playback at 1. Scripts, job identities, durations and hashes
+are in `assets/audio/booster-recordings.json`. No selected amount is hardcoded in
+these common recordings; all on-screen values still use the validated policy model.
+
+Recorded ended events advance beats. Media time controls the graph reveal, so
+pause, seek and replay agree. Navigation cancels callbacks, timers and animation
+frames. Blocked autoplay retains a tap-to-resume action; missing MP3s show an honest
+caption/animation fallback, without trying device speech. Loading-time pause and
+late rejected play requests cannot replace a newer recording. The three relevant
+visuals appear in sequence; the final graph prominently shows the projected amount.
+Existing optional policy details and the illustrative rate context remain.
+
+The native export now appends the same three Booster choice scenes and exact MP3s
+for both scenarios. The iframe selects/pauses these phases without starting audible
+playback; absolute-time seeking drives the same graph. This supersedes the previous
+limitation that Booster deferral was omitted from downloaded videos. Existing
+opening, benefit recordings, premium tables, model, sender-selected read-only flow
+and Anniversary first-paint isolation are preserved.
+
+### Personalized selected-value narration: feasible, not enabled by this fix
+
+The existing Gemini backend can generate a final MP3 from the exact selected model
+result. The reliable next implementation is sender-side preparation: compute the
+selected plan, build rupee/year phrases from that result, generate once and cache
+recordings keyed by validated age/PPT/term/BSA/mode/channel/existing-policy status,
+scenario, model/script version and voice settings. The recipient should only play
+saved audio; neither device voices nor recipient-side paid synthesis are needed.
+
+The current connector outputs are owner-private, 15-minute signed downloads.
+Those URLs cannot be embedded as durable public narration in shared links. A full
+implementation needs a bounded, revocable share record/media path, bound to the
+same selected-profile snapshot; changing inputs must invalidate that audio rather
+than speaking another plan's premium. Keep owner-only generation, quotas and
+idempotency. Share only plan inputs and narration, with no customer names/contact
+records. Do not weaken existing media permissions or expose a paid public TTS API.
+No new backend, share storage, authentication or access rules were deployed here.
+
+
+Verification: 38 focused Bima cases passed, including a pending-play pause/late
+AbortError regression. Real-recording playback passed all seven Business viewports
+and both Anniversary phone sizes; the final compact-copy check repeated Business
+390×844 and Anniversary 390×844/320×480, plus missing-recording fallback and blocked
+autoplay tap-to-retry. These use real MP3 endings, the shared player, paused media
+clock, replay, Back, exact selected values and usable controls; device speech is
+instrumented to fail if called. Startup/scenario/sharing/public-recipient checks
+passed at four sizes. Native phase renders passed forward/reverse pixel equality,
+no background audio and chart bounds in both Business and Anniversary. Reduced
+motion shows a settled growth graph.
+
+The representative native segment and the complete changed Anniversary Booster
+section encoded through the existing HyperFrames H.264/AAC encoder/mixer and
+fully decoded: 34.6 seconds, 1,038 frames, 1080×2338, 48 kHz mono AAC, 1,995,181 bytes.
+Sampled encoded frames and finite audio RMS were checked. The final concise-copy
+revision was checked with native frames after that encode; the unchanged whole
+opening/benefits film was not redundantly rendered. Both new MP3 checksums and
+full decoding passed. Site references, syntax and whitespace passed. Root suite:
+409 passed, 2 skipped, 2 pre-existing Jeevan Utsav opening failures; the subsequently
+added Booster lifecycle case passed in the focused suite. Physical-phone and
+human Hindi voice-quality/pronunciation listening remain unverified.

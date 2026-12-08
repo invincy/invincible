@@ -303,11 +303,26 @@ test('completed journey opens booster with selected values; Back restores maturi
   s.click('journey4');s.click('sceneTwoNextBtn');s.click('sceneTwoNextBtn');
   assert.equal(s.el('stageContainer').attrs['data-story-step'],'6');
   assert.equal(s.el('boosterPage').hidden,false);assert.match(s.el('boosterPage').innerHTML,/₹2,10,000/);
-  assert.match(s.el('boosterPage').innerHTML,/₹3,68,345/);assert.equal(player.paused,true);
+  assert.match(s.el('boosterPage').innerHTML,/₹3,68,345/);assert.equal(player.paused,false);
+  assert.match(player.src,/page6-step4.mp3$/);assert.equal(s.audios.length,count,'Booster reuses the unlocked recording player');
+  const staleBoosterEnd=player.events.ended;
   s.click('previewDismissBtn');assert.equal(s.el('planJourneyPage').dataset.complete,'true');
+  staleBoosterEnd();assert.equal(s.el('stageContainer').attrs['data-story-step'],'5','Departed Booster callbacks are ignored');
   assert.equal(s.el('journey4').attrs['aria-expanded'],'true');
   s.click('journeyPlayPause');await flush();assert.equal(s.audios.length,count);assert.equal(s.audios.at(-1),player);
   s.windowEvents.pagehide();
+});
+test('pausing a pending Booster recording ignores its late AbortError and resumes the same player',async()=>{
+  let block=false,rejectPending;
+  const s=setup(()=>block?new Promise((_,reject)=>{rejectPending=reject;}):Promise.resolve());
+  enterJourney(s);await flush();s.click('journey4');await flush();s.click('sceneTwoNextBtn');
+  block=true;s.click('sceneTwoNextBtn');await flush();const player=s.audios.at(-1);
+  s.click('boosterPlayPause');rejectPending({name:'AbortError'});await flush();
+  assert.equal(s.el('boosterPage').dataset.paused,'true');
+  assert.doesNotMatch(s.el('boosterVoiceStatus').textContent,/unavailable/);
+  block=false;s.click('boosterPlayPause');await flush();
+  assert.equal(player.paused,false);assert.equal(s.el('boosterPage').dataset.paused,'false');
+  assert.match(s.el('boosterVoiceStatus').textContent,/Recorded narration/);s.windowEvents.pagehide();
 });
 test('stages cumulatively reveal their path, benefits and accessible description',()=>{
   const ctx={window:{}};vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/financial-journey.js',import.meta.url),'utf8'),ctx);

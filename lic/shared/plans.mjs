@@ -24,8 +24,8 @@ const definitions={
   normalize(p,key){const m=this.model();if(key==='age'){const ppts=m.validPpts(p.age);if(!ppts.includes(p.ppt))p.ppt=ppts[0];if(p.age<18&&p.channel==='online')p.channel='agent';}if(['age','ppt'].includes(key)){const terms=m.validTerms(p.age,p.ppt);if(!terms.includes(p.term))p.term=terms.reduce((a,b)=>Math.abs(a-p.term)<Math.abs(b-p.term)?a:b,terms[0]);}return p;},
   preview:r=>`Premium ${money(r.installment)} / ${r.period} · Pay ${r.ppt} years\nIncome ${money(r.regular)} / year · Booster ${money(r.booster)}\nMaturity ${money(r.maturity)}`,
   note:'Standard-life base plan · riders / extras excluded · LIC quote से final confirmation',
-  videoNote:'Presentation layout and original recordings. Booster deferral stays in the interactive link.',
-  loadVideo:()=>import('../bima-platinum/video.mjs?v=7')
+  videoNote:'Narrated presentation including the Booster choice and illustrative growth.',
+  loadVideo:()=>import('../bima-platinum/video.mjs?v=8')
  },
  '733':{
   id:'733',title:'Jeevan Lakshya',folder:'jeevan-lakshya',defaults:{age:30,term:25,sa:200000,goal:'Education'},keys:['age','term','sa','goal'],numeric:['age','term','sa'],booleans:[],

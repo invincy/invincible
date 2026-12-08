@@ -89,3 +89,20 @@ Auto is enabled initially. Each completed voiceover advances Pages 1→2→3→4
 Page 5 now distributes available vertical space between its existing illustration/selectors, policy facts, income benefit and timeline instead of leaving one large blank region beneath them. The heading uses the full content width, the advisor retains the same asset, and the floating audio control keeps clearance above Next. Short presentations retain compact sizing and the scene's existing scroll fallback. No premium tables, selection state, narration, other scenes or stored data change.
 
 Verified: `npm run check`, `npm test` (133 root tests passed, two skipped; eight Functions tests passed), `npm run build`, and visual inspection of Page 5 in the 420 × 861 presentation frame. The footer fits within the frame and all four timeline points remain visible. Physical-phone and landscape checks and the full automated browser suite were not run.
+
+
+## Recorded Booster choices — 9 December 2026
+
+The separate Booster-choice page now reuses `page6-step4.mp3` (Business) or
+`anniversary-booster.mp3` (Anniversary) for its due beat. New `booster-choices.mp3`
+and `booster-growth.mp3` provide the receive/compound and illustrative-growth beats
+in both stories. See `booster-recordings.json` for the exact script, settings, job,
+measured duration and SHA-256. Generated with the existing Invincible Creator
+Connection Gemini backend: Aoede, Hindi-English, social, warm delivery, final 1.2×
+applied once. Play at rate 1. The common recordings deliberately do not speak fixed
+selected premiums or amounts. Device speech is no longer used by this page.
+
+The original recordings are retained unchanged. These three beats are included in
+the native downloaded presentation, with media-time graph motion and seekable
+phases. Generated-file checksums and complete MP3 decoding were verified; a human
+Hindi pronunciation/voice-quality listen remains unverified.

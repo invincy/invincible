@@ -287,9 +287,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function preloadJourney() {
     if (journeyPreloaded || COMPOSITION_EXPORT || !document.head) return;
     journeyPreloaded = true;
-    for (const step of journeySteps) {
+    const sources=new Set([...journeySteps.map(step=>step.audio),...window.BimaBoosterRecordings(anniversary).map(clip=>'assets/audio/'+clip.file)]);
+    for (const src of sources) {
       const link = document.createElement('link');
-      link.rel = 'prefetch'; link.href = step.audio; link.as = 'audio';
+      link.rel = 'prefetch'; link.href = src; link.as = 'audio';
       document.head.append(link);
     }
   }
@@ -594,7 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (returningFromBooster) {journeyStep=4;journeyComplete=true;journeyAutoplay=false;renderJourneyStep();}
         else if(!COMPOSITION_EXPORT){journeyAutoplay = true;startJourneyStep(0);}
       } else journeyNext.disabled = isReveal && !selectedPolicy;
-      if (isBooster) {audioElement=reusableAudio;boosterStory.start(selectedPolicy);}
+      if (isBooster) {boosterStory.start(selectedPolicy,{audio:reusableAudio,autoplay:!COMPOSITION_EXPORT});audioElement=boosterStory.audio;}
     }
     advisorAudioBtn.title = storyScenes[1].script;
     sceneTwoDialogueBtn.title = storyScenes[page].script;
@@ -663,10 +664,11 @@ document.addEventListener('DOMContentLoaded', () => {
           journeyNodes.forEach(node=>window.getComputedStyle(node).backgroundColor);
           journeyStep=step;renderJourneyStep();
         }
+        if(page===6)boosterStory.setPhase(step);
         return stageContainer;
       },
-      seek(seconds,duration){compositionProgress=Math.max(0,Math.min(1,seconds/duration));syncChart();for(const animation of stageContainer.getAnimations({subtree:true})){animation.pause();animation.currentTime=seconds*1000;}motion?.seek(seconds,duration);},
-      stop(){stopJourney();stopAllAudio();motion?.destroy();}
+      seek(seconds,duration){compositionProgress=Math.max(0,Math.min(1,seconds/duration));syncChart();for(const animation of stageContainer.getAnimations({subtree:true})){animation.pause();animation.currentTime=seconds*1000;}if(currentPage===6)boosterStory.seek(seconds,duration);motion?.seek(seconds,duration);},
+      stop(){stopJourney();stopAllAudio();boosterStory.stop();motion?.destroy();}
     };
   }
 

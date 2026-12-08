@@ -1,0 +1,36 @@
+[
+  {
+    "id": "choices",
+    "jobId": "vo_3061fc7e099464e0ebb87aa6b4be73c54f5e9e4a8fdbc1fed5ac515008d10956",
+    "file": "booster-choices.mp3",
+    "sha256": "cfdf1e71473d021735e1f643239f45cc86ca8c923b7092ba41478c9ec1f4db91",
+    "durationSeconds": 7.9154583333333335,
+    "settings": {
+      "text": "Booster मिलने पर आपके पास दो choices हैं। यह रकम अपने goal के लिए ले लें, या LIC के पास रहने देकर compound होने दें।",
+      "title": "Bima Platinum Booster choices",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, clear female narration with a gentle smile. Natural Hindi with everyday English financial terms. Calm and conversational, concise pauses, no hard-sell excitement.",
+      "finalSpeed": 1.2
+    }
+  },
+  {
+    "id": "growth",
+    "jobId": "vo_96393b9e1b836e67329c61b32c12296225be83666e3cc0949dfb223f9bc36472",
+    "file": "booster-growth.mp3",
+    "sha256": "aeca3280fc119a6edaa5cf93abba52fdb5b1028395a5f504b4fcf8b15bd2c344",
+    "durationSeconds": 11.483541666666667,
+    "settings": {
+      "text": "Booster की due date से compounding शुरू होती है। इस example में दिखाई गई rate पर, maturity तक आपकी रकम बढ़ सकती है। यह बढ़ी हुई रकम आपके अगले बड़े goal की तैयारी में मदद कर सकती है।",
+      "title": "Bima Platinum Booster growth",
+      "languageCode": "hi-IN",
+      "speaker": "Aoede",
+      "delivery": "social",
+      "modelName": "gemini-2.5-flash-tts",
+      "direction": "Warm, clear female narration with a gentle smile. Natural Hindi with everyday English financial terms. Calm and conversational, concise pauses, no hard-sell excitement. Explain this as an illustration, not a promised future rate.",
+      "finalSpeed": 1.2
+    }
+  }
+]

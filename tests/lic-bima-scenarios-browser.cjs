@@ -146,7 +146,8 @@ const server=http.createServer((req,res)=>{
   });
   assert.equal(metadata.initialPage,'4','Anniversary export also initializes without the Business scene');
   assert.equal(metadata.scenes[0].id,'bima-anniversary-opening');assert.equal(metadata.scenes[1].id,'bima-story-reveal');
-  assert.equal(metadata.clips.length,7);assert.equal(metadata.maturity,1915096);assert.ok(Math.abs(metadata.scenes[0].duration-20.6)<.1);
+  assert.equal(metadata.clips.length,10);assert.equal(metadata.maturity,1915096);assert.ok(Math.abs(metadata.scenes[0].duration-20.6)<.1);
+  assert.deepEqual(metadata.scenes.slice(-3).map(s=>s.id),['bima-booster-choice-due','bima-booster-choice-grow','bima-booster-choice-finish']);
   assert.equal(metadata.scenes[1].start,metadata.clips[0].duration);assert.deepEqual(exportErrors,[]);
   fs.writeFileSync(out+'/export-metadata.json',JSON.stringify(metadata,null,2));
   for(const id of ['bima-story-reveal','bima-additions','bima-income']){

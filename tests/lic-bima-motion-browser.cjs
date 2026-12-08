@@ -67,6 +67,21 @@ const server=http.createServer((req,res)=>{
   fs.writeFileSync(out+'/native-ga-early.png',Buffer.from(result.early.split(',')[1],'base64'));
   fs.writeFileSync(out+'/native-ga-landed.png',Buffer.from(result.landed.split(',')[1],'base64'));
   console.log('PASS deterministic native HyperFrames motion: forward/reverse pixel equality');
+  for(const phase of ['due','grow','finish']){
+   const images=await page.evaluate(async phase=>{
+    const p=motionPrepared,scene=p.manifest.scenes.find(s=>s.id==='bima-booster-choice-'+phase),c=motionCanvas;
+    await p.draw(scene.startSeconds+.2,c);const early=c.toDataURL();
+    await p.draw(scene.startSeconds+scene.durationSeconds-.2,c);const landed=c.toDataURL();
+    const doc=p.frame.contentDocument,root=doc.querySelector('#boosterPage'),chart=root.querySelector('.booster-chart').getBoundingClientRect(),stage=doc.querySelector('#stageContainer').getBoundingClientRect();
+    const state={phase:root.dataset.phase,players:[...doc.querySelectorAll('audio')].filter(a=>!a.paused).length,chartBottom:chart.bottom,stageBottom:stage.bottom};
+    await p.draw(scene.startSeconds+.2,c);return{early,landed,reversed:c.toDataURL(),state};
+   },phase);
+   assert.equal(images.state.phase,phase);assert.equal(images.early,images.reversed,'Booster reverse seek matches native pixels');
+   assert.equal(images.state.players,0,'Export must not launch a second audio player');
+   if(phase==='finish')assert.ok(images.state.chartBottom<=images.state.stageBottom+1,JSON.stringify(images.state));
+   fs.writeFileSync(out+'/native-booster-'+phase+'.png',Buffer.from(images.landed.split(',')[1],'base64'));
+  }
+  console.log('PASS recorded Booster native phases: deterministic seek, silent export iframe and chart bounds');
   if(process.env.LIC_MOTION_EXPORT){
    // Linux Chrome may decode AAC but expose no AAC AudioEncoder. Validate with
    // the same HyperFrames streaming encoder/mixer path as cloud-render/render.mjs.
@@ -113,8 +128,9 @@ const server=http.createServer((req,res)=>{
      console.log(`PASS ${name}: native frames + HyperFrames H.264/AAC encoding, complete decode`);
     }catch(e){await encoder.close().catch(()=>{});throw e;}
    }
-   const gaStart=await page.evaluate(()=>motionPrepared.manifest.scenes.find(s=>s.id==='bima-additions').startSeconds);
+   const gaStart=await page.evaluate(section=>motionPrepared.manifest.scenes.find(s=>s.id===(section==='booster'?'bima-booster-choice-finish':'bima-additions')).startSeconds,process.env.LIC_MOTION_EXPORT_SECTION);
    await encodeNative('representative',gaStart,2);
+   if(process.env.LIC_MOTION_EXPORT_SECTION==='booster'){const section=await page.evaluate(()=>{const scenes=motionPrepared.manifest.scenes.filter(s=>s.id.startsWith('bima-booster-choice-'));return{start:scenes[0].startSeconds,duration:scenes.reduce((n,s)=>n+s.durationSeconds,0)};});await encodeNative('booster',section.start,section.duration);}
    if(process.env.LIC_MOTION_FULL_EXPORT){const duration=await page.evaluate(()=>motionPrepared.timeline.duration);await encodeNative('anniversary',0,duration);}
   }
   await page.evaluate(()=>window.motionPrepared.dispose());await page.close();
