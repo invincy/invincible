@@ -67,7 +67,8 @@
       if(!result)return path;
       const url=new URL(path,root.location.href);
       for(const [k,v] of Object.entries(profile))url.searchParams.set(k,String(v));
-      if(new URLSearchParams(root.location.search).get('scenario')==='anniversary')url.searchParams.set('scenario','anniversary');
+      const scenario=new URLSearchParams(root.location.search).get('scenario');
+      if(['business','anniversary'].includes(scenario))url.searchParams.set('scenario',scenario);
       return url.href;
     }};
   };

@@ -2248,3 +2248,37 @@ FFmpeg decode passed. Site reference, syntax and whitespace checks passed. Root:
 411 passed / 2 skipped / 2 unchanged Jeevan Utsav opening failures. No redundant
 whole-film MP4 encode or human Hindi pronunciation listening is claimed for this
 two-recording copy revision.
+
+
+## Consistent presentation setup and in-presentation Share — 9 December 2026
+
+Changed Bima Platinum's existing chooser to presentation → details → Present/Share,
+matching Jeevan Utsav's presentation-first entry. The setup mounts only after a
+story is chosen. Change presentation and browser Back/Forward preserve live input;
+valid scenario deep links and calculator returns restore the selected setup.
+Present and Share produce the same validated locked profile URL.
+
+The common Share action is now available in shared presentations as a read-only
+preview with Share/Copy. It does not expose profile editing or video creation;
+invalid public links and silent video composition frames get no Share controls.
+The Anniversary opening receives the same action as the other headers. Compact
+Bima headers group Share and Restart without losing 44px touch targets. Utsav's
+Income & Choice keeps its strategy-specific sharing controller. Existing narration,
+financial calculations and scene content were not edited.
+
+Verification: new flow/resharing browser coverage passed at 320×480, 390×844,
+844×390 and 1440×900 across all four variants, including exact native-share and
+clipboard URLs, retained inputs, invalid input, Back/Forward, read-only controls
+and header bounds. Existing Bima custom-profile, scenario/startup/native-timing,
+cross-plan shared-link and seven-size full-journey checks passed. Real HyperFrames
+motion passed for Business/Anniversary and deterministic Booster reverse seeking.
+Site references, module syntax and whitespace passed. Root Node suite: 411 passed,
+2 skipped, 2 unchanged failures in lic-jeevan-utsav-opening.mjs (aspiration labels
+and photo-to-reserve ordering). Physical-device share sheets were not exercised.
+
+Utsav's existing Hindi/Gujarati Share regression also passed: before/during
+playback, recipient re-share, native cancellation, clipboard/manual fallback,
+validation and strategy parameters. Backend suites were attempted separately:
+functions had 25 passes/3 module-load failures; functions-media had 2 passes/2
+module-load failures because Firebase backend dependencies are absent in this
+checkout (including firebase-functions/v2/https). No backend source was changed.

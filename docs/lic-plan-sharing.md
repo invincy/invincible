@@ -2,7 +2,7 @@
 
 Every registered plan presentation and calculator has a compact Share action on the right. It opens one native dialog containing that plan's eligible age/cover/term/payment choices, a calculated premium/benefit preview, Share plan, Copy link and narrated MP4 creation. The share dialog prepares a separate presentation; it starts from the current page's profile, retains its draft while reopening, and refreshes if the underlying page profile changes. It does not save customer records or send messages automatically.
 
-Both current plans are registered: Bima Platinum (770) and Jeevan Lakshya (733). Recipient links use each plan's existing presentation and calculator, without login or editable plan settings. Plan 733 starts at its selected benefit preview; Back/replay cannot reopen the configuration step. Its goal and profile survive calculator/restart links. Incomplete or invalid public links display an error rather than a default illustration. Only allowlisted plan inputs go in URLs; names and free-text customer goals are excluded. Public links are readable by anyone holding them and are not signed quotations.
+The shared registry includes Bima Platinum (770), Jeevan Lakshya (733) and Jeevan Utsav (771). Recipient links use each plan's existing presentation and calculator, without login or editable plan settings. Their header Share action offers a read-only preview plus Share/Copy of that same validated profile; it does not reopen configuration or video creation. Invalid shared profiles and internal video composition frames get no Share action. Plan 733 starts at its selected benefit preview; Back/replay cannot reopen the configuration step. Its goal and profile survive calculator/restart links. Incomplete or invalid public links display an error rather than a default illustration. Only allowlisted plan inputs go in URLs; names and free-text customer goals are excluded. Public links are readable by anyone holding them and are not signed quotations.
 
 ## Shared components
 
@@ -65,3 +65,23 @@ The composition browser check compares all 15 encoded-scene layouts to the websi
 ### 733 motion revision — 1 December 2026
 
 733 now has seven measured video scenes: premium, survival maturity, the original grey death transition, rider, premiums cease, family income and family maturity. The added scene reuses family.whatif.mp3. Existing scene IDs/audio bytes remain stable; downstream starts shift by the added recording's actual duration. The same presentation helpers set the coin role and animate premium notes into 733, income coins out to the child and maturity stacks from the gold rupee. Animation coordinates come from the actual coin/character geometry; the export seeks that same motion. New visual edits do not require a duplicate video animation. Current voices remain pending the owner's replacement audio.
+
+
+## Presentation selection and sharing parity — 9 December 2026
+
+Bima Platinum now follows the presentation-first chooser used by Jeevan Utsav:
+choose Business or Anniversary, enter the plan details, then Present or Share.
+There is no profile form before choosing a story. Change presentation and browser
+Back/Forward retain the entered fields; explicit scenario links reopen that setup.
+Calculator return links retain either scenario. Present and Share use the same
+validated, locked recipient URL.
+
+All four variants have sharing during playback: Bima Business, Bima Anniversary
+(including its opening), Utsav Income & Choice and Utsav Goals Journey. The common
+header action now permits recipients to forward the exact selected plan without
+editable settings. Income & Choice retains its existing dedicated sharing path so
+its strategy/build/draw/lump parameters remain intact. The compact Bima header
+groups Share with Restart to preserve touch targets on narrow screens.
+
+See the matching dated entries in docs/lic-bima-platinum.md and docs/code-review.md
+for verification and known baseline failures.

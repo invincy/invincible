@@ -61,8 +61,9 @@ const server=http.createServer((req,res)=>{
    await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copiedScenario=text}});const RealAudio=window.Audio;window.testAudios=[];window.Audio=function(...args){const a=new RealAudio(...args);window.testAudios.push(a);return a;};});
    await page.goto(base+'/lic/bima-platinum/presentations.html?'+inputs+'&customerName=must-not-carry');
    assert.equal(await page.locator('.scenario-option').count(),2);
-   await page.locator('#policyExampleAge').waitFor();
+   assert.equal(await page.locator('#policyExampleAge').count(),0,'Choose a presentation before entering any details');
    await page.click('#anniversaryScenario');
+   await page.locator('#policyExampleAge').waitFor();
    assert.equal(await page.locator('#anniversaryScenario').getAttribute('aria-pressed'),'true');
    await page.fill('#policyExampleBsa','305000');
    assert.equal(await page.locator('#startPresentation').getAttribute('aria-disabled'),'true');
@@ -84,7 +85,7 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.querySelector('#anniversaryVideo').readyState>=2);
    const media=await page.locator('#anniversaryVideo').evaluate(v=>({duration:v.duration,w:v.videoWidth,h:v.videoHeight}));
    assert.ok(Math.abs(media.duration-20.6)<.1);assert.equal(media.w,1080);assert.equal(media.h,1920);
-   assert.equal(await page.locator('.lic-share-trigger').count(),0);
+   assert.equal(await page.locator('.lic-share-trigger:visible').count(),1);
    const shared=choice;
    await page.locator('#anniversaryVideo').evaluate(v=>{v.currentTime=v.duration-.05;return v.play();});
    await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.storyStep==='4');
@@ -126,7 +127,7 @@ const server=http.createServer((req,res)=>{
    const cold=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),auth=[];
    cold.on('request',r=>{if(/firebase|firestore|identitytoolkit/.test(r.url()))auth.push(r.url());});
    await cold.goto(shared);await cold.locator('#anniversaryOpening:visible').waitFor();
-   assert.equal(await cold.locator('.lic-share-trigger').count(),0);
+   assert.equal(await cold.locator('.lic-share-trigger:visible').count(),1);
    await cold.click('#anniversaryContinue');assert.equal(await cold.locator('#policyExampleSelection input,#policyExampleSelection select').count(),0);
    assert.match(await cold.locator('#policyExampleSelection').innerText(),/1,46,650/);
    await cold.click('#policyCalculatorLink');await cold.locator('#benefitSummary').waitFor();

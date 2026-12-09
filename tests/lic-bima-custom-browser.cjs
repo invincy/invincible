@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
    await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(base+'/lic/bima-platinum/presentations.html');
+   await page.goto(base+'/lic/bima-platinum/presentations.html');await page.click('#businessScenario');
    await page.fill('#policyExampleBsa','500000');await page.selectOption('#policyExampleMode','monthly');
    assert.match(await page.locator('#policyPremiumPreview').innerText(),/4,624.*month/);
    await page.selectOption('#policyExampleChannel','online');await page.check('#policyExampleExisting');
