@@ -93,10 +93,17 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('#policyExampleSelection').innerText(),/Age 35.*Pay for 12/s);
    await page.locator('.anniversary-reveal-couple').evaluate(img=>img.decode());
    if(width===390)await page.screenshot({path:out+'/anniversary-reveal.png'});
-   await page.waitForFunction(()=>window.testAudios.at(-1).src.endsWith('anniversary-reveal.mp3')&&Number.isFinite(window.testAudios.at(-1).duration));
+   await page.waitForFunction(()=>window.testAudios.at(-1).src.endsWith('anniversary-reveal-limited.mp3')&&Number.isFinite(window.testAudios.at(-1).duration));
+   assert.match(await page.locator('#sceneTwoDialogueBtn').getAttribute('title'),/limited-period.*इकतीस मार्च.*दो हज़ार सत्ताईस/s);
+   assert.doesNotMatch(await page.locator('#sceneTwoDialogueBtn').getAttribute('title'),/budget|plan चुन|तय करें/);
    await page.evaluate(()=>{const a=window.testAudios.at(-1);a.currentTime=a.duration-.05;return a.play();});
    await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.storyStep==='5');
    assert.equal(await page.locator('#policyExampleSelection input,#policyExampleSelection select').count(),0,'No choice interrupts the reveal');
+   assert.match(await page.evaluate(()=>window.testAudios.at(-1).src),/anniversary-premium-explained.mp3$/);
+   assert.doesNotMatch(await page.locator('#anniversaryGoalContext').innerText(),/budget|तय करें|plan चुन/);
+   await page.waitForFunction(()=>window.testAudios.at(-1).src.endsWith('anniversary-premium-explained.mp3')&&Number.isFinite(window.testAudios.at(-1).duration));
+   await page.evaluate(()=>{const a=window.testAudios.at(-1);a.currentTime=a.duration-.05;return a.play();});
+   await page.waitForFunction(()=>window.testAudios.at(-1).src.endsWith('ga-simple.mp3'));
    await page.click('#previewDismissBtn');await page.click('#previewDismissBtn');await page.locator('#anniversaryOpening:visible').waitFor();
    await page.click('#anniversaryContinue');await page.click('#sceneTwoNextBtn');
    assert.equal(await page.locator('.anniversary-journey-art').isVisible(),true);
@@ -147,6 +154,11 @@ const server=http.createServer((req,res)=>{
   assert.equal(metadata.initialPage,'4','Anniversary export also initializes without the Business scene');
   assert.equal(metadata.scenes[0].id,'bima-anniversary-opening');assert.equal(metadata.scenes[1].id,'bima-story-reveal');
   assert.equal(metadata.clips.length,10);assert.equal(metadata.maturity,1915096);assert.ok(Math.abs(metadata.scenes[0].duration-20.6)<.1);
+  const currentRecordings=JSON.parse(fs.readFileSync('lic/bima-platinum/assets/audio/anniversary-theme-recordings.json'));
+  for(const [id,sceneId] of [['reveal','bima-story-reveal'],['premium','bima-premium']]){
+   const scene=metadata.scenes.find(s=>s.id===sceneId),recording=currentRecordings.find(r=>r.id===id);
+   assert.ok(Math.abs(scene.duration-recording.durationSeconds)<.1,'Native export decodes the replacement '+id+' recording');
+  }
   assert.deepEqual(metadata.scenes.slice(-3).map(s=>s.id),['bima-booster-choice-due','bima-booster-choice-grow','bima-booster-choice-finish']);
   assert.equal(metadata.scenes[1].start,metadata.clips[0].duration);assert.deepEqual(exportErrors,[]);
   fs.writeFileSync(out+'/export-metadata.json',JSON.stringify(metadata,null,2));

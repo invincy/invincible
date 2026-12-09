@@ -50,6 +50,21 @@ function setup(play, {automatic=false, selection=false, clock=null, scenario='',
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const focus=s=>s.el('storyChart').attrs['data-focus'];
 
+test('Anniversary states limited availability and goes straight into the preselected premium explanation',async()=>{
+ const s=setup(undefined,{automatic:true,scenario:'anniversary'});
+ s.click('anniversaryContinue');await flush();const player=s.audios.at(-1);
+ assert.match(s.el('sceneTwoDialogueBtn').title,/limited-period.*इकतीस मार्च.*दो हज़ार सत्ताईस/s);
+ assert.doesNotMatch(s.el('sceneTwoDialogueBtn').title,/budget|plan चुन|तय करें/);
+ player.currentTime=player.duration;player.ended=true;player.events.ended();await flush();
+ assert.equal(s.el('stageContainer').attrs['data-story-step'],'5');
+ assert.match(player.src,/anniversary-premium-explained.mp3$/);
+ assert.doesNotMatch(s.el('anniversaryGoalContext').textContent,/budget|तय करें|plan चुन/);
+ assert.equal(s.audios.at(-1),player,'No confirmation or second player interrupts the handoff');
+ const recordings=JSON.parse(readFileSync(new URL('../lic/bima-platinum/assets/audio/anniversary-theme-recordings.json',import.meta.url),'utf8'));
+ for(const id of ['reveal','premium'])assert.doesNotMatch(recordings.find(r=>r.id===id).settings.text,/budget|तय करें|plan चुन/);
+ s.windowEvents.pagehide();
+});
+
 test('GA foreground shows the selected percentage on cumulative annualized premiums and the exact total',()=>{
  const ctx={window:{}};
  for(const name of ['premium-rates.js','benefits.js','financial-journey.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),ctx);
@@ -73,7 +88,7 @@ test('anniversary opening hands off to the same setup; Back returns to the openi
   assert.equal(s.audios.length,0,'No businessman narration starts behind the film');
   s.click('anniversaryContinue');await flush();
   assert.equal(s.el('stageContainer').attrs['data-story-step'],'4');
-  assert.match(s.audios[0].src,/anniversary-reveal.mp3$/);
+  assert.match(s.audios[0].src,/anniversary-reveal-limited.mp3$/);
   s.click('previewDismissBtn');
   assert.equal(s.el('anniversaryOpening').hidden,false);
   assert.equal(s.el('anniversaryVideo').currentTime,0);

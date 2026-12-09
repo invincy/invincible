@@ -555,3 +555,34 @@ full decoding passed. Site references, syntax and whitespace passed. Root suite:
 409 passed, 2 skipped, 2 pre-existing Jeevan Utsav opening failures; the subsequently
 added Booster lifecycle case passed in the focused suite. Physical-phone and
 human Hindi voice-quality/pronunciation listening remain unverified.
+
+
+## Anniversary availability and direct explanation — 9 December 2026
+
+Replaced the active Anniversary reveal and first premium recordings to remove the
+budget/choose-your-plan instructions. The gift reveal now states the existing
+on-screen 31 March 2027 closing date as a limited-period availability message, then
+introduces the plan explanation. The first premium recording explains the already
+selected Premium Paying Term. Its context line retains the exact selected years
+and installment and a short shared-future line, without asking for a decision.
+The existing media-ended Auto handoff proceeds from reveal to premium to additions;
+there is no new confirmation, recipient form or plan selection step.
+
+New Aoede Hindi-English MP3s, final 1.2× applied once and played at rate 1:
+`anniversary-reveal-limited.mp3` (12.997792 s) and
+`anniversary-premium-explained.mp3` (8.025250 s). Scripts, identities and checksums
+are in the updated anniversary-theme-recordings.json; supersedes records and the
+prior MP3s retain the earlier versions. The native video adapter uses these same
+files and their actual decoded durations. Business recordings, all financial
+calculations, Anniversary opening film and the other benefit recordings remain.
+
+Verification: 39 focused Bima cases passed, including the closing-date script,
+absence of choose/budget wording, direct ended-event handoff and player reuse.
+Scenario/startup/sharing/read-only checks passed at four viewports, with real
+recorded reveal→premium→GA progression. The native adapter decoded both new clips
+at the expected durations and passed frame/reverse-seek checks; both motion variants
+and Booster native phases passed. New MP3 hashes, duration metadata and complete
+FFmpeg decode passed. Site reference, syntax and whitespace checks passed. Root:
+411 passed / 2 skipped / 2 unchanged Jeevan Utsav opening failures. No redundant
+whole-film MP4 encode or human Hindi pronunciation listening is claimed for this
+two-recording copy revision.

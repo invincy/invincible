@@ -106,3 +106,14 @@ The original recordings are retained unchanged. These three beats are included i
 the native downloaded presentation, with media-time graph motion and seekable
 phases. Generated-file checksums and complete MP3 decoding were verified; a human
 Hindi pronunciation/voice-quality listen remains unverified.
+
+
+## Anniversary direct explanation — 9 December 2026
+
+Active reveal: `anniversary-reveal-limited.mp3`, 12.997792 seconds. It introduces
+the gift and limited-period availability through 31 March 2027. Active premium:
+`anniversary-premium-explained.mp3`, 8.025250 seconds. It explains the preselected
+Premium Paying Term. Both remove the former choose-plan/budget-decision language.
+The original two MP3s remain as archives. The active recording manifest includes
+superseded identities. Live playback and native export use the same final-speed
+recordings, with automatic reveal → premium → additions progression.

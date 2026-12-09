@@ -1,19 +1,25 @@
 [
   {
     "id": "premium",
-    "jobId": "vo_2d389c3836cc9635fbe8a3c25895bc3b90327e86e8412ea9ce9226a4208323ba",
-    "file": "anniversary-premium.mp3",
-    "sha256": "a83cff0377c0924a992a1c601b6b04df787590819c7fbd73c0b7d17b66595e0b",
-    "durationSeconds": 9.141166666666667,
+    "jobId": "vo_41c55650c73e0a5e303f6cf46a5fe57c264b5eac83e352a65e5f5e2590d447fc",
+    "file": "anniversary-premium-explained.mp3",
+    "sha256": "a4bdf301338012cf194bd357d006e12b132ef13856ec1a6cda9c3822b87ca36e",
+    "durationSeconds": 8.02525,
     "settings": {
-      "text": "आज का gift, आने वाले सालों का एक commitment है। Premium कितना होगा, और कितने साल भरना होगा—यह आप दोनों अपने budget के हिसाब से तय करें।",
-      "title": "Bima Platinum Anniversary premium",
+      "text": "इस plan में premium, तय Premium Paying Term तक pay किए जाते हैं। आज का यह commitment, आपके साथ के आने वाले सालों की तैयारी है।",
+      "title": "Bima Platinum Anniversary selected premium explanation",
       "languageCode": "hi-IN",
       "speaker": "Aoede",
       "delivery": "social",
       "modelName": "gemini-2.5-flash-tts",
-      "direction": "Warm, intimate, softly conversational female narration. Natural Hindi with everyday English financial terms, brief pauses and a gentle smile. Equal partners planning their future, no hard-sell excitement.",
+      "direction": "Warm, clear, intimate female narrator with a gentle smile. Natural Hindi with everyday English financial terms. Explain an already-selected plan calmly. Do not sound like asking the viewer to choose or make a decision. Brief natural sentence pauses, hopeful anniversary tone.",
       "finalSpeed": 1.2
+    },
+    "supersedes": {
+      "jobId": "vo_2d389c3836cc9635fbe8a3c25895bc3b90327e86e8412ea9ce9226a4208323ba",
+      "file": "anniversary-premium.mp3",
+      "sha256": "a83cff0377c0924a992a1c601b6b04df787590819c7fbd73c0b7d17b66595e0b",
+      "durationSeconds": 9.141166666666667
     }
   },
   {
@@ -69,19 +75,25 @@
   },
   {
     "id": "reveal",
-    "jobId": "vo_232cd628c78f1fbfc41e6e8e19465f05bf45e664ce63d0529e95dbefd1400bac",
-    "file": "anniversary-reveal.mp3",
-    "sha256": "e6f7b892a6718cd10bb3d9d2a415ca6e8e3cafd32cc723963eb8a698f474b368",
-    "durationSeconds": 12.62375,
+    "jobId": "vo_d0c16552c22bf1def47bd503fd9bbee0924a60a13fe632d7078dd52416d38a73",
+    "file": "anniversary-reveal-limited.mp3",
+    "sha256": "c34d51e4a061682700cb7bd244ed6b1b10e6299a1a8f581412d4d0b02be9cc76",
+    "durationSeconds": 12.997791666666666,
     "settings": {
-      "text": "एक gift, जो आने वाले सालों की planning से जुड़ा है। LIC का Bima Platinum। पहले अपनी ज़रूरत और budget के हिसाब से plan चुनें। Premium, Annual Income और Booster—हर बात समझकर, फ़ैसला साथ करें।",
-      "title": "Bima Platinum Anniversary reveal",
+      "text": "एक gift, जो आने वाले सालों की planning से जुड़ा है। LIC का Bima Platinum। यह limited-period plan, केवल इकतीस मार्च, दो हज़ार सत्ताईस तक उपलब्ध है। अब समझिए, इस plan में आपको क्या मिलता है।",
+      "title": "Bima Platinum Anniversary limited-period reveal",
       "languageCode": "hi-IN",
       "speaker": "Aoede",
       "delivery": "social",
       "modelName": "gemini-2.5-flash-tts",
-      "direction": "Warm, clear, intimate female narration with a gentle smile. Keep financial terms in everyday English, Hindi pronunciation natural. Explain the percentage and its calculation basis clearly. Calm anniversary storytelling, no shouting or hard-sell emphasis, no exaggerated promises. Brief natural sentence pauses.",
+      "direction": "Warm, clear, intimate female narrator with a gentle smile. Natural Hindi with everyday English financial terms. Calm anniversary storytelling. Clearly pronounce the date as iktees March do hazaar sattais. Emphasize the limited availability gently, with no shouting or hard-sell excitement. Brief natural sentence pauses.",
       "finalSpeed": 1.2
+    },
+    "supersedes": {
+      "jobId": "vo_232cd628c78f1fbfc41e6e8e19465f05bf45e664ce63d0529e95dbefd1400bac",
+      "file": "anniversary-reveal.mp3",
+      "sha256": "e6f7b892a6718cd10bb3d9d2a415ca6e8e3cafd32cc723963eb8a698f474b368",
+      "durationSeconds": 12.62375
     }
   },
   {

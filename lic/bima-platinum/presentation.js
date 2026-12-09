@@ -45,10 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const anniversary = new URLSearchParams(window.location.search).get('scenario') === 'anniversary';
   document.body.dataset.scenario = anniversary ? 'anniversary' : 'business';
   const motion = window.createBimaMotion?.(stageContainer,{anniversary});
-  const storyScenes=anniversary?{...STORY_SCENES,4:{...STORY_SCENES[4],src:'assets/audio/anniversary-reveal.mp3',script:'एक gift, जो आने वाले सालों की planning से जुड़ा है। LIC का Bima Platinum। पहले अपनी ज़रूरत और budget के हिसाब से plan चुनें। Premium, Annual Income और Booster—हर बात समझकर, फ़ैसला साथ करें।'}}:STORY_SCENES;
-  const anniversaryAudio=['anniversary-premium','ga-simple','anniversary-income','anniversary-booster','anniversary-maturity'];
+  const storyScenes=anniversary?{...STORY_SCENES,4:{...STORY_SCENES[4],src:'assets/audio/anniversary-reveal-limited.mp3',script:'एक gift, जो आने वाले सालों की planning से जुड़ा है। LIC का Bima Platinum। यह limited-period plan, केवल इकतीस मार्च, दो हज़ार सत्ताईस तक उपलब्ध है। अब समझिए, इस plan में आपको क्या मिलता है।'}}:STORY_SCENES;
+  const anniversaryPremiumScript='इस plan में premium, तय Premium Paying Term तक pay किए जाते हैं। आज का यह commitment, आपके साथ के आने वाले सालों की तैयारी है।';
+  const anniversaryAudio=['anniversary-premium-explained','ga-simple','anniversary-income','anniversary-booster','anniversary-maturity'];
   const anniversaryTitles=['आज का commitment','Guaranteed Additions','हर साल, एक छोटा सफ़र','वो बड़ा सफ़र','अगला सपना, साथ'];
-  const journeySteps=JOURNEY_STEPS.map((step,index)=>anniversary?{...step,audio:`assets/audio/${anniversaryAudio[index]}.mp3`,fallbackDuration:[9600,7100,14000,16000,12000][index]}:step);
+  const journeySteps=JOURNEY_STEPS.map((step,index)=>anniversary?{...step,script:index===0?anniversaryPremiumScript:step.script,audio:`assets/audio/${anniversaryAudio[index]}.mp3`,fallbackDuration:[8100,7100,14000,16000,12000][index]}:step);
 
   const anniversaryOpening = document.getElementById('anniversaryOpening');
   const anniversaryVideo = document.getElementById('anniversaryVideo');
@@ -246,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
     context.hidden = !anniversary || !step;
     if (anniversary && step) {
       context.textContent = [
-        `${ppt} years का commitment · ${money(installment)}/${period} · budget साथ में तय करें।`,
+        `${ppt} years · ${money(installment)}/${period} · साथ के कल की तैयारी।`,
         `हर साल की additions, आपके आने वाले कल के लिए।`,
         `${money(regular)}/year · Policy years ${ppt}–${term-1} · पहली Income पर age ${selectedPolicy.age+ppt} · trip budget में मदद कर सकता है।`,
         `${money(booster)} · Policy year ${boosterYear} end · age ${selectedPolicy.age+boosterYear} · बड़े travel goal की ओर।`,

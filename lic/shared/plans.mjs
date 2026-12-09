@@ -25,7 +25,7 @@ const definitions={
   preview:r=>`Premium ${money(r.installment)} / ${r.period} · Pay ${r.ppt} years\nIncome ${money(r.regular)} / year · Booster ${money(r.booster)}\nMaturity ${money(r.maturity)}`,
   note:'Standard-life base plan · riders / extras excluded · LIC quote से final confirmation',
   videoNote:'Narrated presentation including the Booster choice and illustrative growth.',
-  loadVideo:()=>import('../bima-platinum/video.mjs?v=8')
+  loadVideo:()=>import('../bima-platinum/video.mjs?v=9')
  },
  '733':{
   id:'733',title:'Jeevan Lakshya',folder:'jeevan-lakshya',defaults:{age:30,term:25,sa:200000,goal:'Education'},keys:['age','term','sa','goal'],numeric:['age','term','sa'],booleans:[],
