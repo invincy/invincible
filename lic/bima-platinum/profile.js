@@ -20,6 +20,7 @@
       <label for="policyExampleMode">Payment mode<select id="policyExampleMode"><option value="yearly">Yearly</option><option value="halfYearly">Half-yearly</option><option value="quarterly">Quarterly</option><option value="monthly" title="Through NACH or salary deduction">Monthly</option></select></label>
       <label for="policyExampleChannel">Purchase channel<select id="policyExampleChannel"><option value="agent">Through agent</option><option value="online">Direct online</option><option value="cis">LIC employee (CIS)</option></select></label>
       </div><label class="policy-existing"><input id="policyExampleExisting" type="checkbox"> Eligible existing LIC policyholder / beneficiary</label>
+      <p id="policyExistingPreview" class="policy-existing-preview" aria-live="polite"></p>
       <p id="policyProfileError" class="policy-profile-error" role="status" aria-live="polite"></p>
       <p id="policyPremiumPreview" class="policy-premium-preview" aria-live="polite"></p>
       <p class="policy-profile-note">Standard-life base plan · riders / extras excluded · LIC quote से final confirmation</p>`;
@@ -47,11 +48,14 @@
         host.querySelector('#policyProfileError').textContent='';
         get('Bsa').setAttribute('aria-invalid','false');
         host.querySelector('#policyPremiumPreview').textContent=`Premium ${model.money(result.installment)} / ${result.period}`;
+        const without=model.calculate({...profile,existing:false}),withIncentive=model.calculate({...profile,existing:true});
+        host.querySelector('#policyExistingPreview').textContent=`${profile.existing?'Included':'If eligible'}: +${model.money(withIncentive.ga-without.ga)} extra GA · premium वही रहता है।`;
       } catch(error) {
         result=null;
         host.querySelector('#policyProfileError').textContent=error.message;
         get('Bsa').setAttribute('aria-invalid','true');
         host.querySelector('#policyPremiumPreview').textContent='';
+        host.querySelector('#policyExistingPreview').textContent='';
       }
       onChange(result);
     }

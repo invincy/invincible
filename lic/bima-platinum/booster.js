@@ -71,7 +71,8 @@
     }
     function next() {
       if(index===clips.length-1){
-        seek(clips[index].durationSeconds,clips[index].durationSeconds);running=false;paused=false;root.dataset.complete='true';updateButton();return;
+        seek(clips[index].durationSeconds,clips[index].durationSeconds);running=false;paused=false;root.dataset.complete='true';updateButton();
+        root.dispatchEvent?.(new CustomEvent('bima:booster-complete',{bubbles:true}));return;
       }
       index++;playPhase();
     }

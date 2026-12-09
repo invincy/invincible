@@ -9,7 +9,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   const videoHost=get('policyVideoTools');
   videoHost.hidden=view.shared;
   const videoTools=null;
+  let currentResult=null;
+  const fdSettings={rate:6.05,taxSlab:0,cess:true,licExempt:false};
+  const fdComparison=globalThis.mountBimaFDComparison?.(get('fdComparison'),()=>currentResult,fdSettings);
+  const explorer=globalThis.mountBimaExplore?.(get('calculatorExploreHost'),{getResult:()=>currentResult,fdSettings,onClose:()=>fdComparison?.sync()});
+  get('calculatorExploreButton').disabled=!explorer;
+  get('calculatorExploreButton').addEventListener('click',()=>explorer?.open());
   function render(result) {
+    currentResult=result;
+    fdComparison?.update();explorer?.update();
+    get('calculatorExploreEntry').hidden=!result;
     get('policyResults').hidden=get('cashflowSection').hidden=!result;
     get('presentationLink').hidden=!result;
     shareTools?.update();
@@ -26,6 +35,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       [`Guaranteed Additions · ${gaPercent}%`,money(r.ga),'हर साल, अब तक pay किए गए कुल Annualized Premiums पर'],
       ['Maturity',money(r.maturity),`Year ${r.term} पर`],
       ['Total premiums',money(r.totalPremium),`${r.frequency} payment${r.frequency===1?'':'s'} / year`]];
+    const without=model.calculate({...r,existing:false}),withIncentive=model.calculate({...r,existing:true});
+    cards.push([r.existing?'Existing policyholder · extra GA included':'Existing policyholder · extra GA if eligible',
+      '+'+money(withIncentive.ga-without.ga),
+      `${(without.gaRate/10).toLocaleString('en-IN',{maximumFractionDigits:3})}% → ${(withIncentive.gaRate/10).toLocaleString('en-IN',{maximumFractionDigits:3})}% GA · premium वही`]);
     get('benefitSummary').innerHTML=cards.map(([label,value,note])=>`<article><h2>${label}</h2><strong>${value}</strong><p>${note}</p></article>`).join('');
     const details=[['Cover amount',money(r.bsa)],['Life cover (Sum Assured on Death)',money(r.deathSA)],
       ['Annualized premium (without modal loading)',money(r.annualPremium)],['Annual outgo in selected mode',money(r.annualOutgo)],

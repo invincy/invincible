@@ -630,3 +630,79 @@ the existing audio/motion controller. In Auto mode, completion of the five-benef
 journey opens the recorded Booster choices without another tap. The footer stays
 reachable on short scrolling screens. See the matching dated shared-scene entry
 in docs/lic-plan-sharing.md for all-plan coverage, tests and verification limits.
+
+
+## FD comparison and customer questions — 9 December 2026
+
+The existing calculator now includes a same-cashflow FD comparison with editable
+nominal FD rate, marginal tax slab (0/5/10/15/20/25/30%) and optional 4% cess.
+The full selected profile is retained. Deposits follow actual yearly/half-yearly/
+quarterly/monthly installment dates, including mode loading, starting at policy
+commencement. Regular Income and the additional 70% Booster are withdrawn on
+their policy anniversaries. The FD's remaining balance at maturity is compared
+with the policy's full BSA plus GA, without deducting prior benefits again.
+
+Quarterly net growth is interpolated for monthly intervals; the interest-tax
+deduction is an explicit timing approximation. Renewal rate and tax assumptions
+remain constant, with their limitations visible. The initial 6.05% reference is
+SBI's published 5–10 year general-public rate, checked on 9 December 2026, rather
+than a guaranteed 30-year FD offer. Tax is applied to interest, not to withdrawals.
+No personal tax slab or insurance exemption is inferred. A taxed FD gets an
+after-tax winner only after the viewer explicitly assumes LIC payouts qualify
+for exemption. The tool does not calculate taxable LIC receipts. Surcharge,
+rebates/deductions, early closure penalties, deferral and life-cover valuation
+are excluded. If an FD cannot fund a withdrawal, show the first shortfall and
+total unfunded payments; do not invent borrowing or additional deposits.
+
+Existing-policyholder eligibility now displays the exact additional GA beside
+the checkbox and in a dedicated calculator result. Compare two otherwise
+identical model results, preserving cover/channel incentives. The premium,
+Regular Income and Booster remain unchanged. For age 30, PPT 15, term 30,
+₹3 lakh BSA, yearly agent channel: premium ₹32,295; GA ₹2,71,278 → ₹2,78,059.95;
+extra GA ₹6,781.95; maturity ₹5,71,278 → ₹5,78,059.95; IRR 5.270464% → 5.294992%.
+At 6.05% quarterly compounding the same FD withdrawals leave ₹8,58,088.08 before
+tax, ₹4,68,776.61 at 20% + cess, and ₹3,21,250.86 at 30% + cess. Currency UI rounds
+to rupees; the financial model retains precision.
+
+After the recorded Booster explanation, both stories open a customer question
+sheet: FD comparison, loan terms, benefits/extra GA, income deferral and a link
+to the existing plan catalogue. It is also reachable directly from the last
+scene and calculator. Exploring pauses narration; closing restores focus and
+leaves replay and the numbered scene strip available. Public profiles stay
+read-only; FD assumptions are local, never added to shared policy inputs.
+The financial journey table is available behind a disclosure.
+
+The question sheet and FD cashflow engine are shared modules; product-specific
+facts remain in Bima's adapter. This release enables them for Bima Platinum,
+without implying other plans have identical benefits or loan conditions.
+The existing pinned HyperFrames GSAP frame adapter animates card entrances and
+the exact comparison bars. Reduced motion settles frames immediately. It uses
+our existing vendored runtime; no account, backend deployment or hosted render
+was introduced. Native video composition does not mount the interactive sheet.
+Original recordings and the premium/benefit model are unchanged.
+
+Verification: 47 focused financial/sharing/presentation units passed. New browser
+checks passed at 320×480, 390×844, 844×390 and 1440×900: calculations, tax/cess,
+extra-GA toggle, modal deposit timing, invalid-input clearing, shared read-only
+profiles, question topics, focus, Escape and containment. Real HyperFrames frame
+changes and reverse seeking passed; tax assumptions carry between inline and
+dialog views. Both stories' actual recorded endings open the sheet; close and
+replay passed. Updated shared scene-navigation regression passed all five variants
+at those four sizes, plus real recording Auto flow, direct jumps and revisits.
+Mobile/desktop screenshots were visually inspected. Site references, syntax and
+whitespace checks passed.
+
+Root units: 419 passed, 2 skipped, 2 unchanged Utsav opening failures. Backend
+suites: Functions 25 passed / 3 module-load failures; media 2 passed / 2 module-load
+failures, because firebase-functions/v2/https is absent. The broad legacy browser
+entry requires an unavailable browser path; using the available full Chrome
+binary is blocked by this environment's Unix-socket restrictions. Focused tests
+use the working headless browser. Earlier native-motion/scenario runs passed
+both real media-clock motion variants before hitting unavailable AAC/MP4 decode
+in this browser; no new MP4 export is claimed. No backend source was changed.
+
+Sources: [SBI rates](https://sbi.bank.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits),
+[SBI reinvestment](https://sbi.bank.in/web/personal-banking/investments-deposits/deposits/reinvestment-plan),
+[LIC policy, Parts C and D](https://licindia.in/documents/20121/1860176/Final_Policy%2BDocument%2BLIC%27s%2BBima%2BPlatinum.pdf/9235a4a2-d3c7-0c4c-72e2-6c6f05c22603?t=1788330356571),
+[LIC brochure, incentives section](https://licindia.in/documents/20121/1860176/LIC%2BBima%2Bplatinum%2BSales%2Bbrochure.pdf/ae9590c9-2c2d-6dca-c180-5bbb3f956dab?t=1788330413553),
+[insurance tax conditions](https://wm.incometaxindia.gov.in/w/schedule-ii-9).

@@ -188,6 +188,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const boosterPage = document.getElementById('boosterPage');
   const boosterControls = document.getElementById('boosterControls');
   const boosterStory = window.createBimaBoosterStory(boosterPage,document.getElementById('boosterPlayPause'),document.getElementById('boosterVoiceStatus'));
+  const exploreButton=document.getElementById('bimaExploreButton');
+  const explorer=COMPOSITION_EXPORT?null:window.mountBimaExplore?.(document.getElementById('bimaExploreHost'),{
+    getResult:()=>selectedPolicy,
+    onOpen(){anniversaryVideo.pause();if(currentPage===6)boosterStory.pause();else if(currentPage===5)pauseJourney();else audioElement?.pause();}
+  });
+  exploreButton.disabled=!explorer;
+  exploreButton.addEventListener('click',()=>explorer?.open());
+  boosterPage.addEventListener('bima:booster-complete',()=>{if(currentPage===6&&!COMPOSITION_EXPORT)explorer?.open(null,exploreButton);});
 
   const sceneRoute = (anniversary ? [{id:'opening',label:'Anniversary promise'},{id:'p4',label:'Bima Platinum'}] : [1,2,3,4].map(page=>({id:'p'+page,label:['Business','Market fluctuations','Stability','Bima Platinum'][page-1]}))).concat(journeySteps.map((step,index)=>({id:'j'+index,label:step.title})),{id:'p6',label:'Booster choices'});
   const sceneStrips = COMPOSITION_EXPORT ? [] : ['.stage-footer','.scene-two-footer','.anniversary-opening-footer'].map(selector=>{
@@ -510,6 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showAnniversary(focus = false) {
+    explorer?.close();exploreButton.hidden=true;
     stopJourney(); stopAllAudio(); boosterStory.stop();
     currentPage = 1;
     stageContainer.dataset.storyStep = 'anniversary';
@@ -534,6 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showPage(page, focus = true, continuation = null, journeyTarget = null) {
     if (!storyScenes[page]) return;
+    explorer?.close();
     if (anniversary && page < 4 && !COMPOSITION_EXPORT) { showAnniversary(focus); return; }
     anniversaryVideo.pause();
     anniversaryOpening.hidden = true;
@@ -559,6 +569,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('policyCalculatorLink').hidden = !isReveal || !selectedPolicy;
     const isJourney = page === 5;
     const isBooster = page === 6;
+    exploreButton.hidden=!isBooster||!selectedPolicy||COMPOSITION_EXPORT;
     document.getElementById('productReveal').hidden = !isReveal;
     journeyPage.hidden = !isJourney;
     boosterPage.hidden = !isBooster;
@@ -610,7 +621,7 @@ document.addEventListener('DOMContentLoaded', () => {
         previewDismissBtn.setAttribute('aria-label',page===4?'Replay the anniversary opening':'Back to the previous anniversary scene');
       }
 
-      journeyNext.hidden = false;
+      journeyNext.hidden = isBooster;
       document.getElementById('storyNextLabel').textContent = page === 2 ? 'अब Stability कैसे मिलेगी?' : page === 3 ? 'Stability का अगला कदम' : page === 4 ? 'Plan समझें' : page === 6 ? 'Replay explanation' : 'अब Booster की choice देखें';
       sceneThreeStatus.hidden = true;
       stagePreviewModal.scrollTop = 0;

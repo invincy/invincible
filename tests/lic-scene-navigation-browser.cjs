@@ -76,6 +76,7 @@ const server=http.createServer((req,res)=>{
   await finishAudio();await page.waitForFunction(()=>document.querySelector('#boosterPage').dataset.phase==='finish');
   await finishAudio();await page.waitForFunction(()=>document.querySelector('#boosterPage').dataset.complete==='true');
   assert.equal(await page.evaluate(()=>window.testAudios.filter(a=>!a.paused&&!a.ended).length),0);
+  await page.locator('dialog.plan-explorer[open]').waitFor();assert.equal(await page.locator('.explorer-topic').count(),4);await page.keyboard.press('Escape');
   await jump('j0');await page.locator('#journeyPlayPause').click();const active=await page.locator('.lic-scene-navigation:visible [aria-current="step"]').getAttribute('data-scene-id');await page.waitForTimeout(500);assert.equal(await page.locator('.lic-scene-navigation:visible [aria-current="step"]').getAttribute('data-scene-id'),active);
   console.log('PASS '+scenario+': real Income → Booster → Maturity → Booster choices, all three recordings, pause and revisit');
  }

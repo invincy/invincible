@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="scenarios.css?v=2">
   <link rel="stylesheet" href="anniversary-theme.css?v=1">
   <link rel="stylesheet" href="motion.css?v=1">
+  <link rel="stylesheet" href="../shared/plan-explorer.css?v=1">
   <link rel="stylesheet" href="booster.css?v=3">
   <link rel="stylesheet" href="../shared/sharing.css?v=1">
 <link rel="stylesheet" href="../shared/share-dialog.css?v=2"><link rel="stylesheet" href="../shared/scene-navigation.css?v=1"><script src="../shared/scene-navigation.js?v=1"></script></head>
@@ -361,6 +362,7 @@
             <button id="journeyReplay" type="button" class="journey-replay" aria-label="Replay story" hidden>↻ Replay</button>
           </div>
           <div id="boosterControls" hidden><button id="boosterPlayPause" type="button" aria-pressed="false">Pause explanation</button><p id="boosterVoiceStatus" role="status"></p></div>
+          <button id="bimaExploreButton" class="explore-trigger" type="button" hidden>आपका सवाल? Explore your plan ↗</button>
           <fieldset id="policyExampleSelection" class="policy-example-selection" hidden></fieldset>
           <section id="policyVideoTools" class="plan-video-tools" aria-label="Create a plan video" hidden></section><section id="policyShareTools" class="plan-share-tools" aria-label="Share this plan" hidden></section>
           <a id="policyCalculatorLink" class="policy-calculator-link" href="calculator.html" hidden>View all amounts</a>
@@ -399,15 +401,17 @@
   </div>
 
 </div><!-- /.app-viewport-wrapper -->
+<div id="bimaExploreHost"></div>
 
 <script src="premium-rates.js?v=1"></script>
 <script src="benefits.js?v=2"></script>
 <script src="../shared/sharing.js?v=2"></script><script src="sharing.js?v=3"></script><script src="../shared/video-tools.js?v=1"></script><script src="video-tools.js?v=2"></script>
 
 <script src="financial-journey.js?v=10"></script>
-<script src="booster.js?v=5"></script>
+<script src="booster.js?v=6"></script>
 <script src="../shared/vendor/gsap.min.js?v=3.13.0"></script>
 <script type="module" src="motion.mjs?v=1"></script>
-<script src="presentation.js?v=51"></script>
+<script type="module" src="explore.mjs?v=1"></script>
+<script src="presentation.js?v=52"></script>
 <script type="module" src="../shared/share-dialog.mjs?v=11"></script></body>
 </html>
