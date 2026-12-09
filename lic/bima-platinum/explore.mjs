@@ -1,4 +1,5 @@
 import {compareFD,existingIncentive} from '../shared/fd-comparison.mjs';
+import {mountBimaGuide} from './guided-explore.mjs';
 import {createPlanExplorer,animateExplorer} from '../shared/plan-explorer.mjs?v=2';
 
 const model=globalThis.BimaPlatinumBenefits,money=model.money;
@@ -13,13 +14,14 @@ const icons={
 };
 const facts=rows=>'<dl class="explore-facts">'+rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')+'</dl>';
 
-export function mountFDComparison(host,getPolicy,settings={rate:6.05,taxSlab:0,cess:true,licExempt:false}) {
+export function mountFDComparison(host,getPolicy,settings={rate:6.05,taxSlab:0,cess:true,licExempt:false},{onExplain=null,animate=true}={}) {
   host.classList.add('fd-comparison');
-  host.innerHTML=`<p class="fd-eyebrow">Same money. Same withdrawals.</p><h2>FD में invest करें तो?</h2><p class="fd-subtitle" data-fd-profile></p>
+  host.innerHTML=`<p class="fd-eyebrow">Same money. Same withdrawals.</p><h2>FD में invest करें तो?</h2><p class="fd-subtitle" data-fd-profile></p><button class="fd-listen" type="button" data-fd-explain>▶ सुनकर समझें</button>
     <div class="fd-controls"><label>FD rate · % p.a.<input data-fd-rate type="number" min="0" max="20" step="0.05" inputmode="decimal" aria-label="FD annual interest rate"></label><label>Tax slab · on FD interest<select data-fd-tax aria-label="Tax slab on FD interest">${[0,5,10,15,20,25,30].map(n=>`<option value="${n}">${n===0?'0% · No tax':n+'%'}</option>`).join('')}</select></label></div>
     <div class="fd-assumptions-row"><label class="fd-checkbox"><input data-fd-cess type="checkbox">Include 4% cess</label><p class="fd-effective" data-fd-effective></p></div>
     <label class="fd-checkbox" data-fd-exemption-label hidden><input data-fd-exempt type="checkbox">Assume LIC payouts are tax-exempt</label><p class="fd-error" role="status" data-fd-error></p>
     <div class="fd-output" aria-live="polite" data-fd-output></div>`;
+  const explainButton=host.querySelector('[data-fd-explain]');explainButton.hidden=!onExplain;if(onExplain)explainButton.addEventListener('click',onExplain);
   const q=selector=>host.querySelector(selector),rate=q('[data-fd-rate]'),tax=q('[data-fd-tax]'),cess=q('[data-fd-cess]'),exempt=q('[data-fd-exempt]'),output=q('[data-fd-output]');
   rate.value=settings.rate;tax.value=settings.taxSlab;cess.checked=settings.cess;exempt.checked=settings.licExempt;
   function update(){
@@ -52,7 +54,8 @@ export function mountFDComparison(host,getPolicy,settings={rate:6.05,taxSlab:0,c
       <p>LIC figure = 100% BSA + GA. Earlier income या Booster maturity से deduct नहीं होते। Life cover इस investment-only comparison में price नहीं किया है। FD maturities withdrawals से match मानी हैं; premature penalties, riders और underwriting extras excluded.</p>
       <p>6.05% starting reference: <a href="https://sbi.bank.in/web/interest-rates/deposit-rates/retail-domestic-term-deposits" target="_blank" rel="noopener">SBI 5–10 year public FD rate</a>, checked 9 Dec 2026. <a href="https://sbi.bank.in/web/personal-banking/investments-deposits/deposits/reinvestment-plan" target="_blank" rel="noopener">Compounding</a> · <a href="${policyUrl}" target="_blank" rel="noopener">LIC policy</a> · <a href="https://wm.incometaxindia.gov.in/w/schedule-ii-9" target="_blank" rel="noopener">Insurance tax conditions</a></p>
       <div class="fd-table-wrap"><table><caption>FD balance after that anniversary’s withdrawals; start-of-year deposits at their due dates.</caption><thead><tr><th>Year</th><th>Withdrawal due</th><th>FD balance</th><th>Unfunded</th></tr></thead><tbody>${c.years.map(y=>`<tr><td>${y.year}</td><td>${money(y.withdrawal)}</td><td>${money(y.balance)}</td><td>${y.shortfall>.005?money(y.shortfall):'—'}</td></tr>`).join('')}</tbody></table></div></details>`;
-    animateExplorer(output);
+    if(animate)animateExplorer(output);
+    else output.querySelectorAll('[data-explore-enter]').forEach(el=>el.removeAttribute('data-explore-enter'));
   }
   const events=[[rate,'input'],[tax,'change'],[cess,'change'],[exempt,'change']];events.forEach(([el,event])=>el.addEventListener(event,update));
   update();return {update,sync(){rate.value=settings.rate;tax.value=settings.taxSlab;cess.checked=settings.cess;exempt.checked=settings.licExempt;update();},destroy(){events.forEach(([el,event])=>el.removeEventListener(event,update));output.__exploreMotion?.destroy();}};
@@ -62,11 +65,21 @@ globalThis.mountBimaExplore=function(host,{getResult,onOpen=()=>{},onClose=()=>{
   const settings=fdSettings||{rate:6.05,taxSlab:0,cess:true,licExempt:false};
   const article=(body,content)=>{body.innerHTML='<article class="explore-article" data-explore-enter>'+content+'</article>';};
   const explorer=createPlanExplorer({host,title:'Bima Platinum',morePlans:new URL('../agent/',location.href).href,presentation,summary:()=>{const r=getResult();return r?`${money(r.bsa)} cover · ${money(r.installment)} / ${r.period}`:'';},onOpen,onClose,topics:[
-    {id:'fd',title:'FD से तुलना',description:'Same investment. Same withdrawals.',icon:icons.fd,render(body){const r=getResult();if(!r)return;const tool=mountFDComparison(body.appendChild(document.createElement('section')),()=>getResult(),settings);return()=>tool.destroy();}},
+    {id:'fd',title:'FD से तुलना',description:'Same investment. Same withdrawals.',icon:icons.fd,render(body){const r=getResult();if(!r)return;const tool=mountFDComparison(body.appendChild(document.createElement('section')),()=>getResult(),settings,{animate:false});return()=>tool.destroy();}},
     {id:'loan',title:'Policy पर Loan',description:'ज़रूरत पर access करें',icon:icons.loan,render(body){article(body,`<p class="fd-eyebrow">Access when needed</p><h3 class="explore-lead">Policy के against loan</h3><p>पहला policy year पूरा होने और एक full year का premium pay होने पर loan उपलब्ध है। Limit surrender value पर है, BSA पर नहीं।</p>${facts([['During PPT · in-force','50% SV before 2 full years’ premiums; 75% after'],['During PPT · paid-up','40% SV before 2 full years’ premiums; 65% after'],['After PPT','Up to 65% SV; loan interest ≤ 50% Regular Income']])}<p>Loan और interest benefits से recover हो सकते हैं। Loan लेने से income deferral प्रभावित होती है; unpaid interest से policy foreclosure भी हो सकता है।</p><details class="fd-method"><summary>Interest rate & official terms</summary><p>1 May 2026–30 Apr 2027 में sanctioned loans के लिए 9.5% p.a., compounding half-yearly, उस loan के term के लिए। भविष्य के sanction rates अलग हो सकते हैं। Exact eligible loan के लिए current surrender value और LIC quote चाहिए।</p><a href="${policyUrl}" target="_blank" rel="noopener">LIC policy · Part D, clause 5 ↗</a></details>`);}},
     {id:'benefits',title:'आपके Benefits',description:'Income, cover & extra GA',icon:icons.benefits,render(body){const r=getResult();if(!r)return;const inc=existingIncentive(r,model);article(body,`<p class="fd-eyebrow">Your selected policy</p><h3 class="explore-lead">${money(r.maturity)}<br>at maturity</h3>${facts([['Regular Income',`${money(r.regular)} × ${r.regularCount}`],['Booster · year '+r.boosterYear,money(r.booster)],['Full Basic Sum Assured',money(r.bsa)],['Accrued Guaranteed Additions',money(r.ga)],['Existing-holder extra GA',`${r.existing?'Included':'If eligible'} · +${money(inc.extraGA)}`],['GA rate · without → with incentive',`${percent(inc.without.gaRate/10)} → ${percent(inc.withIncentive.gaRate/10)}`]])}<p>Existing policyholder incentive premium कम नहीं करता। ${r.existing?'आपकी maturity में extra GA included है।':'Eligibility select करने पर maturity में extra GA जुड़ता है।'} Annual Income और Booster वही रहते हैं।</p><p>Life cover: Sum Assured on Death ${money(r.deathSA)} + accrued GA; policy floors, risk commencement और claim conditions लागू हैं। All premiums paid और survival पर scheduled benefits मिलते हैं।</p><a href="${brochureUrl}" target="_blank" rel="noopener">Benefits & incentive eligibility · LIC brochure ↗</a>`);}},
     {id:'flex',title:'Income की Choice',description:'अभी लें या बाद के लिए रखें',icon:icons.flex,render(body){const r=getResult();if(!r)return;article(body,`<p class="fd-eyebrow">Your income choice</p><h3 class="explore-lead">लें। या accumulate करें।</h3><p>Regular Income ${money(r.regular)} और Booster ${money(r.booster)} को अलग-अलग defer कर सकते हैं, maximum maturity तक।</p>${facts([['Written request','At least 3 months before the benefit is due'],['Outstanding policy loan','Must be nil when electing deferral'],['Withdrawal','Entire accumulated Regular / Booster balance'],['Accumulation','From each benefit’s due date; completed months']])}<p>Rate हर benefit की due-date cohort पर set होती है: previous financial year के last trading day की 5-year semi-annual G-Sec yield minus 1 percentage point। 5.78% reference केवल 1 May 2026–30 Apr 2027 में due benefits के लिए है; आपके future payouts की rate अभी guaranteed नहीं है।</p><p>Withdrawal करने से future deferral अपने-आप cancel नहीं होती। Cancel करने पर future payments फिर due dates पर आते हैं। Loan लेने पर अलग restrictions लागू हैं। FD comparison receive-as-due option use करता है।</p><a href="${policyUrl}" target="_blank" rel="noopener">LIC policy · Part D, clause 10 ↗</a>`);}}
-  ]});
+  ].map(item=>({...item,render(body){
+    const policy=getResult();if(!policy)return;
+    const guideRoot=document.createElement('section');body.append(guideRoot);
+    let reference,content;
+    if(item.id==='fd'){reference=document.createElement('div');reference.className='guide-tool';body.append(reference);content=reference;}
+    else {reference=document.createElement('details');reference.className='guide-policy-details';reference.innerHTML='<summary>Policy terms & sources</summary><div></div>';body.append(reference);content=reference.querySelector('div');}
+    const oldCleanup=item.render(content);
+    const guide=mountBimaGuide(guideRoot,{topic:item.id,policy,fdTool:item.id==='fd'?reference:null});
+    if(item.id==='fd')guideRoot.insertBefore(reference,guideRoot.querySelector('[data-guide-status]'));
+    return()=>{guide.destroy();oldCleanup?.();};
+  }}))});
   return {...explorer,update(){if(!getResult())explorer.close();else explorer.refresh();}};
 };
 globalThis.mountBimaFDComparison=mountFDComparison;

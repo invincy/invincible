@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const videoTools=null;
   let currentResult=null;
   const fdSettings={rate:6.05,taxSlab:0,cess:true,licExempt:false};
-  const fdComparison=globalThis.mountBimaFDComparison?.(get('fdComparison'),()=>currentResult,fdSettings);
+  const fdComparison=globalThis.mountBimaFDComparison?.(get('fdComparison'),()=>currentResult,fdSettings,{onExplain:()=>explorer?.open('fd')});
   const explorer=globalThis.mountBimaExplore?.(get('calculatorExploreHost'),{getResult:()=>currentResult,fdSettings,onClose:()=>fdComparison?.sync()});
   get('calculatorExploreButton').disabled=!explorer;
   get('calculatorExploreButton').addEventListener('click',()=>explorer?.open());

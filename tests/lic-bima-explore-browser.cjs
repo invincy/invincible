@@ -48,8 +48,8 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    const cards=await page.locator('.explorer-topic').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundImage));
    assert.equal(new Set(cards).size,5,'Every action has its own colour');
    assert.match(await page.locator('.explorer-more').getAttribute('href'),/\/lic\/agent\/$/);
-   await page.click('[data-topic="loan"]');assert.match(await page.locator('.explorer-body').innerText(),/surrender value.*50% SV.*75%/s);
-   await page.click('.explorer-back');await page.click('[data-topic="benefits"]');assert.match(await page.locator('.explorer-body').innerText(),/Included.*6,782/);
+   await page.click('[data-topic="loan"]');await page.click('[data-guide-step="1"]');assert.match(await page.locator('.guide-figure').innerText(),/50%.*surrender value/s);
+   await page.click('.explorer-back');await page.click('[data-topic="benefits"]');await page.click('[data-guide-step="1"]');assert.match(await page.locator('.guide-figure').innerText(),/6,782/);
    await page.keyboard.press('Escape');assert.equal(await page.locator('dialog.plan-explorer').isVisible(),false);assert.equal(await page.locator('#calculatorExploreButton').evaluate(e=>e===document.activeElement),true);
    await page.fill('#policyExampleBsa','305000');assert.equal(await page.locator('#fdComparison').isVisible(),false);assert.equal(await page.locator('#calculatorExploreEntry').isVisible(),false);
    await page.goto(base+'/lic/bima-platinum/calculator.html?view=shared&'+inputs);
@@ -66,7 +66,7 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    await page.click('.lic-scene-navigation:visible [data-scene-id="explore"]');
    assert.equal(await page.locator('dialog.plan-explorer').isVisible(),true);assert.equal(await page.locator('#boosterPage').getAttribute('data-paused'),'true');
    if(width===390)await page.screenshot({path:`${out}/${width}-questions.png`});
-   await page.click('[data-topic="fd"]');assert.equal(await page.locator('dialog.plan-explorer [data-fd-balance]').innerText(),'₹8,58,088');
+   await page.click('[data-topic="fd"]');await page.click('[data-guide-step="2"]');assert.equal(await page.locator('dialog.plan-explorer [data-fd-balance]').innerText(),'₹8,58,088');
    await page.selectOption('dialog.plan-explorer [data-fd-tax]','20');await page.check('dialog.plan-explorer [data-fd-exempt]');
    if(width===390)await page.screenshot({path:`${out}/${width}-presentation-fd.png`});
    const geometry=await page.locator('dialog.plan-explorer').evaluate(el=>({inside:el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1,body:el.querySelector('.explorer-body').scrollWidth<=el.querySelector('.explorer-body').clientWidth+1,viewport:document.documentElement.scrollWidth<=innerWidth}));
@@ -85,7 +85,7 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
     return {engine:host.dataset.motionEngine,early,late,reversed:getComputedStyle(bar).transform};
    });
    assert.equal(motion.engine,'hyperframes-gsap');assert.notEqual(motion.early,motion.late);assert.equal(motion.early,motion.reversed);
-   await page.selectOption('[data-fd-tax]','20');await page.click('#calculatorExploreButton');await page.click('[data-topic="fd"]');
+   await page.selectOption('[data-fd-tax]','20');await page.click('#calculatorExploreButton');await page.click('[data-topic="fd"]');await page.click('[data-guide-step="2"]');
    assert.equal(await page.locator('dialog [data-fd-tax]').inputValue(),'20','FD assumptions carry into exploration');
    await page.selectOption('dialog [data-fd-tax]','30');await page.keyboard.press('Escape');
    await page.waitForFunction(()=>document.querySelector('#fdComparison [data-fd-tax]').value==='30');

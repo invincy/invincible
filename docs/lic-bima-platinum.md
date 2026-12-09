@@ -751,3 +751,61 @@ broad browser run passed Garage/storage, responsive Garage, all eight LIC catalo
 sizes and Reminders, then stopped because this fresh checkout lacks
 react/node_modules/esbuild. Backend code and auth were not changed. No new full
 video render or physical-phone playback review is claimed.
+
+
+## Narrated interactive Explore — 10 December 2026
+
+The four Bima Platinum Explore cards now open three-step recorded walkthroughs
+inside the existing full-screen destination, in both presentation and calculator.
+FD explains equal dated deposits, equal income/Booster withdrawals, then exposes
+the live rate/tax comparison. Loan explores completed policy years, in-force or
+paid-up percentage limits and recovery. Benefits separates income, Booster and
+full maturity, compares hypothetical existing-holder extra GA without changing
+the locked policy, and illustrates cover components by policy year. Income choice
+explores receive/defer, explicit assumed-rate Booster growth and full-balance
+withdrawal versus cancellation of future deferral. The inline calculator also has
+“सुनकर समझें” opening the same FD walkthrough.
+
+`lic/shared/guided-explanation.mjs` owns one recorded guide audio element, step
+selection, progress, automatic advancement on the real `ended` event, pause,
+replay, reduced motion and teardown. HyperFrames' existing GSAP frame adapter
+seeks the illustration from the MP3 clock, including reverse seeks. Changing a
+control refreshes only the illustration; the recording, input focus and locked
+profile remain. The FD result step keeps the live figures immediately readable
+rather than replaying independent entrance fades every time tax changes. Closing,
+Back, topic changes, hidden tabs and pagehide stop the current explanation.
+Blocked autoplay offers Play. Failed/loading-timeout recordings expose the exact
+transcript; Play retries the same step. No browser/device speech is substituted.
+
+Twelve new Hindi+English Gemini Aoede recordings use the existing authenticated
+Creator voiceover backend, Flash TTS, the owner's social delivery setting with a
+calm conversational direction and 1.2x final speed. Final MP3s play at 1x, so speed
+is applied once. Stable assets and checksums, measured durations, scripts, job IDs
+and generation settings are in `assets/audio/explore/recordings.json` and
+`explore-recordings.mjs`. Signed download URLs are not published. The voice backend
+allows one active generation, so recordings were completed serially after initial
+busy rejections. Existing presentation recordings and the financial model are
+preserved. Interactive exploration remains a web experience outside native video
+composition; no new full-video export or physical-device listening review is claimed.
+
+Pure exploratory helpers reject invalid years/rates. Loan figures remain
+percentages of surrender value, without inventing a rupee loan quote. Cover shows
+components before claim floors/deductions. Deferred growth labels its assumed
+future rate explicitly. Narration explains concepts while selected amounts stay
+on screen, so changing a tax or illustration control cannot leave spoken amounts
+stale. The standard comparison continues to withdraw Regular Income and the full
+70% Booster at their due dates, then compare the FD balance with full maturity.
+
+Verification: 58 focused financial, profile, narration/presentation and helper
+checks passed. Root units: 423 passed, 2 skipped and the same 2 pre-existing Utsav
+opening assertions. Explore regression covers calculations, tax/cess, profile
+parity, focus, actual main-story endings and HyperFrames comparison seeking.
+The recorded-guide browser suite covers all 12 real MP3s at 320x480, 390x844,
+844x390 and 1440x900: automatic steps, real media clock, pause/replay, interactive
+values, containment and immutable selected policy. It additionally checks the
+calculator Listen entry, reduced motion, missing-recording transcript and retry,
+no device speech and audio cleanup on Back/topic/close. Every MP3 was completely
+decoded with FFmpeg and independently checked against its SHA-256 and duration.
+Phone screenshots were visually inspected. Site references, syntax and whitespace
+checks passed. Previously documented broad-suite environment limits remain;
+backend, authentication and storage code were not changed.
