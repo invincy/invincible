@@ -706,3 +706,48 @@ Sources: [SBI rates](https://sbi.bank.in/web/interest-rates/deposit-rates/retail
 [LIC policy, Parts C and D](https://licindia.in/documents/20121/1860176/Final_Policy%2BDocument%2BLIC%27s%2BBima%2BPlatinum.pdf/9235a4a2-d3c7-0c4c-72e2-6c6f05c22603?t=1788330356571),
 [LIC brochure, incentives section](https://licindia.in/documents/20121/1860176/LIC%2BBima%2Bplatinum%2BSales%2Bbrochure.pdf/ae9590c9-2c2d-6dca-c180-5bbb3f956dab?t=1788330413553),
 [insurance tax conditions](https://wm.incometaxindia.gov.in/w/schedule-ii-9).
+
+
+## Visual revision: progress rail and Explore destination — 9 December 2026
+
+Replaced the oversized yellow active pill and dash-only navigation across all
+LIC presentation variants with one continuous, 1px progress rail. All scene
+numbers remain visible: future numbers are faded, completed numbers slightly
+stronger, and the current number uses a small point on the rail. Every step keeps
+the same width; 44px tap height, labelled scene jumps, keyboard navigation and
+reduced motion remain. The Anniversary opening uses a compact header Play/Pause
+button instead of the browser's video toolbar, so its seek bar cannot compete
+with the scene rail. The original video and narration are unchanged.
+
+Removed the large question-entry button from Booster. Explore is now the final
+presentation destination (Business 11, Anniversary 9), reachable from the rail and
+opened directly when the recorded Booster explanation ends. The full-screen
+ending has the same rail, selected-profile summary and five illustrated cards:
+blue FD comparison, mint policy loan, lavender benefits/extra GA, peach income
+choice, and a full pale-lime card linking to the existing plan catalogue. The
+heading is “Explore your plan”; question-page wording and the plain catalogue
+text link are removed. The existing HyperFrames frame adapter supplies staggered
+card entrances. Closing returns to the underlying presentation; selecting another
+number closes the ending and uses the original story controller. The FD tool,
+tax assumptions, selected policy and financial results are unchanged.
+
+Public profiles remain locked and invalid profiles still show no calculated
+defaults. Web exploration is excluded from native composition. The calculator
+uses the same redesigned cards. Asset/module version changes cover every LIC
+presentation so existing mobile browsers load the updated shared rail.
+
+Verification: 47 focused financial/sharing/presentation cases passed. Both browser
+suites passed at 320×480, 390×844, 844×390 and 1440×900. The shared suite checks all
+five presentation variants, direct/back/forward jumps, keyboard focus, constant
+step widths, visible faded numbers, transparent active states, 1px rails and
+footer bounds. The Explore suite checks five distinct card colours, catalogue
+card, removed CTA, selected-profile parity, tax controls and actual recorded
+endings opening the final destination automatically. Real HyperFrames frame and
+reverse-seek checks passed. Phone opening, Booster footer and Explore screenshots
+were visually inspected. Site references, syntax and whitespace passed.
+
+Root units retain 419 passes, 2 skips and the same 2 Utsav opening failures. The
+broad browser run passed Garage/storage, responsive Garage, all eight LIC catalogue
+sizes and Reminders, then stopped because this fresh checkout lacks
+react/node_modules/esbuild. Backend code and auth were not changed. No new full
+video render or physical-phone playback review is claimed.

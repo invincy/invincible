@@ -42,7 +42,11 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    await page.selectOption('#policyExampleMode','yearly');
    if([390,1440].includes(width)){await page.locator('#fdComparison').screenshot({path:`${out}/${width}-comparison.png`});await page.screenshot({path:`${out}/${width}-calculator.png`,fullPage:true});}
    await page.click('#calculatorExploreButton');assert.equal(await page.locator('dialog.plan-explorer').isVisible(),true);
-   assert.equal(await page.locator('.explorer-topic').count(),4);
+   assert.equal(await page.locator('.explorer-topic').count(),5);
+   assert.equal(await page.locator('.explorer-more.explorer-topic').count(),1,'More plans is a full card');
+   assert.match(await page.locator('.explorer-title').innerText(),/^Explore your plan$/);
+   const cards=await page.locator('.explorer-topic').evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundImage));
+   assert.equal(new Set(cards).size,5,'Every action has its own colour');
    assert.match(await page.locator('.explorer-more').getAttribute('href'),/\/lic\/agent\/$/);
    await page.click('[data-topic="loan"]');assert.match(await page.locator('.explorer-body').innerText(),/surrender value.*50% SV.*75%/s);
    await page.click('.explorer-back');await page.click('[data-topic="benefits"]');assert.match(await page.locator('.explorer-body').innerText(),/Included.*6,782/);
@@ -58,7 +62,8 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    await page.waitForFunction(()=>document.body.dataset.presentationReady==='true');
    await page.click('.lic-scene-navigation:visible [data-scene-id="p6"]');
    assert.equal(await page.locator('#stageContainer').getAttribute('data-story-step'),'6');
-   await page.click('#bimaExploreButton');
+   if(width===390)await page.screenshot({path:`${out}/${width}-booster-clean-footer.png`});
+   await page.click('.lic-scene-navigation:visible [data-scene-id="explore"]');
    assert.equal(await page.locator('dialog.plan-explorer').isVisible(),true);assert.equal(await page.locator('#boosterPage').getAttribute('data-paused'),'true');
    if(width===390)await page.screenshot({path:`${out}/${width}-questions.png`});
    await page.click('[data-topic="fd"]');assert.equal(await page.locator('dialog.plan-explorer [data-fd-balance]').innerText(),'₹8,58,088');
@@ -66,8 +71,8 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    if(width===390)await page.screenshot({path:`${out}/${width}-presentation-fd.png`});
    const geometry=await page.locator('dialog.plan-explorer').evaluate(el=>({inside:el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1,body:el.querySelector('.explorer-body').scrollWidth<=el.querySelector('.explorer-body').clientWidth+1,viewport:document.documentElement.scrollWidth<=innerWidth}));
    assert.deepEqual(geometry,{inside:true,body:true,viewport:true});
-   await page.keyboard.press('Escape');assert.equal(await page.locator('#bimaExploreButton').evaluate(e=>e===document.activeElement),true);
-   await page.click('.lic-scene-navigation:visible [data-scene-id="j4"]');assert.equal(await page.locator('#bimaExploreButton').isVisible(),false);
+   await page.keyboard.press('Escape');assert.equal(await page.locator('.lic-scene-navigation:visible [data-scene-id="explore"]').evaluate(e=>e===document.activeElement),true);
+   await page.click('.lic-scene-navigation:visible [data-scene-id="j4"]');assert.equal(await page.locator('#bimaExploreButton').count(),0);
    assert.deepEqual(errors,[]);await page.close();console.log(`PASS ${width}x${height}: tax, incentive, validation, modal deposits, read-only sharing, explorer, focus and containment`);
   }
   {
@@ -98,10 +103,12 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
     await page.waitForFunction(()=>Number.isFinite(window.testAudios.at(-1)?.duration)&&window.testAudios.at(-1).duration>0);
     await page.evaluate(()=>{const a=window.testAudios.at(-1);a.currentTime=a.duration-.06;});
    }
-   await page.waitForSelector('dialog.plan-explorer[open]');assert.equal(await page.locator('.explorer-topic').count(),4);
+   await page.waitForSelector('dialog.plan-explorer[open]');assert.equal(await page.locator('.explorer-topic').count(),5);
+   assert.equal(await page.locator('.lic-scene-navigation:visible [aria-current="step"]').getAttribute('data-scene-id'),'explore','Recorded ending opens the final destination directly');
+   assert.equal(await page.locator('#bimaExploreButton').count(),0,'No extra question-entry CTA');
    await page.keyboard.press('Escape');await page.click('#boosterPlayPause');
    assert.equal(await page.locator('#boosterPage').getAttribute('data-phase'),'due');
-   await page.close();console.log(`PASS ${scenario}: actual recorded Booster completion opens questions; close and replay remain usable`);
+   await page.close();console.log(`PASS ${scenario}: recorded Booster completion opens Explore directly; close and replay remain usable`);
   }
  }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});

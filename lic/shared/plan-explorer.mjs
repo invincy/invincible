@@ -1,6 +1,6 @@
 import {createGSAPFrameAdapter} from './vendor/hyperframes-gsap.mjs';
 
-// One reusable question sheet. Plan-specific facts and tools are supplied by the
+// One reusable exploration screen. Plan-specific facts and tools are supplied by the
 // plan, so a common UI cannot silently apply another product's loan/benefit rules.
 export function animateExplorer(host) {
   const gsap=globalThis.gsap;
@@ -20,10 +20,12 @@ export function animateExplorer(host) {
   if(reduced)seek(timeline.totalDuration());else raf=requestAnimationFrame(frame);
 }
 
-export function createPlanExplorer({host,title,topics,morePlans,onOpen=()=>{},onClose=()=>{}}) {
+export function createPlanExplorer({host,title,topics,morePlans,summary=()=>'',presentation=false,onOpen=()=>{},onClose=()=>{}}) {
   const dialog=document.createElement('dialog');dialog.className='plan-explorer';
+  dialog.dataset.presentationEnding=String(presentation);
   dialog.setAttribute('aria-label',title+' · Explore');
-  dialog.innerHTML='<header class="explorer-header"><button type="button" class="explorer-back" aria-label="Back to questions" hidden>←</button><div><p class="explorer-kicker"></p><h2 class="explorer-title"></h2></div><button type="button" class="explorer-close" aria-label="Close exploration">×</button></header><div class="explorer-body"></div>';
+  dialog.innerHTML='<header class="explorer-header"><button type="button" class="explorer-back" aria-label="Back to Explore" hidden>←</button><div><p class="explorer-kicker"></p><h2 class="explorer-title"></h2></div><button type="button" class="explorer-close" aria-label="Return to presentation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button></header><div class="explorer-body"></div><footer class="explorer-navigation" data-explorer-navigation hidden></footer>';
+  if(!presentation)dialog.querySelector('.explorer-close').setAttribute('aria-label','Close exploration');
   host.append(dialog);
   const body=dialog.querySelector('.explorer-body'),heading=dialog.querySelector('h2'),back=dialog.querySelector('.explorer-back');
   dialog.querySelector('.explorer-kicker').textContent=title;
@@ -32,19 +34,21 @@ export function createPlanExplorer({host,title,topics,morePlans,onOpen=()=>{},on
   function show(id=null,focus=true){
     clear();currentTopic=id;back.hidden=!id;
     const topic=topics.find(item=>item.id===id);
-    heading.textContent=topic?.title||'अब क्या जानना चाहेंगे?';
+    dialog.dataset.exploreView=id||'home';
+    heading.textContent=topic?.title||'Explore your plan';
     if(topic){cleanup=topic.render(body)||null;}
     else {
-      const intro=document.createElement('p');intro.className='explorer-intro';intro.textContent='अपना सवाल चुनें। अपने plan के साथ explore करें।';body.append(intro);
+      const intro=document.createElement('p');intro.className='explorer-intro';intro.textContent=summary();if(intro.textContent)body.append(intro);
       const grid=document.createElement('div');grid.className='explorer-grid';
-      for(const item of topics){
-        const button=document.createElement('button');button.type='button';button.className='explorer-topic';button.dataset.topic=item.id;button.dataset.exploreEnter='';
+      const more={id:'plans',title:'और plans देखें',description:'अपने अगले goal के लिए',href:morePlans,icon:'<svg viewBox="0 0 64 64"><rect class="icon-tone" x="9" y="16" width="31" height="39" rx="5"/><path d="M16 12h29a5 5 0 0 1 5 5v34M23 8h28a5 5 0 0 1 5 5v32"/><rect x="8" y="18" width="30" height="38" rx="5"/><path d="m18 32 5-3 5 3v5c0 4-5 7-5 7s-5-3-5-7Zm-3 17h16"/></svg>'};
+      for(const item of [...topics,more]){
+        const button=document.createElement(item.href?'a':'button');if(item.href)button.href=item.href;else button.type='button';
+        button.className='explorer-topic'+(item.href?' explorer-more':'');button.dataset.topic=item.id;button.dataset.exploreEnter='';
         const icon=document.createElement('span');icon.className='explorer-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=item.icon;
-        const copy=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=item.description;copy.append(strong,small);
-        const arrow=document.createElement('span');arrow.className='explorer-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='↗\uFE0E';button.append(icon,copy,arrow);button.addEventListener('click',()=>show(item.id));grid.append(button);
+        const copy=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small');copy.className='explorer-copy';strong.textContent=item.title;small.textContent=item.description;copy.append(strong,small);
+        const arrow=document.createElement('span');arrow.className='explorer-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg>';button.append(icon,copy,arrow);if(!item.href)button.addEventListener('click',()=>show(item.id));grid.append(button);
       }
       body.append(grid);
-      const more=document.createElement('a');more.className='explorer-more';more.href=morePlans;more.textContent='और LIC plans देखें →';body.append(more);
     }
     body.scrollTop=0;animateExplorer(body);
     if(focus)(id?back:dialog.querySelector('.explorer-close')).focus({preventScroll:true});
@@ -55,7 +59,7 @@ export function createPlanExplorer({host,title,topics,morePlans,onOpen=()=>{},on
   dialog.addEventListener('keydown',event=>event.stopPropagation());
   dialog.querySelector('.explorer-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
-  dialog.addEventListener('close',()=>{clear();document.body.classList.remove('plan-explorer-open');onClose();if(returnFocus?.isConnected&&!returnFocus.closest('[hidden]'))returnFocus.focus({preventScroll:true});});
+  dialog.addEventListener('close',()=>{clear();document.body.classList.remove('plan-explorer-open');onClose();if(returnFocus?.isConnected&&!returnFocus.closest('[hidden],[inert]'))returnFocus.focus({preventScroll:true});});
   return {
     open(id=null,trigger=document.activeElement){if(!dialog.open){returnFocus=trigger;onOpen();dialog.showModal();document.body.classList.add('plan-explorer-open');}show(id);},
     close(){if(dialog.open)dialog.close();},

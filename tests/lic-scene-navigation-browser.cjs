@@ -14,8 +14,8 @@ const server=http.createServer((req,res)=>{
  const base=`http://127.0.0.1:${server.address().port}`,browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--autoplay-policy=no-user-gesture-required']});
  const bima='?view=shared&age=35&ppt=12&term=25&bsa=1000000&mode=monthly&channel=online&existing=true';
  const variants=[
-  ['business','/lic/bima-platinum/index.html'+bima,'p1',10],
-  ['anniversary','/lic/bima-platinum/index.html'+bima+'&scenario=anniversary','opening',8],
+  ['business','/lic/bima-platinum/index.html'+bima,'p1',11],
+  ['anniversary','/lic/bima-platinum/index.html'+bima+'&scenario=anniversary','opening',9],
   ['goals','/lic/jeevan-utsav/index.html?view=shared&age=35&ppt=10&bsa=1000000&mode=flexi&lang=hi',0,5],
   ['choice','/lic/jeevan-utsav/income-choice.html?view=shared&age=35&ppt=10&bsa=1000000&strategy=annual&build=3&draw=100000&lump=200000&lang=gu',0,6],
   ['lakshya','/lic/jeevan-lakshya/index.html?view=shared&age=35&term=25&sa=200000&goal=Education','preview',8]
@@ -29,6 +29,7 @@ const server=http.createServer((req,res)=>{
    await page.goto(base+url);const strip=page.locator('.lic-scene-navigation:visible');await strip.waitFor();
    assert.equal(await strip.count(),1,name);assert.equal(await strip.locator('button').count(),count,name);
    assert.equal(await strip.locator('[aria-current="step"]').getAttribute('data-scene-id'),String(initial));
+   if(width===390&&name==='anniversary')await page.screenshot({path:out+'/anniversary-opening.png'});
    async function jump(id){await page.locator(`.lic-scene-navigation:visible [data-scene-id="${id}"]`).click();await page.waitForFunction(id=>document.querySelector('.lic-scene-navigation:not([hidden]) [aria-current="step"][data-scene-id="'+id+'"]'),String(id));}
    const ids=await strip.locator('button').evaluateAll(buttons=>buttons.map(b=>b.dataset.sceneId));
    await strip.locator('button').first().press('ArrowRight');
@@ -40,6 +41,17 @@ const server=http.createServer((req,res)=>{
    const geometry=await page.locator('.lic-scene-navigation:visible').evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height,width:innerWidth,vh:innerHeight};});
    assert.ok(geometry.x>=0&&geometry.right<=width+1&&geometry.bottom<=height+1&&geometry.y>=0,JSON.stringify({name,width,height,geometry}));
    assert.ok(await page.locator('.lic-scene-navigation:visible button').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().height>=44)),name);
+   await page.mouse.move(0,0);
+   const rail=await page.locator('.lic-scene-navigation:visible').evaluate(el=>{
+    const buttons=[...el.querySelectorAll('button')];return {
+     allNumbers:buttons.every(b=>getComputedStyle(b.querySelector('span')).display!=='none'),
+     sameWidth:Math.max(...buttons.map(b=>b.getBoundingClientRect().width))-Math.min(...buttons.map(b=>b.getBoundingClientRect().width))<1,
+     inactiveFaded:buttons.filter(b=>b.getAttribute('aria-current')!=='step').every(b=>{const opacity=+getComputedStyle(b.querySelector('span')).opacity;return opacity>0&&opacity<.6;}),
+     activePlain:getComputedStyle(buttons.find(b=>b.getAttribute('aria-current')==='step')).backgroundColor==='rgba(0, 0, 0, 0)',
+     thinLine:getComputedStyle(el,'::before').height==='1px'
+    };
+   });
+   assert.deepEqual(rail,{allNumbers:true,sameWidth:true,inactiveFaded:true,activePlain:true,thinLine:true},name+' quiet progress rail');
    await page.locator('.lic-scene-navigation:visible [aria-current="step"]').press('ArrowLeft');
    assert.equal(await page.locator('.lic-scene-navigation:visible [aria-current="step"]').getAttribute('data-scene-id'),ids[1]);
    if(width===390)await page.screenshot({path:out+'/'+name+'.png'});
@@ -76,7 +88,7 @@ const server=http.createServer((req,res)=>{
   await finishAudio();await page.waitForFunction(()=>document.querySelector('#boosterPage').dataset.phase==='finish');
   await finishAudio();await page.waitForFunction(()=>document.querySelector('#boosterPage').dataset.complete==='true');
   assert.equal(await page.evaluate(()=>window.testAudios.filter(a=>!a.paused&&!a.ended).length),0);
-  await page.locator('dialog.plan-explorer[open]').waitFor();assert.equal(await page.locator('.explorer-topic').count(),4);await page.keyboard.press('Escape');
+  await page.locator('dialog.plan-explorer[open]').waitFor();assert.equal(await page.locator('.explorer-topic').count(),5);await page.keyboard.press('Escape');
   await jump('j0');await page.locator('#journeyPlayPause').click();const active=await page.locator('.lic-scene-navigation:visible [aria-current="step"]').getAttribute('data-scene-id');await page.waitForTimeout(500);assert.equal(await page.locator('.lic-scene-navigation:visible [aria-current="step"]').getAttribute('data-scene-id'),active);
   console.log('PASS '+scenario+': real Income → Booster → Maturity → Booster choices, all three recordings, pause and revisit');
  }

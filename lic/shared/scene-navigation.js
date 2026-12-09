@@ -1,4 +1,4 @@
-/* One scene strip for the native LIC presentations; each controller owns its route/audio. */
+/* A continuous progress rail with quiet, directly selectable scene numbers. */
 (function(global){
  'use strict';
  global.createLICSceneNavigation=function({root,onSelect}){
@@ -22,6 +22,9 @@
     });
    }
    const at=steps.findIndex(step=>step.id===active),changed=current!==active;current=active;
+   root.style.setProperty('--scene-count',String(Math.max(1,steps.length)));
+   root.style.setProperty('--scene-rail-inset',`${50/Math.max(1,steps.length)}%`);
+   root.style.setProperty('--scene-progress',String(steps.length>1?Math.max(0,at)/(steps.length-1):0));
    buttons.forEach((button,index)=>{button.setAttribute('aria-current',index===at?'step':'false');button.dataset.done=String(index<at);});
    if(changed&&at>=0){const button=buttons[at];const box=button.getBoundingClientRect(),rail=root.getBoundingClientRect();root.scrollLeft+=box.left-rail.left-root.clientWidth/2+box.width/2;}
   }};

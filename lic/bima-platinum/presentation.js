@@ -188,26 +188,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const boosterPage = document.getElementById('boosterPage');
   const boosterControls = document.getElementById('boosterControls');
   const boosterStory = window.createBimaBoosterStory(boosterPage,document.getElementById('boosterPlayPause'),document.getElementById('boosterVoiceStatus'));
-  const exploreButton=document.getElementById('bimaExploreButton');
+  let endingOpen=false;
   const explorer=COMPOSITION_EXPORT?null:window.mountBimaExplore?.(document.getElementById('bimaExploreHost'),{
     getResult:()=>selectedPolicy,
-    onOpen(){anniversaryVideo.pause();if(currentPage===6)boosterStory.pause();else if(currentPage===5)pauseJourney();else audioElement?.pause();}
+    presentation:true,
+    onOpen(){anniversaryVideo.pause();if(currentPage===6)boosterStory.pause();else if(currentPage===5)pauseJourney();else audioElement?.pause();endingOpen=true;document.body.classList.add('bima-explore-active');updateSceneStrips();},
+    onClose(){endingOpen=false;document.body.classList.remove('bima-explore-active');updateSceneStrips();}
   });
-  exploreButton.disabled=!explorer;
-  exploreButton.addEventListener('click',()=>explorer?.open());
-  boosterPage.addEventListener('bima:booster-complete',()=>{if(currentPage===6&&!COMPOSITION_EXPORT)explorer?.open(null,exploreButton);});
+  boosterPage.addEventListener('bima:booster-complete',()=>{if(currentPage===6&&!COMPOSITION_EXPORT)explorer?.open();});
 
-  const sceneRoute = (anniversary ? [{id:'opening',label:'Anniversary promise'},{id:'p4',label:'Bima Platinum'}] : [1,2,3,4].map(page=>({id:'p'+page,label:['Business','Market fluctuations','Stability','Bima Platinum'][page-1]}))).concat(journeySteps.map((step,index)=>({id:'j'+index,label:step.title})),{id:'p6',label:'Booster choices'});
-  const sceneStrips = COMPOSITION_EXPORT ? [] : ['.stage-footer','.scene-two-footer','.anniversary-opening-footer'].map(selector=>{
-    const root=document.createElement('nav');document.querySelector(selector).appendChild(root);
+  const sceneRoute = (anniversary ? [{id:'opening',label:'Anniversary promise'},{id:'p4',label:'Bima Platinum'}] : [1,2,3,4].map(page=>({id:'p'+page,label:['Business','Market fluctuations','Stability','Bima Platinum'][page-1]}))).concat(journeySteps.map((step,index)=>({id:'j'+index,label:step.title})),{id:'p6',label:'Booster choices'},explorer?[{id:'explore',label:'Explore your plan'}]:[]);
+  const stripHosts=COMPOSITION_EXPORT?[]:['.stage-footer','.scene-two-footer','.anniversary-opening-footer'].map(selector=>document.querySelector(selector));
+  if(explorer){const footer=explorer.element.querySelector('[data-explorer-navigation]');footer.hidden=false;stripHosts.push(footer);}
+  const sceneStrips = stripHosts.map(host=>{
+    const root=document.createElement('nav');host.appendChild(root);
     return window.createLICSceneNavigation({root,onSelect(id){
-      if(id==='opening')showAnniversary();else if(id.startsWith('j'))showPage(5,false,null,Number(id.slice(1)));else showPage(Number(id.slice(1)),false);
-      [...stageContainer.querySelectorAll('.lic-scene-navigation [aria-current="step"]')].find(button=>!button.closest('[inert],[hidden]'))?.focus({preventScroll:true});
+      if(id==='explore')explorer?.open();else if(id==='opening')showAnniversary();else if(id.startsWith('j'))showPage(5,false,null,Number(id.slice(1)));else showPage(Number(id.slice(1)),false);
+      const scope=endingOpen?explorer.element:stageContainer;
+      [...scope.querySelectorAll('.lic-scene-navigation [aria-current="step"]')].find(button=>!button.closest('[inert],[hidden]'))?.focus({preventScroll:true});
     }});
   });
   if(!COMPOSITION_EXPORT)document.body.classList.add('lic-scene-controls');
   function updateSceneStrips(){
-    const active=anniversary&&!anniversaryOpening.hidden?'opening':currentPage===5?'j'+Math.max(0,journeyStep):'p'+currentPage;
+    const active=endingOpen?'explore':anniversary&&!anniversaryOpening.hidden?'opening':currentPage===5?'j'+Math.max(0,journeyStep):'p'+currentPage;
     sceneStrips.forEach(strip=>strip.update(sceneRoute,active));
     if(COMPOSITION_EXPORT)return;
     const at=sceneRoute.findIndex(step=>step.id===active),counter=`${at+1} / ${sceneRoute.length}`;
@@ -518,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showAnniversary(focus = false) {
-    explorer?.close();exploreButton.hidden=true;
+    endingOpen=false;document.body.classList.remove('bima-explore-active');explorer?.close();
     stopJourney(); stopAllAudio(); boosterStory.stop();
     currentPage = 1;
     stageContainer.dataset.storyStep = 'anniversary';
@@ -537,13 +540,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   anniversaryVideo.addEventListener('ended', () => showPage(4));
-  anniversaryVideo.addEventListener('play', () => { anniversaryStatus.textContent = ''; });
+  const anniversaryPlayPause=document.getElementById('anniversaryPlayPause');
+  function updateOpeningPlayback(){if(!anniversaryPlayPause)return;const playing=!anniversaryVideo.paused&&!anniversaryVideo.ended;anniversaryPlayPause.dataset.playing=String(playing);anniversaryPlayPause.setAttribute('aria-pressed',String(playing));anniversaryPlayPause.setAttribute('aria-label',playing?'Pause anniversary opening':'Play anniversary opening');}
+  anniversaryPlayPause?.addEventListener('click',()=>{if(anniversaryVideo.paused)anniversaryVideo.play().catch(()=>{anniversaryStatus.textContent='Opening unavailable · choose the next scene below.';});else anniversaryVideo.pause();});
+  anniversaryVideo.addEventListener('play', () => { anniversaryStatus.textContent = ''; updateOpeningPlayback(); });
+  anniversaryVideo.addEventListener('pause',updateOpeningPlayback);
+  anniversaryVideo.addEventListener('ended',updateOpeningPlayback);
   anniversaryVideo.addEventListener('error', () => { anniversaryStatus.textContent = 'Opening could not load. Continue to your plan.'; });
   document.getElementById('anniversaryContinue').addEventListener('click', () => showPage(4));
 
   function showPage(page, focus = true, continuation = null, journeyTarget = null) {
     if (!storyScenes[page]) return;
-    explorer?.close();
+    endingOpen=false;document.body.classList.remove('bima-explore-active');explorer?.close();
     if (anniversary && page < 4 && !COMPOSITION_EXPORT) { showAnniversary(focus); return; }
     anniversaryVideo.pause();
     anniversaryOpening.hidden = true;
@@ -569,7 +577,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('policyCalculatorLink').hidden = !isReveal || !selectedPolicy;
     const isJourney = page === 5;
     const isBooster = page === 6;
-    exploreButton.hidden=!isBooster||!selectedPolicy||COMPOSITION_EXPORT;
     document.getElementById('productReveal').hidden = !isReveal;
     journeyPage.hidden = !isJourney;
     boosterPage.hidden = !isBooster;
