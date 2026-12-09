@@ -85,3 +85,42 @@ groups Share with Restart to preserve touch targets on narrow screens.
 
 See the matching dated entries in docs/lic-bima-platinum.md and docs/code-review.md
 for verification and known baseline failures.
+
+
+## Shared scene strip and uninterrupted playback — 9 December 2026
+
+The existing Business, Anniversary, Utsav Income & Choice, Utsav Goals Journey and
+Jeevan Lakshya presentations use one shared scene-navigation.js/.css control.
+Their bottom strip shows a numbered active button and labelled clickable dashes
+for the other scenes. A dash jumps directly forwards/backwards; Left/Right and
+Home/End work on the strip. Counts follow the actual route, including individual
+benefits, Regular/Flexi variants and author-only setup. The active target is kept
+in view; Bima's footer remains reachable when short screens scroll the illustration.
+The old bottom Next/Back prompts are replaced. Existing Play/Pause, Share and
+profile locks remain available. Internal composition frames do not mount the strip.
+
+Bima's automatic five-benefit journey now proceeds into the recorded Booster
+choices explanation after Maturity. All three Booster recordings continue in
+sequence using the same player. Direct jumps use the existing controller teardown
+and restart the selected recording, cancelling stale playback. Lakshya's final
+family benefit continues into closing and then its details. Pausing, deliberate
+exploration and browser audio-gesture restrictions retain their existing behavior.
+No premium model, benefit calculation, approved narration or audio bytes changed.
+
+Validation: all five variants passed direct forward/back jumps, keyboard operation,
+active numbering and control bounds at 320×480, 390×844, 844×390 and 1440×900.
+Real recording endings passed Income → Booster → Maturity → Booster choices and
+all three Booster phases in both Bima stories, Utsav auto-advancement and Lakshya
+final benefit → closing → details. Four-variant profile/sharing parity passed.
+HyperFrames media-clock, pause/seek and money motion passed for both Bima stories;
+native frames passed deterministic reverse seeking and silent Booster phase/bounds
+checks using Chrome for Testing. The initial open-source Chromium build could not
+decode the opening's AAC; verification used the supported codec build instead.
+No new whole-film encode was needed for the navigation-only revision.
+
+Site references, JS syntax and whitespace passed. Root Node checks: 411 passed,
+2 skipped, 2 existing Utsav opening assertions failed (unchanged narration/ordering
+expectations). Backend checks were attempted: functions 25 passes/3 module-load
+failures, functions-media 2 passes/2 module-load failures because this checkout
+lacks firebase-functions/v2/https. Physical-device share sheets and iOS playback
+were not verified.

@@ -26,6 +26,9 @@ function canAdvance(){return narration.enabled && state.scene!==2 && !exploring 
 function stopConfig(){clearInterval(configTimer);configTimer=0;const e=$('configCountdown');if(e)e.textContent='Ready when you are';}
 function startConfig(){stopConfig();let remaining=15;const e=$('configCountdown');if(!e)return;e.textContent=`Continuing in ${remaining}s`;configTimer=setInterval(()=>{if(state.scene!==2){stopConfig();return;}e.textContent=`Continuing in ${--remaining}s`;if(remaining<=0){stopConfig();if(!$('next').disabled)go(3);}},1000);}
 const route=shareView.result&&!composition?[0,3,4,5,6]:[0,2,3,4,5,6];
+const sceneLabels={0:'Your future',2:'Plan details',3:'Premium journey',4:'Income choices',5:'Life Reserve',6:'Family protection'};
+const sceneStrip=composition?null:window.createLICSceneNavigation({root:$('progress'),onSelect(scene){if(state.scene===2&&$('next').disabled&&scene>2)return;goalEditor=false;exploring=false;go(scene);if(!narration.enabled)void narration.play();}});
+if(!composition){document.body.classList.add('lic-scene-controls');document.querySelector('.footer').append($('progress'));}
 let showGoal = null;
 let flexiMotion=null,flexiCleanup=null;
 let showCredit = null;
@@ -147,7 +150,7 @@ function render(){
  showGoal = null;
  showCredit = null;
  stage.classList.remove('directed','voice-directed-v2');
- const p=plan(),s=state.scene; $('scene').classList.remove('family-protection-scene'); delete $('scene').dataset.protectionStage; $('progress').innerHTML=route.map(i=>'<i class="'+(i===s?'active':route.indexOf(i)<route.indexOf(s)?'done':'')+'"></i>').join(''); $('progress').style.gridTemplateColumns=`repeat(${route.length},1fr)`;
+ const p=plan(),s=state.scene; $('scene').classList.remove('family-protection-scene'); delete $('scene').dataset.protectionStage; sceneStrip?.update(route.map(id=>({id,label:sceneLabels[id]})),s);
  $('counter').textContent=(goalEditor?'Goals':(route.indexOf(s)+1)+' / '+route.length);$('prev').disabled=s===0;
  $('next').innerHTML=(s===6?'Start over':'Continue')+' <span>→</span>';
  $('scene').className='scene scene-'+s+' '+(s===0?'hero-center':''); document.querySelector('.stage').dataset.scene=s;

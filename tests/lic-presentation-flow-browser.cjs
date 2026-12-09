@@ -44,9 +44,9 @@ const server=http.createServer((req,res)=>{
   }
   for(const [scenario,url] of [['anniversary',anniversary],['business',business]]){
    await page.goto(url);await page.waitForFunction(()=>document.body.dataset.presentationReady==='true');await reshare(url);
-   if(scenario==='anniversary')await page.click('#anniversaryContinue');else{await page.click('#storyModeToggleOne');await page.click('#ctaForwardBtn');await page.click('#sceneTwoNextBtn');await page.click('#sceneTwoNextBtn');}
-   await reshare(url);await page.click('#sceneTwoNextBtn');await reshare(url);
-   await page.click('[data-journey-step="4"]');await page.click('#sceneTwoNextBtn');await page.click('#sceneTwoNextBtn');await reshare(url);
+   await page.click('.lic-scene-navigation:visible [data-scene-id="p4"]');await reshare(url);
+   await page.click('.lic-scene-navigation:visible [data-scene-id="j0"]');await reshare(url);
+   await page.click('.lic-scene-navigation:visible [data-scene-id="p6"]');await reshare(url);
   }
   await page.goto(base+'/lic/jeevan-utsav/presentations.html?lang=gu');assert.equal(await page.locator('.presentation-card').count(),2);
   await page.click('#incomePresentation');await page.locator('#choiceSetup').waitFor();await page.fill('#setupForm [name="age"]','35');await page.fill('#setupForm [name="bsa"]','1000000');

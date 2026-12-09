@@ -21,7 +21,7 @@ function setup(play, {automatic=false, selection=false, clock=null, scenario='',
   const pptButtons = [7,10,12,15,18].map(ppt => { const b=el('samplePpt'+ppt); b.dataset={ppt:String(ppt)}; return b; });
   const journeyButtons = [0,1,2,3,4].map(index => { const b=el('journey'+index); b.dataset={journeyStep:String(index)}; return b; });
   const audios=[]; const windowEvents={};
-  const doc={events:{}, hidden:false, getElementById:el, querySelectorAll:selector=>selector==='#incomeAgeOptions button'?ageButtons:selector==='#incomePptOptions button'?pptButtons:selector==='[data-journey-step]'?journeyButtons:[], querySelector:s=>s==='#layerNav > a'?el('scenarioBackLink'):s==='.layer-stage-3d'?el('firstScene'):s==='.scene-two-nav'?el('sceneNav'):s==='.scene-two-footer'?el('sceneFooter'):null,
+  const doc={events:{}, hidden:false, createElement:tag=>el('created-'+tag), getElementById:el, querySelectorAll:selector=>selector==='#incomeAgeOptions button'?ageButtons:selector==='#incomePptOptions button'?pptButtons:selector==='[data-journey-step]'?journeyButtons:[], querySelector:s=>s==='#layerNav > a'?el('scenarioBackLink'):s==='.layer-stage-3d'?el('firstScene'):s==='.scene-two-nav'?el('sceneNav'):s==='.scene-two-footer'?el('sceneFooter'):s==='.stage-footer'?el('firstFooter'):s==='.anniversary-opening-footer'?el('anniversaryFooter'):null,
     body:el('body'), addEventListener(k,fn) { this.events[k]=fn; }};
   class Audio {
     constructor(src) { this.src=src; this.events={}; this.currentTime=0; this.duration=10; this.ended=false; this.paused=true; audios.push(this); }
@@ -30,7 +30,7 @@ function setup(play, {automatic=false, selection=false, clock=null, scenario='',
     pause() { this.paused=true; this.events.pause?.(); }
   }
   const context={document:doc, Audio, AbortController, URL, URLSearchParams, setTimeout:clock?.setTimeout || setTimeout, clearTimeout:clock?.clearTimeout || clearTimeout,
-    window:{location:{href:'https://invincy.github.io/invincible/lic/bima-platinum/index.html',search:'?'+new URLSearchParams({...profile,...(scenario?{scenario}:{})}),hash:''},matchMedia:()=>({matches:true}),addEventListener(k,fn) { windowEvents[k]=fn; }}};
+    window:{createLICSceneNavigation:()=>({update(){}}),location:{href:'https://invincy.github.io/invincible/lic/bima-platinum/index.html',search:'?'+new URLSearchParams({...profile,...(scenario?{scenario}:{})}),hash:''},matchMedia:()=>({matches:true}),addEventListener(k,fn) { windowEvents[k]=fn; }}};
   context.location=context.window.location;
   for(const name of ['premium-rates.js','benefits.js','../shared/sharing.js','sharing.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+name,import.meta.url),'utf8'),context);
   context.BimaSharing.mount=()=>({update(){}});
@@ -148,7 +148,7 @@ test('one original chart moves through pages 1 → 2 → 3 and back without clon
   assert.equal(s.el('stagePreviewModal').inert,false);
   s.click('sceneTwoNextBtn');
   assert.equal(chart.attrs['data-step'],'3');
-  assert.equal(s.el('storyStageCounter').textContent,'3 / 6');
+  assert.equal(s.el('storyStageCounter').textContent,'3 / 10');
   assert.equal(s.el('sceneTwoNextBtn').hidden,false);
   assert.equal(s.el('presenterChartHost').children.length,1);
   s.click('previewDismissBtn');

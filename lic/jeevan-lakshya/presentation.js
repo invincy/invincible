@@ -27,6 +27,9 @@ globalThis.LICPlanContext={getProfile:()=>({age,term,sa,goal})};
 let compositionTime=0,compositionQueue=[];
 let timers=new Set(),generation=0,ready=true,capturing=false,flyer=null,flight=null;
 let incomeFrame=0,moneyFlights=[],paused=false,pausedAnimations=[],benefitIndex=-1,transitioning=false,beatMoving=false,exitAnimations=[];
+const sceneRoute=(shareView.shared?[]:[{id:'intro',label:'Your child’s goal'},{id:'configure',label:'Plan details'}]).concat([{id:'preview',label:'Premium and maturity'},{id:'whatif',label:'Family protection'},...['Rider benefit','Premiums cease','Family income','Family maturity'].map((label,index)=>({id:'benefit'+index,label})),{id:'closing',label:'Your promise'},{id:'details',label:'Plan summary'}]);
+const sceneStrip=COMPOSITION_EXPORT?null:(()=>{const root=document.createElement('nav');document.querySelector('.stage-footer').append(root);return window.createLICSceneNavigation({root,onSelect(id){if(id.startsWith('benefit'))setState('protection',{immediate:true,benefitStart:Number(id.slice(7))});else setState(id,{immediate:true});}});})();
+if(!COMPOSITION_EXPORT)document.body.classList.add('lic-scene-controls');
 const BENEFIT_HOLD=4800;
 const benefitIds=['riderPill','ceasesPill','incomePill','deathMaturityPill'];
 const coin=$('goalCoin'),choices=$('goalChoices');
@@ -88,7 +91,8 @@ function beginOpening(){
 function chooseGoalReady(){stage.dataset.opening='settled';ready=true;$('goalHint').hidden=false;$('goalHint').textContent='Choose your child’s goal';$('subtitleText').hidden=true;control();openGoals(true);voiceCue('goal.choose');}
 function openGoals(open){if(open&&(state!=='intro'||!ready))return;stage.dataset.goalsOpen=String(open);$('scene1').classList.toggle('goals-open',open);coin.setAttribute('aria-expanded',String(open));choices.inert=!open;choices.setAttribute('aria-hidden',String(!open));}
 function control(){
- const n=steps.indexOf(state);document.querySelector('.stage-counter-text').textContent=(n+1)+' / '+steps.length;document.querySelector('.stage-progress-fill').style.width=((n+1)/steps.length*100)+'%';$('ctaPrevBtn').disabled=state==='intro';
+ sceneStrip?.update(sceneRoute,state==='protection'?'benefit'+Math.max(0,benefitIndex):state==='selected'?'intro':state);
+ const n=sceneStrip?sceneRoute.findIndex(step=>step.id===(state==='protection'?'benefit'+Math.max(0,benefitIndex):state==='selected'?'intro':state)):steps.indexOf(state),total=sceneStrip?sceneRoute.length:steps.length;document.querySelector('.stage-counter-text').textContent=(n+1)+' / '+total;document.querySelector('.stage-progress-fill').style.width=((n+1)/total*100)+'%';$('ctaPrevBtn').disabled=state==='intro';
  const next=$('ctaNextBtn');next.hidden=['intro','selected','configure'].includes(state);next.disabled=transitioning||beatMoving||(!ready&&(state!=='protection'||benefitIndex===3));coin.disabled=transitioning||capturing||!ready||!['intro','selected'].includes(state);
  next.textContent=({preview:'What if the parent dies? →',whatif:'How does the plan help? →',protection:benefitIndex===3?'Continue →':'Next benefit →',closing:'View plan details →',details:'Open base-plan calculator →'})[state]||'Continue →';next.setAttribute('aria-label',next.textContent);
  const toggle=$('storyModeToggle');
@@ -257,6 +261,7 @@ function renderState(next,{focus=true,restartOpening=false,benefitStart=0}={}){
    trust.classList.add('is-visible');
    ready=true;
    control();
+   setState('details');
   },9000,()=>{
    later(6120,()=>{message.hidden=false;});
    later(7340,()=>trust.classList.add('is-visible'));
@@ -279,6 +284,7 @@ function showBenefit(index){
   voiceCue('family.maturity-question',()=>voiceCue('family.maturity',()=>{
    ready=true;
    control();
+   setState('closing');
   },BENEFIT_HOLD,()=>startBenefitVisuals(3)),2600);
  }else voiceCue(['family.rider','family.premiums-stop','family.annual-income'][index],()=>showBenefit(index+1),BENEFIT_HOLD,()=>startBenefitVisuals(index));
 }

@@ -189,6 +189,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const boosterControls = document.getElementById('boosterControls');
   const boosterStory = window.createBimaBoosterStory(boosterPage,document.getElementById('boosterPlayPause'),document.getElementById('boosterVoiceStatus'));
 
+  const sceneRoute = (anniversary ? [{id:'opening',label:'Anniversary promise'},{id:'p4',label:'Bima Platinum'}] : [1,2,3,4].map(page=>({id:'p'+page,label:['Business','Market fluctuations','Stability','Bima Platinum'][page-1]}))).concat(journeySteps.map((step,index)=>({id:'j'+index,label:step.title})),{id:'p6',label:'Booster choices'});
+  const sceneStrips = COMPOSITION_EXPORT ? [] : ['.stage-footer','.scene-two-footer','.anniversary-opening-footer'].map(selector=>{
+    const root=document.createElement('nav');document.querySelector(selector).appendChild(root);
+    return window.createLICSceneNavigation({root,onSelect(id){
+      if(id==='opening')showAnniversary();else if(id.startsWith('j'))showPage(5,false,null,Number(id.slice(1)));else showPage(Number(id.slice(1)),false);
+      [...stageContainer.querySelectorAll('.lic-scene-navigation [aria-current="step"]')].find(button=>!button.closest('[inert],[hidden]'))?.focus({preventScroll:true});
+    }});
+  });
+  if(!COMPOSITION_EXPORT)document.body.classList.add('lic-scene-controls');
+  function updateSceneStrips(){
+    const active=anniversary&&!anniversaryOpening.hidden?'opening':currentPage===5?'j'+Math.max(0,journeyStep):'p'+currentPage;
+    sceneStrips.forEach(strip=>strip.update(sceneRoute,active));
+    if(COMPOSITION_EXPORT)return;
+    const at=sceneRoute.findIndex(step=>step.id===active),counter=`${at+1} / ${sceneRoute.length}`;
+    const openingCounter=document.querySelector('#layerNav .stage-counter-text');
+    if(openingCounter)openingCounter.textContent=counter;
+    document.getElementById('storyStageCounter').textContent=counter;
+    document.getElementById('storyStageBadge').setAttribute('aria-label',`Scene ${at+1} of ${sceneRoute.length}`);
+    document.getElementById('storyProgress').style.width=`${(at+1)/sceneRoute.length*100}%`;
+  }
+
   function clearJourneyRun() {
     journeyGeneration++;
     journeyEvents?.abort();
@@ -263,12 +284,14 @@ document.addEventListener('DOMContentLoaded', () => {
     motion?.scene(5,journeyStep,(step?.fallbackDuration||8000)/1000);
     if (journeyComplete) motion?.seek((step?.fallbackDuration||8000)/1000);
     updateJourneyControls();
+    updateSceneStrips();
   }
   function completeJourney() {
     clearJourneyRun();
     journeyAutoplay = false;
     journeyComplete = true;
     renderJourneyStep();
+    if(automaticStory&&!COMPOSITION_EXPORT&&currentPage===5)showPage(6,false,audioElement);
   }
   function scheduleJourneyFallback(delay, generation) {
     if (!journeyAutoplay || currentPage !== 5) return;
@@ -498,6 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!anniversaryVideo.getAttribute('src')) anniversaryVideo.src = 'assets/anniversary-opening.mp4';
     anniversaryVideo.currentTime = 0;
     anniversaryStatus.textContent = '';
+    updateSceneStrips();
     if (focus) document.getElementById('anniversaryContinue').focus();
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       anniversaryVideo.play().catch(() => { if (!anniversaryOpening.hidden) anniversaryStatus.textContent = 'Tap Play to begin.'; });
@@ -508,7 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
   anniversaryVideo.addEventListener('error', () => { anniversaryStatus.textContent = 'Opening could not load. Continue to your plan.'; });
   document.getElementById('anniversaryContinue').addEventListener('click', () => showPage(4));
 
-  function showPage(page, focus = true, continuation = null) {
+  function showPage(page, focus = true, continuation = null, journeyTarget = null) {
     if (!storyScenes[page]) return;
     if (anniversary && page < 4 && !COMPOSITION_EXPORT) { showAnniversary(focus); return; }
     anniversaryVideo.pause();
@@ -593,14 +617,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (focus) previewDismissBtn.focus();
       if (isJourney) {
         audioElement = reusableAudio;
-        if (returningFromBooster) {journeyStep=4;journeyComplete=true;journeyAutoplay=false;renderJourneyStep();}
-        else if(!COMPOSITION_EXPORT){journeyAutoplay = true;startJourneyStep(0);}
+        if (returningFromBooster && journeyTarget===null) {journeyStep=4;journeyComplete=true;journeyAutoplay=false;renderJourneyStep();}
+        else if(!COMPOSITION_EXPORT){journeyAutoplay = true;startJourneyStep(journeyTarget??0);}
       } else journeyNext.disabled = isReveal && !selectedPolicy;
       if (isBooster) {boosterStory.start(selectedPolicy,{audio:reusableAudio,autoplay:!COMPOSITION_EXPORT});audioElement=boosterStory.audio;}
     }
     advisorAudioBtn.title = storyScenes[1].script;
     sceneTwoDialogueBtn.title = storyScenes[page].script;
     updateAudioUI('idle');
+    updateSceneStrips();
     if (!COMPOSITION_EXPORT && !isJourney && !isBooster) toggleAudioPlayback(continuation);
   }
 

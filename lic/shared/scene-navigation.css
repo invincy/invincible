@@ -1,0 +1,30 @@
+/* The active scene is numbered; every dash is a labelled, keyboard-accessible jump. */
+.lic-scene-navigation{--scene-accent:#1d4e9e;--scene-ink:#fff;display:flex!important;align-items:center;justify-content:safe center;gap:3px;box-sizing:border-box;min-width:0;width:100%;height:46px;flex:1;overflow-x:auto;overflow-y:hidden;padding:1px 2px!important;scrollbar-width:none;overscroll-behavior-x:contain;isolation:isolate}
+.lic-scene-navigation::-webkit-scrollbar{display:none}
+.lic-scene-navigation .lic-scene-stop{position:relative;display:inline-flex!important;align-items:center;justify-content:center;flex:1 0 24px;box-sizing:border-box;min-width:24px!important;max-width:38px;min-height:44px!important;height:44px!important;margin:0!important;padding:0!important;border:0!important;border-radius:22px;background:transparent!important;color:inherit!important;box-shadow:none!important;font:700 15px/1 system-ui;cursor:pointer;transform:none!important}
+.lic-scene-stop::after{content:'';width:14px;height:3px;border-radius:3px;background:currentColor;opacity:.28;transition:opacity .18s}
+.lic-scene-stop[data-done="true"]::after{opacity:.65}
+.lic-scene-stop span{display:none}
+.lic-scene-stop[aria-current="step"]{flex-basis:38px;background:var(--scene-accent)!important;color:var(--scene-ink)!important}
+.lic-scene-stop[aria-current="step"] span{display:block}.lic-scene-stop[aria-current="step"]::after{display:none}
+.lic-scene-navigation .lic-scene-stop:focus-visible{outline:2px solid currentColor!important;outline-offset:-3px}
+.lic-scene-navigation .lic-scene-stop:hover::after{opacity:1}
+body[data-lic-plan="770"] .lic-scene-navigation,body[data-lic-plan="733"] .lic-scene-navigation{--scene-accent:#f1cf7e;--scene-ink:#102238;color:#ffe4a2}
+/* Replace legacy Next/Back prompts, retaining their handlers for existing integrations. */
+body.lic-scene-controls #ctaForwardBtn,body.lic-scene-controls #layerCallout,body.lic-scene-controls #sceneTwoNextBtn,body.lic-scene-controls #anniversaryContinue,body.lic-scene-controls #ctaNextBtn,body.lic-scene-controls #ctaPrevBtn,body.lic-scene-controls #next,body.lic-scene-controls #prev,body.lic-scene-controls #choiceNext,body.lic-scene-controls #choicePrev{display:none!important}
+body.lic-scene-controls #revealCtaIntro,body.lic-scene-controls #journeyProgress,body.lic-scene-controls .choice-clock,body.lic-scene-controls .voice-meta{display:none!important}
+body.lic-scene-controls .footer{display:flex;align-items:center;gap:8px}
+body.lic-scene-controls .footer .voice-transport{display:contents}
+body.lic-scene-controls .footer #narrate,body.lic-scene-controls .footer #choicePlay{flex:0 0 44px;min-width:44px;width:44px;padding:0}
+body.lic-scene-controls #stageContainer .scene-two-footer>.lic-scene-navigation,body.lic-scene-controls #stageContainer .stage-footer>.lic-scene-navigation{order:10}
+body.lic-scene-controls[data-lic-plan="733"] .stage-footer{display:flex;justify-content:center}
+body.lic-scene-controls .anniversary-opening-footer{display:flex;flex-direction:column;align-items:stretch}
+body.lic-scene-controls .anniversary-opening-footer>.lic-scene-navigation{flex:none}
+html[data-composition-export="true"] .lic-scene-navigation,body.composition-export .lic-scene-navigation{visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){.lic-scene-stop::after{transition:none}}
+/* A short screen may scroll a benefit illustration; keep the scene strip in reach. */
+body.lic-scene-controls[data-lic-plan="770"] #stageContainer .scene-two-footer{position:sticky;bottom:0;z-index:20;background:#061226f5}
+body.lic-scene-controls[data-lic-plan="733"] [data-flow-step="intro"] .stage-footer{display:flex}
+body.lic-scene-controls[data-lic-plan="770"] #stageContainer .stage-footer,body.lic-scene-controls[data-lic-plan="770"] #stageContainer .scene-two-footer{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
+body.lic-scene-controls[data-lic-plan="770"] #stageContainer .stage-footer>.lic-scene-navigation,body.lic-scene-controls[data-lic-plan="770"] #stageContainer .scene-two-footer>.lic-scene-navigation{flex:0 0 46px;height:46px}
+body.lic-scene-controls[data-lic-plan="770"] #stageContainer[data-story-step="5"] .journey-controls{position:absolute;right:16px;bottom:calc(100% + 4px)}

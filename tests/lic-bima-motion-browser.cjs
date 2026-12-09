@@ -25,9 +25,7 @@ const server=http.createServer((req,res)=>{
    await page.goto(base+'/lic/bima-platinum/index.html?'+inputs+'&scenario='+scenario);
    await page.waitForFunction(()=>document.body.dataset.presentationReady==='true');
    assert.equal(await page.locator('#stageContainer').getAttribute('data-motion-engine'),'hyperframes-gsap');
-   if(scenario==='anniversary')await page.click('#anniversaryContinue');
-   else{await page.click('#storyModeToggleOne');await page.click('#ctaForwardBtn');await page.click('#sceneTwoNextBtn');await page.click('#sceneTwoNextBtn');}
-   await page.click('#sceneTwoNextBtn');await page.click('[data-journey-step="1"]');
+   await page.click('.lic-scene-navigation:visible [data-scene-id="j1"]');
    await page.waitForFunction(()=>Number.isFinite(window.testAudios.at(-1).duration)&&!window.testAudios.at(-1).paused);
    await page.evaluate(()=>{window.testAudios.at(-1).currentTime=1.8;});
    await page.waitForFunction(()=>Number(document.querySelector('#stageContainer').dataset.motionTime)>1.7);

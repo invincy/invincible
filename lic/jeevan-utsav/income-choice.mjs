@@ -35,12 +35,13 @@ $('editProfile').hidden=shared;
 let started=shared;
 let index=0,model=choiceScenario(profile),frame=0,version=0,advance=0,auto=true,paused=false;
 const route=()=>profile.strategy==='regular'?[0,1,2,3,5]:[0,1,2,3,4,5];
+const sceneStrip=window.createLICSceneNavigation({root:$('choiceProgress'),onSelect(page){paused=false;auto=true;go(page);}});
+document.body.classList.add('lic-scene-controls');document.querySelector('.choice-footer').append($('choiceProgress'));
 let protectionMotion=null;
 const adjacent=delta=>{const pages=route();return pages[Math.max(0,Math.min(pages.length-1,pages.indexOf(index)+delta))];};
 function refreshNavigation(){
  const pages=route();$('choiceCounter').textContent=(pages.indexOf(index)+1)+' / '+pages.length;
- $('choiceProgress').style.gridTemplateColumns='repeat('+pages.length+',1fr)';
- $('choiceProgress').innerHTML=pages.map(page=>'<i class="'+(page===index?'active':pages.indexOf(page)<pages.indexOf(index)?'done':'')+'"'+(page===index?' aria-current="step"':'')+'></i>').join('');
+ sceneStrip.update(pages.map(id=>({id,label:['Your future','Premium journey','Annual income','Income choices','Life Reserve','Family protection'][id]})),index);
  $('choicePrev').disabled=index===0;$('choiceNext').textContent=index===5?C.finish:C.next;
 }
 const source=(page=index)=>{

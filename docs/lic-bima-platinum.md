@@ -620,3 +620,13 @@ validation and strategy parameters. Backend suites were attempted separately:
 functions had 25 passes/3 module-load failures; functions-media had 2 passes/2
 module-load failures because Firebase backend dependencies are absent in this
 checkout (including firebase-functions/v2/https). No backend source was changed.
+
+
+## Bottom scene navigation — 9 December 2026
+
+Business and Anniversary now use the common numbered-active/dash scene strip.
+It exposes each benefit as a direct jump, keeps the selected profile and uses
+the existing audio/motion controller. In Auto mode, completion of the five-benefit
+journey opens the recorded Booster choices without another tap. The footer stays
+reachable on short scrolling screens. See the matching dated shared-scene entry
+in docs/lic-plan-sharing.md for all-plan coverage, tests and verification limits.
