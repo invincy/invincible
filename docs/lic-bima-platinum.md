@@ -809,3 +809,44 @@ decoded with FFmpeg and independently checked against its SHA-256 and duration.
 Phone screenshots were visually inspected. Site references, syntax and whitespace
 checks passed. Previously documented broad-suite environment limits remain;
 backend, authentication and storage code were not changed.
+
+## FD comparison palette and household assumption — 10 December 2026
+
+The FD explanation and calculator now use white, LIC yellow/blue and FD light/dark
+blue. The palette is scoped to the FD topic; Back restores the other topic's
+palette. Shared profile inputs, navigation and audio clocks are preserved. Only the
+fd-tax clip was revised through Invincible Creator Gemini Aoede, using the same
+voice/delivery/direction and 1.2× final speed applied once. It now explains eligible
+tax-exempt payouts and the default FD tax assumption without a go-check prompt.
+The other 11 MP3s are unchanged. Hash, byte size, job provenance and duration are
+updated in both recording manifests; audio URLs use a content hash for caching.
+
+Default assumed FD-interest slab: 15%, with the existing optional 4% cess enabled
+(15.6% effective). Household context is the couple's **combined ₹15 lakh annual
+income**, not ₹15 lakh each. It does not determine either individual's marginal
+rate; the editable tax control remains a modelling assumption. Pure compareFD()
+math keeps its explicit before-tax default for existing callers.
+
+Eligible-policy illustrations label LIC payouts tax-exempt and explain conditions
+without a go-check/adviser prompt. The local guard checks annual premium outgo
+against ₹5 lakh and 10% of the model's actual death sum assured (not simply BSA).
+It does not assess other policies or personal exclusions. Above either limit,
+LIC remains labelled before tax and no after-tax winner is asserted; taxable LIC
+proceeds are not modelled. Statutory aggregation and other exclusions remain in
+the concise note and assumptions disclosure. Sources checked: the official
+[CBDT circular](https://incometaxindia.gov.in/communications/circular/circular-1-2024.pdf),
+[insurance taxation explainer](https://wmstatic-prd.incometaxindia.gov.in/documents/20117/42998/Taxation-of-Life-Insurance-Policies_2026-01-06_06-26-46_8485b8_en.pdf/c07ca1c4-f304-d904-0833-ce25fe6df097?download=true&t=1774071853844&version=1.0)
+and the linked LIC policy/brochure. Exemption is conditional, not universal.
+
+Verification: 22 focused financial/helper checks passed, including all 3,603
+premium table entries and 20 independent brochure premium examples. Explore and
+real-recording browser suites passed at 320x480, 390x844, 844x390 and 1440x900;
+they cover tax changes, same-withdrawal maths, sharing, profile immutability,
+focus, navigation, all 12 recordings, media clocks and pause/replay. Added a
+high-premium browser guard and white-theme/control-contrast assertions. Phone
+and desktop comparison screenshots were visually inspected. Site references,
+module syntax and whitespace checks passed. Root unit run: 424 passed, 2 skipped,
+3 unrelated failures: two unchanged Jeevan Utsav opening assertions and the
+Windows Cloud Shell fixture's missing bash executable. The replacement MP3 decodes completely and its checksum/size and ffprobe duration
+match its manifest. No video export, physical-device listening or individual tax
+assessment was performed.

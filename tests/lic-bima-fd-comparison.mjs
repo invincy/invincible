@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {compareFD,policyCashflows,annualIRR,existingIncentive} from '../lic/shared/fd-comparison.mjs';
+import {exemptionIllustration,compareFD,policyCashflows,annualIRR,existingIncentive} from '../lic/shared/fd-comparison.mjs';
 const context={};
 for(const file of ['premium-rates.js','benefits.js'])vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/'+file,import.meta.url),'utf8'),context);
 const model=context.BimaPlatinumBenefits,calculate=changes=>model.calculate({...model.defaults,age:30,...changes});
@@ -72,4 +72,18 @@ test('all selected PPTs preserve the full maturity and count each anniversary pa
 test('invalid rates, tax assumptions and cash flows are rejected rather than displaying stale comparisons',()=>{
   for(const settings of [{rate:-1},{rate:NaN},{rate:Infinity},{rate:21},{taxSlab:NaN},{taxSlab:41},{taxSlab:-1},{cess:'yes'}])assert.throws(()=>compareFD(calculate(),settings));
   for(const change of [{frequency:3},{term:15},{ppt:0},{installment:-1},{boosterYear:30},{maturity:NaN}])assert.throws(()=>policyCashflows({...calculate(),...change}));
+});
+
+test('exemption illustration checks actual death sum assured and both premium limits',()=>{
+  assert.equal(exemptionIllustration(calculate()),true);
+  assert.equal(exemptionIllustration({annualOutgo:500000,deathSA:5000000}),true);
+  assert.equal(exemptionIllustration({annualOutgo:500001,deathSA:6000000}),false);
+  assert.equal(exemptionIllustration({annualOutgo:100001,deathSA:1000000}),false);
+  assert.equal(exemptionIllustration({annualOutgo:NaN,deathSA:1000000}),false);
+});
+test('15% assumed slab plus cess is 15.6% effective, not a household assessment',()=>{
+  const c=compareFD(calculate(),{taxSlab:15});
+  close(c.taxRate,.156);
+  assert.ok(c.balance<compareFD(calculate(),{taxSlab:0}).balance);
+  assert.ok(c.balance>compareFD(calculate(),{taxSlab:20}).balance);
 });

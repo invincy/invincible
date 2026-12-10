@@ -1,5 +1,5 @@
 import {mountGuidedExplanation} from '../shared/guided-explanation.mjs';
-import {exploreRecordings} from './explore-recordings.mjs';
+import {exploreRecordings} from './explore-recordings.mjs?v=2';
 import {existingIncentive} from '../shared/fd-comparison.mjs';
 import {loanIllustration,coverComponents,deferredBooster} from './explore-model.mjs';
 
@@ -16,10 +16,10 @@ export function mountBimaGuide(root,{topic,policy,fdTool=null}) {
   const r=policy,inc=existingIncentive(r,model);
   const state={year:1,status:'inforce',outstanding:true,existing:r.existing,coverYear:r.ppt,
     choice:'defer',rate:5.78,years:r.term-r.boosterYear,withdrawn:false,cancelled:false};
-  const steps=exploreRecordings.filter(s=>s.topic===topic).map(s=>({...s,url:new URL(`./assets/audio/explore/${s.id}.mp3`,import.meta.url).href}));
+  const steps=exploreRecordings.filter(s=>s.topic===topic).map(s=>({...s,url:new URL(`./assets/audio/explore/${s.id}.mp3?v=${s.sha256.slice(0,12)}`,import.meta.url).href}));
   function figure(index){
     if(topic==='fd'){
-      if(index===0)return `<div class="guide-person" data-guide-enter><span>आपका investment</span><strong>${money(r.installment)} / ${r.period}</strong><small>Same dates · ${r.ppt} years</small></div><div class="guide-split">${coin}${arrow}${coin}</div><div class="guide-two">${valueCard('Bima Platinum',money(r.totalPremium),'Total deposits','data-guide-beat="1"')}${valueCard('FD',money(r.totalPremium),'Total deposits','data-guide-beat="1"')}</div>${note('एक ही payment schedule। दोनों में बराबर रकम invest होती है।')}`;
+      if(index===0)return `<div class="guide-person" data-guide-enter><span>आपका investment</span><strong>${money(r.installment)} / ${r.period}</strong><small>Same dates · ${r.ppt} years</small></div><div class="guide-split">${coin}${arrow}${coin}</div><div class="guide-two">${valueCard('Bima Platinum',money(r.totalPremium),'Total deposits','data-guide-beat="1" data-comparison-side="lic"')}${valueCard('FD',money(r.totalPremium),'Total deposits','data-guide-beat="1" data-comparison-side="fd"')}</div>${note('एक ही payment schedule। दोनों में बराबर रकम invest होती है।')}`;
       if(index===1)return `<div class="guide-equal" data-guide-enter><span>Bima Platinum</span><b>=</b><span>FD withdrawals</span></div><div class="guide-stack">${valueCard('Regular Income',money(r.regular)+' / year',`Years ${r.ppt}–${r.term-1} · ${r.regularCount} payments`,'data-guide-beat="0"')}${flow('Same annual withdrawal','दोनों से')}${valueCard('70% Booster',money(r.booster),`Year ${r.boosterYear} · additional withdrawal`,'data-guide-beat="1"')}</div>${note('FD से income और पूरा Booster निकालने के बाद बचा balance compare करेंगे।')}`;
       return `<p class="guide-compare-cue" data-guide-enter>अब FD rate और tax बदलें। Same withdrawals के बाद बची रकम देखें।</p>`;
     }

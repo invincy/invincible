@@ -56,8 +56,8 @@ async function guideSetup(page){await page.route(/https:\/\/fonts\.(googleapis|g
     if(width===390)await page.screenshot({path:`${out}/${topic}-step2.png`});
     await finish(page,1);await recording(page,2);
     if(topic==='fd'){
-     assert.equal(await page.locator('dialog [data-fd-balance]').innerText(),'₹8,58,088');
-     await page.selectOption('dialog [data-fd-tax]','20');await page.check('dialog [data-fd-exempt]');assert.equal(await page.locator('dialog [data-fd-balance]').innerText(),'₹4,68,777');
+     assert.equal(await page.locator('dialog [data-fd-balance]').innerText(),'₹5,53,345');
+     await page.selectOption('dialog [data-fd-tax]','20');assert.equal(await page.locator('dialog [data-fd-balance]').innerText(),'₹4,68,777');
     }
     if(topic==='flex'){
      await page.click('[data-guide-action="withdraw"]');assert.match(await page.locator('.guide-figure').innerText(),/₹0.*Entire balance withdrawn/s);
@@ -82,11 +82,11 @@ async function guideSetup(page){await page.route(/https:\/\/fonts\.(googleapis|g
    await page.click('[data-fd-explain]');await recording(page,0);assert.equal(await page.locator('.guided-explanation').getAttribute('data-guide-topic'),'fd');
    assert.equal(await page.locator('.guide-figure [data-guide-enter]').first().evaluate(el=>getComputedStyle(el).opacity),'1','Reduced motion leaves readable illustrations');
    await page.click('.explorer-back');
-   await page.route('**/loan-eligibility.mp3',route=>route.abort());await page.click('[data-topic="loan"]');
+   await page.route('**/loan-eligibility.mp3*',route=>route.abort());await page.click('[data-topic="loan"]');
    await page.waitForFunction(()=>document.querySelector('.guided-explanation').dataset.guideState==='unavailable');
    assert.equal(await page.locator('.guide-transcript').getAttribute('open'),'');
    await page.waitForFunction(()=>testAudios.every(a=>a.paused||a.ended));
-   await page.unroute('**/loan-eligibility.mp3');await page.click('[data-guide-play]');await recording(page,0);
+   await page.unroute('**/loan-eligibility.mp3*');await page.click('[data-guide-play]');await recording(page,0);
    await page.click('.explorer-back');await page.click('[data-topic="benefits"]');await recording(page,0);
    assert.equal(await page.evaluate(()=>testAudios.filter(a=>!a.paused&&!a.ended).length),1);
    await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('dialog.plan-explorer').open&&testAudios.every(a=>a.paused||a.ended));
