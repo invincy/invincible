@@ -1,7 +1,7 @@
 export function createNarrator({schedule,onStatus}){
  const release=new URL(import.meta.url).search;
  const audio=new Audio();
- const defaultPlaybackSpeed=1.2;
+ const defaultPlaybackSpeed=1;
  audio.defaultPlaybackRate=defaultPlaybackSpeed;
  audio.preservesPitch=true;
  audio.preload='auto';
