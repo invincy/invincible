@@ -236,3 +236,24 @@ Release checks passed: the Plan 733 browser suite at four portrait sizes plus it
 small-phone and real-animation regressions, and the shared presentation/calculator
 suite across phone, landscape and desktop sizes. PR #202 was merged into master
 on December 3, 2026.
+
+## Slower playback for this presentation only — 11 December 2026
+
+The owner requested slower narration only for the existing Jeevan Lakshya
+presentation. All 18 clip playback overrides now use 1.00x instead of 1.23x,
+and this plan's narrator fallback uses 1.00x. That gives each recording 23% more
+playback time. Pitch preservation remains enabled; voice, source MP3 bytes,
+measured source durations and recorded scripts are unchanged. The manifest's
+1.2 generation-speed provenance is retained accurately. Bima Platinum, other
+plans, Creator Studio generation defaults and global agent preferences are not
+changed. Native video export already uses source recordings at 1x; no video was
+re-rendered for this browser playback adjustment.
+
+Checks: seven plan-model tests passed. The focused real-media browser regression
+passed at 390px and 1440px: premium, protection, yearly income, family maturity
+and closing cues play at 1x; actual media clock rate, pause/resume and navigation
+were checked. All 18 files decode with durations matching the manifest, and all
+18 original SHA-256 checksums match. Site references, syntax and whitespace
+checks passed. The older full-flow audio regression stopped at its annual-income
+path-progress assertion; it is not reported as a passing full animation review.
+Subjective listening and pronunciation were not independently reviewed.
