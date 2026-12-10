@@ -56,8 +56,8 @@ async function guideSetup(page){await page.route(/https:\/\/fonts\.(googleapis|g
     if(width===390)await page.screenshot({path:`${out}/${topic}-step2.png`});
     await finish(page,1);await recording(page,2);
     if(topic==='fd'){
-     assert.equal(await page.locator('dialog [data-fd-balance]').innerText(),'₹8,58,088');
-     await page.selectOption('dialog [data-fd-tax]','20');await page.check('dialog [data-fd-exempt]');assert.equal(await page.locator('dialog [data-fd-balance]').innerText(),'₹4,68,777');
+     assert.equal(await page.locator('dialog [data-fd-balance]').innerText(),'₹5,53,345');
+     await page.selectOption('dialog [data-fd-tax]','20');assert.equal(await page.locator('dialog [data-fd-balance]').innerText(),'₹4,68,777');
     }
     if(topic==='flex'){
      await page.click('[data-guide-action="withdraw"]');assert.match(await page.locator('.guide-figure').innerText(),/₹0.*Entire balance withdrawn/s);

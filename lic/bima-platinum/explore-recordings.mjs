@@ -36,17 +36,17 @@ export const exploreRecordings = [
     "id": "fd-tax",
     "topic": "fd",
     "title": "Tax बदलकर देखें",
-    "text": "Tax slab बदलकर देखें कि FD का बचा हुआ balance कैसे बदलता है। LIC की tax exemption confirm करके ही after-tax comparison करें। Future FD renewal rates बदल सकती हैं; यहाँ चुनी गई rate एक assumption है। रकम कम पड़े, तो shortfall भी दिखाई देगा।",
+    "text": "अब tax बदलकर देखें। Eligible LIC policy के payouts tax-exempt हैं; premium limits की conditions नीचे हैं। FD interest पर पंद्रह percent tax default assumption है, और cess अलग दिखता है। Future FD renewal rates बदल सकती हैं। Same withdrawals के बाद बची रकम और कोई shortfall यहाँ देखें।",
     "shortTitle": "Compare",
-    "filename": "Bima Platinum Explore · Tax बदलकर देखें-1.20x.mp3",
+    "filename": "Bima Platinum Explore · Tax comparison-1.20x.mp3",
     "mimeType": "audio/mpeg",
-    "durationSeconds": 16.141333333333332,
+    "durationSeconds": 18.625958333333333,
     "finalSpeed": 1.2,
     "speedApplied": true,
     "playbackRate": 1,
-    "sha256": "c92b00059cc8ff3d48be02d2d7fd924545533013115e6cdca6d28c10ae433bd6",
-    "bytes": 324524,
-    "jobId": "vo_7285c8c370bfe0081093b15bad14759be4151b68a395c50832286cdf828769a4"
+    "sha256": "aa0c76639230aedeb74006d403b3b8496ffd950a9843831f60131843ef2fe18a",
+    "bytes": 374444,
+    "jobId": "vo_a2a6a7f03dea410cc79164a39a3757181a21edf2d788c0a5253956f6f73f66a9"
   },
   {
     "id": "loan-eligibility",

@@ -18,9 +18,10 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    page.on('pageerror',e=>errors.push(e.message));await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,r=>r.abort());
    await page.goto(base+'/lic/bima-platinum/calculator.html?'+inputs);
    await page.waitForSelector('[data-fd-balance]');
-   assert.equal(await page.locator('[data-fd-balance]').innerText(),'₹8,58,088');
+   assert.equal(await page.locator('[data-fd-balance]').innerText(),'₹5,53,345');
+   assert.equal(await page.locator('[data-fd-tax]').inputValue(),'15');
    assert.equal(await page.locator('[data-fd-lic]').innerText(),'₹5,71,278');
-   assert.match(await page.locator('[data-fd-verdict]').innerText(),/FD.*2,86,810/);
+   assert.match(await page.locator('[data-fd-verdict]').innerText(),/Bima Platinum/);
    assert.match(await page.locator('#policyExistingPreview').innerText(),/If eligible.*6,782/);
    const premium=await page.locator('#policyPremiumPreview').innerText();
    await page.check('#policyExampleExisting');
@@ -30,8 +31,9 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    assert.equal(await page.locator('[data-fd-lic]').innerText(),'₹5,78,060');
    await page.selectOption('[data-fd-tax]','20');
    assert.equal(await page.locator('[data-fd-balance]').innerText(),'₹4,68,777');
-   assert.match(await page.locator('[data-fd-verdict]').innerText(),/eligibility confirm/);
-   await page.check('[data-fd-exempt]');assert.match(await page.locator('[data-fd-verdict]').innerText(),/Bima Platinum.*1,09,283/);
+   assert.equal(await page.locator('[data-fd-exempt]').count(),0);
+   assert.match(await page.locator('.fd-household').innerText(),/combined income.*15 lakh/s);
+   assert.match(await page.locator('[data-fd-verdict]').innerText(),/Bima Platinum.*1,09,283/);
    await page.selectOption('[data-fd-tax]','30');assert.equal(await page.locator('[data-fd-balance]').innerText(),'₹3,21,251');
    await page.fill('[data-fd-rate]','0');assert.match(await page.locator('[data-fd-verdict]').innerText(),/year 24.*1,75,575/);
    await page.fill('[data-fd-rate]','');assert.equal(await page.locator('[data-fd-balance]').count(),0);assert.match(await page.locator('[data-fd-error]').innerText(),/0%.*20%/);
@@ -51,10 +53,11 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    await page.click('[data-topic="loan"]');await page.click('[data-guide-step="1"]');assert.match(await page.locator('.guide-figure').innerText(),/50%.*surrender value/s);
    await page.click('.explorer-back');await page.click('[data-topic="benefits"]');await page.click('[data-guide-step="1"]');assert.match(await page.locator('.guide-figure').innerText(),/6,782/);
    await page.keyboard.press('Escape');assert.equal(await page.locator('dialog.plan-explorer').isVisible(),false);assert.equal(await page.locator('#calculatorExploreButton').evaluate(e=>e===document.activeElement),true);
+   if(width===390){await page.fill('#policyExampleBsa','6000000');await page.selectOption('[data-fd-tax]','15');assert.match(await page.locator('[data-fd-verdict]').innerText(),/after-tax winner नहीं/);assert.match(await page.locator('[data-fd-tax-note]').innerText(),/exceeds/);}
    await page.fill('#policyExampleBsa','305000');assert.equal(await page.locator('#fdComparison').isVisible(),false);assert.equal(await page.locator('#calculatorExploreEntry').isVisible(),false);
    await page.goto(base+'/lic/bima-platinum/calculator.html?view=shared&'+inputs);
    assert.equal(await page.locator('#policyExampleSelection input,#policyExampleSelection select').count(),0);
-   assert.equal(await page.locator('[data-fd-balance]').innerText(),'₹8,58,088');await page.selectOption('[data-fd-tax]','20');
+   assert.equal(await page.locator('[data-fd-balance]').innerText(),'₹5,53,345');await page.selectOption('[data-fd-tax]','20');
    assert.equal(await page.locator('[data-fd-balance]').innerText(),'₹4,68,777');
    assert.equal(new URL(page.url()).searchParams.get('existing'),'false','Exploration does not mutate shared policy inputs');
    await page.goto(base+'/lic/bima-platinum/calculator.html?view=shared&age=30');assert.equal(await page.locator('#fdComparison').isVisible(),false);
@@ -66,9 +69,12 @@ const inputs='age=30&ppt=15&term=30&bsa=300000&mode=yearly&channel=agent&existin
    await page.click('.lic-scene-navigation:visible [data-scene-id="explore"]');
    assert.equal(await page.locator('dialog.plan-explorer').isVisible(),true);assert.equal(await page.locator('#boosterPage').getAttribute('data-paused'),'true');
    if(width===390)await page.screenshot({path:`${out}/${width}-questions.png`});
-   await page.click('[data-topic="fd"]');await page.click('[data-guide-step="2"]');assert.equal(await page.locator('dialog.plan-explorer [data-fd-balance]').innerText(),'₹8,58,088');
-   await page.selectOption('dialog.plan-explorer [data-fd-tax]','20');await page.check('dialog.plan-explorer [data-fd-exempt]');
-   if(width===390)await page.screenshot({path:`${out}/${width}-presentation-fd.png`});
+   await page.click('[data-topic="fd"]');await page.click('[data-guide-step="2"]');assert.equal(await page.locator('dialog.plan-explorer [data-fd-balance]').innerText(),'₹5,53,345');
+   await page.selectOption('dialog.plan-explorer [data-fd-tax]','20');
+   assert.equal(await page.locator('dialog.plan-explorer').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+   assert.equal(await page.locator('dialog .lic-scene-navigation').evaluate(e=>getComputedStyle(e).color),'rgb(20, 52, 88)');
+   assert.equal(await page.locator('dialog .guide-play').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
+   if([390,1440].includes(width))await page.screenshot({path:`${out}/${width}-presentation-fd.png`});
    const geometry=await page.locator('dialog.plan-explorer').evaluate(el=>({inside:el.getBoundingClientRect().left>=0&&el.getBoundingClientRect().right<=innerWidth+1,body:el.querySelector('.explorer-body').scrollWidth<=el.querySelector('.explorer-body').clientWidth+1,viewport:document.documentElement.scrollWidth<=innerWidth}));
    assert.deepEqual(geometry,{inside:true,body:true,viewport:true});
    await page.keyboard.press('Escape');assert.equal(await page.locator('.lic-scene-navigation:visible [data-scene-id="explore"]').evaluate(e=>e===document.activeElement),true);

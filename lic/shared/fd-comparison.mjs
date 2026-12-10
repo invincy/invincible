@@ -50,3 +50,8 @@ export function existingIncentive(policy,model) {
   return {without,withIncentive,extraGA:withIncentive.ga-without.ga,
     extraRate:withIncentive.gaRate-without.gaRate,selected:policy.existing};
 }
+
+// Illustration eligibility only: other policies and personal exclusions are outside this model.
+export function exemptionIllustration(policy) {
+  return Number.isFinite(policy.annualOutgo)&&Number.isFinite(policy.deathSA)&&policy.annualOutgo<=500000&&policy.annualOutgo<=policy.deathSA*.1;
+}
