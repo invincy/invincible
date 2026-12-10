@@ -398,3 +398,16 @@ test('pausing while the journey recording starts can resume after an AbortError'
  assert.equal(audio.paused,false);assert.match(audio.src,/page6-step1.mp3$/);
  assert.equal(s.el('journey0').attrs['aria-expanded'],'true');s.windowEvents.pagehide();
 });
+
+test('journey horizontal distances reflect selected policy years, including the five-year booster gap',()=>{
+ const ctx={window:{}};vm.runInNewContext(readFileSync(new URL('../lic/bima-platinum/financial-journey.js',import.meta.url),'utf8'),ctx);
+ for(const [ppt,term] of [[7,30],[15,30],[18,40]]){
+  const root={dataset:{}};
+  ctx.window.renderBimaFinancialJourney(root,{step:4,ppt,term,premium:32220,age:35,boosterYear:ppt+5,baseSA:300000});
+  const positions=[...root.innerHTML.matchAll(/data-policy-year="(\d+)" transform="translate\(([\d.]+) 220\)"/g)].map(m=>[Number(m[1]),Number(m[2])]);
+  const x=Object.fromEntries(positions);
+  assert.equal(positions.length,4);
+  assert.ok(Math.abs((x[ppt]-x[0])/(x[ppt+5]-x[ppt])-ppt/5)<1e-10);
+  assert.ok(Math.abs((x[term]-x[0])/(x[ppt+5]-x[ppt])-term/5)<1e-10);
+ }
+});

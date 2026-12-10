@@ -2010,3 +2010,25 @@ body.dev-mode .desktop-tools-bar { display: flex; }
 /* A translucent gold callout emphasizes the existing availability date. */
 .reveal-deadline { position:relative; isolation:isolate; }
 .reveal-deadline::before { content:''; position:absolute; inset:-6px -10px -4px; z-index:-1; border:1px solid #edc66b99; border-radius:14px; background:linear-gradient(130deg,#ffd66a3d,#d99b2014); box-shadow:inset 0 1px 0 #fff0bb26,0 5px 22px #d9a44114; }
+
+/* Readable benefit cards beside the advisor; short screens keep natural scroll. */
+#stageContainer[data-story-step="5"] #planJourneyPage{grid-template-rows:minmax(440px,1fr) auto}
+#planJourneyPage .journey-upper{min-height:440px}
+#planJourneyPage .journey-stages{width:64%;top:45px;bottom:16px;gap:8px;padding-left:24px}
+#planJourneyPage .journey-stage{flex:none;min-height:54px;padding:14px 12px;border-radius:14px;background:#06192eea}
+#planJourneyPage .journey-stage-text>b{font-size:14px;line-height:1.35;font-weight:600}
+#planJourneyPage .journey-stage-body{font-size:13px;line-height:1.5;margin-top:9px}
+#planJourneyPage .journey-stage.is-active{min-height:108px;padding-block:17px;background:linear-gradient(120deg,#163958fa,#09203bf5)}
+#planJourneyPage .journey-stage-number{width:26px;height:26px;left:-25px;top:14px;font-size:13px}
+#planJourneyPage .journey-stages::before{left:11px;top:58px;bottom:40px}
+#planJourneyPage .journey-advisor{top:18px;right:-15%;width:78%;height:95%}
+@container presentation (max-width:350px){
+ #stageContainer[data-story-step="5"] #planJourneyPage{grid-template-rows:minmax(470px,1fr) auto}
+ #planJourneyPage .journey-upper{min-height:470px}
+ #planJourneyPage .journey-stages{width:68%;top:35px}
+}
+/* Keep playback beside navigation, clear of the graph's benefit amounts. */
+body.lic-scene-controls[data-lic-plan="770"] #stageContainer[data-story-step="5"] .journey-controls{position:static!important;flex:none}
+body.lic-scene-controls[data-lic-plan="770"] #stageContainer[data-story-step="5"] .scene-two-footer{flex-direction:row;align-items:center}
+body.lic-scene-controls[data-lic-plan="770"] #stageContainer[data-story-step="5"] .scene-two-footer>.lic-scene-navigation{flex:1 1 0;width:auto}
+body.lic-scene-controls[data-lic-plan="770"] #stageContainer[data-story-step="5"] .journey-controls{order:20}
