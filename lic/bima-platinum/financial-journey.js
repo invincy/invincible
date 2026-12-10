@@ -20,17 +20,23 @@
     const installment=data.installment ?? premium, period=data.period ?? 'year';
     const stage=Math.max(0,Math.min(4,Math.trunc(step)));
     const phase=[0,0,1,2,3][stage];
-    const endPoints=[[185,142],[370,142],[425,93],[570,45]];
-    const revealWidths=[205,205,392,490,600];
+    // One linear year scale: GA shares PPT; Booster is exactly five years later.
+    const yearX=year=>24+546*year/term;
+    const pptX=yearX(ppt),boosterX=yearX(boosterYear),premiumWidth=pptX-24,incomeWidth=boosterX-pptX;
+    const incomeX=f=>pptX+incomeWidth*f;
+    const endPoints=[[pptX,160],[boosterX,160],[boosterX,100],[570,45]];
+    const revealWidths=[pptX+18,pptX+18,boosterX+18,boosterX+28,600];
     const [endX]=endPoints[phase];
     const areaTop='M24 205 '+endPoints.slice(0,phase+1).map(([x,y])=>`L${x} ${y}`).join(' ');
-    // Narrative milestones are evenly spaced for legibility, with exact years.
+    // Vertical heights are symbolic; horizontal distance follows actual policy years.
     const bars=Array.from({length:ppt},(_,i)=>{
-      const h=18+58*(i+1)/ppt, x=25+i*165/ppt;
-      return `<rect x="${x}" y="${218-h}" width="${Math.max(4,150/ppt)}" height="${h}" rx="2" fill="url(#journeyBlue)"/>`;
+      const h=18+42*(i+1)/ppt, x=25+i*(premiumWidth-5)/ppt;
+      return `<rect x="${x}" y="${218-h}" width="${Math.max(2,(premiumWidth-5)/ppt-1.5)}" height="${h}" rx="2" fill="url(#journeyBlue)"/>`;
     }).join('');
-    const paths=['M24 205L185 142','M185 142H370','M370 142L425 93','M425 93L570 45'];
-    const icons=[stack(50,212,1)+stack(98,212,2),stack(130,212,3)+stack(162,212,4),stack(206,212,2)+stack(246,212,2)+[286,327,368].map(x=>stack(x,212,2)+arrow(x,187,101,'income-out')).join(''),stack(425,212,7),stack(504,212,9)+bag];
+    const paths=[`M24 205L${pptX} 160`,`M${pptX} 160H${boosterX}`,`M${boosterX} 160V100`,`M${boosterX} 100L570 45`];
+    const premiumStack=(fraction,n)=>stack(24+premiumWidth*fraction,212,n);
+    const incomeStacks=[.1,.3,.5,.7,.9].map(f=>`<g transform="translate(${incomeX(f)} 212) scale(.6)">${stack(0,0,2)}</g>`).join('');
+    const icons=[premiumStack(.12,1)+premiumStack(.36,2),premiumStack(.6,3)+premiumStack(.84,4),incomeStacks+[.3,.5,.7].map(f=>arrow(incomeX(f),187,101,'income-out')).join(''),stack(boosterX,212,7),stack(504,212,9)+bag];
     const labels=['Premium',gaPercent===null?'Additions':`GA · ${gaPercent}%`,'Income · 10% BSA','Booster · 70% BSA','Maturity'];
     const amounts=[money(installment)+'/'+({year:'yr','half-year':'6mo',quarter:'qtr',month:'mo'}[period]),money(ga),money(baseSA*.1)+'/yr',money(baseSA*.7),money(baseSA+ga)];
     const descriptions=[`Pay ${money(installment)} per ${period} for ${ppt} years.`, `Guaranteed Additions ${money(ga)}.${gaPercent===null?'':` Applicable GA rate ${gaPercent}% of cumulative annualized premiums paid, accrued at policy year-end during PPT.`}`, `Income ${money(baseSA*.1)} at each year-end from year ${ppt} through ${term-1}.`, `Booster ${money(baseSA*.7)} at year ${boosterYear}.`, `Maturity ${money(baseSA+ga)} at year ${term}.`];
@@ -39,27 +45,28 @@
     root.dataset.ppt=String(ppt);
     root.dataset.bsa=String(baseSA);
     root.dataset.term=String(term);
-    root.innerHTML=`<svg class="financial-journey-svg" viewBox="0 -14 600 259" role="img" aria-labelledby="journeyPlotTitle journeyPlotDesc">
+    root.innerHTML=`<svg class="financial-journey-svg" viewBox="0 -14 600 274" role="img" aria-labelledby="journeyPlotTitle journeyPlotDesc">
         <title id="journeyPlotTitle">Your five-stage benefit journey</title>
-        <desc id="journeyPlotDesc">${descriptions.slice(0,stage+1).join(' ')} Premium arrows point down into the plan; income arrows point up toward the policyholder. Additions accrue within the premium-paying period. Symbolic benefit journey for the selected plan.</desc>
+        <desc id="journeyPlotDesc">${descriptions.slice(0,stage+1).join(' ')} Premium arrows point down into the plan; income arrows point up toward the policyholder. Additions accrue within the premium-paying period. Horizontal spacing is proportional to policy years; vertical heights are symbolic, not account values.</desc>
         <defs><clipPath id="journeyReveal"><rect class="journey-reveal" x="0" y="-14" height="259" width="${revealWidths[stage]}" style="--reveal-from:${stage?revealWidths[stage-1]:0}px;--reveal-to:${revealWidths[stage]}px"/></clipPath><linearGradient id="journeyBlue" x2="0" y2="1"><stop stop-color="#24b8ef"/><stop offset="1" stop-color="#07517e"/></linearGradient><linearGradient id="journeyCoin"><stop stop-color="#ffe596"/><stop offset=".5" stop-color="#edb22b"/><stop offset="1" stop-color="#bc7417"/></linearGradient><linearGradient id="journeyWash" x2="0" y2="1"><stop stop-color="#0c93ca" stop-opacity=".65"/><stop offset="1" stop-color="#0b5b94" stop-opacity=".08"/></linearGradient></defs>
         <g class="journey-revealed-plot" clip-path="url(#journeyReveal)">
         <path class="journey-area" d="${areaTop}L${endX} 220H24Z" fill="url(#journeyWash)"/>
         <path class="journey-axis" d="M24 220H${endX}" stroke="#477391"/>
         ${bars}
-        ${[arrow(55,134,184,'premium-in'),arrow(100,125,166,'premium-in'),arrow(145,116,148,'premium-in')].join('')}
-        ${stage>=1?`<g class="journey-ga-accrual" aria-hidden="true">${Array.from({length:ppt},(_,i)=>{const h=18+58*(i+1)/ppt,x=25+i*165/ppt;return `<rect x="${x}" y="${218-h}" width="${Math.max(4,150/ppt)}" height="4" rx="1" fill="#f4d477"/>`;}).join('')}</g>`:''}
+        ${[.2,.5,.8].map(f=>arrow(24+premiumWidth*f,135-25*f,205-45*f-6,'premium-in')).join('')}
+        ${stage>=1?`<g class="journey-ga-accrual" aria-hidden="true">${Array.from({length:ppt},(_,i)=>{const h=18+42*(i+1)/ppt,x=25+i*(premiumWidth-5)/ppt;return `<rect x="${x}" y="${218-h}" width="${Math.max(2,(premiumWidth-5)/ppt-1.5)}" height="4" rx="1" fill="#f4d477"/>`;}).join('')}</g>`:''}
         ${paths.slice(0,phase+1).map((d,i)=>`<path class="journey-path ${i===phase?'is-current':''}" d="${d}" fill="none" stroke="#f4d477" stroke-width="5" stroke-linecap="round"/>`).join('')}
         ${icons.slice(0,stage+1).map((icon,i)=>`<g class="journey-money ${i===stage?'is-current':''}">${icon}</g>`).join('')}
         <g fill="#f0e7d1" font-family="system-ui,sans-serif" font-weight="600">
-          ${text(100,88,'Premiums')}${text(100,109,`Years 1–${ppt}`,16)}
-          ${stage>=2?text(300,44,'Annual income')+text(300,65,`From year ${ppt} end`,16):''}
-          ${stage>=3?text(431,10,'70% booster')+text(431,31,`Year ${boosterYear}`,16):''}
+          ${text(24+premiumWidth/2,88,'Premiums')}${text(24+premiumWidth/2,109,`Years 1–${ppt}`,16)}
+          ${stage>=2?text(incomeX(.5),44,'Annual income')+text(incomeX(.5),65,`From year ${ppt} end`,16):''}
+          ${stage>=3?text(boosterX,10,'70% booster')+text(boosterX,31,`Year ${boosterYear}`,16):''}
           ${stage>=4?text(548,8,'Maturity',17)+text(548,28,`Year ${term}`,16):''}
         </g>
-        ${[[100,175],[300,142],[425,93],[570,45]].slice(0,phase+1).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#ffe99c" stroke="#dbac3f" stroke-width="2"/>`).join('')}
+        ${[[24+premiumWidth*.45,184.75],[incomeX(.5),160],[boosterX,100],[570,45]].slice(0,phase+1).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#ffe99c" stroke="#dbac3f" stroke-width="2"/>`).join('')}
+        <g class="journey-year-ticks" fill="#bed0df" font-family="system-ui,sans-serif" font-size="13">${[0,ppt,...(stage>=2?[boosterYear]:[]),...(stage>=4?[term]:[])].map(year=>`<g data-policy-year="${year}" transform="translate(${yearX(year)} 220)"><path d="M0 0v5" stroke="#7b9cb3"/><text y="23" text-anchor="${year===0?'start':year===term?'end':'middle'}">${year===0?'Year 0':year}</text></g>`).join('')}</g>
         </g>
-        ${stage===1?`<g class="journey-ga-focus" fill="#ffe4a1" font-family="system-ui,sans-serif" text-anchor="middle"><text x="390" y="20" font-size="20">Guaranteed Additions</text>${gaPercent===null?'':`<text class="journey-ga-percent" x="390" y="101" font-size="78" font-weight="700">${gaPercent}%</text><text x="390" y="132" font-size="18" fill="#d4e0ea">on total Annualized</text><text x="390" y="154" font-size="18" fill="#d4e0ea">Premiums paid so far</text>`}<text class="journey-ga-amount" x="390" y="198" font-size="34" font-weight="700">${money(ga)}</text><text x="390" y="227" font-size="17" fill="#d4e0ea">Total additions · ${ppt} premium years</text></g>`:''}
+        ${stage===1?`<g class="journey-ga-focus" transform="translate(${(pptX+594)/2-390} 0)" fill="#ffe4a1" font-family="system-ui,sans-serif" text-anchor="middle"><text x="390" y="42" font-size="17">Guaranteed Additions</text>${gaPercent===null?'':`<text class="journey-ga-percent" x="390" y="94" font-size="30" font-weight="700">${gaPercent}%</text><text x="390" y="119" font-size="15" fill="#d4e0ea">on total Annualized</text><text x="390" y="139" font-size="15" fill="#d4e0ea">Premiums paid so far</text>`}<text class="journey-ga-amount" x="390" y="185" font-size="27" font-weight="700">${money(ga)}</text><text x="390" y="212" font-size="14" fill="#d4e0ea">Total additions · ${ppt} premium years</text></g>`:''}
       </svg>
       <div class="benefit-journey-legend">${labels.slice(0,stage+1).map((label,i)=>`<div class="${i===stage?'is-current':''}"><b>${label}</b><strong>${amounts[i]}</strong></div>`).join('')}</div>
       `;

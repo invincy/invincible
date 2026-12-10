@@ -850,3 +850,33 @@ module syntax and whitespace checks passed. Root unit run: 424 passed, 2 skipped
 Windows Cloud Shell fixture's missing bash executable. The replacement MP3 decodes completely and its checksum/size and ffprobe duration
 match its manifest. No video export, physical-device listening or individual tax
 assessment was performed.
+
+## Page 5 year scale and larger cards — 10 December 2026
+
+The lower financial journey now maps policy year to one linear horizontal scale.
+For the selected 15-pay / 30-year example, the first 15 years occupy three times
+the width of the following five-year Booster gap. Seven- and eighteen-pay examples
+use the same scale. GA remains within PPT and does not extend time; the Booster
+rise sits at its actual year, followed by maturity at the selected term. Small
+year ticks make that scale visible. Vertical heights remain symbolic benefit
+milestones, not a compounded balance or account-value forecast. Reduced the
+premium-phase rise and oversized GA percentage callout. Amount calculations,
+selected policy and all recordings are unchanged.
+
+The five cards beside the advisor use larger titles, 54px collapsed cards and a
+minimum 108px active card with 13px detail text. Short screens scroll rather than
+shrink the cards. Playback sits beside the scene navigation in the Page 5 footer,
+clear of benefit amounts. Other scenes retain their existing control layout.
+
+Verification: 36 focused presentation/benefit tests passed, including a regression
+that proves the premium/Booster time-distance ratio for 7-, 15- and 18-pay examples.
+The journey browser checks passed at 320x480, 320x568, 360x640, 390x844, 430x932,
+844x390 and 1440x900: five actual audio stages, progressive reveal, GA staying
+within PPT, cash directions, expanded-card sizing, replay, Back and bounds after
+scrolling. Additional phone/desktop 15-pay screenshots and exact 3:1 year-scale
+checks passed; screenshots were visually reviewed. The legacy journey fixture
+was updated to use the current scene navigation instead of hidden Next buttons;
+its obsolete Page 4 selector geometry checks were removed from this Page 5 test.
+Site references, syntax and whitespace checks passed. Root units: 425 passed,
+2 skipped, 3 unchanged failures (two Jeevan Utsav opening assertions; Windows
+Cloud Shell fixture missing Bash). No new audio, financial quote or MP4 export.
