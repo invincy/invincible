@@ -2,7 +2,7 @@ const crypto=require('node:crypto');
 const LANGUAGES=['hi-IN','gu-IN','en-IN','en-US'];
 const SPEAKERS=['Aoede','Charon','Fenrir','Puck','Kore','Leda'];
 const DELIVERIES=['natural','sales','social','empathetic','energetic','documentary','dramatic','calm'];
-const MODELS=['gemini-2.5-flash-tts','gemini-2.5-pro-tts'];
+const MODELS=['gemini-2.5-flash-tts','gemini-2.5-pro-tts','gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'];
 const idPattern=/^vo_[a-f0-9]{64}$/;
 function normalizeRequest(raw){
  if(!raw||typeof raw.text!=='string'||!raw.text.trim()||Buffer.byteLength(raw.text,'utf8')>30000)throw Error('Use plain narration of 1–30,000 UTF-8 bytes.');

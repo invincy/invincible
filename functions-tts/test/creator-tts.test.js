@@ -110,3 +110,14 @@ test('social and empathetic delivery preserve narration and carry distinct perfo
   assert.equal(seen.input.text,text);assert.match(seen.input.prompt,expected);assert.match(seen.input.prompt,/Keep the language switch clear/);assert.equal(seen.audioConfig.speakingRate,undefined);
  }
 });
+
+test('3.8 generation uses the Agent Platform WAV and never calls the legacy synthesizer',async()=>{
+ for(const [languageCode,text] of [['hi-IN','नमस्कार। Savings और Life Cover।'],['gu-IN','નમસ્તે. Savings અને Life Cover.']]){
+  const selected=geminiVoices().find(v=>v.name===languageCode+'-Gemini-Aoede');
+  const result=await generate({text,languageCode,voiceName:selected.name,modelName:'gemini-3.8-flash-tts',delivery:'calm',direction:'Pronounce English financial terms naturally.',speed:1},{voices:[selected],request:async()=>{throw Error('Legacy endpoint must not be called');},agentRequest:async args=>{
+   assert.equal(args.text,text);assert.equal(args.speaker,'Aoede');assert.equal(args.languageCode,languageCode);assert.match(args.style,/natural speaking pace/);assert.match(args.style,/Pronounce English/);
+   return makeWav([Buffer.alloc(4800)]);
+  },encoder:async wav=>{assert.equal(readWav(wav).length,4800);return Buffer.from('fixture');}});
+  assert.equal(result.mimeType,'audio/mpeg');assert.equal(result.durationSeconds,.1);
+ }
+});

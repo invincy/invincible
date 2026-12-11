@@ -16,7 +16,7 @@ async function processVoiceoverJob({ref,uid,jobId,db,bucket,assertAccount,genera
   if(!bucket)throw Error('Private Creator recording storage is not configured.');
   const r=job.request;
   if(!r||typeof r.text!=='string'||!r.text.trim()||Buffer.byteLength(r.text,'utf8')>30000||/<\/?[a-z][^>]*>/i.test(r.text))throw Error('Use plain text narration without SSML.');
-  if(!['hi-IN','gu-IN','en-IN','en-US'].includes(r.languageCode)||!['Aoede','Charon','Fenrir','Puck','Kore','Leda'].includes(r.speaker)||!['natural','sales','social','empathetic','energetic','documentary','dramatic','calm'].includes(r.delivery)||!['gemini-2.5-flash-tts','gemini-2.5-pro-tts'].includes(r.modelName))throw Error('Unsupported voiceover settings.');
+  if(!['hi-IN','gu-IN','en-IN','en-US'].includes(r.languageCode)||!['Aoede','Charon','Fenrir','Puck','Kore','Leda'].includes(r.speaker)||!['natural','sales','social','empathetic','energetic','documentary','dramatic','calm'].includes(r.delivery)||!['gemini-2.5-flash-tts','gemini-2.5-pro-tts','gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'].includes(r.modelName))throw Error('Unsupported voiceover settings.');
   if(typeof r.finalSpeed!=='number'||!Number.isFinite(r.finalSpeed)||r.finalSpeed<.75||r.finalSpeed>2)throw Error('Invalid final speed.');
   const recorded=await generateRecording({auth:{uid},data:{text:r.text,title:r.title,engine:'gemini',mode:'text',languageCode:r.languageCode,voiceName:`${r.languageCode}-Gemini-${r.speaker}`,modelName:r.modelName,delivery:r.delivery,direction:r.direction,speed:1,pitch:0,volume:0,paragraphPause:0}});
   const original=Buffer.from(recorded.audioBase64,'base64');
