@@ -11,6 +11,7 @@ export function createNarrator({schedule,onStatus}){
  document.body.append(audio);
 
  let clips={},active=0,muted=false,paused=false,loadTimer,retryBlocked,resumeClip;
+ let clockMode='pending',activeDuration;
  const ready=fetch(new URL('./audio/manifest.json'+release,import.meta.url))
   .then(response=>{
    if(!response.ok)throw Error('Narration manifest unavailable');
@@ -27,6 +28,7 @@ export function createNarrator({schedule,onStatus}){
 
  function cancel(){
   active++;
+  clockMode='pending';activeDuration=undefined;
   clearTimeout(loadTimer);
   audio.onended=audio.onerror=audio.onplaying=null;
   audio.pause();
@@ -38,6 +40,7 @@ export function createNarrator({schedule,onStatus}){
  function cue(key,done,fallback=4800,onStart){
   cancel();
   const token=active,clip=clips[key];
+  activeDuration=clip?.duration;
   const playbackSpeed=clip?.playbackRate??defaultPlaybackSpeed;
   let settled=false,started=false,attempt=0,lastFailedAttempt=-1;
 
@@ -62,6 +65,7 @@ export function createNarrator({schedule,onStatus}){
    clearTimeout(loadTimer);
    audio.pause();
    resumeClip=null;
+   clockMode='fallback';
    startVisuals();
    const blocked=error?.name==='NotAllowedError';
    retryBlocked=blocked?play:null;
@@ -77,6 +81,7 @@ export function createNarrator({schedule,onStatus}){
 
   function play(){
    const thisAttempt=++attempt;
+   if(clockMode!=='media')clockMode='pending';
    retryBlocked=null;
    resumeClip=play;
    clearTimeout(loadTimer);
@@ -98,6 +103,7 @@ export function createNarrator({schedule,onStatus}){
   audio.onplaying=()=>{
    clearTimeout(loadTimer);
    if(paused){audio.pause();return;}
+   clockMode='media';
    status('playing');
    startVisuals();
   };
@@ -123,5 +129,11 @@ export function createNarrator({schedule,onStatus}){
   status(retryBlocked?'blocked':audio.paused?'idle':'playing');
  }
 
- return{ready,cue,cancel,pause,resume,toggle};
+ // The manifest duration is measured in source-media seconds, just like currentTime.
+ // It stays usable while a streaming browser reports NaN or Infinity for duration.
+ function clock(){
+  const duration=Number.isFinite(activeDuration)&&activeDuration>0?activeDuration:audio.duration;
+  return {mode:clockMode,time:audio.ended?duration:audio.currentTime,duration};
+ }
+ return{ready,cue,cancel,pause,resume,toggle,clock};
 }
