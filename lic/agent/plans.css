@@ -8,19 +8,26 @@
 .catalog-search input{min-width:0;width:100%;border:0;background:transparent;min-height:46px;padding:8px 0;font-size:16px;outline-offset:1px;color:#eff7ff}
 .catalog-search input::placeholder{color:#94a8bd;opacity:1}
 .plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;max-width:800px;margin-inline:auto}
-.plan-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;aspect-ratio:1;min-width:0;padding:18px 12px;border:1px solid #304a64;border-radius:22px;background:radial-gradient(ellipse at 50% 0,#3864932b,transparent 78%),#0c1929;box-shadow:inset 0 1px 0 #ffffff08,0 6px 24px #0002;text-align:center;text-decoration:none;color:#f1f6ff;transition:transform .18s,border-color .18s,background .18s}
-.plan-card:hover{transform:translateY(-3px);border-color:#b1cfee;background-color:#12263b}.plan-card:focus-visible{outline:3px solid #a8d8ff;outline-offset:4px}
-.plan-thumb{display:block;width:clamp(52px,15vw,82px);height:clamp(52px,15vw,82px);border:1px solid #426183;border-radius:18px;overflow:hidden;background:#1a3550;position:relative;flex:none}
-.plan-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.plan-thumb.lakshya-thumb img{object-fit:contain;object-position:center bottom;transform:scale(1.22);transform-origin:center bottom}
-.plan-thumb.platinum-thumb{background:#213550}.plan-thumb.platinum-thumb img{object-fit:contain;object-position:center top;transform:scale(1.35);transform-origin:50% 8%}
-.plan-thumb.utsav-thumb img{object-position:48% 48%}
-.plan-copy{display:block;min-width:0;max-width:100%}.plan-number{display:block;color:#9db9d5;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.04em}
-.plan-card h2{font:600 clamp(16px,2.4vw,21px)/1.25 Inter,ui-sans-serif,system-ui,sans-serif;color:#f1f6ff;letter-spacing:-.03em;margin:5px 0 0;overflow-wrap:anywhere}
-.plan-open{position:absolute;top:12px;right:12px;width:15px;height:15px;color:#95bada;opacity:.65}
+/* Existing cutouts form the illustration itself; no thumbnail box. */
+.plan-card{--card-ink:#10345a;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;aspect-ratio:1;min-width:0;padding:16px;border:1px solid #e4f4ff;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 88% 12%,#b5ddfa,transparent 65%),linear-gradient(145deg,#f3faff,#cce8fc);box-shadow:inset 0 1px 0 #fff,0 10px 30px #00112630;text-align:left;text-decoration:none;color:var(--card-ink);transition:transform .2s,box-shadow .2s}
+.plan-card::after{content:'';position:absolute;z-index:1;inset:0;background:linear-gradient(0deg,#e5f4ff 0,rgba(229,244,255,.94) 12%,transparent 38%);pointer-events:none}
+.plan-card:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 #fff,0 16px 36px #00112650}.plan-card:focus-visible{outline:3px solid #a8d8ff;outline-offset:4px}
+.plan-thumb{position:absolute;z-index:0;right:-9%;bottom:5%;width:105%;height:84%;pointer-events:none;mask-image:linear-gradient(#000 72%,transparent 100%)}
+.plan-thumb img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;transition:transform .4s ease}
+.plan-thumb.lakshya-thumb{right:-8%;bottom:3%;width:103%;height:76%}
+.plan-thumb.platinum-thumb{right:-18%;bottom:1%;width:94%;height:76%}
+.plan-thumb.utsav-thumb{right:-12%;bottom:0;width:96%;height:100%;mask-image:linear-gradient(90deg,transparent 0,#000 43%),linear-gradient(0deg,transparent 2%,#000 37%);mask-composite:intersect}
+.plan-thumb.utsav-thumb img{object-fit:cover;object-position:50% 56%}
+.plan-card:has(.utsav-thumb)::before{content:'';position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#e9f6ff 0,#e9f6ff 32%,#e9f6ff00 72%);pointer-events:none}
+.plan-copy{position:relative;z-index:2;display:block;min-width:0;max-width:100%;align-self:stretch}
+.plan-number{display:table;padding:4px 8px;border-radius:8px;background:#14588e;color:#fff;font-size:12px;line-height:1.25;font-weight:600;letter-spacing:.01em}
+.plan-card h2{max-width:64%;font:750 clamp(18px,3.3vw,26px)/1.08 Inter,ui-sans-serif,system-ui,sans-serif;color:#102f4e;letter-spacing:-.04em;margin:11px 0 0;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 1px 6px #f0f8ff}
+.plan-purpose{position:relative;z-index:2;display:flex;align-items:center;gap:7px;max-width:100%;margin-top:0;color:#173e62;font-size:12px;font-weight:550;line-height:1.35}
+.plan-purpose svg{width:19px;height:21px;flex:none;fill:none;stroke:#1d619b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.plan-open{position:absolute;z-index:3;top:12px;right:12px;width:26px;height:26px;padding:5px;border-radius:9px;background:#f4fbffba;box-shadow:0 1px 5px #3173a314;color:#155c94;opacity:1;pointer-events:none}
 .catalog-empty{padding:28px 16px;text-align:center;color:#b9cbe0;border:1px dashed #344c65;border-radius:16px}.catalog-empty p{margin:0 0 12px}
 .catalog-sr{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .plan-card[hidden],.catalog-search[hidden],.catalog-empty[hidden]{display:none}
-@media(min-width:760px){.lic-agent-tools .hub.plan-catalog{padding:30px 28px}.plan-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.catalog-search{max-width:440px;margin-inline:auto;margin-bottom:24px}.catalog-header h1{font-size:34px}.plan-card{gap:22px}}
-@media(max-width:359px){.plan-card{padding:14px 10px;gap:10px;border-radius:18px}.plan-thumb{width:48px;height:48px}.plan-card h2{font-size:16px}}
-@media(prefers-reduced-motion:reduce){.plan-card{transition:none}.plan-card:hover{transform:none}}
+@media(min-width:760px){.lic-agent-tools .hub.plan-catalog{padding:30px 28px}.plan-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.catalog-search{max-width:440px;margin-inline:auto;margin-bottom:24px}.catalog-header h1{font-size:34px}.plan-card{padding:22px}.plan-card h2{font-size:27px;max-width:65%}.plan-purpose{font-size:14px}}
+@media(max-width:359px){.plan-card{padding:13px 11px;border-radius:18px}.plan-card h2{font-size:18px;margin-top:9px}.plan-purpose{gap:5px;margin-top:0}.plan-open{top:9px;right:9px}.plan-number{padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){.plan-card{transition:none}.plan-card:hover{transform:none}.plan-thumb img{transition:none}}

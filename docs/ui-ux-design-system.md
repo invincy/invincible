@@ -364,3 +364,31 @@ references and whitespace checks passed. Root unit run: 425 passed, 2 skipped,
 3 unchanged failures (two Utsav opening assertions; Windows Cloud Shell fixture
 requires Bash). No auth, storage, premium model, narration or video-rendering
 change was made.
+
+### Plans artwork composition — 11 December 2026
+
+The owner supplied a visual reference for integrated people/artwork within the
+Plans cards rather than small framed thumbnails. The existing
+`dad&daughter.png` and `advisor-anniversary.webp` both contain real alpha
+transparency (0–255); `life-hero.webp` is an opaque RGB photograph. Black in an
+image preview is not evidence of a black image background. Original image bytes
+were inspected and retained unchanged.
+
+`lic/agent/index.html` and `plans.css` now give the existing square links light
+blue illustrated surfaces, large unboxed artwork, a readable plan name/number,
+a short purpose caption and a quiet corner arrow. The Utsav photograph blends
+with CSS masks/gradients rather than being represented as a transparent cutout.
+The reference informed the composition; its navigation and decorative background
+were not copied. The selected shared backdrop/navigation, plan routes, search,
+presentation setup, languages, audio, calculators and financial models retain
+their existing behavior. The Plans heading is now LIC Plans.
+
+Verification: the existing LIC responsive browser suite passed at 320x568,
+360x640, 393x699, 844x390, 999x700, 1000x700, 1280x720 and 1920x1080, covering
+square geometry, touch/hit targets, focus and Enter navigation, whole-card links,
+search/clear/empty results, long names and existing Bima/Utsav entry flows.
+Additional read-only geometry probes checked complete purpose captions and
+full-card artwork. Phone/desktop screenshots at 393px/1280px were visually
+inspected. Three UI-system checks, site references and whitespace passed. This
+is a native catalogue HTML/CSS change; no React rebuild, recording generation,
+Firebase operation or physical-device Safari verification was needed or claimed.
