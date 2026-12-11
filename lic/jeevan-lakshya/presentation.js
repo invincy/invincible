@@ -13,21 +13,27 @@ const steps=['intro','selected','configure','preview','whatif','protection','clo
 const copy={
  intro:['Child future · બાળકના સપના','Your Child’s <span class="gold">Lakshya</span>','બાળકનું લક્ષ્ય, માતા-પિતાનો સંકલ્પ',''],
  selected:['Your chosen goal','A future to <span class="gold">plan for</span>','તમારા બાળકનું લક્ષ્ય',''],
- configure:['Plan 733 · UIN 512N297V03','Make it <span class="gold">personal</span>','ઉંમર અને ટર્મ પસંદ કરો','Choose age, term and cover.'],
+ configure:['Plan 733 · UIN 512N297V03','Your <span class="gold">plan</span>','',''],
  preview:['Planned journey','The <span class="gold">Golden Path</span>','બચત અને જીવન સુરક્ષા','Build savings along your child’s journey.'],
  whatif:['A change in the journey','What <span class="gold">if…?</span>','જો માતા કે પિતાનું અવસાન થાય તો?','For an in-force policy, with all due premiums paid.'],
  protection:['Family protection','The path <span class="gold">continues</span>','પરિવાર માટે આવકનો આધાર',''],
  closing:['','The day you <span class="gold">chose</span>','',''],
  details:['Plan 733','Explore the <span class="gold">details</span>','તમારા પરિવાર માટે આયોજન કરો','Review the assumptions and full cash-flow calculation.']
 };
-let state='intro',age=30,term=25,sa=200000,goal='Education',goalSrc='assets/study.png',hasGoal=false;
+let state='configure',age=30,term=25,sa=200000,goal='Education',goalSrc='assets/study.png',hasGoal=false;
 if(shareView.result){const r=shareView.result;age=r.age;term=r.term;sa=r.sa;goal=r.goal;goalSrc='assets/'+({Education:'study',Career:'career',Marriage:'marriage',Other:'goals'}[goal])+'.png';hasGoal=true;}
+if(!shareView.shared){
+ const preset=new URLSearchParams(location.search);
+ if(['age','term','sa'].every(k=>/^\d+$/.test(preset.get(k)||''))){
+  try{const p=computePlan({age:Number(preset.get('age')),term:Number(preset.get('term')),sumAssured:Number(preset.get('sa'))});age=p.age;term=p.term;sa=p.sumAssured;}catch{}
+ }
+}
 let goalKey=goal.toLowerCase();
 globalThis.LICPlanContext={getProfile:()=>({age,term,sa,goal})};
 let compositionTime=0,compositionQueue=[];
 let timers=new Set(),generation=0,ready=true,capturing=false,flyer=null,flight=null;
 let incomeFrame=0,moneyFlights=[],paused=false,pausedAnimations=[],benefitIndex=-1,transitioning=false,beatMoving=false,exitAnimations=[];
-const sceneRoute=(shareView.shared?[]:[{id:'intro',label:'Your child’s goal'},{id:'configure',label:'Plan details'}]).concat([{id:'preview',label:'Premium and maturity'},{id:'whatif',label:'Family protection'},...['Rider benefit','Premiums cease','Family income','Family maturity'].map((label,index)=>({id:'benefit'+index,label})),{id:'closing',label:'Your promise'},{id:'details',label:'Plan summary'}]);
+const sceneRoute=(shareView.shared?[]:[{id:'configure',label:'Plan setup'},{id:'intro',label:'Your child’s goal'}]).concat([{id:'preview',label:'Premium and maturity'},{id:'whatif',label:'Family protection'},...['Rider benefit','Premiums cease','Family income','Family maturity'].map((label,index)=>({id:'benefit'+index,label})),{id:'closing',label:'Your promise'},{id:'details',label:'Plan summary'}]);
 const sceneStrip=COMPOSITION_EXPORT?null:(()=>{const root=document.createElement('nav');document.querySelector('.stage-footer').append(root);return window.createLICSceneNavigation({root,onSelect(id){if(id.startsWith('benefit'))setState('protection',{immediate:true,benefitStart:Number(id.slice(7))});else setState(id,{immediate:true});}});})();
 if(!COMPOSITION_EXPORT)document.body.classList.add('lic-scene-controls');
 const BENEFIT_HOLD=4800;
@@ -105,7 +111,23 @@ function control(){
  stage.dataset.sequenceReady=String(ready);stage.dataset.paused=String(paused);stage.dataset.capturing=String(capturing);
 }
 function model(){return computePlan({age,term,sumAssured:sa});}
-function quote(){const valid=eligibleTerms(age);if(!valid.includes(term))term=[15,20,25].find(t=>valid.includes(t));for(const key of ['age','term','sa'])document.querySelectorAll('[data-'+key+']').forEach(b=>{const value={age,term,sa}[key];b.classList.toggle('active',Number(b.dataset[key])===value);b.setAttribute('aria-pressed',String(Number(b.dataset[key])===value));if(key==='term')b.disabled=!valid.includes(Number(b.dataset.term));});const p=model();$('previewPremium').textContent=money(p.annual);$('premiumBasis').textContent=p.premiumStatus==='brochure'?'Brochure sample':p.annual===null?'LIC quote required':'Indicative · confirm with LIC';$('previewTerm').textContent='Pay '+p.ppt+' years · policy term '+p.term+' years';$('previewMaturity').textContent=shortMoney(p.guaranteedMaturity);$('previewMaturity').setAttribute('aria-label',money(p.guaranteedMaturity));$('incomeAmount').textContent=money(p.annualIncome)+' / year';$('deathMaturityAmount').textContent=shortMoney(p.deathMaturity);$('deathMaturityAmount').setAttribute('aria-label',money(p.deathMaturity));$('riderAmount').textContent=money(sa);$('riderScenarioAmount').textContent=money(sa)+' cover · equal to BSA';const url=shareView.shared?sharing.url(shareView.result,'calculator.html'):'calculator.html?'+new URLSearchParams({age,term,sa,goal});document.querySelectorAll('a[href^="calculator.html"]').forEach(a=>a.href=url);}
+function quote(){
+ const valid=eligibleTerms(age);
+ if(valid.length&&!valid.includes(term))term=valid.at(-1);
+ const termInput=$('profileTerm');
+ if([...termInput.options].map(o=>Number(o.value)).join(',')!==valid.join(','))termInput.innerHTML=valid.map(t=>`<option value="${t}">${t} years · pay ${t-3}</option>`).join('');
+ $('profileAge').value=String(age);termInput.value=String(term);
+ let p;
+ try{if(!$('profileCover').checkValidity())throw Error('Enter cover of at least ₹2 lakh, in ₹10,000 steps.');p=model();}
+ catch(error){$('setupError').textContent=error.message;$('setupPremium').textContent='—';$('setupTerm').textContent='';$('setupBasis').textContent='';$('openPreviewBtn').disabled=true;return null;}
+ $('setupPremium').textContent=money(p.annual);
+ $('setupTerm').textContent=`Pay ${p.ppt} years · ${p.term}-year policy · ${money(sa)} cover`;
+ $('setupBasis').textContent=p.premiumStatus==='brochure'?'Brochure sample · yearly premium':p.annual===null?'Premium unavailable':'Indicative base premium · confirm with LIC';
+ $('setupError').textContent=p.annual===null?'Premium is unavailable for this age and term. Choose another combination.':'';
+ $('openPreviewBtn').disabled=p.annual===null;
+ $('previewPremium').textContent=money(p.annual);$('premiumBasis').textContent=p.premiumStatus==='brochure'?'Brochure sample':p.annual===null?'LIC quote required':'Indicative · confirm with LIC';$('previewTerm').textContent='Pay '+p.ppt+' years · policy term '+p.term+' years';$('previewMaturity').textContent=shortMoney(p.guaranteedMaturity);$('previewMaturity').setAttribute('aria-label',money(p.guaranteedMaturity));$('incomeAmount').textContent=money(p.annualIncome)+' / year';$('deathMaturityAmount').textContent=shortMoney(p.deathMaturity);$('deathMaturityAmount').setAttribute('aria-label',money(p.deathMaturity));$('riderAmount').textContent=money(sa);$('riderScenarioAmount').textContent=money(sa)+' cover · equal to BSA';const url=shareView.shared?sharing.url(shareView.result,'calculator.html'):'calculator.html?'+new URLSearchParams({age,term,sa,goal});document.querySelectorAll('a[href^="calculator.html"]').forEach(a=>a.href=url);
+ return p.annual===null?null:p;
+}
 function reveal(id){
  $(id).hidden=false;
  stage.dataset.reveal=id;
@@ -187,6 +209,7 @@ function showMaturity(){
 }
 
 function setState(next,options={}){
+ if(!shareView.shared&&!COMPOSITION_EXPORT&&state==='configure'&&next!=='configure'&&!quote())return;
  if(shareView.shared&&['intro','selected','configure'].includes(next))next='preview';
  if(reduced()||options.immediate||!stage.dataset.ready||next==='whatif'){renderState(next,options);return;}
  cancelSequence();paused=false;transitioning=true;stage.dataset.transitioning='true';control();
@@ -217,18 +240,7 @@ function renderState(next,{focus=true,restartOpening=false,benefitStart=0}={}){
    else opening();
   });
  }
- if(state==='selected'){voiceCue('goal.'+goalKey,()=>setState('configure'),1800);}
- if(state==='configure'){
-  voiceCue('profile.choose',null,undefined,()=>{
-   if(reduced())return;
-   ['profileAgeLabel','profileTermLabel','profileCoverLabel'].forEach((id,index)=>{
-    later([180,900,1560][index],()=>$(id).closest('.input-row').animate(
-     [{backgroundColor:'#ffe28b00'},{backgroundColor:'#ffe28b29'},{backgroundColor:'#ffe28b00'}],
-     {duration:650,easing:'ease-out'}
-    ));
-   });
-  });
- }
+ if(state==='selected'){voiceCue('goal.'+goalKey,()=>setState('preview'),1800);}
  if(state==='preview'){
   ready=false;
   voiceCue('plan.premium',()=>{
@@ -268,7 +280,7 @@ function renderState(next,{focus=true,restartOpening=false,benefitStart=0}={}){
   });
  }
 
- control();if(focus){$('headlineMain').tabIndex=-1;$('headlineMain').focus({preventScroll:true});}
+ control();if(focus){const heading=state==='configure'?$('setupTitle'):$('headlineMain');heading.tabIndex=-1;heading.focus({preventScroll:true});}
 }
 function showBenefit(index){
  if(state!=='protection'||index<0||index>=benefitIds.length)return;cancelSequence();benefitIndex=index;beatMoving=!reduced();ready=false;
@@ -288,7 +300,7 @@ function showBenefit(index){
   },BENEFIT_HOLD,()=>startBenefitVisuals(3)),2600);
  }else voiceCue(['family.rider','family.premiums-stop','family.annual-income'][index],()=>showBenefit(index+1),BENEFIT_HOLD,()=>startBenefitVisuals(index));
 }
-function back(){const previous={selected:'intro',configure:'intro',preview:'configure',whatif:'preview',protection:'whatif',closing:'protection',details:'closing'}[state];if(previous)setState(previous,{benefitStart:state==='closing'?3:0});else if(capturing)setState('intro');}
+function back(){const previous={intro:'configure',selected:'intro',preview:'intro',whatif:'preview',protection:'whatif',closing:'protection',details:'closing'}[state];if(previous)setState(previous,{benefitStart:state==='closing'?3:0});else if(capturing)setState('intro');}
 function next(){if(transitioning||beatMoving)return;if(state==='protection'&&!ready){if(paused)resumeTimeline();showBenefit(benefitIndex+1);return;}if(!ready||capturing)return;const target={preview:'whatif',whatif:'protection',protection:'closing',closing:'details'}[state];if(target)setState(target);else if(state==='details')location.href=$('fullCalculatorLink').href;}
 coin.addEventListener('click',()=>{
  if(state==='intro'&&!choices.inert)choices.querySelector('button').focus();
@@ -301,10 +313,12 @@ document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',a
  if(!reduced()){flight=flyer.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale('+(to.width/from.width)+')'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});try{await flight.finished;}catch{}}
  if(token!==generation)return;goal=b.textContent.trim();goalKey=b.dataset.goal;goalSrc=source.getAttribute('src');hasGoal=true;document.querySelectorAll('[data-goal]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});setState('selected',{immediate:true});
 }));
-$('openPreviewBtn').addEventListener('click',()=>setState('preview'));
+$('openPreviewBtn').addEventListener('click',()=>{if(quote()){hasGoal=false;setState('intro');}});
 $('replayBtn').addEventListener('click',()=>{paused=false;hasGoal=false;setState('intro');});
 $('ctaNextBtn').addEventListener('click',next);$('ctaPrevBtn').addEventListener('click',back);
-for(const key of ['age','term','sa'])document.querySelectorAll('[data-'+key+']').forEach(b=>b.addEventListener('click',()=>{if(key==='age')age=Number(b.dataset.age);if(key==='term')term=Number(b.dataset.term);if(key==='sa')sa=Number(b.dataset.sa);quote();}));
+$('profileAge').addEventListener('change',()=>{age=Number($('profileAge').value);quote();});
+$('profileTerm').addEventListener('change',()=>{term=Number($('profileTerm').value);quote();});
+$('profileCover').addEventListener('input',()=>{sa=Number($('profileCover').value);quote();});
 $('advisorAudioBtn').addEventListener('click',()=>{
  if(stage.dataset.audioStatus==='blocked'&&state==='intro'&&!ready){
   renderState('intro',{focus:false,restartOpening:true});
@@ -316,8 +330,8 @@ const wrapper=document.querySelector('.app-viewport-wrapper');function fit(){con
 addEventListener('pagehide',()=>{cancelSequence();stopVoice();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTimeline();});
 const debug=new URLSearchParams(location.search).get('debug')==='1';$('inspectorFab').hidden=!debug;$('inspectorFab').addEventListener('click',()=>$('inspectorPanel').classList.toggle('open'));$('toggle3DExploded').addEventListener('click',()=>stage.classList.toggle('exploded-view'));$('toggleDeviceFrame').addEventListener('click',()=>$('deviceFrame').classList.toggle('mode-fullscreen'));document.querySelectorAll('.layer-toggle-input').forEach(input=>input.addEventListener('change',()=>{const target=$(input.dataset.target);if(target){target.style.opacity=input.checked?'1':'0';target.style.pointerEvents=input.checked?'':'none';}}));
 addEventListener('pageshow',e=>{if(e.persisted)setState(state,{focus:false});});
-if(shareView.shared){document.querySelectorAll('[data-age],[data-term],[data-sa],[data-goal]').forEach(b=>{b.disabled=true;});document.querySelectorAll('a[href="/invincible/"],a[href="../agent/"]').forEach(a=>a.href=sharing.url(shareView.result));}
-document.addEventListener('lic:share-open',pauseTimeline);
+if(shareView.shared){document.querySelectorAll('#profileAge,#profileTerm,#profileCover,[data-goal]').forEach(b=>{b.disabled=true;});document.querySelectorAll('a[href="/invincible/"],a[href="../agent/"]').forEach(a=>a.href=sharing.url(shareView.result));}
+document.addEventListener('lic:share-open',()=>{if(state!=='configure')pauseTimeline();});
 if(COMPOSITION_EXPORT){
  const exportStyle=document.createElement('style');exportStyle.textContent='.nav-btn,.story-mode-toggle,.lic-share-trigger,#advisorAudioBtn,#ctaNextBtn,#ctaPrevBtn,#replayBtn{visibility:hidden!important}';document.head.append(exportStyle);
  window.LICPresentationComposition={root:stage,setScene(page,step){compositionQueue=[];compositionTime=0;
@@ -326,6 +340,7 @@ if(COMPOSITION_EXPORT){
   else {renderState('protection',{focus:false,benefitStart:step});if(step===3)startBenefitVisuals(3);}
  },seek(seconds,duration){const target=seconds*1000;let next;while((next=compositionQueue.filter(t=>t.at<=target).sort((a,b)=>a.at-b.at)[0])){compositionQueue=compositionQueue.filter(t=>t!==next);compositionTime=next.at;next.fn();}compositionTime=target;for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}if(state==='protection'&&benefitIndex===2)syncIncome(seconds,duration);},stop:cancelSequence};
 }
-setState(shareView.shared?'preview':'intro',{focus:false});stage.dataset.ready='true';document.fonts?.ready.then(alignMaturity);coin.addEventListener('transitionend',e=>{if(['width','height'].includes(e.propertyName))alignMaturity();});
+$('profileAge').innerHTML=Array.from({length:33},(_,i)=>`<option value="${i+18}">${i+18} years</option>`).join('');$('profileCover').value=String(sa);
+setState(shareView.shared?'preview':'configure',{focus:false});stage.dataset.ready='true';document.fonts?.ready.then(alignMaturity);coin.addEventListener('transitionend',e=>{if(['width','height'].includes(e.propertyName))alignMaturity();});
 
 }

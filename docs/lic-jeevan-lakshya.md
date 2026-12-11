@@ -273,3 +273,41 @@ now accepts streamed media before a finite native duration is exposed; seeking
 uses the already measured manifest duration. Seven model checks, site references,
 syntax and whitespace checks passed. The broader animation-review limitation
 noted above remains; no new recording or MP4 export was generated.
+
+## Plan setup before the story — 11 December 2026
+
+The author now opens on a quiet plan setup screen: parent age, eligible policy
+term and custom cover, with annual base premium and derived PPT visible before
+**Start presentation**. This uses the existing model, full eligible age/term
+ranges and the same ₹10,000 cover increments as sharing. Invalid cover and the
+three withheld premium combinations block Start with a clear error; no invented
+premium is shown. Valid non-shared age/term/sa URL presets populate this screen.
+
+Start opens the existing savings/cover introduction and interactive goal choice.
+The selected goal's existing recording then leads directly to the premium/benefit
+story, preserving the selected financial inputs. The former mid-story configure
+step and profile.choose prompt are no longer in this automatic path. Setup can
+still be deliberately revisited using scene navigation; Back from premium returns
+to goals with the financial profile intact. Shared recipients retain the existing
+selected-profile/selected-goal preview and read-only sharing/calculator links;
+they are not asked to configure again. The shared Share dialog starts from the
+current author profile both before Start and after goal selection.
+
+No recording, financial model or 1.1x narration setting changed. The existing
+native composition API still opens the selected profile directly and stays silent;
+no new MP4 was rendered. Goal images/captions no longer intercept neighbouring
+buttons' taps on short landscape screens.
+
+Verification: nine model/sharing unit checks passed. New flow checks passed at
+320x480, 390x844, 844x390 and 1440x900: setup quote, custom inputs, validation,
+Share prefills, native audio goal → preview transition without configure or
+profile.choose, premium/benefit amount parity, shared URL values and read-only
+recipient/calculator links. A silent native composition frame and URL-preset
+prefill were checked on phone. The 1.1x real-media speed/pause/resume suite passed
+at phone and desktop. Setup screenshots were visually inspected. Site references,
+syntax and whitespace checks passed. Root units: 425 passed, 2 skipped, 3 unchanged
+failures (two Jeevan Utsav opening assertions and missing Bash for the Windows
+Cloud Shell fixture). The older broad portrait fixture's setup/goal expectations
+were updated; it reaches its legacy replay assertion and still fails after the
+existing auto-closing behavior. A fully passing legacy animation review is not
+claimed; the focused changed-flow checks above pass.

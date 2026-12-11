@@ -16,6 +16,7 @@ const server=http.createServer((req,res)=>{
    const base=process.env.LIC_PREVIEW_URL||'http://127.0.0.1:'+server.address().port;
    await page.goto(base+'/lic/jeevan-lakshya/');
    await page.waitForSelector('#storyNarration',{state:'attached'});
+   await page.click('#openPreviewBtn');
    const cue=async key=>{await page.waitForFunction(k=>{const a=document.querySelector('#storyNarration'),s=document.querySelector('#stageContainer');return s.dataset.voiceCue===k&&s.dataset.audioStatus==='playing'&&!a.paused;},key);assert.equal(await page.locator('#storyNarration').evaluate(a=>a.playbackRate),1.1,key);};
    for(const [id,key] of [['preview','plan.premium'],['whatif','family.whatif'],['benefit0','family.rider'],['benefit1','family.premiums-stop'],['benefit2','family.annual-income'],['benefit3','family.maturity-question'],['closing','story.close']]){
     await page.locator(`[data-scene-id="${id}"]`).click();await cue(key);

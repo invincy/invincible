@@ -1,0 +1,60 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const http=require('node:http');
+const path=require('node:path');
+const root=process.cwd(),out='.test-output/lic-lakshya-upfront';fs.mkdirSync(out,{recursive:true});
+const server=http.createServer((req,res)=>{
+ const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/invincible\//,'/');
+ const file=path.resolve(root,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
+ const size=fs.statSync(file).size,range=req.headers.range?.match(/bytes=(\d+)-(\d*)/),start=range?Number(range[1]):0,end=range&&range[2]?Math.min(Number(range[2]),size-1):size-1;
+ const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.mp3':'audio/mpeg','.svg':'image/svg+xml','.webp':'image/webp'};
+ const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','Content-Length':end-start+1,'Accept-Ranges':'bytes'};
+ if(range)headers['Content-Range']=`bytes ${start}-${end}/${size}`;
+ res.writeHead(range?206:200,headers);fs.createReadStream(file,{start,end}).pipe(res);
+});
+
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=process.env.LIC_PREVIEW_URL||`http://127.0.0.1:${server.address().port}`;
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||(process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':undefined),args:['--autoplay-policy=no-user-gesture-required']});
+ try{
+ for(const [width,height] of [[320,480],[390,844],[844,390],[1440,900]]){
+  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//,r=>r.abort());
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copiedPlan=text}});});
+  await page.goto(base+'/lic/jeevan-lakshya/');
+  await page.waitForSelector('#configurationPanel');assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'configure');
+  assert.equal(await page.locator('#storyNarration').evaluate(a=>a.paused),true,'No narration before Start');
+  assert.equal(await page.locator('#setupPremium').innerText(),'₹9,222');assert.equal(await page.locator('#profileAge option').count(),33);
+  await page.getByLabel('Parent age',{exact:true}).selectOption('30');await page.getByLabel('Policy term',{exact:true}).selectOption('21');await page.getByLabel('Cover amount · ₹',{exact:true}).fill('500000');
+  assert.equal(await page.locator('#setupPremium').innerText(),'₹26,003');assert.match(await page.locator('#setupTerm').innerText(),/Pay 18 years.*21-year.*5,00,000/);
+  await page.fill('#profileCover','190000');assert.equal(await page.locator('#openPreviewBtn').isDisabled(),true);assert.match(await page.locator('#setupError').innerText(),/at least/);await page.fill('#profileCover','500000');
+  await page.selectOption('#profileAge','20');await page.selectOption('#profileTerm','17');assert.equal(await page.locator('#openPreviewBtn').isDisabled(),true);assert.match(await page.locator('#setupError').innerText(),/unavailable/);
+  await page.selectOption('#profileAge','30');await page.selectOption('#profileTerm','21');
+  await page.locator('.lic-share-trigger:visible').click();assert.equal(await page.locator('#planShare-age').inputValue(),'30');assert.equal(await page.locator('#planShare-term').inputValue(),'21');assert.equal(await page.locator('#planShare-sa').inputValue(),'500000');assert.match(await page.locator('.lic-share-preview').innerText(),/26,003/);await page.locator('.lic-share-close').click();
+  if([390,1440].includes(width))await page.locator('#configurationPanel').screenshot({path:`${out}/${width}-setup.png`});
+  const geometry=await page.locator('#configurationPanel').evaluate(e=>({width:e.scrollWidth,client:e.clientWidth}));assert.ok(geometry.width<=geometry.client+1,'Setup has no horizontal overflow');
+  await page.evaluate(()=>{const stage=document.querySelector('#stageContainer');window.flowHistory=[];window.voiceHistory=[];new MutationObserver(()=>{flowHistory.push(stage.dataset.flowStep);voiceHistory.push(stage.dataset.voiceCue);}).observe(stage,{attributes:true,attributeFilter:['data-flow-step','data-voice-cue']});});
+  await page.click('#openPreviewBtn');await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.flowStep==='intro');await page.click('#storyModeToggle');
+  await page.locator('[data-goal="career"]').click();await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.voiceCue==='goal.career'&&document.querySelector('#stageContainer').dataset.audioStatus==='playing');
+  await page.locator('#storyNarration').evaluate(async a=>{const m=await fetch('./audio/manifest.json?v=25').then(r=>r.json());a.currentTime=m.clips['goal.career'].duration-.05;});
+  await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.flowStep==='preview');
+  assert.equal(await page.locator('#configurationPanel').isVisible(),false);assert.equal(await page.evaluate(()=>flowHistory.includes('configure')),false,'No setup interruption after goal');assert.equal(await page.evaluate(()=>voiceHistory.includes('profile.choose')),false,'No repeated selection narration');
+  assert.deepEqual(await page.evaluate(()=>LICPlanContext.getProfile()),{age:30,term:21,sa:500000,goal:'Career'});assert.equal(await page.locator('#previewPremium').innerText(),'₹26,003');assert.equal(await page.locator('#incomeAmount').innerText(),'₹50,000 / year');assert.equal(await page.locator('#riderAmount').innerText(),'₹5,00,000');assert.equal(await page.locator('#deathMaturityAmount').getAttribute('aria-label'),'₹5,50,000');
+  await page.locator('.lic-share-trigger:visible').click();assert.equal(await page.locator('#planShare-goal').inputValue(),'Career');await page.click('[data-share-action="copy"]');const link=await page.evaluate(()=>copiedPlan);const url=new URL(link);for(const [k,v] of Object.entries({age:'30',term:'21',sa:'500000',goal:'Career',view:'shared'}))assert.equal(url.searchParams.get(k),v);await page.locator('.lic-share-close').click();
+  const recipient=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});recipient.on('pageerror',e=>errors.push(e.message));await recipient.goto(link);
+  await recipient.waitForSelector('#previewPanel');assert.equal(await recipient.locator('#previewPremium').innerText(),'₹26,003');assert.equal(await recipient.locator('#configurationPanel').isVisible(),false);assert.equal(await recipient.locator('#profileAge').isDisabled(),true);
+  const calc=await recipient.locator('#fullCalculatorLink').getAttribute('href');assert.equal(new URL(calc).searchParams.get('goal'),'Career');assert.equal(new URL(calc).searchParams.get('sa'),'500000');
+  await recipient.locator('.lic-share-trigger:visible').click();assert.equal(await recipient.locator('.lic-share-dialog').getAttribute('data-readonly'),'true');assert.equal(await recipient.locator('.lic-share-form').count(),0);await recipient.locator('.lic-share-close').click();
+  if(width===390){
+   await page.evaluate(link=>{const iframe=document.createElement('iframe');iframe.id='compositionCheck';iframe.src=link+'&render=video';iframe.style.cssText='position:fixed;left:-1000px;width:390px;height:844px';document.body.append(iframe);},link);
+   await page.waitForFunction(()=>!!document.querySelector('#compositionCheck').contentWindow.LICPresentationComposition);
+   const native=await page.locator('#compositionCheck').evaluate(frame=>{const win=frame.contentWindow;win.LICPresentationComposition.setScene('premium',0);win.LICPresentationComposition.seek(1,4);return {premium:win.document.querySelector('#previewPremium').textContent,setupHidden:win.document.querySelector('#configurationPanel').hidden,paused:win.document.querySelector('#storyNarration').paused};});
+   assert.deepEqual(native,{premium:'₹26,003',setupHidden:true,paused:true});
+   const preset=await browser.newPage({viewport:{width:390,height:844}});await preset.goto(base+'/lic/jeevan-lakshya/?age=35&term=25&sa=200000');await preset.waitForSelector('#configurationPanel');assert.equal(await preset.locator('#profileAge').inputValue(),'35');assert.equal(await preset.locator('#setupPremium').innerText(),'₹9,535');assert.equal(await preset.locator('#stageContainer').getAttribute('data-flow-step'),'configure');await preset.close();
+  }
+  assert.deepEqual(errors,[]);await page.close();await recipient.close();console.log(`PASS ${width}x${height}: upfront custom profile/premium, validation, goal → story without re-selection, selected sharing and read-only recipient`);
+ }
+ }finally{await browser.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1;});

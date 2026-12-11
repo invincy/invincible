@@ -16,6 +16,7 @@ const server=http.createServer((req,res)=>{
   await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(lic).origin?route.continue():route.abort());
   await page.goto(lic+'agent/',{waitUntil:'domcontentloaded'});
   await page.getByRole('link',{name:'Open Jeevan Lakshya presentation'}).click();
+  await page.click('#openPreviewBtn');
   const cue=async key=>{
    await page.waitForFunction(k=>document.querySelector('#stageContainer').dataset.voiceCue===k&&document.querySelector('#stageContainer').dataset.audioStatus==='playing',key,{timeout:15000});
    assert.equal(await page.locator('#storyNarration').evaluate(audio=>audio.playbackRate),1.1,key);
@@ -52,8 +53,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await goalPositions(),spread);
   await finish();await page.waitForTimeout(700);assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'intro','Goal decision waits for user');
   await page.locator('[data-goal="other"]').click();await cue('goal.other');await page.waitForTimeout(1900);assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'selected','Branch narration is not cut at old timer');
-  await finish();await cue('profile.choose');await finish();await page.waitForTimeout(700);assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'configure','Profile waits for user');
-  await page.locator('#openPreviewBtn').click();await cue('plan.premium');assert.equal(await page.locator('#maturityPill').isVisible(),false);
+  await finish();await cue('plan.premium');assert.equal(await page.locator('#configurationPanel').isVisible(),false,'Profile was selected before Start');assert.equal(await page.locator('#maturityPill').isVisible(),false);
   assert.equal(await page.locator('.story-family').evaluate(image=>getComputedStyle(image).opacity),'1');
   await page.locator('#storyModeToggle').click();const frozen=await page.locator('#storyNarration').evaluate(a=>a.currentTime);await page.waitForTimeout(600);assert.ok(Math.abs(await page.locator('#storyNarration').evaluate(a=>a.currentTime)-frozen)<.05);assert.equal(await page.locator('#storyNarration').evaluate(a=>a.paused),true);
   await page.locator('#storyModeToggle').click();await page.waitForFunction(()=>!document.querySelector('#storyNarration').paused);await finish();await cue('plan.maturity-question');assert.equal(await page.locator('#maturityPill').isVisible(),false);await finish();await cue('plan.goal-maturity');await page.locator('#maturityPill').waitFor();
