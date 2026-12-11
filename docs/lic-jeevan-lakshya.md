@@ -311,3 +311,42 @@ Cloud Shell fixture). The older broad portrait fixture's setup/goal expectations
 were updated; it reaches its legacy replay assertion and still fails after the
 existing auto-closing behavior. A fully passing legacy animation review is not
 claimed; the focused changed-flow checks above pass.
+
+## One continuous introduction — 11 December 2026
+
+Removed the narrated goal-choice gate and its confirmation/capture interaction.
+Education, Career, Marriage and Other Goal remain passive illustrations during
+intro.dreams. The existing intro.plan recording now continues directly into
+plan.premium. Skip introduction does the same; replay and scene navigation reuse
+the existing cancellation logic. The Jeevan Lakshya coin remains the story's
+plan symbol instead of becoming a selected goal image. The age/term/cover setup
+still precedes Start, and existing shared-link goal metadata remains compatible.
+No goal.choose, goal-specific confirmation or profile.choose recording plays in
+this path; original recordings and their 1.1x playback setting are retained.
+
+During intro.plan, a larger central Jeevan Lakshya coin sits below the heading
+between Savings and Life cover. Its width follows the actual portrait stage,
+including a short-landscape layout. The four illustrative dreams fade away during
+this explanation. Neither the coin nor the dream pictures is a selectable control.
+The page's versioned CSS/controller URLs were refreshed.
+
+Verification: setup/validation, actual media-ended intro → premium, geometry,
+financial amount parity and read-only recipient sharing passed at 320x480,
+390x844, 844x390 and 1440x900. Phone checks also cover unavailable-audio fallback,
+Skip introduction, cancellation when returning to setup and the silent native
+composition bridge. Phone screenshots at 320px/390px were visually inspected.
+The real-motion/audio suite passed the opening, four passive dreams, premium,
+maturity, four family benefits, auto-closing, pause/resume, mute, navigation
+cancellation and decoded duration/provenance checks for all 18 existing clips.
+Its fixture now serves media ranges and uses the current shared scene strip.
+All seven existing 733 native scenes passed website/frame parity and deterministic
+reverse-seek/money-flow checks. The opening remains outside the current MP4 scene
+list; no new full film was encoded or new narration generated.
+
+UI-system checks, site references, nine model/sharing tests, JavaScript syntax
+and diff whitespace passed. The root unit suite reported 426 passed / 2 skipped /
+2 unchanged Jeevan Utsav opening failures (English aspiration labels and the
+photo-to-reserve ordering); no Utsav source was edited. The older broad Lakshya
+portrait fixture remains historically stale as documented above; the focused
+changed-flow and real-audio fixtures were updated and passed. Physical-device
+Safari and live Firebase permissions were outside this page-only change.

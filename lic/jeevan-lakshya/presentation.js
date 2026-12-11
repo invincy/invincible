@@ -8,11 +8,10 @@ if(shareView.shared&&!shareView.result){document.body.replaceChildren(Object.ass
 const $=id=>document.getElementById(id),stage=$('stageContainer');
 const money=n=>n===null?'LIC quote required':'₹'+n.toLocaleString('en-IN');
 const shortMoney=n=>'₹'+Number((n/100000).toFixed(2)).toLocaleString('en-IN')+' lakh';
-const panels=['scene1','selectionPanel','configurationPanel','previewPanel','whatIfPanel','protectionPanel','closingPanel','detailsPanel'];
-const steps=['intro','selected','configure','preview','whatif','protection','closing','details'];
+const panels=['scene1','configurationPanel','previewPanel','whatIfPanel','protectionPanel','closingPanel','detailsPanel'];
+const steps=['intro','configure','preview','whatif','protection','closing','details'];
 const copy={
  intro:['Child future · બાળકના સપના','Your Child’s <span class="gold">Lakshya</span>','બાળકનું લક્ષ્ય, માતા-પિતાનો સંકલ્પ',''],
- selected:['Your chosen goal','A future to <span class="gold">plan for</span>','તમારા બાળકનું લક્ષ્ય',''],
  configure:['Plan 733 · UIN 512N297V03','Your <span class="gold">plan</span>','',''],
  preview:['Planned journey','The <span class="gold">Golden Path</span>','બચત અને જીવન સુરક્ષા','Build savings along your child’s journey.'],
  whatif:['A change in the journey','What <span class="gold">if…?</span>','જો માતા કે પિતાનું અવસાન થાય તો?','For an in-force policy, with all due premiums paid.'],
@@ -20,20 +19,19 @@ const copy={
  closing:['','The day you <span class="gold">chose</span>','',''],
  details:['Plan 733','Explore the <span class="gold">details</span>','તમારા પરિવાર માટે આયોજન કરો','Review the assumptions and full cash-flow calculation.']
 };
-let state='configure',age=30,term=25,sa=200000,goal='Education',goalSrc='assets/study.png',hasGoal=false;
-if(shareView.result){const r=shareView.result;age=r.age;term=r.term;sa=r.sa;goal=r.goal;goalSrc='assets/'+({Education:'study',Career:'career',Marriage:'marriage',Other:'goals'}[goal])+'.png';hasGoal=true;}
+let state='configure',age=30,term=25,sa=200000,goal='Education';
+if(shareView.result){const r=shareView.result;age=r.age;term=r.term;sa=r.sa;goal=r.goal;}
 if(!shareView.shared){
  const preset=new URLSearchParams(location.search);
  if(['age','term','sa'].every(k=>/^\d+$/.test(preset.get(k)||''))){
   try{const p=computePlan({age:Number(preset.get('age')),term:Number(preset.get('term')),sumAssured:Number(preset.get('sa'))});age=p.age;term=p.term;sa=p.sumAssured;}catch{}
  }
 }
-let goalKey=goal.toLowerCase();
 globalThis.LICPlanContext={getProfile:()=>({age,term,sa,goal})};
 let compositionTime=0,compositionQueue=[];
-let timers=new Set(),generation=0,ready=true,capturing=false,flyer=null,flight=null;
+let timers=new Set(),generation=0,ready=true;
 let incomeFrame=0,moneyFlights=[],paused=false,pausedAnimations=[],benefitIndex=-1,transitioning=false,beatMoving=false,exitAnimations=[];
-const sceneRoute=(shareView.shared?[]:[{id:'configure',label:'Plan setup'},{id:'intro',label:'Your child’s goal'}]).concat([{id:'preview',label:'Premium and maturity'},{id:'whatif',label:'Family protection'},...['Rider benefit','Premiums cease','Family income','Family maturity'].map((label,index)=>({id:'benefit'+index,label})),{id:'closing',label:'Your promise'},{id:'details',label:'Plan summary'}]);
+const sceneRoute=(shareView.shared?[]:[{id:'configure',label:'Plan setup'},{id:'intro',label:'Savings and life cover'}]).concat([{id:'preview',label:'Premium and maturity'},{id:'whatif',label:'Family protection'},...['Rider benefit','Premiums cease','Family income','Family maturity'].map((label,index)=>({id:'benefit'+index,label})),{id:'closing',label:'Your promise'},{id:'details',label:'Plan summary'}]);
 const sceneStrip=COMPOSITION_EXPORT?null:(()=>{const root=document.createElement('nav');document.querySelector('.stage-footer').append(root);return window.createLICSceneNavigation({root,onSelect(id){if(id.startsWith('benefit'))setState('protection',{immediate:true,benefitStart:Number(id.slice(7))});else setState(id,{immediate:true});}});})();
 if(!COMPOSITION_EXPORT)document.body.classList.add('lic-scene-controls');
 const BENEFIT_HOLD=4800;
@@ -57,12 +55,11 @@ function centreCoinArt(img){
  img.style.transform=`translate(${dx*scale*100}%, ${dy*scale*100}%) scale(${scale})`;
 }
 choices.querySelectorAll('img').forEach(centreCoinArt);
-function coinLanding(src){const r=coin.getBoundingClientRect(),a=coinArt(src),width=r.width*a.scale,height=r.height*a.scale;return{left:r.left+(r.width-width)/2+a.dx*width,top:r.top+(r.height-height)/2+a.dy*height,width,height};}
-const sceneAssets=Promise.all([...document.querySelectorAll('.story-road,.story-family,#storyGoal,[data-goal] img')].map(img=>img.decode().catch(()=>{})));
+const sceneAssets=Promise.all([...document.querySelectorAll('.story-road,.story-family,#storyGoal,#goalChoices img')].map(img=>img.decode().catch(()=>{})));
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function arm(task){task.deadline=Date.now()+task.remaining;task.id=setTimeout(()=>{timers.delete(task);if(task.token===generation)task.fn();},task.remaining);}
 function later(ms,fn){if(COMPOSITION_EXPORT){compositionQueue.push({at:compositionTime+ms,fn});return;}const task={remaining:ms,fn,token:generation,id:null,deadline:0};timers.add(task);if(!paused)arm(task);}
-function cancelSequence(){cancelAnimationFrame(incomeFrame);incomeFrame=0;moneyFlights.forEach(f=>f.animation?.cancel());moneyFlights=[];stopVoice();generation++;exitAnimations.forEach(a=>a.cancel());exitAnimations=[];transitioning=false;stage.dataset.transitioning='false';for(const task of timers)clearTimeout(task.id);timers.clear();flight?.cancel();flight=null;flyer?.remove();flyer=null;capturing=false;pausedAnimations.forEach(a=>{try{a.cancel();}catch{}});pausedAnimations=[];}
+function cancelSequence(){cancelAnimationFrame(incomeFrame);incomeFrame=0;moneyFlights.forEach(f=>f.animation?.cancel());moneyFlights=[];stopVoice();generation++;exitAnimations.forEach(a=>a.cancel());exitAnimations=[];transitioning=false;stage.dataset.transitioning='false';for(const task of timers)clearTimeout(task.id);timers.clear();pausedAnimations.forEach(a=>{try{a.cancel();}catch{}});pausedAnimations=[];}
 function pauseTimeline(){if(paused)return;paused=true;narration.pause();for(const task of timers){clearTimeout(task.id);task.id=null;task.remaining=Math.max(0,task.deadline-Date.now());}pausedAnimations=stage.getAnimations({subtree:true}).filter(a=>a.playState==='running');pausedAnimations.forEach(a=>a.pause());control();}
 function resumeTimeline(){if(!paused)return;paused=false;narration.resume();for(const task of timers)arm(task);pausedAnimations.forEach(a=>{try{a.play();}catch{}});pausedAnimations=[];control();}
 const narration=createNarrator({
@@ -87,28 +84,26 @@ function beginOpening(){
   stage.dataset.opening='plan';
   $('subtitleText').hidden=false;
   $('subtitleText').textContent='Savings + life cover, planned around a goal.';
-  voiceCue('intro.plan',chooseGoalReady,2800);
+  voiceCue('intro.plan',()=>setState('preview'),2800);
  },4200,()=>{
   later(300,()=>{stage.dataset.opening='path';});
   later(650,()=>{stage.dataset.opening='coin';});
   later(780,()=>{stage.dataset.opening='dreams';});
  });
 }
-function chooseGoalReady(){stage.dataset.opening='settled';ready=true;$('goalHint').hidden=false;$('goalHint').textContent='Choose your child’s goal';$('subtitleText').hidden=true;control();openGoals(true);voiceCue('goal.choose');}
-function openGoals(open){if(open&&(state!=='intro'||!ready))return;stage.dataset.goalsOpen=String(open);$('scene1').classList.toggle('goals-open',open);coin.setAttribute('aria-expanded',String(open));choices.inert=!open;choices.setAttribute('aria-hidden',String(!open));}
 function control(){
- sceneStrip?.update(sceneRoute,state==='protection'?'benefit'+Math.max(0,benefitIndex):state==='selected'?'intro':state);
- const n=sceneStrip?sceneRoute.findIndex(step=>step.id===(state==='protection'?'benefit'+Math.max(0,benefitIndex):state==='selected'?'intro':state)):steps.indexOf(state),total=sceneStrip?sceneRoute.length:steps.length;document.querySelector('.stage-counter-text').textContent=(n+1)+' / '+total;document.querySelector('.stage-progress-fill').style.width=((n+1)/total*100)+'%';$('ctaPrevBtn').disabled=state==='intro';
- const next=$('ctaNextBtn');next.hidden=['intro','selected','configure'].includes(state);next.disabled=transitioning||beatMoving||(!ready&&(state!=='protection'||benefitIndex===3));coin.disabled=transitioning||capturing||!ready||!['intro','selected'].includes(state);
+ sceneStrip?.update(sceneRoute,state==='protection'?'benefit'+Math.max(0,benefitIndex):state);
+ const n=sceneStrip?sceneRoute.findIndex(step=>step.id===(state==='protection'?'benefit'+Math.max(0,benefitIndex):state)):steps.indexOf(state),total=sceneStrip?sceneRoute.length:steps.length;document.querySelector('.stage-counter-text').textContent=(n+1)+' / '+total;document.querySelector('.stage-progress-fill').style.width=((n+1)/total*100)+'%';$('ctaPrevBtn').disabled=state==='intro';
+ const next=$('ctaNextBtn');next.hidden=['intro','configure'].includes(state);next.disabled=transitioning||beatMoving||(!ready&&(state!=='protection'||benefitIndex===3));
  next.textContent=({preview:'What if the parent dies? →',whatif:'How does the plan help? →',protection:benefitIndex===3?'Continue →':'Next benefit →',closing:'View plan details →',details:'Open base-plan calculator →'})[state]||'Continue →';next.setAttribute('aria-label',next.textContent);
  const toggle=$('storyModeToggle');
- const introRunning=state==='intro'&&!ready&&!capturing;
+ const introRunning=state==='intro'&&!ready;
  const replay=ready&&['protection','closing'].includes(state);
  toggle.hidden=!paused&&!introRunning&&!['preview','whatif','protection','closing'].includes(state);
  toggle.textContent=paused?'Resume':introRunning?'Skip intro':replay?'Replay':'Pause';
  toggle.setAttribute('aria-label',paused?'Resume automatic story':introRunning?'Skip introduction':replay?(state==='closing'?'Replay closing narration':'Replay benefit journey'):'Pause automatic story');
  toggle.setAttribute('aria-pressed',String(!paused));
- stage.dataset.sequenceReady=String(ready);stage.dataset.paused=String(paused);stage.dataset.capturing=String(capturing);
+ stage.dataset.sequenceReady=String(ready);stage.dataset.paused=String(paused);
 }
 function model(){return computePlan({age,term,sumAssured:sa});}
 function quote(){
@@ -138,8 +133,8 @@ function reveal(id){
 }
 function setCoin(role){
  const img=$('storyGoal');stage.dataset.coinRole=role;
- img.src=role==='plan'?'assets/jeevan-lakshya.png':role==='maturity'?'assets/maturity-coin.svg':hasGoal?goalSrc:'assets/jeevan-lakshya.png';
- img.alt=role==='plan'?'LIC Jeevan Lakshya · Plan 733':role==='maturity'?'Gold maturity coin':hasGoal?goal:'LIC Jeevan Lakshya';
+ img.src=role==='plan'?'assets/jeevan-lakshya.png':role==='maturity'?'assets/maturity-coin.svg':'assets/jeevan-lakshya.png';
+ img.alt=role==='plan'?'LIC Jeevan Lakshya · Plan 733':role==='maturity'?'Gold maturity coin':'LIC Jeevan Lakshya';
  centreCoinArt(img);alignMaturity();
 }
 function alignMaturity(){const goal=coin.getBoundingClientRect(),body=$('sceneStageContent').getBoundingClientRect();const left=goal.left+goal.width*.825-body.left+7;stage.style.setProperty('--maturity-left',left+'px');stage.style.setProperty('--maturity-top',Math.max(8,goal.top+goal.height*.24-body.top)+'px');stage.style.setProperty('--maturity-width',Math.max(55,body.width-left)+'px');}
@@ -210,37 +205,33 @@ function showMaturity(){
 
 function setState(next,options={}){
  if(!shareView.shared&&!COMPOSITION_EXPORT&&state==='configure'&&next!=='configure'&&!quote())return;
- if(shareView.shared&&['intro','selected','configure'].includes(next))next='preview';
+ if(shareView.shared&&['intro','configure'].includes(next))next='preview';
  if(reduced()||options.immediate||!stage.dataset.ready||next==='whatif'){renderState(next,options);return;}
  cancelSequence();paused=false;transitioning=true;stage.dataset.transitioning='true';control();
  for(const id of panels){const el=$(id);if(!el.hidden&&id!=='scene1')exitAnimations.push(el.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -6px'}],{duration:180,easing:'ease-out',fill:'forwards'}));}
  later(180,()=>renderState(next,options));
 }
 function renderState(next,{focus=true,restartOpening=false,benefitStart=0}={}){
- cancelSequence();paused=false;stopVoice();openGoals(false);state=next;ready=true;beatMoving=false;
- stage.dataset.flowStep=state;stage.dataset.storyStep=({intro:1,selected:1,configure:1,preview:2,whatif:3,protection:3,closing:3,details:4})[state];
+ cancelSequence();paused=false;stopVoice();state=next;ready=true;beatMoving=false;
+ stage.dataset.flowStep=state;stage.dataset.storyStep=({intro:1,configure:1,preview:2,whatif:3,protection:3,closing:3,details:4})[state];
  stage.classList.remove('pills-out','family-away','child-in','path-restored','goal-restored');benefitIndex=-1;delete stage.dataset.benefitStep;delete stage.dataset.previewBeat;stage.style.setProperty('--journey-progress','0');
  for(const id of panels)$(id).hidden=true;
  for(const id of ['maturityPill','maturityMoney','benefitMoney','maturityMessage','paymentMotion','previewBonusNote','familyBonusNote','whatIfCaption','assurancePill','riderPill','ceasesPill','incomePill','deathMaturityPill'])$(id).hidden=true;
- const visible=({intro:['scene1'],selected:['scene1','selectionPanel'],configure:['configurationPanel'],preview:['previewPanel'],whatif:['previewPanel','whatIfPanel'],protection:['protectionPanel'],closing:['closingPanel'],details:['detailsPanel']})[state];visible.forEach(id=>$(id).hidden=false);
+ const visible=({intro:['scene1'],configure:['configurationPanel'],preview:['previewPanel'],whatif:['previewPanel','whatIfPanel'],protection:['protectionPanel'],closing:['closingPanel'],details:['detailsPanel']})[state];visible.forEach(id=>$(id).hidden=false);
  const data=copy[state];$('eyebrowChip').textContent=data[0];$('headlineMain').innerHTML=data[1];$('headlineIndic').textContent=data[2];$('subtitleText').textContent=data[3];$('subtitleText').hidden=!data[3];
- setCoin(['preview','protection'].includes(state)?'plan':state==='whatif'?'maturity':'goal');
- $('goalHint').textContent=hasGoal?goal+' · tap to change':'Tap coin to choose a goal';$('selectionTitle').textContent=goal+' selected';
+ setCoin(state==='whatif'?'maturity':'plan');
  $('sceneStageContent').scrollTop=0;quote();alignMaturity();
  if(!reduced()&&stage.dataset.ready==='true')$('layerHeadline').animate([{opacity:.35,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:500,easing:'cubic-bezier(.16,1,.3,1)'});
- $('goalHint').hidden=state!=='intro';
  if(state==='intro'){
-  paused=false;const token=generation;ready=false;coin.disabled=true;$('goalHint').hidden=true;
+  paused=false;const token=generation;ready=false;
   stage.dataset.opening='family';
   if(restartOpening)beginOpening();
   else Promise.all([sceneAssets,narration.ready]).then(()=>{
    if(token!==generation||state!=='intro')return;
-   const opening=hasGoal?chooseGoalReady:beginOpening;
-   if(paused)later(0,opening);
-   else opening();
+   if(paused)later(0,beginOpening);
+   else beginOpening();
   });
  }
- if(state==='selected'){voiceCue('goal.'+goalKey,()=>setState('preview'),1800);}
  if(state==='preview'){
   ready=false;
   voiceCue('plan.premium',()=>{
@@ -300,21 +291,10 @@ function showBenefit(index){
   },BENEFIT_HOLD,()=>startBenefitVisuals(3)),2600);
  }else voiceCue(['family.rider','family.premiums-stop','family.annual-income'][index],()=>showBenefit(index+1),BENEFIT_HOLD,()=>startBenefitVisuals(index));
 }
-function back(){const previous={intro:'configure',selected:'intro',preview:'intro',whatif:'preview',protection:'whatif',closing:'protection',details:'closing'}[state];if(previous)setState(previous,{benefitStart:state==='closing'?3:0});else if(capturing)setState('intro');}
-function next(){if(transitioning||beatMoving)return;if(state==='protection'&&!ready){if(paused)resumeTimeline();showBenefit(benefitIndex+1);return;}if(!ready||capturing)return;const target={preview:'whatif',whatif:'protection',protection:'closing',closing:'details'}[state];if(target)setState(target);else if(state==='details')location.href=$('fullCalculatorLink').href;}
-coin.addEventListener('click',()=>{
- if(state==='intro'&&!choices.inert)choices.querySelector('button').focus();
- else if(state==='selected')setState('intro');
-});
-document.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',async()=>{
- if(capturing||state!=='intro')return;stopVoice();capturing=true;ready=false;control();const token=generation;
- const source=b.querySelector('img'),from=source.getBoundingClientRect(),to=coinLanding(source.getAttribute('src'));
- flyer=source.cloneNode();flyer.dataset.captureGhost='true';flyer.alt='';flyer.setAttribute('aria-hidden','true');Object.assign(flyer.style,{position:'fixed',left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',zIndex:1000,pointerEvents:'none',objectFit:'contain',transform:'none',transformOrigin:'0 0',filter:'drop-shadow(0 0 20px #ffe478)'});document.body.append(flyer);openGoals(false);
- if(!reduced()){flight=flyer.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+(to.left-from.left)+'px,'+(to.top-from.top)+'px) scale('+(to.width/from.width)+')'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});try{await flight.finished;}catch{}}
- if(token!==generation)return;goal=b.textContent.trim();goalKey=b.dataset.goal;goalSrc=source.getAttribute('src');hasGoal=true;document.querySelectorAll('[data-goal]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});setState('selected',{immediate:true});
-}));
-$('openPreviewBtn').addEventListener('click',()=>{if(quote()){hasGoal=false;setState('intro');}});
-$('replayBtn').addEventListener('click',()=>{paused=false;hasGoal=false;setState('intro');});
+function back(){const previous={intro:'configure',preview:'intro',whatif:'preview',protection:'whatif',closing:'protection',details:'closing'}[state];if(previous)setState(previous,{benefitStart:state==='closing'?3:0});}
+function next(){if(transitioning||beatMoving)return;if(state==='protection'&&!ready){if(paused)resumeTimeline();showBenefit(benefitIndex+1);return;}if(!ready)return;const target={preview:'whatif',whatif:'protection',protection:'closing',closing:'details'}[state];if(target)setState(target);else if(state==='details')location.href=$('fullCalculatorLink').href;}
+$('openPreviewBtn').addEventListener('click',()=>{if(quote())setState('intro');});
+$('replayBtn').addEventListener('click',()=>setState('intro'));
 $('ctaNextBtn').addEventListener('click',next);$('ctaPrevBtn').addEventListener('click',back);
 $('profileAge').addEventListener('change',()=>{age=Number($('profileAge').value);quote();});
 $('profileTerm').addEventListener('change',()=>{term=Number($('profileTerm').value);quote();});
@@ -324,13 +304,13 @@ $('advisorAudioBtn').addEventListener('click',()=>{
   renderState('intro',{focus:false,restartOpening:true});
  }else narration.toggle();
 });
-$('storyModeToggle').addEventListener('click',()=>{if(paused){resumeTimeline();return;}if(state==='intro'){cancelSequence();chooseGoalReady();return;}if(ready&&['protection','closing'].includes(state)){setState(state);}else if(paused)resumeTimeline();else pauseTimeline();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='intro'&&!coin.disabled)coin.focus();if(e.target.closest('button,a,input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();next();}if(e.key==='ArrowLeft'){e.preventDefault();back();}});
+$('storyModeToggle').addEventListener('click',()=>{if(paused){resumeTimeline();return;}if(state==='intro'){setState('preview',{immediate:true});return;}if(ready&&['protection','closing'].includes(state)){setState(state);}else if(paused)resumeTimeline();else pauseTimeline();});
+document.addEventListener('keydown',e=>{if(e.target.closest('button,a,input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();next();}if(e.key==='ArrowLeft'){e.preventDefault();back();}});
 const wrapper=document.querySelector('.app-viewport-wrapper');function fit(){const vv=visualViewport;const height=vv&&Math.abs(vv.scale-1)<.01?vv.height:innerHeight;wrapper.style.setProperty('--presentation-height',Math.floor(height)+'px');if(stage.dataset.ready==='true'){alignMaturity();moneyFlights.forEach(layoutMoneyFlight);}}fit();addEventListener('resize',fit);visualViewport?.addEventListener('resize',fit);
 addEventListener('pagehide',()=>{cancelSequence();stopVoice();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTimeline();});
 const debug=new URLSearchParams(location.search).get('debug')==='1';$('inspectorFab').hidden=!debug;$('inspectorFab').addEventListener('click',()=>$('inspectorPanel').classList.toggle('open'));$('toggle3DExploded').addEventListener('click',()=>stage.classList.toggle('exploded-view'));$('toggleDeviceFrame').addEventListener('click',()=>$('deviceFrame').classList.toggle('mode-fullscreen'));document.querySelectorAll('.layer-toggle-input').forEach(input=>input.addEventListener('change',()=>{const target=$(input.dataset.target);if(target){target.style.opacity=input.checked?'1':'0';target.style.pointerEvents=input.checked?'':'none';}}));
 addEventListener('pageshow',e=>{if(e.persisted)setState(state,{focus:false});});
-if(shareView.shared){document.querySelectorAll('#profileAge,#profileTerm,#profileCover,[data-goal]').forEach(b=>{b.disabled=true;});document.querySelectorAll('a[href="/invincible/"],a[href="../agent/"]').forEach(a=>a.href=sharing.url(shareView.result));}
+if(shareView.shared){document.querySelectorAll('#profileAge,#profileTerm,#profileCover').forEach(b=>{b.disabled=true;});document.querySelectorAll('a[href="/invincible/"],a[href="../agent/"]').forEach(a=>a.href=sharing.url(shareView.result));}
 document.addEventListener('lic:share-open',()=>{if(state!=='configure')pauseTimeline();});
 if(COMPOSITION_EXPORT){
  const exportStyle=document.createElement('style');exportStyle.textContent='.nav-btn,.story-mode-toggle,.lic-share-trigger,#advisorAudioBtn,#ctaNextBtn,#ctaPrevBtn,#replayBtn{visibility:hidden!important}';document.head.append(exportStyle);

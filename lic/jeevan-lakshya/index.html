@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="presentation.css?v=28">
+  <link rel="stylesheet" href="presentation.css?v=29">
   <link rel="stylesheet" href="../../shared/app-theme.css?v=1">
 <link rel="stylesheet" href="../shared/share-dialog.css?v=2"><link rel="stylesheet" href="../shared/sharing.css?v=1"><link rel="stylesheet" href="../shared/scene-navigation.css?v=2"><script src="../shared/scene-navigation.js?v=2"></script></head>
 <body data-lic-plan="733">
@@ -97,30 +97,29 @@
         <!-- LAYER 3: Characters & Path Ground Plate -->
         <div id="layerCharacters" class="scene-layer layer-characters" aria-hidden="true"><img class="story-road" src="assets/path.png" alt=""><img id="incomeRoad" class="income-road-progress" src="assets/path.png" alt=""><img class="story-family" src="assets/dad&daughter.png" alt=""><img class="story-child" src="assets/girl.png" alt=""></div>
 
-        <button type="button" id="goalCoin" disabled class="scene-coin-badge" aria-label="Choose your child’s goal" aria-expanded="false" aria-controls="goalChoices">
-              <img id="storyGoal" class="story-goal" src="assets/jeevan-lakshya.png" alt="LIC Jeevan Lakshya"></button>
+        <div id="goalCoin" class="scene-coin-badge">
+              <img id="storyGoal" class="story-goal" src="assets/jeevan-lakshya.png" alt="LIC Jeevan Lakshya"></div>
 <div id="openingBenefits" aria-label="Savings and life cover">
   <div class="opening-value opening-savings"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#ffe6a2" stroke-width="2"><path d="M7 37v15c0 9 27 9 27 0V37M30 22v30c0 9 27 9 27 0V22"/><ellipse cx="20.5" cy="37" rx="13.5" ry="5" fill="none"/><ellipse cx="43.5" cy="22" rx="13.5" ry="5" fill="none"/><path d="M7 45q13.5 8 27 0M30 32q13.5 8 27 0M30 42q13.5 8 27 0" fill="none"/></g><path d="m11 22 10-10 9 1m-9-1v9" fill="none" stroke="#ffe38d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Savings</span></div>
   <div class="opening-value opening-cover"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 54 14v17c0 13-9 23-22 29C19 54 10 44 10 31V14Z" fill="#a7e4ff08" stroke="#a7e4ff" stroke-width="2.5"/><path d="m21 31 8 8 15-17" fill="none" stroke="#fff0ac" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Life cover</span></div>
 </div>
-<span id="goalHint" class="goal-hint" hidden>Tap the gold coin to choose a goal</span>
-<div id="goalChoices" class="goals-selection-row" inert>
-              <button class="goal-card-btn active" type="button" data-goal="education">
+<div id="goalChoices" class="goals-selection-row" role="group" aria-label="Dreams for your child">
+              <div class="goal-card-btn" data-goal="education">
                 <img src="assets/study.png" alt="Higher Education">
                 <span>Education</span>
-              </button>
-              <button class="goal-card-btn" type="button" data-goal="career">
+              </div>
+              <div class="goal-card-btn" data-goal="career">
                 <img src="assets/career.png" alt="Career Foundation">
                 <span>Career</span>
-              </button>
-              <button class="goal-card-btn" type="button" data-goal="marriage">
+              </div>
+              <div class="goal-card-btn" data-goal="marriage">
                 <img src="assets/marriage.png" alt="Daughter Marriage">
                 <span>Marriage</span>
-              </button>
-              <button class="goal-card-btn" type="button" data-goal="other">
+              </div>
+              <div class="goal-card-btn" data-goal="other">
                 <img src="assets/goals.png" alt="">
                 <span>Other Goal</span>
-              </button>
+              </div>
             </div>
 
 <!-- LAYER 4: Foreground Contrast Vignette -->
@@ -176,7 +175,6 @@
           </div>
 
 
-<section id="selectionPanel" class="flow-glass selection-panel" hidden aria-label="Selected goal"><b id="selectionTitle">Your goal is selected</b><p>Your selected plan continues with this goal.</p></section>
 <section id="configurationPanel" hidden aria-label="Plan setup before presentation">
   <div id="scene5" class="customizer-box">
     <div class="setup-heading"><span>LIC Jeevan Lakshya</span><h2 id="setupTitle" tabindex="-1">Your plan, ready to present</h2></div>
@@ -272,6 +270,6 @@
 </div><!-- /.app-viewport-wrapper -->
 
 <script type="module">if(new URLSearchParams(location.search).get("view")!=="shared")import("../../site-nav.js?v=7");</script>
-<script type="module" src="presentation.js?v=33"></script>
+<script type="module" src="presentation.js?v=34"></script>
 <script src="../shared/sharing.js?v=1"></script><script src="../shared/video-tools.js?v=1"></script><script type="module" src="../shared/share-dialog.mjs?v=11"></script></body>
 </html>

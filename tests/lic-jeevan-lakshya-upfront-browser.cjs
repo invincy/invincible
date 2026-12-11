@@ -36,16 +36,30 @@ const server=http.createServer((req,res)=>{
   if([390,1440].includes(width))await page.locator('#configurationPanel').screenshot({path:`${out}/${width}-setup.png`});
   const geometry=await page.locator('#configurationPanel').evaluate(e=>({width:e.scrollWidth,client:e.clientWidth}));assert.ok(geometry.width<=geometry.client+1,'Setup has no horizontal overflow');
   await page.evaluate(()=>{const stage=document.querySelector('#stageContainer');window.flowHistory=[];window.voiceHistory=[];new MutationObserver(()=>{flowHistory.push(stage.dataset.flowStep);voiceHistory.push(stage.dataset.voiceCue);}).observe(stage,{attributes:true,attributeFilter:['data-flow-step','data-voice-cue']});});
-  await page.click('#openPreviewBtn');await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.flowStep==='intro');await page.click('#storyModeToggle');
-  await page.locator('[data-goal="career"]').click();await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.voiceCue==='goal.career'&&document.querySelector('#stageContainer').dataset.audioStatus==='playing');
-  await page.locator('#storyNarration').evaluate(async a=>{const m=await fetch('./audio/manifest.json?v=25').then(r=>r.json());a.currentTime=m.clips['goal.career'].duration-.05;});
-  await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.flowStep==='preview');
-  assert.equal(await page.locator('#configurationPanel').isVisible(),false);assert.equal(await page.evaluate(()=>flowHistory.includes('configure')),false,'No setup interruption after goal');assert.equal(await page.evaluate(()=>voiceHistory.includes('profile.choose')),false,'No repeated selection narration');
-  assert.deepEqual(await page.evaluate(()=>LICPlanContext.getProfile()),{age:30,term:21,sa:500000,goal:'Career'});assert.equal(await page.locator('#previewPremium').innerText(),'₹26,003');assert.equal(await page.locator('#incomeAmount').innerText(),'₹50,000 / year');assert.equal(await page.locator('#riderAmount').innerText(),'₹5,00,000');assert.equal(await page.locator('#deathMaturityAmount').getAttribute('aria-label'),'₹5,50,000');
-  await page.locator('.lic-share-trigger:visible').click();assert.equal(await page.locator('#planShare-goal').inputValue(),'Career');await page.click('[data-share-action="copy"]');const link=await page.evaluate(()=>copiedPlan);const url=new URL(link);for(const [k,v] of Object.entries({age:'30',term:'21',sa:'500000',goal:'Career',view:'shared'}))assert.equal(url.searchParams.get(k),v);await page.locator('.lic-share-close').click();
+  const cue=async key=>page.waitForFunction(k=>document.querySelector('#stageContainer').dataset.voiceCue===k&&document.querySelector('#stageContainer').dataset.audioStatus==='playing',key);
+  const finish=async()=>page.locator('#storyNarration').evaluate(async a=>{const m=await fetch('./audio/manifest.json?v=25').then(r=>r.json());a.currentTime=m.clips[document.querySelector('#stageContainer').dataset.voiceCue].duration-.05;});
+  await page.click('#openPreviewBtn');await cue('intro.dreams');
+  assert.equal(await page.locator('#goalChoices button,#goalCoin:is(button),#selectionPanel,#goalHint').count(),0,'No goal-selection controls');
+  await finish();await cue('intro.plan');
+  const opening=await page.evaluate(()=>{
+   const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
+   const coin=rect('#goalCoin');
+   return {coin,left:rect('.opening-savings'),right:rect('.opening-cover'),icon:rect('.opening-savings svg'),frame:rect('#deviceFrame'),subtitle:rect('#subtitleText'),src:document.querySelector('#storyGoal').getAttribute('src')};
+  });
+  const visibleLeft=opening.coin.x+opening.coin.width*.165,visibleRight=opening.coin.x+opening.coin.width*.835;
+  assert.ok(opening.left.right<visibleLeft&&opening.right.left>visibleRight,'Savings and cover clear the visible central coin');
+  assert.ok(opening.coin.y+opening.coin.height*.165>opening.subtitle.bottom+4,'Plan coin clears opening copy');
+  assert.ok(opening.coin.width*.67>opening.icon.width*2,'Plan coin dominates supporting icons');
+  assert.ok(visibleLeft>=opening.frame.left&&visibleRight<=opening.frame.right,'Coin stays within portrait frame');
+  assert.equal(opening.src,'assets/jeevan-lakshya.png');
+  if([320,390,1440].includes(width))await page.screenshot({path:`${out}/${width}-savings-cover.png`});
+  await finish();await cue('plan.premium');
+  assert.equal(await page.locator('#configurationPanel').isVisible(),false);assert.equal(await page.evaluate(()=>flowHistory.includes('configure')),false,'No setup interruption after introduction');assert.equal(await page.evaluate(()=>voiceHistory.includes('profile.choose')),false,'No repeated profile narration');
+  assert.deepEqual(await page.evaluate(()=>LICPlanContext.getProfile()),{age:30,term:21,sa:500000,goal:'Education'});assert.equal(await page.locator('#previewPremium').innerText(),'₹26,003');assert.equal(await page.locator('#incomeAmount').innerText(),'₹50,000 / year');assert.equal(await page.locator('#riderAmount').innerText(),'₹5,00,000');assert.equal(await page.locator('#deathMaturityAmount').getAttribute('aria-label'),'₹5,50,000');
+  await page.locator('.lic-share-trigger:visible').click();assert.equal(await page.locator('#planShare-goal').inputValue(),'Education');await page.click('[data-share-action="copy"]');const link=await page.evaluate(()=>copiedPlan);const url=new URL(link);for(const [k,v] of Object.entries({age:'30',term:'21',sa:'500000',goal:'Education',view:'shared'}))assert.equal(url.searchParams.get(k),v);await page.locator('.lic-share-close').click();
   const recipient=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});recipient.on('pageerror',e=>errors.push(e.message));await recipient.goto(link);
   await recipient.waitForSelector('#previewPanel');assert.equal(await recipient.locator('#previewPremium').innerText(),'₹26,003');assert.equal(await recipient.locator('#configurationPanel').isVisible(),false);assert.equal(await recipient.locator('#profileAge').isDisabled(),true);
-  const calc=await recipient.locator('#fullCalculatorLink').getAttribute('href');assert.equal(new URL(calc).searchParams.get('goal'),'Career');assert.equal(new URL(calc).searchParams.get('sa'),'500000');
+  const calc=await recipient.locator('#fullCalculatorLink').getAttribute('href');assert.equal(new URL(calc).searchParams.get('goal'),'Education');assert.equal(new URL(calc).searchParams.get('sa'),'500000');
   await recipient.locator('.lic-share-trigger:visible').click();assert.equal(await recipient.locator('.lic-share-dialog').getAttribute('data-readonly'),'true');assert.equal(await recipient.locator('.lic-share-form').count(),0);await recipient.locator('.lic-share-close').click();
   if(width===390){
    await page.evaluate(link=>{const iframe=document.createElement('iframe');iframe.id='compositionCheck';iframe.src=link+'&render=video';iframe.style.cssText='position:fixed;left:-1000px;width:390px;height:844px';document.body.append(iframe);},link);
@@ -53,8 +67,20 @@ const server=http.createServer((req,res)=>{
    const native=await page.locator('#compositionCheck').evaluate(frame=>{const win=frame.contentWindow;win.LICPresentationComposition.setScene('premium',0);win.LICPresentationComposition.seek(1,4);return {premium:win.document.querySelector('#previewPremium').textContent,setupHidden:win.document.querySelector('#configurationPanel').hidden,paused:win.document.querySelector('#storyNarration').paused};});
    assert.deepEqual(native,{premium:'₹26,003',setupHidden:true,paused:true});
    const preset=await browser.newPage({viewport:{width:390,height:844}});await preset.goto(base+'/lic/jeevan-lakshya/?age=35&term=25&sa=200000');await preset.waitForSelector('#configurationPanel');assert.equal(await preset.locator('#profileAge').inputValue(),'35');assert.equal(await preset.locator('#setupPremium').innerText(),'₹9,535');assert.equal(await preset.locator('#stageContainer').getAttribute('data-flow-step'),'configure');await preset.close();
+   const fallback=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+   await fallback.route('**/audio/*.mp3*',r=>r.abort());
+   await fallback.clock.install();await fallback.goto(base+'/lic/jeevan-lakshya/');
+   await fallback.click('#openPreviewBtn');await fallback.waitForFunction(()=>document.querySelector('#stageContainer').dataset.audioStatus==='unavailable');
+   await fallback.clock.fastForward(4200);await fallback.waitForFunction(()=>document.querySelector('#stageContainer').dataset.voiceCue==='intro.plan'&&document.querySelector('#stageContainer').dataset.audioStatus==='unavailable');
+   await fallback.clock.fastForward(2800);assert.equal(await fallback.locator('#stageContainer').getAttribute('data-flow-step'),'preview','Unavailable audio continues without a goal gate');
+   await fallback.locator('[data-scene-id="intro"]').click();await fallback.getByRole('button',{name:'Skip introduction'}).click();
+   assert.equal(await fallback.locator('#stageContainer').getAttribute('data-flow-step'),'preview','Skip goes directly to premium');
+   await fallback.locator('[data-scene-id="configure"]').click();await fallback.clock.fastForward(30000);
+   assert.equal(await fallback.locator('#stageContainer').getAttribute('data-flow-step'),'configure','Navigation cancels pending opening and premium callbacks');await fallback.close();
+
   }
-  assert.deepEqual(errors,[]);await page.close();await recipient.close();console.log(`PASS ${width}x${height}: upfront custom profile/premium, validation, goal → story without re-selection, selected sharing and read-only recipient`);
+  assert.equal(await page.evaluate(()=>voiceHistory.some(k=>k==='goal.choose'||k?.startsWith('goal.'))),false,'No goal choice or branch narration');
+  assert.deepEqual(errors,[]);await page.close();await recipient.close();console.log(`PASS ${width}x${height}: upfront custom profile/premium, validation, automatic introduction → premium, dominant plan coin, no goal selection, selected sharing and read-only recipient`);
  }
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

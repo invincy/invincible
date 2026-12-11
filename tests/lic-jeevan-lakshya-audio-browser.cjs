@@ -1,10 +1,15 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),path=require('node:path');
-const root=process.cwd();
+const root=process.cwd();fs.mkdirSync('.test-output/lic-jeevan-lakshya',{recursive:true});
 const server=http.createServer((req,res)=>{
- const u=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(root,'.'+u+(u.endsWith('/')?'index.html':''));
- if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404).end();return;}
- res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
+ const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/invincible\//,'/');
+ const file=path.resolve(root,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
+ const size=fs.statSync(file).size,range=req.headers.range?.match(/bytes=(\d+)-(\d*)/),start=range?Number(range[1]):0,end=range&&range[2]?Math.min(Number(range[2]),size-1):size-1;
+ const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.mp3':'audio/mpeg','.svg':'image/svg+xml','.webp':'image/webp'};
+ const headers={'Content-Type':types[path.extname(file)]||'application/octet-stream','Content-Length':end-start+1,'Accept-Ranges':'bytes'};
+ if(range)headers['Content-Range']=`bytes ${start}-${end}/${size}`;
+ res.writeHead(range?206:200,headers);fs.createReadStream(file,{start,end}).pipe(res);
 });
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -29,30 +34,24 @@ const server=http.createServer((req,res)=>{
    audio.addEventListener('ended',()=>resolve({time:audio.currentTime,duration:audio.duration}),{once:true});
   }));
   assert.equal(await page.getByRole('button',{name:'Start with voice'}).count(),0);
-  assert.equal(await page.locator('#goalChoices').evaluate(e=>e.inert),true);
+  assert.equal(await page.locator('#goalChoices button').count(),0);
   await page.waitForFunction(()=>document.querySelector('#stageContainer').dataset.opening==='dreams');
-  assert.equal(await page.locator('#goalChoices button').count(),4);
-  const goalPositions=()=>page.locator('#goalChoices button').evaluateAll(buttons=>buttons.map(button=>{
+  assert.equal(await page.locator('#goalChoices .goal-card-btn').count(),4);
+  const goalPositions=()=>page.locator('#goalChoices .goal-card-btn').evaluateAll(buttons=>buttons.map(button=>{
    const {x,y,width,height}=button.getBoundingClientRect();
    return [x,y,width,height,getComputedStyle(button).opacity];
   }));
-  await page.waitForFunction(()=>[...document.querySelectorAll('#goalChoices button')].every(button=>getComputedStyle(button).opacity==='1'&&!button.getAnimations().some(animation=>animation.playState==='running')));
+  await page.waitForFunction(()=>[...document.querySelectorAll('#goalChoices .goal-card-btn')].every(button=>getComputedStyle(button).opacity==='1'&&!button.getAnimations().some(animation=>animation.playState==='running')));
   const spread=await goalPositions();
   await cue('intro.plan');
   const ended=await openingEnd;
   assert.ok(ended.duration-ended.time<.05,'Opening audio plays to the end before the plan cue');
-  assert.equal(await page.locator('#goalChoices').evaluate(e=>e.inert),true);
-  await page.waitForFunction(()=>[...document.querySelectorAll('#goalChoices button')].every(b=>Number(getComputedStyle(b).opacity)<.01));
+  assert.equal(await page.locator('#goalChoices button').count(),0);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#goalChoices .goal-card-btn')].every(b=>Number(getComputedStyle(b).opacity)<.01));
   assert.equal(await page.locator('#openingBenefits').isVisible(),true);
   assert.equal(await page.locator('.opening-savings').innerText(),'Savings');assert.equal(await page.locator('.opening-cover').innerText(),'Life cover');
   await page.screenshot({path:'.test-output/lic-jeevan-lakshya/savings-cover-real-audio.png'});
   assert.equal(await page.locator('.story-family').evaluate(image=>getComputedStyle(image).opacity),'1');
-  await finish();await cue('goal.choose');assert.equal(await page.locator('#goalChoices').evaluate(e=>e.inert),false);
-  assert.equal(await page.locator('#openingBenefits').isVisible(),false);
-  await page.waitForFunction(()=>[...document.querySelectorAll('#goalChoices button')].every(b=>getComputedStyle(b).opacity==='1'&&!b.getAnimations().some(a=>a.playState==='running')));
-  assert.deepEqual(await goalPositions(),spread);
-  await finish();await page.waitForTimeout(700);assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'intro','Goal decision waits for user');
-  await page.locator('[data-goal="other"]').click();await cue('goal.other');await page.waitForTimeout(1900);assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'selected','Branch narration is not cut at old timer');
   await finish();await cue('plan.premium');assert.equal(await page.locator('#configurationPanel').isVisible(),false,'Profile was selected before Start');assert.equal(await page.locator('#maturityPill').isVisible(),false);
   assert.equal(await page.locator('.story-family').evaluate(image=>getComputedStyle(image).opacity),'1');
   await page.locator('#storyModeToggle').click();const frozen=await page.locator('#storyNarration').evaluate(a=>a.currentTime);await page.waitForTimeout(600);assert.ok(Math.abs(await page.locator('#storyNarration').evaluate(a=>a.currentTime)-frozen)<.05);assert.equal(await page.locator('#storyNarration').evaluate(a=>a.paused),true);
@@ -80,18 +79,16 @@ const server=http.createServer((req,res)=>{
   assert.ok(await image.evaluate(e=>e===document.querySelector('#storyGoal')),'Persistent goal coin');await page.waitForTimeout(1400);
   assert.ok(!/grayscale/.test(await page.locator('#storyGoal').evaluate(e=>getComputedStyle(e).filter)));
   const anchor=await page.evaluate(()=>{const c=document.querySelector('#goalCoin').getBoundingClientRect(),r=document.querySelector('.story-road').getBoundingClientRect();return Math.hypot(c.x+c.width/2-r.x-r.width*268/500,c.y+c.height/2-r.y-r.height*55/500);});assert.ok(anchor<1.5);
-  await finish();await page.waitForTimeout(700);assert.equal(await page.locator('#stageContainer').getAttribute('data-benefit-step'),'4','Final scene holds');
-  await page.locator('#ctaNextBtn').click();await cue('story.close');
+  await finish();await cue('story.close');
   assert.equal(await page.locator('#closingPanel').isVisible(),true);
   assert.equal(await page.locator('#ctaNextBtn').isVisible(),false);
   assert.ok(await image.evaluate(e=>e===document.querySelector('#storyGoal')),'The closing scene keeps the same goal coin');
-  await finish();
-  await page.getByRole('button',{name:'View plan details →'}).click();
-  await page.locator('#detailsPanel').waitFor();
-  await page.locator('#ctaPrevBtn').click();await cue('story.close');
-  await page.locator('#ctaPrevBtn').click();await cue('family.maturity-question');await finish();await cue('family.maturity');await finish();
-  assert.equal(await page.locator('#stageContainer').getAttribute('data-benefit-step'),'4');
-  await page.getByRole('button',{name:'Replay benefit journey'}).click();await cue('family.rider');await page.locator('#ctaPrevBtn').click();await cue('family.whatif');assert.match(await page.locator('#storyNarration').getAttribute('src'),/family\.whatif\.mp3\?v=25$/);assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'whatif');
+  await finish();await page.locator('#detailsPanel').waitFor();
+  await page.locator('[data-scene-id="closing"]').click();await cue('story.close');
+  await page.locator('[data-scene-id="benefit3"]').click();await cue('family.maturity-question');await finish();await cue('family.maturity');
+  await page.locator('[data-scene-id="benefit0"]').click();await cue('family.rider');
+  await page.locator('[data-scene-id="whatif"]').click();await cue('family.whatif');
+  assert.match(await page.locator('#storyNarration').getAttribute('src'),/family\.whatif\.mp3\?v=25$/);
   const durations=await page.evaluate(async()=>{
    const manifest=await fetch('./audio/manifest.json').then(r=>r.json()),context=new AudioContext(),out=[];
    for(const [key,clip] of Object.entries(manifest.clips)){
@@ -108,6 +105,6 @@ const server=http.createServer((req,res)=>{
    assert.equal(clip.playbackRate,1.1,key);
   }
   assert.equal(durations.length,18);for(const d of durations){assert.ok(d.duration>1,d.key+' audible duration');assert.ok(Math.abs(d.duration-d.expected)<.15,d.key+' measured duration');}
-  assert.deepEqual(errors,[]);console.log('PASS 18 audio clips, automatic sound from plan card, four goals, Other Goal narration, pause/resume, mute, cancellation and maturity');
+  assert.deepEqual(errors,[]);console.log('PASS 18 audio clips, automatic opening → premium, four passive dreams, no goal choice, pause/resume, mute, cancellation and maturity');
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
