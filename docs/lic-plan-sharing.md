@@ -124,3 +124,14 @@ expectations). Backend checks were attempted: functions 25 passes/3 module-load
 failures, functions-media 2 passes/2 module-load failures because this checkout
 lacks firebase-functions/v2/https. Physical-device share sheets and iOS playback
 were not verified.
+
+### Jeevan Lakshya author entry — 11 December 2026
+
+Before its narrated introduction, the author selects age, eligible term and custom
+cover and reviews the computed annual premium/PPT on the plan setup screen.
+Start preserves those inputs. Goal choice stays in the introduction and its
+selected-goal narration goes directly into the benefit story, without another
+financial configuration step. LICPlanContext exposes the same selected profile to
+the existing Share dialog, so it prefills those values before and after Start.
+Recipient links keep their selected profile and goal and open read-only at the
+benefit preview; this author-flow change does not add recipient input prompts.

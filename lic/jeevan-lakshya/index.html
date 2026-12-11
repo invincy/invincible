@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="presentation.css?v=27">
+  <link rel="stylesheet" href="presentation.css?v=28">
   <link rel="stylesheet" href="../../shared/app-theme.css?v=1">
 <link rel="stylesheet" href="../shared/share-dialog.css?v=2"><link rel="stylesheet" href="../shared/sharing.css?v=1"><link rel="stylesheet" href="../shared/scene-navigation.css?v=2"><script src="../shared/scene-navigation.js?v=2"></script></head>
 <body data-lic-plan="733">
@@ -83,7 +83,7 @@
     </div>
 
     <!-- The Presentation Stage (Strict Layer Architecture) -->
-    <div id="stageContainer" data-opening="family" data-flow-step="intro" class="stage-container" data-story-step="1">
+    <div id="stageContainer" data-opening="family" data-flow-step="configure" class="stage-container" data-story-step="1">
       <div class="layer-stage-3d">
 
         <!-- LAYER 1: Environment Plate (Cosmic Background) -->
@@ -176,37 +176,19 @@
           </div>
 
 
-<section id="selectionPanel" class="flow-glass selection-panel" hidden aria-label="Selected goal"><b id="selectionTitle">Your goal is selected</b><p>Choose an age and policy term to explore the plan.</p></section>
-<section id="configurationPanel" hidden aria-label="Choose plan profile"><div id="scene5" class="customizer-box" style="display: none;">
-            <div class="input-row">
-              <label id="profileAgeLabel">Parent Age</label>
-              <div class="segmented-btn-group">
-                <button type="button" class="segment-btn" data-age="20">20Y</button>
-                <button type="button" class="segment-btn active" data-age="30">30Y</button>
-                <button type="button" class="segment-btn" data-age="40">40Y</button>
-                <button type="button" class="segment-btn" data-age="50">50Y</button>
-              </div>
-            </div>
-
-            <div class="input-row">
-              <label id="profileTermLabel">Policy Term</label>
-              <div class="segmented-btn-group">
-                <button type="button" class="segment-btn" data-term="15">15Y (Pay 12)</button>
-                <button type="button" class="segment-btn" data-term="20">20Y (Pay 17)</button>
-                <button type="button" class="segment-btn active" data-term="25">25Y (Pay 22)</button>
-              </div>
-            </div>
-
-            <div class="input-row">
-              <label id="profileCoverLabel">Sum Assured</label>
-              <div class="segmented-btn-group">
-                <button type="button" class="segment-btn" data-sa="200000">₹2 Lakh</button>
-                <button type="button" class="segment-btn active" data-sa="1000000">₹10 Lakh</button>
-                <button type="button" class="segment-btn" data-sa="2000000">₹20 Lakh</button>
-              </div>
-            </div>
-
-            <div class="rider-scenario"><b>Term Rider included in this scenario</b><small id="riderScenarioAmount"></small><small>Rider premium quoted separately.</small></div></div><button id="openPreviewBtn" class="flow-gold" type="button">See my plan →</button></section>
+<section id="selectionPanel" class="flow-glass selection-panel" hidden aria-label="Selected goal"><b id="selectionTitle">Your goal is selected</b><p>Your selected plan continues with this goal.</p></section>
+<section id="configurationPanel" hidden aria-label="Plan setup before presentation">
+  <div id="scene5" class="customizer-box">
+    <div class="setup-heading"><span>LIC Jeevan Lakshya</span><h2 id="setupTitle" tabindex="-1">Your plan, ready to present</h2></div>
+    <div class="input-row"><label id="profileAgeLabel" for="profileAge">Parent age</label><select id="profileAge"></select></div>
+    <div class="input-row"><label id="profileTermLabel" for="profileTerm">Policy term</label><select id="profileTerm"></select></div>
+    <div class="input-row"><label id="profileCoverLabel" for="profileCover">Cover amount · ₹</label><input id="profileCover" type="number" min="200000" max="1000000000" step="10000" inputmode="numeric" required></div>
+    <div class="setup-quote" aria-live="polite"><span>Annual base premium</span><strong id="setupPremium"></strong><small id="setupTerm"></small><small id="setupBasis"></small></div>
+    <p id="setupError" class="setup-error" role="alert"></p>
+    <div class="rider-scenario"><b>Term Rider scenario</b><small id="riderScenarioAmount"></small><small>Rider premium quoted separately.</small></div>
+  </div>
+  <button id="openPreviewBtn" class="flow-gold" type="button">Start presentation →</button>
+</section>
 <section id="previewPanel" class="preview-panel" hidden aria-label="Premium and maturity">
   <span id="paymentMotion" class="money-flow" hidden aria-label="Premium moves from the parent into Plan 733"><svg class="money-route" aria-hidden="true"><path class="flow-line"/><path class="flow-arrow"/></svg><img class="money-packet" src="assets/premium-notes.svg" alt=""></span>
   <div id="premiumPill" class="flow-glass premium-pill"><span>Annual base premium</span><strong id="previewPremium"></strong><small id="previewTerm"></small><small id="premiumBasis"></small><small>Rider premium quoted separately</small></div>
@@ -290,6 +272,6 @@
 </div><!-- /.app-viewport-wrapper -->
 
 <script type="module">if(new URLSearchParams(location.search).get("view")!=="shared")import("../../site-nav.js?v=7");</script>
-<script type="module" src="presentation.js?v=32"></script>
+<script type="module" src="presentation.js?v=33"></script>
 <script src="../shared/sharing.js?v=1"></script><script src="../shared/video-tools.js?v=1"></script><script type="module" src="../shared/share-dialog.mjs?v=11"></script></body>
 </html>
