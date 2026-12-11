@@ -20,7 +20,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "intro.plan": {
       "file": "intro.plan.mp3",
@@ -31,7 +31,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "goal.choose": {
       "file": "goal.choose.mp3",
@@ -42,7 +42,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "goal.education": {
       "file": "goal.education.mp3",
@@ -53,7 +53,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "goal.career": {
       "file": "goal.career.mp3",
@@ -64,7 +64,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "goal.marriage": {
       "file": "goal.marriage.mp3",
@@ -75,7 +75,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "goal.other": {
       "file": "goal.other.mp3",
@@ -86,7 +86,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "profile.choose": {
       "file": "profile.choose.mp3",
@@ -97,7 +97,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "plan.premium": {
       "file": "plan.premium.mp3",
@@ -108,7 +108,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "plan.maturity-question": {
       "file": "plan.maturity-question.mp3",
@@ -119,7 +119,7 @@
       "voice": "hi-IN-Gemini-Charon",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "plan.goal-maturity": {
       "file": "plan.maturity.mp3",
@@ -130,7 +130,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "family.whatif": {
       "file": "family.whatif.mp3",
@@ -141,7 +141,7 @@
       "voice": "hi-IN-Gemini-Charon",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "family.rider": {
       "file": "family.rider.mp3",
@@ -152,7 +152,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "family.premiums-stop": {
       "file": "family.premiums-stop.mp3",
@@ -163,7 +163,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "family.annual-income": {
       "file": "family.annual-income.mp3",
@@ -174,7 +174,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "family.maturity-question": {
       "file": "family.maturity-question.mp3",
@@ -185,7 +185,7 @@
       "voice": "hi-IN-Gemini-Charon",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "family.maturity": {
       "file": "family.maturity.mp3",
@@ -196,7 +196,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     },
     "story.close": {
       "file": "story.close.mp3",
@@ -207,7 +207,7 @@
       "voice": "hi-IN-Gemini-Aoede",
       "delivery": "social",
       "speed": 1.2,
-      "playbackRate": 1
+      "playbackRate": 1.1
     }
   }
 }

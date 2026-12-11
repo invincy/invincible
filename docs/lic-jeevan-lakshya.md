@@ -257,3 +257,19 @@ were checked. All 18 files decode with durations matching the manifest, and all
 checks passed. The older full-flow audio regression stopped at its annual-income
 path-progress assertion; it is not reported as a passing full animation review.
 Subjective listening and pronunciation were not independently reviewed.
+
+## Playback adjusted to 1.1x — 11 December 2026
+
+At the owner's request, this supersedes the preceding 1x playback adjustment.
+All 18 existing Jeevan Lakshya speech clips and its narrator fallback now use
+1.1x playback. Original recordings, generation provenance, pitch preservation,
+other plans and Creator Studio/future-generation defaults are unchanged.
+Versioned the presentation/narrator/manifest import to refresh cached recipients.
+
+Focused playback checks passed at 390px and 1440px: actual 1.1x rate, media clock,
+pause/resume and premium, protection/income, maturity and closing navigation.
+All 18 MP3s decode with unchanged measured source durations. The playback fixture
+now accepts streamed media before a finite native duration is exposed; seeking
+uses the already measured manifest duration. Seven model checks, site references,
+syntax and whitespace checks passed. The broader animation-review limitation
+noted above remains; no new recording or MP4 export was generated.

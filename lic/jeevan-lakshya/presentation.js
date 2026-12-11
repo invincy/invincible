@@ -1,5 +1,5 @@
 import {eligibleTerms,computePlan} from './benefits.mjs?v=2';
-import {createNarrator} from './narration.mjs?v=24';
+import {createNarrator} from './narration.mjs?v=25';
 import {getPlan,sharingFor} from '../shared/plans.mjs';
 const COMPOSITION_EXPORT=new URLSearchParams(location.search).get('render')==='video'&&window.parent!==window&&(()=>{try{return window.parent.location.origin===window.location.origin;}catch{return false;}})();
 const sharing=sharingFor(getPlan('733')),shareView=sharing.read(location.search);
