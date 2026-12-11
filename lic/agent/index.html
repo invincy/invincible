@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="../../site-nav.css?v=19">
   <link rel="stylesheet" href="../workspace.css?v=7">
-  <link rel="stylesheet" href="plans.css?v=1">
+  <link rel="stylesheet" href="plans.css?v=2">
 </head>
 <body class="lic-agent-tools">
 <nav class="global-nav" aria-label="Primary navigation"><a class="nav-brand" href="/invincible/">INVINCIBLE</a></nav>
@@ -18,7 +18,7 @@
   <header class="catalog-header">
     <a class="catalog-back" href="../" aria-label="Back to LIC workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></a>
     <h1>Plans</h1>
-    <a class="catalog-builder" href="../presentation-builder/" aria-label="Open Presentation Builder" title="Presentation Builder"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span>Builder</span></a>
+    <a class="catalog-builder" href="../presentation-builder/" aria-label="Open Presentation Builder" title="Presentation Builder"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></a>
   </header>
   <div class="catalog-search" id="catalogSearch" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
@@ -26,37 +26,21 @@
   </div>
   <p id="planResultCount" class="catalog-sr" role="status" aria-live="polite"></p>
   <section class="plan-grid" aria-label="Plans and sales pitches">
-    <article class="plan-card" data-search="Jeevan Lakshya Plan 733 Family income protection">
-      <div class="plan-heading">
-        <div class="plan-thumb lakshya-thumb" aria-hidden="true"><img src="../jeevan-lakshya/assets/dad&amp;daughter.png" alt="" width="64" height="64"></div>
-        <div class="plan-copy"><span class="plan-number">Plan 733</span><h2>Jeevan Lakshya</h2><p>Family income protection</p></div>
-      </div>
-      <div class="plan-actions">
-        <a class="button primary" aria-label="Open Jeevan Lakshya presentation" href="../jeevan-lakshya/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z"/></svg>Present</a>
-        <a class="button" aria-label="Open Jeevan Lakshya calculator" href="../jeevan-lakshya/calculator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1"/></svg>Calculate</a>
-      </div>
-    </article>
-    <article class="plan-card" data-search="Bima Platinum Plan 770 Income savings">
-      <div class="plan-heading">
-        <div class="plan-thumb platinum-thumb" aria-hidden="true"><img src="../bima-platinum/assets/advisor-anniversary.webp" alt="" width="64" height="64"></div>
-        <div class="plan-copy"><span class="plan-number">Plan 770</span><h2>Bima Platinum</h2><p>Income &amp; savings</p></div>
-      </div>
-      <div class="plan-actions">
-        <a class="button primary" aria-label="Open Bima Platinum presentation" href="../bima-platinum/presentations.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z"/></svg>Present</a>
-        <a class="button" aria-label="Open Bima Platinum calculator" href="../bima-platinum/calculator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1"/></svg>Calculate</a>
-      </div>
-    </article>
-    <article class="plan-card" data-search="Jeevan Utsav Plan 771 Lifelong income choice Flexi Life Reserve">
-      <div class="plan-heading">
-        <div class="plan-thumb utsav-thumb" aria-hidden="true"><img src="../jeevan-utsav/assets/life-hero.webp" alt="" width="64" height="64"></div>
-        <div class="plan-copy"><span class="plan-number">Plan 771</span><h2>Jeevan Utsav</h2><p>Lifelong income &amp; choice</p></div>
-      </div>
-      <form class="plan-actions" action="../jeevan-utsav/presentations.html" method="get">
-        <button class="button primary" type="submit" aria-label="Open Jeevan Utsav presentations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z"/></svg>Present</button>
-        <label class="catalog-sr" for="lifeReserveLang">Jeevan Utsav presentation language</label>
-        <select id="lifeReserveLang" name="lang"><option value="hi">Hindi</option><option value="gu">Gujarati</option></select>
-      </form>
-    </article>
+    <a class="plan-card" href="../jeevan-lakshya/" aria-label="Open Jeevan Lakshya presentation" data-search="Jeevan Lakshya Plan 733 Family income protection">
+      <span class="plan-thumb lakshya-thumb" aria-hidden="true"><img src="../jeevan-lakshya/assets/dad&amp;daughter.png" alt="" width="96" height="96"></span>
+      <div class="plan-copy"><span class="plan-number">Plan 733</span><h2>Jeevan Lakshya</h2></div>
+      <svg class="plan-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+    </a>
+    <a class="plan-card" href="../bima-platinum/presentations.html" aria-label="Open Bima Platinum presentation" data-search="Bima Platinum Plan 770 Income savings">
+      <span class="plan-thumb platinum-thumb" aria-hidden="true"><img src="../bima-platinum/assets/advisor-anniversary.webp" alt="" width="96" height="96"></span>
+      <div class="plan-copy"><span class="plan-number">Plan 770</span><h2>Bima Platinum</h2></div>
+      <svg class="plan-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+    </a>
+    <a class="plan-card" href="../jeevan-utsav/presentations.html" aria-label="Open Jeevan Utsav presentations" data-search="Jeevan Utsav Plan 771 Lifelong income choice Flexi Life Reserve">
+      <span class="plan-thumb utsav-thumb" aria-hidden="true"><img src="../jeevan-utsav/assets/life-hero.webp" alt="" width="96" height="96"></span>
+      <div class="plan-copy"><span class="plan-number">Plan 771</span><h2>Jeevan Utsav</h2></div>
+      <svg class="plan-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+    </a>
   </section>
   <div class="catalog-empty" id="noPlans" hidden><p>No matching plans.</p><button type="button" id="clearPlanSearch">Clear search</button></div>
 </main>

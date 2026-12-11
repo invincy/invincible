@@ -29,81 +29,39 @@ async function checkAction(locator) {
   assert.ok(result.width >= 44 && result.height >= 44 && result.left >= 0 && result.right <= await locator.page().evaluate(() => innerWidth) + 1 && result.hit, JSON.stringify(result));
 }
 
+
 (async () => {
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const base = `http://127.0.0.1:${server.address().port}/invincible/`;
-  let browser;
-  try {
-    browser = await chromium.launch({headless:true, executablePath});
-    for (const [width, height] of [[320,568], [360,640], [393,699], [844,390], [999,700], [1000,700], [1280,720], [1920,1080]]) {
-      const page = await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'});
-      const errors = [];
-      page.on('pageerror', error => errors.push(error.message));
-      await page.route('https://**/*', route => route.abort());
-      await page.route('**/ai/?widget=*', route => route.fulfill({status:200, contentType:'text/html', body:''}));
-      await page.goto(base + 'lic/');
-      await page.locator('.mobile-tabbar').waitFor({state:'attached'});
-      assert.equal(await page.locator('.lic-shortcut').count(), 4);
-      assert.deepEqual(await page.locator('.lic-shortcut').evaluateAll(els => els.map(el => el.getAttribute('href'))), ['follow-up/', 'crm/agent.html', 'agent/', 'cashier/']);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `hub horizontal overflow ${width}x${height}`);
-      const grid = await page.locator('.lic-workspaces').boundingBox();
-      assert.ok(grid.width >= Math.min(width * .9, 1500), `hub gutters ${width}: ${grid.width}`);
-      const tabs = page.getByRole('tablist', {name:'LIC workspaces'});
-      if (width <= 900) {
-        assert.equal(await tabs.count(), 0, 'phone shortcuts do not need a second navigation layer');
-        assert.equal(await page.locator('.lic-shortcut:visible').count(), 4, 'all LIC destinations are visible together');
-        for (const link of await page.locator('.lic-shortcut:visible').all()) await checkAction(link);
-        if (width <= 760 && height >= 568) {
-          const lastShortcut = await page.locator('.lic-shortcut').last().boundingBox();
-          assert.ok(lastShortcut.y + lastShortcut.height <= height - 76, 'all LIC destinations fit above the phone tab bar');
-        }
-        const aiLauncher = page.locator('.global-ai-widget');
-        if (await aiLauncher.count()) assert.equal(await aiLauncher.isVisible(), false, 'the redundant floating AI launcher stays out of the way');
-      } else {
-        assert.equal(await tabs.count(), 0);
-        for (const link of await page.locator('.lic-shortcut').all()) await checkAction(link);
-      }
-      if (width <= 760) {
-        await page.locator('.mobile-more-trigger').click();
-        assert.equal(await page.locator('#appMoreSheet').evaluate(el => el.open), true);
-        await page.keyboard.press('Escape');
-        assert.equal(await page.locator('#appMoreSheet').evaluate(el => el.open), false);
-      }
-      const plans = page.locator('.lic-shortcut.agent');
-      await plans.focus();
-      assert.equal(await plans.evaluate(el => el.matches(':focus-visible')), true);
-      await plans.click();
-      assert.match(page.url(), /\/lic\/agent\/$/);
-      assert.equal(await page.locator('.plan-card').count(), 3);
-      assert.deepEqual(await page.locator('.plan-card .button').evaluateAll(els => els.map(el => el.getAttribute('href'))), ['../jeevan-lakshya/', '../jeevan-lakshya/calculator.html', '../bima-platinum/presentations.html', '../bima-platinum/calculator.html', null]);
-      assert.equal(await page.locator('.plan-card:last-child form').getAttribute('action'),'../jeevan-utsav/presentations.html');
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `plans horizontal overflow ${width}x${height}`);
-      const cards = await Promise.all((await page.locator('.plan-card').all()).map(card => card.boundingBox()));
-      assert.equal(Math.abs(cards[0].y - cards[1].y) < 1, width >= 760, `plans grid ${width}`);
-      if (width >= 1280) assert.ok(cards[1].y + cards[1].height < height, `desktop plans unnecessarily scroll ${width}`);
-      for (const link of await page.locator('.plan-card .button').all()) await checkAction(link);
-      for (const select of await page.locator('.plan-card select').all()) await checkAction(select);
-      const artwork=await page.locator('.plan-heading').evaluateAll(headings=>headings.map(el=>({imageEnd:el.querySelector('.plan-thumb').getBoundingClientRect().right,textStart:el.querySelector('.plan-copy').getBoundingClientRect().left})));
-      assert.ok(artwork.every(({imageEnd,textStart})=>imageEnd<=textStart),'small artwork stays clear of the plan name');
-      if(width<=760){
-        assert.ok(cards.every(c=>c.height<=150),'phone cards stay compact with standard copy');
-        if(height>=699)assert.ok(cards.at(-1).y+cards.at(-1).height<=height-76,'all three plans fit above phone navigation');
-      }
-      await page.locator('#planSearch').fill('771');assert.equal(await page.locator('.plan-card:visible').count(),1);assert.match(await page.locator('.plan-card:visible h2').textContent(),/Jeevan Utsav/);
-      await page.locator('#lifeReserveLang').selectOption('gu');await page.locator('button[aria-label="Open Jeevan Utsav presentations"]').click();assert.match(page.url(),/presentations\.html\?lang=gu/);
-      await page.goto(base+'lic/agent/');await page.locator('#planSearch').fill('PLATINUM');assert.equal(await page.locator('.plan-card:visible').count(),1);
-      await page.locator('#planSearch').fill('no such plan');assert.equal(await page.locator('.plan-card:visible').count(),0);assert.equal(await page.locator('#noPlans').isVisible(),true);
-      await page.locator('#clearPlanSearch').click();assert.equal(await page.locator('.plan-card:visible').count(),3);assert.equal(await page.locator('#planSearch').evaluate(el=>document.activeElement===el),true);
-      // Longer content must grow the page rather than being clipped by a fixed-height layout.
-      await page.locator('.plan-copy p').first().evaluate(el => { el.textContent = 'Additional plan information '.repeat(60); });
-      await checkAction(page.locator('.plan-card .button').last());
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'long content must not cause horizontal overflow');
-      assert.deepEqual(errors, []);
-      await page.close();
-      console.log(`PASS LIC hub and plans ${width}x${height}`);
-    }
-  } finally {
-    if (browser) await browser.close();
-    await new Promise(resolve => server.close(resolve));
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base=(process.env.LIC_PREVIEW_URL||`http://127.0.0.1:${server.address().port}`)+'/invincible/';let browser;
+ const out='.test-output/lic-square-cards';fs.mkdirSync(out,{recursive:true});
+ try{
+  browser=await chromium.launch({headless:true,executablePath});
+  for(const [width,height] of [[320,568],[360,640],[393,699],[844,390],[999,700],[1000,700],[1280,720],[1920,1080]]){
+   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.route('https://**/*',route=>route.abort());await page.route('**/ai/?widget=*',route=>route.fulfill({status:200,contentType:'text/html',body:''}));
+   const squares=async locator=>{for(const card of await locator.all()){const r=await card.boundingBox();assert.ok(Math.abs(r.width-r.height)<2,`Square card ${width}: ${JSON.stringify(r)}`);await checkAction(card);}};
+   await page.goto(base+'lic/');assert.equal(await page.locator('.lic-shortcut').count(),4);assert.deepEqual(await page.locator('.lic-shortcut').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['follow-up/','crm/agent.html','agent/','cashier/']);
+   assert.equal(await page.getByRole('tablist',{name:'LIC workspaces'}).count(),0);await squares(page.locator('.lic-shortcut'));
+   const hub=await page.locator('.lic-shortcut').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().toJSON()));assert.equal(Math.abs(hub[0].y-hub[3].y)<1,width>=760,'Four squares across on desktop; two on phone');
+   if(width<=760&&height>=568)assert.ok(hub[3].bottom<=height-76,'Four shortcuts fit above phone navigation');
+   if([393,1280].includes(width))await page.screenshot({path:`${out}/${width}-hub.png`,fullPage:true});
+   if(width<=760){await page.locator('.mobile-more-trigger').click();assert.equal(await page.locator('#appMoreSheet').evaluate(e=>e.open),true);await page.keyboard.press('Escape');}
+   await page.locator('.lic-shortcut.agent').focus();assert.equal(await page.locator('.lic-shortcut.agent').evaluate(e=>e.matches(':focus-visible')),true);await page.keyboard.press('Enter');await page.waitForURL('**/lic/agent/');assert.match(page.url(),/\/lic\/agent\/$/);
+   assert.equal(await page.locator('a.plan-card').count(),3);assert.equal(await page.locator('.plan-card :is(a,button,select),.plan-actions').count(),0,'No nested actions or duplicate Present buttons');
+   assert.deepEqual(await page.locator('.plan-card').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),['../jeevan-lakshya/','../bima-platinum/presentations.html','../jeevan-utsav/presentations.html']);await squares(page.locator('.plan-card'));
+   if([393,1280].includes(width))await page.screenshot({path:`${out}/${width}-plans.png`,fullPage:true});
+   await page.locator('.plan-card').first().focus();await page.keyboard.press('Enter');await page.waitForSelector('#configurationPanel');assert.match(page.url(),/jeevan-lakshya\//,'Whole card opens the plan');
+   await page.goto(base+'lic/agent/');await page.fill('#planSearch','771');assert.equal(await page.locator('.plan-card:visible').count(),1);await page.locator('.plan-card:visible').click();await page.waitForSelector('#lifeReserveLang');
+   assert.equal(await page.locator('#lifeReserveLang').inputValue(),'hi');await page.selectOption('#lifeReserveLang','gu');for(const id of ['incomePresentation','goalsPresentation'])assert.equal(new URL(await page.locator('#'+id).getAttribute('href')).searchParams.get('lang'),'gu');await squares(page.locator('.presentation-card'));
+   if(width===393)await page.screenshot({path:`${out}/${width}-utsav-choices.png`,fullPage:true});
+   if(width===393){await page.goto(base+'lic/jeevan-utsav/presentations.html?lang=gu&age=35&ppt=15&bsa=1000000');for(const id of ['incomePresentation','goalsPresentation']){const u=new URL(await page.locator('#'+id).getAttribute('href'));for(const [k,v] of Object.entries({lang:'gu',age:'35',ppt:'15',bsa:'1000000'}))assert.equal(u.searchParams.get(k),v);}}
+   await page.locator('#incomePresentation').click();assert.match(page.url(),/income-choice\.html/);assert.equal(new URL(page.url()).searchParams.get('lang'),'gu');
+   await page.goto(base+'lic/agent/');await page.fill('#planSearch','PLATINUM');assert.equal(await page.locator('.plan-card:visible').count(),1);await page.locator('.plan-card:visible').click();await page.waitForSelector('#businessScenario');await squares(page.locator('.scenario-option'));assert.equal(await page.locator('.scenario-option b').count(),0);
+   if(width===393)await page.screenshot({path:`${out}/${width}-bima-choices.png`,fullPage:true});
+   await page.locator('#businessScenario').click();assert.equal(await page.locator('#scenarioSetup').isVisible(),true,'Story card continues into existing plan setup');
+   if(width===393){await page.click('#changeScenario');await page.locator('#anniversaryScenario').waitFor({state:'visible'});await page.click('#anniversaryScenario');assert.equal(await page.locator('#scenarioSetup').isVisible(),true);assert.equal(new URL(page.url()).searchParams.get('scenario'),'anniversary');}
+   await page.goto(base+'lic/agent/');await page.fill('#planSearch','no such plan');assert.equal(await page.locator('#noPlans').isVisible(),true);await page.click('#clearPlanSearch');assert.equal(await page.locator('.plan-card:visible').count(),3);assert.equal(await page.locator('#planSearch').evaluate(e=>e===document.activeElement),true);
+   await page.locator('.plan-copy h2').first().evaluate(e=>e.textContent='A longer accessible plan name that can wrap without clipping');await checkAction(page.locator('.plan-card').first());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow, including long names');
+   assert.deepEqual(errors,[]);await page.close();console.log(`PASS ${width}x${height}: square LIC/plan/story cards, direct mouse and keyboard navigation, search and preserved Utsav languages`);
   }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -337,3 +337,30 @@ npm run check
 Creator and Finance slices add their existing focused unit/browser commands.
 Physical-device Safari, live Firebase permissions and production publication
 remain separate checks unless explicitly performed.
+
+### LIC destination cards — 11 December 2026
+
+The owner prefers square cards for LIC workspace destinations, plans and
+presentation choices. Use one native link or button for the whole card, with a
+recognisable icon/artwork and short name. Keep the main plan card focused on
+opening its presentation; calculators remain available within the plan. Avoid
+nested Present/Calculate actions. Allow unusual long labels to grow rather than
+clip text. Form controls and the explicit Start action after financial setup
+retain their existing jobs.
+
+The LIC hub now shows four square links in two phone columns/four desktop
+columns. Plans use two phone columns and three desktop columns with the existing
+plan destinations and search. Both Bima story choices and the Utsav presentation
+variants use square cards. The Utsav language selector lives on its presentation
+picker and forwards Hindi/Gujarati plus any existing age/PPT/cover parameters.
+The Builder shortcut remains a labelled, keyboard-accessible square icon.
+
+Verified at 320x568, 360x640, 393x699, 844x390, 999x700, 1000x700, 1280x720 and
+1920x1080: square geometry, minimum touch targets, hit testing, native mouse and
+Enter navigation, focus, mobile More navigation, search/clear/no-results, long
+labels, Bima scenario setup and Utsav language/profile forwarding. Phone and
+desktop screenshots were visually inspected. Three UI system checks, site
+references and whitespace checks passed. Root unit run: 425 passed, 2 skipped,
+3 unchanged failures (two Utsav opening assertions; Windows Cloud Shell fixture
+requires Bash). No auth, storage, premium model, narration or video-rendering
+change was made.

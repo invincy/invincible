@@ -1,0 +1,13 @@
+/* Only the presentation picker; the narrated Life Reserve scenes keep their layout. */
+.choice-stage.chooser{height:auto;min-height:100svh;overflow:visible;padding-bottom:24px}
+.chooser .presentation-picker{display:block;padding-block:20px}
+.chooser .presentation-picker h1{display:block;font-size:clamp(28px,7vw,36px);line-height:1.15;margin:8px 0 20px}
+.picker-language{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14px;color:#596d8b;margin-bottom:20px}
+.picker-language select{font:500 16px system-ui;min-height:44px;border:1px solid #bacde7;border-radius:12px;background:white;color:#15366b;padding:8px 12px}
+.picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice-stage.chooser .presentation-card{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;aspect-ratio:1;min-height:0;min-width:0;margin:0;padding:18px 10px;border-radius:20px;text-align:center;text-decoration:none}
+.choice-stage.chooser .presentation-card strong{font-size:clamp(15px,3.8vw,20px);line-height:1.3;display:block}
+.choice-stage.chooser .picker-art{width:54px;height:60px;flex:none}
+.choice-stage.chooser :is(.presentation-card,select):focus-visible{outline:3px solid #1d4e9e;outline-offset:4px}
+@media(max-height:450px){.chooser .presentation-picker{padding-block:8px}.chooser .picker-grid{max-width:480px;margin-inline:auto}.chooser .presentation-picker h1{font-size:25px}.choice-stage.chooser .presentation-card{max-width:240px}}
+.picker-language select{width:auto;min-width:130px;flex:0 0 auto}
