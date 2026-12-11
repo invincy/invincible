@@ -190,7 +190,7 @@ function restore(saved){
  const hasGemini=voices.some(v=>v.family==='Gemini');
  $('engine').querySelector('[value=gemini]').disabled=!hasGemini;
  $('engine').value=hasGemini?(draft.engine||(draft.voice?'classic':'gemini')):'classic';
- $('model').value=['gemini-2.5-flash-tts','gemini-2.5-pro-tts'].includes(draft.model)?draft.model:'gemini-2.5-flash-tts';
+ $('model').value=['gemini-2.5-flash-tts','gemini-2.5-pro-tts','gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'].includes(draft.model)?draft.model:'gemini-2.5-flash-tts';
  $('direction').value=basicVoiceover?'':draft.direction||'';$('creativeInstructions').value=basicVoiceover?'':draft.creativeInstructions||'';
  for(const id of ['speed','pitch','volume','pause','preset'])if(typeof draft[id]==='string')$(id).value=draft[id];
  languages(draft.language||'hi-IN');
