@@ -1,5 +1,5 @@
 import {eligibleTerms,computePlan} from './benefits.mjs?v=2';
-import {createNarrator} from './narration.mjs?v=25';
+import {createNarrator} from './narration.mjs?v=26';
 import {getPlan,sharingFor} from '../shared/plans.mjs';
 const COMPOSITION_EXPORT=new URLSearchParams(location.search).get('render')==='video'&&window.parent!==window&&(()=>{try{return window.parent.location.origin===window.location.origin;}catch{return false;}})();
 const sharing=sharingFor(getPlan('733')),shareView=sharing.read(location.search);
@@ -185,17 +185,20 @@ function syncIncome(seconds,duration){
 }
 function startBenefitVisuals(index){
  if(index===1)return;if(index===3)setCoin('maturity');
- const flow=startMoneyFlow('benefitMoney',index===0?'rider':index===3?'maturity':'income');
- if(index!==2||COMPOSITION_EXPORT||reduced())return;
- let last=performance.now(),elapsed=0;const token=generation;
+ startMoneyFlow('benefitMoney',index===0?'rider':index===3?'maturity':'income');
+ if(index!==2||COMPOSITION_EXPORT)return;
+ if(reduced()){syncIncome(0,1);return;}
+ let last=performance.now(),fallbackElapsed=0;const token=generation;
  const tick=now=>{if(token!==generation||state!=='protection'||benefitIndex!==2)return;
-  if(!paused){const audio=$('storyNarration'),live=stage.dataset.audioStatus==='playing'&&Number.isFinite(audio.duration)&&audio.duration>0;
-   elapsed=live?audio.currentTime:elapsed+(now-last)/1000;syncIncome(elapsed,live?audio.duration:BENEFIT_HOLD/1000);
+  if(!paused){const {mode,time,duration}=narration.clock();
+   if(mode==='media'&&Number.isFinite(duration)&&duration>0)syncIncome(time,duration);
+   else if(mode==='fallback'){fallbackElapsed+=(now-last)/1000;syncIncome(fallbackElapsed,BENEFIT_HOLD/1000);}
   }last=now;incomeFrame=requestAnimationFrame(tick);
  };incomeFrame=requestAnimationFrame(tick);
 }
-for(const event of ['timeupdate','seeked'])$('storyNarration').addEventListener(event,()=>{
- const audio=$('storyNarration');if(!COMPOSITION_EXPORT&&state==='protection'&&benefitIndex===2&&Number.isFinite(audio.duration))syncIncome(audio.currentTime,audio.duration);
+for(const event of ['timeupdate','seeked','ended'])$('storyNarration').addEventListener(event,()=>{
+ const {mode,time,duration}=narration.clock();
+ if(!COMPOSITION_EXPORT&&!paused&&state==='protection'&&benefitIndex===2&&mode==='media'&&Number.isFinite(duration)&&duration>0)syncIncome(time,duration);
 });
 function showMaturity(){
  stage.dataset.previewBeat='maturity';setCoin('maturity');

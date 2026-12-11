@@ -350,3 +350,30 @@ photo-to-reserve ordering); no Utsav source was edited. The older broad Lakshya
 portrait fixture remains historically stale as documented above; the focused
 changed-flow and real-audio fixtures were updated and passed. Physical-device
 Safari and live Firebase permissions were outside this page-only change.
+
+## Annual-income media-clock regression — 11 December 2026
+
+PR #234 preserved the 18 recordings at 1.1x but the annual-income visual used
+a 4.8s wall-clock fallback whenever native media duration was not finite.
+The narrator now exposes the active measured manifest duration in source-media
+seconds and its actual currentTime. The five illustrative income beats, road
+and packet seek to that clock, including during buffering and the native ended
+handoff. Only explicitly unavailable or blocked audio uses the existing 4.8s
+fallback, which still pauses/resumes. Reduced motion remains static and the
+native composition bridge retains its independent deterministic seek behavior.
+The annual-income recording is 10.011 source seconds (~9.10s at 1.1x).
+
+The full-flow and speed fixtures serve seekable byte ranges, use measured
+manifest durations, and verify actual seek completion. The full-flow test
+passed with native duration masked to NaN, including forward/reverse seeks;
+the speed test passed with Infinity at 390px and finite duration at 1440px,
+including natural ending, pause/resume and unavailable-audio progression.
+Running the strengthened speed test on the unchanged f109d37 baseline fails
+its road/media-clock assertion. All 18 original MP3 SHA-256 hashes, decoded
+durations and 1.1x playback settings match the existing manifest. The current
+setup/sharing fixture passed four viewports (geometry sampled after layout).
+Seven model unit checks, site references, syntax/diff checks and native
+composition parity/reverse-seeking checks passed. The older portrait fixture
+still targets the removed interactive goal-selection/manual-closing flow and
+was not rerun; the current full real-audio regression covers the active flow.
+No MP3, manifest, financial model, other plan or video export was changed.

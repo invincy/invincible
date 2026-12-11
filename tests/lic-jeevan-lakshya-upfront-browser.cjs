@@ -37,10 +37,16 @@ const server=http.createServer((req,res)=>{
   const geometry=await page.locator('#configurationPanel').evaluate(e=>({width:e.scrollWidth,client:e.clientWidth}));assert.ok(geometry.width<=geometry.client+1,'Setup has no horizontal overflow');
   await page.evaluate(()=>{const stage=document.querySelector('#stageContainer');window.flowHistory=[];window.voiceHistory=[];new MutationObserver(()=>{flowHistory.push(stage.dataset.flowStep);voiceHistory.push(stage.dataset.voiceCue);}).observe(stage,{attributes:true,attributeFilter:['data-flow-step','data-voice-cue']});});
   const cue=async key=>page.waitForFunction(k=>document.querySelector('#stageContainer').dataset.voiceCue===k&&document.querySelector('#stageContainer').dataset.audioStatus==='playing',key);
-  const finish=async()=>page.locator('#storyNarration').evaluate(async a=>{const m=await fetch('./audio/manifest.json?v=25').then(r=>r.json());a.currentTime=m.clips[document.querySelector('#stageContainer').dataset.voiceCue].duration-.05;});
+  const finish=async()=>page.locator('#storyNarration').evaluate(async a=>{const m=await fetch('./audio/manifest.json?v=26').then(r=>r.json());a.currentTime=m.clips[document.querySelector('#stageContainer').dataset.voiceCue].duration-.05;});
   await page.click('#openPreviewBtn');await cue('intro.dreams');
   assert.equal(await page.locator('#goalChoices button,#goalCoin:is(button),#selectionPanel,#goalHint').count(),0,'No goal-selection controls');
   await finish();await cue('intro.plan');
+  // The playing event can precede the first layout/animation frame.
+  await page.waitForFunction(()=>{
+   const rect=s=>document.querySelector(s).getBoundingClientRect();
+   const coin=rect('#goalCoin'),left=rect('.opening-savings'),right=rect('.opening-cover'),subtitle=rect('#subtitleText');
+   return left.right<coin.x+coin.width*.165&&right.left>coin.x+coin.width*.835&&coin.y+coin.height*.165>subtitle.bottom+4;
+  },null,{timeout:3000});
   const opening=await page.evaluate(()=>{
    const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
    const coin=rect('#goalCoin');
