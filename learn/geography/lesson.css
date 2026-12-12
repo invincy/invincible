@@ -23,3 +23,8 @@ body.geography{--ink:#eef5fa;--muted:#afc3d2;--accent:#8bd5f4;margin:0;backgroun
 @media(max-width:650px) and (orientation:portrait){.rain-label{font-size:11px;padding:6px 9px}.rain-cue{font-size:12px;top:20px}.rain-note{font-size:10px;bottom:137px}}
 @media(max-height:480px) and (orientation:landscape){.rain-cue{font-size:12px;top:12px}.rain-note{bottom:86px;font-size:10px}.rain-label{font-size:11px}}
 @media(max-width:360px) and (orientation:portrait){.breadcrumb>a:first-child,.breadcrumb>.chevron:first-of-type{display:none}.stage-pill{max-width:64%;min-width:0}.stage-pill .stage-short{overflow:hidden;text-overflow:ellipsis}.breadcrumb{min-width:0}}
+/* Keep the closing cue clear of the compact dock at every aspect ratio. */
+.heat-control output{white-space:nowrap}.monsoon-stage:has(.scene-next:not([hidden])) .earth-note,.monsoon-stage:has(.scene-next:not([hidden])) .rain-note{visibility:hidden}
+@media(max-height:480px) and (orientation:landscape){.scene-next,.scene-status{bottom:100px}}
+.heat-control label{white-space:nowrap}
+@media(max-height:480px) and (orientation:landscape){.heat-control{min-width:185px}}
