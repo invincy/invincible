@@ -34,6 +34,11 @@ navigation, streamed original narration and an on-demand narrated MP4 export.
 No second media upload or independent film draft is created. See the
 [presentation architecture and verification](docs/company-to-crown-presentation.md).
 
+Learn also includes [Geography: Why does air move?](learn/index.html?subject=geography),
+the first Indian Monsoon foundations lesson. Watch and Explore share one 2D
+circulation scene, with Creator Studio narration and a heating-driven experiment.
+See the [model, narration and verification](docs/learn-geography.md).
+
 Studio now opens with shared cloud uploads, one complete-video JSON import, the scene/audio timeline and MP4 export on the same screen. Assets uploaded through Studio, Maps or production clips use the same private account library; owners can sync complete video drafts across devices. Existing projects and detailed editors remain available. See [the workflow and storage contract](docs/creator-single-flow.md).
 
 Creator Studio works directly with Codex through its native project tools, measured
