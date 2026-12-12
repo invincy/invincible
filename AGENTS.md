@@ -2,6 +2,27 @@
 
 Read README.md first. Use docs/firebase-storage.md for persistence paths and docs/code-review.md for the outstanding review findings.
 
+## Reusable tools and direct narration access
+
+Before building a new model, graphic, website feature, map or production helper,
+read [the agent toolkit](docs/agent-toolkit/README.md) and select an existing
+capability that fits. Its [catalog](docs/agent-toolkit/catalog.json) distinguishes
+tested tools from research candidates. The pinned CPU/WASM runner is in
+`local-ai/agent-toolkit`; it runs in a suitable cloud-agent shell and in the
+`Agent toolkit` GitHub Actions workflow without a paired laptop. Run its capability
+check first. A catalog entry is not proof of installation or host authorization.
+
+Use the authenticated Invincible plugin before browser UI for supported narration
+operations: discover `list_creator_voices`, `generate_creator_voiceover` and
+`get_creator_voiceover`. Read the profile first. Reuse known recording job IDs and
+stable generation idempotency keys. Retrieval renews a private download link;
+it must not regenerate or retime an original. Preserve each recording's existing
+speed; a final-speed MP3 returned with playbackRate 1 is played at rate 1.
+An uploaded legacy asset ID is not a voiceover job ID. Never invent IDs or claim
+that listing asset metadata downloads the recording. See the toolkit guide for
+current access boundaries. Keep private originals out of public Actions inputs,
+logs and artifacts. Use the browser for unsupported UI work or visual review.
+
 ## Map Editor — permanent standard for every film
 
 For **any** Map Editor or map-video task, read and follow [docs/map-editor-production-standard.md](docs/map-editor-production-standard.md) before planning, editing, importing, previewing or exporting. This applies to every project and future video, not only Panipat. It defines the existing NASA imagery/country-overlay reference, source accuracy, large typography and rounded cards, intentional camera/layer animation, audio timing, preservation of editor features and actual-video acceptance checks. Current user instructions override style defaults. Keep film-specific content in its own brief.

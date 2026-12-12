@@ -17,7 +17,18 @@ Distinguish the host's OAuth connection from a Creator Studio browser sign-in. A
 
 If an authenticated tool reports an authorization error, use the host's connection recovery flow once and explain the observed error. Open the existing plugin connection settings when needed. The public plugin-connect page requires an OAuth request initiated by the host to finish linking. Preserve the existing plugin identity, endpoint and account connection. Do not create a duplicate connector or change credentials to repair discovery.
 
-Use the browser for operations the live tools cannot perform, new-project setup, audio generation and visual review. Explain any required sign-in before starting it. Continue independent script and asset work while account access is blocked. Treat the host's credential handling and session availability as unverified until an authenticated get_my_profile succeeds.
+Prefer the exposed Invincible tools for narration generation and recording-job
+retrieval: `list_creator_voices`, `generate_creator_voiceover` and
+`get_creator_voiceover`. Use the browser for unsupported operations, new-project
+setup and visual review. Explain any required sign-in before starting it. Continue
+independent work while account access is blocked. Treat authorization as unverified
+until an authenticated `get_my_profile` succeeds.
+
+For model, vector, map or other reusable asset preparation, follow the packaged
+`use-invincible-toolkit` skill and the repository's `docs/agent-toolkit/README.md`.
+Its cloud-agent shell and GitHub Actions routes do not require a paired laptop.
+Feature-detect the host's execution/dispatch tools; the research catalog is not a
+promise that every listed tool is installed.
 
 ## Discover supported operations
 
@@ -59,6 +70,15 @@ After a patch, refresh the Creator Studio project and preview the affected scene
 
 ## Audio and timing
 
-Reuse the project's final MP3 and measured timing. If audio is genuinely missing, use the Creator Studio Script flow. Preserve the project's selected Local Whisper or OpenAI timing mode. Check the live capabilities and worker availability before scheduling timing. Follow the user's cost preference before switching providers. Do not regenerate timing for an unchanged narration.
+Reuse the project's final MP3 and measured timing. Retrieve a known connector
+recording job through `get_creator_voiceover`; renew an expired link with the same
+read. For requested new narration, inspect `list_creator_voices`, submit approved
+text with a stable idempotency key, and poll that same job. Play final-speed audio
+at the returned playbackRate (normally 1); never speed it up twice. A legacy uploaded
+asset ID is not a recording job ID, and listing asset metadata does not download
+its original. Use an actually supported download/editor route for those files.
+Preserve the project's selected Local Whisper or OpenAI timing mode. Check live
+capabilities before scheduling timing. Follow the user's cost preference before
+switching providers. Do not regenerate timing for unchanged narration.
 
 Only interrupt for authentication, a revision conflict that requires rereading, an explicitly destructive full replacement, or a missing asset that cannot be supplied. Do not pause for routine confirmations.

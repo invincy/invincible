@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 const root=new URL('../',import.meta.url),plugin=new URL('plugins/invincible-video-director/',root);
 const json=async file=>JSON.parse(await readFile(new URL(file,plugin),'utf8'));
 test('plugin identity and presentation remain coherent across portable and compatibility manifests',async()=>{
- const p=await json('plugin.json'),legacy=await json('.codex-plugin/plugin.json');assert.equal(p.name,'invincible-video-director');assert.equal(p.version,'1.1.0');assert.equal(legacy.version,p.version);
+ const p=await json('plugin.json'),legacy=await json('.codex-plugin/plugin.json');assert.equal(p.name,'invincible-video-director');assert.equal(p.version,'1.2.0');assert.equal(legacy.version,p.version);
  assert.deepEqual(legacy.interface,p.extensions['com.openai'].interface);assert.deepEqual(p.extensions['com.openai'].interface.defaultPrompt,['Turn this timed narration into a reviewed Invincible video plan.','Check why this Creator scene plan does not produce the map I expect.']);
 });
 test('the plugin retains only the original Invincible server, OAuth endpoint and scopes',async()=>{

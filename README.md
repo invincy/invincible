@@ -4,6 +4,12 @@ Invincible is a personal dashboard for projects, focus sessions, work, finance, 
 
 This document is the starting point for understanding what runs today, where to edit it, and what we are doing next. The React migration is **partial**.
 
+Agents can reuse the [production toolkit](docs/agent-toolkit/README.md) for
+CPU/WASM 3D modeling, SVG/raster preparation, GLB checks and map simplification.
+It includes pinned commands, a GitHub Actions cloud runner and a wider research
+catalog. Narration generation/retrieval uses the existing authenticated Invincible
+connection where exposed, without opening a browser.
+
 UI work follows the [UI/UX design system and audit workflow](docs/ui-ux-design-system.md),
 including shared interaction tokens, desktop/mobile acceptance viewports and
 incremental verification gates.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "invincible-video-director",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Operate existing Invincible Creator Studio projects with bounded reads, asset lookup, revision-safe scene patches and preview export.",
   "author": {
     "name": "Invincible"
