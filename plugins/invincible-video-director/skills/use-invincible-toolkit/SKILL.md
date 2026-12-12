@@ -10,7 +10,15 @@ Invincible repository and its AGENTS.md when available. Choose a capability from
 the catalog before building another helper. Keep the selected project's existing
 editor, media and rendering contracts.
 
-Discover the current host's tools and runtime. Run the pinned CPU/WASM runner in
+Discover the current host's tools and runtime. When exposed, check
+`get_creator_toolkit_capabilities`; only an available bridge can accept
+`request_creator_toolkit_job`. Read status with `get_creator_toolkit_job` and
+renew completed ZIP links with `get_creator_toolkit_download`. This backend is
+prepared in source and requires separate credential setup and deployment; never
+assume this package update activated it. Keep one stable idempotency key per
+recipe. Its GitHub workflow accepts public/synthetic inputs only.
+
+Run the pinned CPU/WASM runner in
 a suitable cloud-agent shell, or dispatch the existing GitHub Actions workflow
 when the host has an authorized dispatch capability. A research candidate is not
 an installed tool. Never invent a remote tool or assume a powered-off laptop can

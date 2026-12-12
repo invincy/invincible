@@ -1,5 +1,32 @@
 # Cleanup review — 2026-10-03
 
+## Reusable toolkit API preparation — 12 December 2026
+
+Prepared four asset-tool controls on the existing MCP server using the existing
+GitHub Actions runner. The bridge remains disabled and undeployed for the
+owner’s later laptop credential setup. No production narration/media operation,
+OAuth audience, rules or separate service changed. Small job metadata is
+account-owned; strict fields, scopes, stable recipe hashes, bounded quotas and
+uncertain-dispatch recovery prevent duplicate automatic submissions. Results
+stay in one-day GitHub artifacts rather than being copied into Firebase.
+Metadata cleanup requires the documented seven-day Firestore TTL activation.
+
+Runner changes load only selected libraries, stream output hashes, reject large
+raster dimensions/output budgets, remove partial results and remove the unused
+direct JSCAD dependency. CI runs on PR/master; dispatched operations skip repeated
+synthetic CI work and still validate their actual outputs. Package guidance
+feature-detects the new controls and explicitly distinguishes source preparation
+from backend activation. The laptop handoff covers secret binding, targeted
+deployment, TTL, real-job acceptance and uncertain submissions.
+
+Verification: nine runner checks, nine bridge/adapter/MCP cases, all 59 default
+Functions checks and all 13 media checks passed. Seven existing routing/plugin
+checks, syntax, workflow/contract consistency, site references and whitespace
+passed. Root units: 446 passed, two skipped, two unchanged Life Reserve opening
+failures. Live backend permissions, secret deployment and a plugin-dispatched
+job are deferred; source tests cannot establish those.
+
+
 
 ## Bima Platinum narration flow — December 8, 2026
 

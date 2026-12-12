@@ -1,7 +1,7 @@
 const {onCall,onRequest,HttpsError}=require('firebase-functions/v2/https');
 const {getFirestore,Timestamp}=require('firebase-admin/firestore');
 const {getStorage}=require('firebase-admin/storage');
-const {defineString}=require('firebase-functions/params');
+const {defineString,defineBoolean,defineSecret}=require('firebase-functions/params');
 const crypto=require('node:crypto');
 const {McpServer}=require('@modelcontextprotocol/sdk/server/mcp.js');
 const {StreamableHTTPServerTransport}=require('@modelcontextprotocol/sdk/server/streamableHttp.js');
@@ -12,6 +12,9 @@ const {buildPlan,projectCatalog}=require('./openai-video-callables');
 const oauth=require('./plugin-oauth');
 const {enqueueTask}=require('../local-ai/task-bridge');
 const {createCloudRenderApi}=require('./cloud-render-api');
+const {createToolkitApi}=require('./toolkit-jobs');
+const {createToolkitGithub}=require('./toolkit-github');
+const toolkitContract=require('./toolkit-contract.json');
 const {createVoiceoverApi,LANGUAGES,SPEAKERS,DELIVERIES,MODELS}=require('./voiceover-jobs');
 
 const REGION='asia-south1';
@@ -21,6 +24,8 @@ const renderWorker=defineString('CREATOR_RENDER_WORKER_URL',{default:''});
 const renderQueue=defineString('CREATOR_RENDER_QUEUE',{default:''});
 const renderInvoker=defineString('CREATOR_RENDER_INVOKER',{default:''});
 const renderBucket=defineString('CREATOR_MEDIA_BUCKET',{default:''});
+const toolkitEnabled=defineBoolean('CREATOR_TOOLKIT_ENABLED',{default:false});
+const toolkitGithubToken=defineSecret('CREATOR_TOOLKIT_GITHUB_TOKEN');
 const CREATOR_TIMING_TASK_PREFIX='invincible:creator-timing:v1:';
 const CREATOR_SCENE_JPG_TASK_PREFIX='invincible:creator-scene-jpg:v1:';
 const BUILTIN_VISUAL_STYLES=Object.freeze([
@@ -341,9 +346,25 @@ function cloudRenderApi(){
   await new CloudTasksClient().createTask({parent:queue,task:{dispatchDeadline:{seconds:1800},httpRequest:{httpMethod:'POST',url:worker+'/render',headers:{'Content-Type':'application/json'},body:Buffer.from(JSON.stringify(payload)).toString('base64'),oidcToken:{serviceAccountEmail:invoker,audience:worker}}}});
  }});
 }
-function createServer(identity,{renderApi=cloudRenderApi}={}){
+function toolkitApi(){
+ const enabled=toolkitEnabled.value();
+ return createToolkitApi({db:db(),allowedUid:creatorTtsAccountUid.value(),enabled,github:enabled?createToolkitGithub({token:toolkitGithubToken.value()}):null});
+}
+function createServer(identity,{renderApi=cloudRenderApi,toolkit=toolkitApi}={}){
  const server=new McpServer({name:'invincible-creator-studio-cloud',version:'1.0.0'},{instructions:'Operate the existing Creator Studio project through bounded reads and revision-safe scene patches. Preserve project IDs, voiceover timing, stable scene IDs and unrelated scenes. Never replace the full video by default, invent asset IDs or bypass project ownership. Use the saved Motion Studio draft for scene JSON operations; browser control is only for visual review.'});
  const readScopes=['creator.read'],compileScopes=['creator.read','creator.compile'],writeScopes=['creator.read','creator.compile','creator.write'];
+ const toolkitJob=z.string().regex(/^tk_[a-f0-9]{64}$/);
+ const toolkitTools=[
+  ['get_creator_toolkit_capabilities','Toolkit availability and limits','Check whether the existing GitHub toolkit bridge is activated for this account. Configuration is not a live execution test.',z.object({}).strict(),'capabilities',false],
+  ['request_creator_toolkit_job','Prepare an asset in our cloud','Run the existing CPU/WASM toolkit on public or synthetic inputs only. Never send private media, narration, secrets or signed links. Reuse the same idempotency key after uncertain submission.',z.object({operation:z.enum(toolkitContract.operations),source:z.string().min(1).max(toolkitContract.maxSourceBytes).optional(),inputPath:z.string().min(1).max(240).optional(),idempotencyKey:z.string().regex(/^[A-Za-z0-9_-]{8,100}$/),publicInputs:z.literal(true)}).strict(),'submit',true],
+  ['get_creator_toolkit_job','Toolkit job status','Read an account-owned job. A queued/running job is not a completed output. Never submit a replacement after an uncertain response.',z.object({jobId:toolkitJob}).strict(),'status',false],
+  ['get_creator_toolkit_download','Toolkit result ZIP','Get a short-lived ZIP link for a completed owned job. Includes previews and checksums; renew this link without regenerating assets.',z.object({jobId:toolkitJob}).strict(),'download',false]
+ ];
+ for(const [name,title,description,schema,action,write]of toolkitTools)server.registerTool(name,{title,description,inputSchema:schema.shape,annotations:{readOnlyHint:!write,destructiveHint:false,openWorldHint:write},_meta:toolMeta(write?writeScopes:readScopes)},async raw=>{
+  if(!identity)return authenticationRequired(write?writeScopes:readScopes);
+  try{const input=schema.parse(raw),api=toolkit(),result=await api[action](identity,action==='submit'?input:input.jobId);return textResult(result,action==='capabilities'?(result.available?'Toolkit is configured; submit and verify an actual job.':'Toolkit API is not activated for this account.'):action==='download'?'Toolkit ZIP link issued; it expires shortly.':`Toolkit job is ${result.status}.`);}
+  catch(error){return{isError:true,content:[{type:'text',text:error.message}]};}
+ });
  server.registerTool('get_my_profile',{title:'Get Invincible profile',description:'Confirm which Invincible Firebase account authorized this private connection.',inputSchema:{},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},_meta:toolMeta(readScopes,{'openai/profile':true})},async()=>identity?textResult({id:identity.uid,email:identity.email,privateConnection:true,scopes:identity.scope},`Connected privately as ${identity.email||'an Invincible user'}.`):authenticationRequired(readScopes));
  server.registerTool('get_creator_contract',{title:'Get Creator visual contract',description:'Read the authoritative Invincible planning schema, style presets and renderer capabilities.',inputSchema:{},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false},_meta:toolMeta(readScopes)},async()=>identity?textResult(contract(),'Loaded the Invincible visual contract.'):authenticationRequired(readScopes));
  const renderProject=z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),renderJob=z.string().regex(/^render-[a-f0-9]{40}$/);
@@ -391,7 +412,7 @@ function createServer(identity,{renderApi=cloudRenderApi}={}){
 }
 function challengeResponse(response){response.set('WWW-Authenticate',`Bearer resource_metadata="${MCP_BASE}/.well-known/oauth-protected-resource"`);return json(response,401,{error:'invalid_token'});}
 
-exports.creatorPluginMcp=onRequest({region:REGION,timeoutSeconds:120,memory:'512MiB',maxInstances:8},async(request,response)=>{
+exports.creatorPluginMcp=onRequest({region:REGION,timeoutSeconds:120,memory:'512MiB',maxInstances:8,secrets:[toolkitGithubToken]},async(request,response)=>{
  const path=pathOf(request);
  if(request.method==='GET'&&(path==='/.well-known/oauth-protected-resource'||path==='/mcp/.well-known/oauth-protected-resource'))return json(response,200,oauth.protectedResourceMetadata(MCP_RESOURCE,AUTH_BASE));
  if(path==='/health')return json(response,200,{ok:true,name:'invincible-creator-studio-cloud',version:'1.0.0',private:true,readOnly:false});

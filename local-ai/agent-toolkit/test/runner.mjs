@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,writeFile,mkdir,symlink,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,mkdir,symlink,rm,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
-import {runToolkit,validateRequest,glbDescription,publicWorkflowInput} from '../runner.mjs';
+import {runToolkit,validateRequest,glbDescription,publicWorkflowInput,rasterDimensions} from '../runner.mjs';
 const require=createRequire(import.meta.url),{Resvg}=require('@resvg/resvg-js');
 const root=await mkdtemp(path.join(tmpdir(),'invincible-toolkit-'));
 test.after(()=>rm(root,{recursive:true,force:true}));
@@ -49,6 +49,17 @@ test('invalid operations, oversized source and external resources are rejected',
 test('output directories cannot silently overwrite existing artifacts',async()=>{
  const dir=path.join(root,'existing');await mkdir(dir);await writeFile(path.join(dir,'keep.txt'),'keep');
  await assert.rejects(runToolkit({operation:'demo'},dir),/EEXIST/);assert.equal(await readFile(path.join(dir,'keep.txt'),'utf8'),'keep');
+});
+test('failed renders remove partial output and reject executable or oversized image inputs',async()=>{
+ const file=path.join(root,'oversized.svg'),dir=path.join(root,'oversized');
+ await writeFile(file,'<svg xmlns="http://www.w3.org/2000/svg" width="100000" height="100000"/>');
+ await assert.rejects(runToolkit({operation:'svg-render',input:file},dir),/dimensions/);
+ await assert.rejects(stat(dir),/ENOENT/);
+ await writeFile(file,'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" onload="alert(1)"/>');
+ await assert.rejects(runToolkit({operation:'svg-optimize',input:file},dir),/executable/);
+ const png=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(png);png.write('IHDR',12);png.writeUInt32BE(9000,16);png.writeUInt32BE(9000,20);
+ assert.throws(()=>rasterDimensions(png),/megapixels/);assert.throws(()=>rasterDimensions(Buffer.from('invalid image')),/PNG\/JPEG/);
+ const jpeg=Buffer.from([255,216,255,192,0,8,8,0,20,0,30,1]);assert.deepEqual(rasterDimensions(jpeg),{width:30,height:20});
 });
 test('cloud inputs must be tracked public paths and cannot escape with traversal or symlinks',async()=>{
  const repo=path.join(root,'repo');await mkdir(repo);execFileSync('git',['init',repo],{stdio:'ignore'});

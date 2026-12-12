@@ -1,9 +1,11 @@
 name: Agent toolkit
+run-name: Toolkit ${{ inputs.request_id || github.run_id }}
 on:
   push:
-    paths: ['local-ai/agent-toolkit/**', 'docs/agent-toolkit/**', 'tests/agent-toolkit.mjs', 'plugins/invincible-video-director/**', '.github/workflows/agent-toolkit.yml']
+    branches: [master]
+    paths: ['local-ai/agent-toolkit/**', 'functions/src/creator/toolkit-contract.json', 'docs/agent-toolkit/**', 'tests/agent-toolkit.mjs', 'plugins/invincible-video-director/**', '.github/workflows/agent-toolkit.yml']
   pull_request:
-    paths: ['local-ai/agent-toolkit/**', 'docs/agent-toolkit/**', 'tests/agent-toolkit.mjs', 'plugins/invincible-video-director/**', '.github/workflows/agent-toolkit.yml']
+    paths: ['local-ai/agent-toolkit/**', 'functions/src/creator/toolkit-contract.json', 'docs/agent-toolkit/**', 'tests/agent-toolkit.mjs', 'plugins/invincible-video-director/**', '.github/workflows/agent-toolkit.yml']
   workflow_dispatch:
     inputs:
       operation:
@@ -17,6 +19,10 @@ on:
         default: ''
       model_source:
         description: Optional self-contained Sculta source, at most 8000 bytes
+        type: string
+        default: ''
+      request_id:
+        description: Optional opaque API job ID for recovery (public, never a secret)
         type: string
         default: ''
 permissions:
@@ -38,8 +44,10 @@ jobs:
       - name: Install pinned CPU and WASM tools
         run: npm ci --prefix local-ai/agent-toolkit --ignore-scripts --no-audit --no-fund
       - name: Verify tool operations and input boundaries
+        if: github.event_name != 'workflow_dispatch'
         run: npm --prefix local-ai/agent-toolkit test
       - name: Verify agent routing and preserved plugin connection
+        if: github.event_name != 'workflow_dispatch'
         run: node --test tests/agent-toolkit.mjs tests/hyperframes-integration.mjs
       - name: Run requested operation
         id: toolkit
@@ -53,4 +61,4 @@ jobs:
           name: agent-toolkit-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ steps.toolkit.outputs.output_dir }}
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1

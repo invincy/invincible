@@ -18,6 +18,26 @@ claims from an old conversation:
 | Interactive website assets | Existing Three.js; select suitable Motion/Lucide/shadcn or Fiber/Drei/Rapier capabilities from the catalog |
 | Explanatory animation or document extraction | Evaluate Manim/Motion Canvas or Docling; these are not installed by the CPU/WASM runner |
 
+## Existing plugin API bridge
+
+The same Invincible MCP server has a prepared bridge; its cloud activation is
+deferred to the owner's laptop setup. Discover tools rather than assuming a
+package version deploys backend code. If `get_creator_toolkit_capabilities` is
+exposed and available, submit `request_creator_toolkit_job` with `operation`, a
+public repository `inputPath` or self-contained model `source`, one stable
+`idempotencyKey` and `publicInputs: true`. Read `get_creator_toolkit_job` with the
+returned `tk_...` ID. Retrieve `get_creator_toolkit_download` only after completion.
+Downloads renew a short-lived ZIP link without dispatching again. Do not poll
+in a tight loop or submit a new key following an uncertain response.
+
+This reuses the existing GitHub workflow, not a second hosted runtime. Results
+expire after one day; transfer wanted files to the destination project before
+expiry. Only small job metadata is stored in Firebase. Private project originals,
+customer data, narration and signed URLs cannot be sent through this route.
+For absent/disabled API tools use the existing shell or authorized workflow path
+below. Activation instructions live in the repository's
+`docs/agent-toolkit/activation.md`; no credentials belong in chat or source.
+
 From a repository checkout in a Node 24 cloud-agent shell:
 
 ```sh

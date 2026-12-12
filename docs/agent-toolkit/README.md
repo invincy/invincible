@@ -16,7 +16,7 @@ status records the bounded evaluation on 12 December 2026, not universal access.
 
 GitHub stores the source; Actions supplies temporary cloud compute. The workflow
 is not a permanently running agent or an additional public API. Jobs stop when
-complete and artifacts expire after seven days. A cloud-agent shell can run the
+complete and new artifacts expire after one day. A cloud-agent shell can run the
 same operations directly, without a laptop or GitHub dispatch.
 
 ## Available runner operations
@@ -52,6 +52,13 @@ Other input files are bounded to 32 MiB. Use explicit model units. STL dimension
 and glTF's meter-based coordinate conventions must be checked at the destination.
 The sample is a 60 × 40 × 4 mm plate, not a structural/printability assessment.
 
+PNG/JPEG tracing inputs are limited to 4 megapixels and 4096 pixels per side;
+SVG raster output is limited to 16 megapixels and 4096 pixels per side. The runner
+loads libraries only for the selected operation, streams checksum reads, removes
+partial output on failure, and rejects generated output above 16 files / 64 MiB
+before publication. This output check is after generation, not a kernel disk or
+peak-memory quota. Do not use untrusted pathological geometry as a stress test.
+
 Run `npm --prefix local-ai/agent-toolkit test` for the isolated operation checks.
 Dependencies are locked separately from the website and are excluded from Pages
 by the existing `local-ai` staging boundary. No website runtime migration is needed.
@@ -86,6 +93,33 @@ This repository is public. Use only public or synthetic inputs in these jobs.
 Private narration and customer material stay in the existing authenticated media
 service. Do not paste signed links, private files, secrets or narration into
 workflow inputs. The toolkit does not automatically upload or commit artifacts.
+
+## Prepared API on the existing plugin
+
+The backend source now registers four tools on `creatorPluginMcp`:
+
+| Tool | Purpose |
+| --- | --- |
+| `get_creator_toolkit_capabilities` | Report configuration, permitted account, operations and limits |
+| `request_creator_toolkit_job` | Submit one public/synthetic workflow job with a stable idempotency key |
+| `get_creator_toolkit_job` | Read/recover that account's job without redispatching |
+| `get_creator_toolkit_download` | Renew a completed ZIP link without regeneration |
+
+**Backend activation is deferred.** A plugin guidance update does not deploy these
+tools. Follow the [laptop activation handoff](activation.md) when ready. The live
+narration API remains independent. No second plugin, editor, worker service,
+model install, public upload API or website runtime dependency was added.
+
+The bridge uses existing OAuth scopes and the already-configured TTS owner UID,
+a server-only GitHub credential scoped to this repository's Actions, and the same
+workflow/runner. It supports only public inputs, not private uploaded files.
+It limits submissions to 20 per UTC day and blocks another recent active job.
+Small hashed job receipts are retained for seven days with Firestore TTL enabled;
+source, generated files and signed download URLs are not copied into Firestore.
+Result access expires after one day. Same-key requests deduplicate while their
+receipt remains; do not treat an expired/TTL-deleted key as a durable asset ID.
+Ambiguous dispatches are recovered using an exact opaque workflow title, never
+automatically submitted again. Links last about one minute and can be renewed.
 
 ## Narration through the existing plugin
 

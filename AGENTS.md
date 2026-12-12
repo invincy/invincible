@@ -11,6 +11,10 @@ tested tools from research candidates. The pinned CPU/WASM runner is in
 `local-ai/agent-toolkit`; it runs in a suitable cloud-agent shell and in the
 `Agent toolkit` GitHub Actions workflow without a paired laptop. Run its capability
 check first. A catalog entry is not proof of installation or host authorization.
+The existing MCP server also has a prepared toolkit API bridge. Feature-detect
+`get_creator_toolkit_capabilities` and use its job/status/download tools only when
+available. Backend activation is deferred to the laptop handoff in
+`docs/agent-toolkit/activation.md`; a package version is not deployment evidence.
 
 Use the authenticated Invincible plugin before browser UI for supported narration
 operations: discover `list_creator_voices`, `generate_creator_voiceover` and
