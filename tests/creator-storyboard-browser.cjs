@@ -20,6 +20,7 @@ const server=http.createServer((req,res)=>{
  try{
   let file=path.join(root,url.replace(/^\/invincible\/?/,''));
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+  if(/\.(png|webp|jpg|ico)$/.test(file)){res.setHeader('Content-Type',file.endsWith('.webp')?'image/webp':file.endsWith('.jpg')?'image/jpeg':'image/png');res.end(fs.readFileSync(file));return;}
   if(file.endsWith('.ttf')){
    res.setHeader('Content-Type','font/ttf');
    res.end(fs.readFileSync(file));
@@ -37,6 +38,23 @@ const server=http.createServer((req,res)=>{
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',error=>{errors.push(error.message);console.error('Creator page error',error.message)});await page.route('https://**/*',route=>new URL(route.request().url()).hostname==='gibs.earthdata.nasa.gov'?route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')}):route.abort());
   page.on('dialog',dialog=>dialog.accept());
+  if(process.env.CREATOR_THEME_ONLY==='1'){
+   await page.goto(base);await page.locator('#app:not([hidden])').waitFor();
+   await page.evaluate(()=>localStorage.setItem('test.creator',JSON.stringify({'creatorProjects/visual':{id:'visual',title:'Company to Crown',ownerUid:'owner',ownerEmail:'owner@example.com',status:'Draft',stage:'Script',scenes:[],description:'Synthetic project for visual review'}})));
+   await page.reload();await page.locator('.project-home-card').first().waitFor();
+   for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768],[1280,720],[1440,900],[1920,1080]]){
+    await page.setViewportSize({width,height});
+    for(const theme of ['one','two','three']){
+     await page.evaluate(theme=>{localStorage.setItem('invincible-visual-theme',theme);window.dispatchEvent(new StorageEvent('storage',{key:'invincible-visual-theme',newValue:theme}));},theme);
+     await page.waitForFunction(theme=>document.documentElement.dataset.visualTheme===theme,theme);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}: Creator width`);
+     const open=page.locator('.project-home-card [data-open]').first();await open.waitFor();assert.ok(await open.isEnabled());
+     assert.equal(await page.locator('body>.dashboard-backdrop').count(),1);
+    }
+    if([390,1440].includes(width))await page.screenshot({path:path.join(root,`.test-output/creator-electric-${width}.png`),fullPage:true});
+   }
+   assert.deepEqual(errors,[]);console.log('Creator home: three themes, one backdrop, reachable project actions and eight responsive viewports passed.');return;
+  }
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copied=text}}}));
   const openArea=async name=>{
    await page.locator('#app:not([hidden])').waitFor();

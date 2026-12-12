@@ -10,7 +10,7 @@ const esbuild = require(path.join(root, 'react/node_modules/esbuild'));
 const output = path.join(root, '.test-output/v2');
 const smokeOnly = process.argv.includes('--smoke');
 async function navigateTo(page,label) {
-  await page.waitForFunction(()=>innerWidth>=901?Boolean(document.querySelector('.v2-arc-nav button')):Boolean(document.querySelector('.v2-topbar nav[aria-label="Explore spaces"] a')));
+  await page.waitForFunction(()=>innerWidth>=901?Boolean(document.querySelector('.v2-arc-nav button')):Boolean(document.querySelector('.v2-mobile-dock button')));
   const nav=page.getByRole('navigation',{name:'Explore spaces'}),button=nav.getByRole('button',{name:label,exact:true});
   if(await button.count()) await button.click(); else await nav.getByRole('link',{name:label,exact:true}).click();
 }
@@ -298,8 +298,11 @@ async function checkGlobeWithoutWebGL(browser,base) {
   try {
     const engines = (smokeOnly ? [['chromium',chromium]] : [['chromium',chromium],['firefox',firefox]]).filter(([name])=>!process.env.V2_TEST_BROWSER||name===process.env.V2_TEST_BROWSER);
     for(const [name,engine] of engines) {
-      const browser=await engine.launch({headless:true});
+      const browser=await engine.launch({headless:true,...(name==='chromium'?{args:['--enable-unsafe-swiftshader'],...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})}:{})});
       try {
+        if(process.env.V2_POLISH_ONLY==='1'){await require('./electric-responsive-scenarios.cjs')({browser,base,output,name});continue;}
+        // The original orb regression suite explicitly covers Golden Orbit.
+        const createContext=browser.newContext.bind(browser);browser.newContext=async options=>{const context=await createContext(options);await context.addInitScript(()=>{if(!localStorage.getItem('invincible-visual-theme'))localStorage.setItem('invincible-visual-theme','one');});return context;};
         await spaceFixture.check({browser,base,output,name});
         if(process.env.V2_CONNECTED_ONLY)continue;
         if (!smokeOnly) await require('./v2-canvas-scenarios.cjs')({browser,base,output,name});
@@ -364,7 +367,7 @@ async function checkGlobeWithoutWebGL(browser,base) {
         assert.equal(await page.evaluate(()=>document.querySelector('.v2-guide-timer').getBoundingClientRect().bottom<=document.querySelector('.v2-arc-nav').getBoundingClientRect().top),true,'Electric timer clears the bottom navigation');
         assert.equal(await page.evaluate(()=>document.querySelector('.v2-guide-work').getBoundingClientRect().bottom<document.querySelector('.v2-guide-timer').getBoundingClientRect().top),true,'Electric right-side cards do not overlap');
         await page.screenshot({path:path.join(output,'dashboard-theme-electric-1536x788.png')});
-        assert.equal(await page.locator('.v2-theme-three-timer-ring').isVisible(),true);
+        assert.equal(await page.locator('.v2-theme-three-timer-ring').isVisible(),false,'Compact timer keeps one readable time display');
         await page.getByLabel('Workspace controls',{exact:true}).click();
         const motion=page.getByLabel('Animation intensity');
         assert.equal(await motion.inputValue(),'subtle');
@@ -545,7 +548,7 @@ async function checkGlobeWithoutWebGL(browser,base) {
           await milk.click(); await todos.locator('li[data-done=false]').getByText('Buy milk').waitFor();
           await todos.getByRole('button',{name:'Delete Buy milk'}).click();
           await milk.waitFor({state:'detached'});
-          await todos.getByRole('checkbox',{name:'Review the spatial canvas'}).click();
+          await page.locator('.v2-guide-mission').getByRole('checkbox',{name:'Review the spatial canvas'}).click();
           await page.waitForFunction(()=>window.taskRecords().find(task=>task.id==='t0').steps[0].done);
           await page.setViewportSize({width:393,height:852});
           const focusPanelButton=page.getByRole('button',{name:'Focus & reminders'});
@@ -865,8 +868,8 @@ async function checkGlobeWithoutWebGL(browser,base) {
           }else{
             assert.equal(await touchPage.locator('.v2-guide-scene').evaluate(track=>track.scrollWidth<=track.clientWidth+1),true,'stacked touch Dashboard has no horizontal spill');
           }
-          assert.ok(await touchPage.locator('.v2-canvas').evaluate(canvas=>canvas.scrollLeft<2),'Dashboard panels stay within the current space');
-          assert.equal(await touchPage.locator('.v2-free-canvas').count(),0,'Touch navigation remains bounded to the two workspace regions');
+          assert.ok(await touchPage.locator('.v2-canvas').evaluate(canvas=>Math.abs(canvas.scrollLeft/canvas.clientWidth-7)<.01),'Dashboard panels stay within the current space');
+          assert.equal(await touchPage.locator('.v2-free-canvas').count(),0,'Touch navigation remains in the connected workspace');
           await navigateTo(touchPage,'02 My Workspace');
           await touchPage.waitForFunction(()=>document.querySelector('.v2-canvas').scrollLeft>100);
           await navigateTo(touchPage,'02 My Workspace');

@@ -10,6 +10,7 @@ import {ActionIcon} from './ActionIcon';
 import './finance-desktop.css';
 import {mergeFinanceChange} from './finance-storage';
 import {carryFinanceMonthForward} from './finance-month.mjs';
+import {readVisualTheme} from '../../shared/visual-theme';
 
 const defaultChecklist=[['rent','Rent'],['maid','Maid'],['internet','Internet'],['electricity','Electricity']].map(([id,label])=>({id,label,done:false}));
 const wealthSeries={
@@ -24,7 +25,7 @@ const accountCategory=account=>account.category||(account.type==='liability'?'li
 const money=(value,decimals=0)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:decimals,maximumFractionDigits:decimals}).format(Number(value)||0);
 const compact=value=>{const amount=Math.abs(value);return `${value<0?'−':''}₹${amount>=1e7?(amount/1e7).toFixed(1)+'Cr':amount>=1e5?(amount/1e5).toFixed(1)+'L':amount>=1e3?Math.round(amount/1e3)+'K':Math.round(amount)}`};
 const itemHasNumber=value=>value!==null&&value!==''&&Number.isFinite(Number(value));
-const readVisualTheme=()=>{try{const value=localStorage.getItem('invincible-visual-theme');return value==='two'||value==='three'?value:'one'}catch{return'one'}};
+
 
 function totalsFor(accounts=[]){
  const result={cash:0,portfolio:0,mutualFunds:0,nps:0,pf:0,other:0,liabilities:0};
@@ -55,7 +56,7 @@ function WealthTrend({history,selected,onSelected,embedded=false}){
 export function FinancePage(){
  const {user}=useAuth();
  const [visualTheme,setVisualTheme]=useState(readVisualTheme);
- useEffect(()=>{const sync=event=>{if(!event||event.key===null||event.key==='invincible-visual-theme')setVisualTheme(readVisualTheme())};window.addEventListener('storage',sync);window.addEventListener('invincible-theme-change',sync);return()=>{window.removeEventListener('storage',sync);window.removeEventListener('invincible-theme-change',sync)}},[]);
+ useEffect(()=>{const sync=event=>{if(!event||event.type==='invincible-theme-change'||event.key===null||event.key==='invincible-visual-theme')setVisualTheme(readVisualTheme())};window.addEventListener('storage',sync);window.addEventListener('invincible-theme-change',sync);return()=>{window.removeEventListener('storage',sync);window.removeEventListener('invincible-theme-change',sync)}},[]);
  useEffect(()=>{document.body.dataset.invincibleTheme=visualTheme;return()=>{delete document.body.dataset.invincibleTheme}},[visualTheme]);
  const [desktop,setDesktop]=useState(()=>matchMedia('(min-width:901px)').matches);
  useEffect(()=>{const media=matchMedia('(min-width:901px)'),change=()=>setDesktop(media.matches);media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);

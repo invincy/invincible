@@ -31,7 +31,7 @@ export default function WorkspaceRegion({desktop, data, plan, timer, onInspect, 
       </div>
       <div className="v2-workspace-actions"><span className="v2-workspace-total">{data.tasks.length} tasks</span><button type="button" onClick={onPaste}>Paste plan</button><button type="button" className="v2-primary" onClick={onCreate}>+ New project</button></div>
     </div>
-    <p className="v2-move-feedback" role={error ? 'alert' : 'status'}>{error || message || (!desktop?'Drag a card or use Move to change its lane.':'')}</p>
+    <p className="v2-move-feedback" role={error ? 'alert' : 'status'} hidden={!error&&!message}>{error || message}</p>
     <KanbanBoard threePanels={desktop} panelExtras={[
       <details><summary>Current project</summary><Journey task={plan.active?.task} onInspect={onInspect}/></details>,null,
       <FocusSession timer={timer}/>

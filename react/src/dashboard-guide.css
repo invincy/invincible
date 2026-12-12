@@ -83,7 +83,7 @@
 }
 .v2-orb:not(.is-compact) .orb-theme-gold .orb-3d-fallback{color:#eac364}
 .v2-orb:not(.is-compact) .orb-theme-emerald .orb-3d-fallback{color:#86e7aa}
-@media (width > 900px) and (pointer: fine){
+@media (width > 900px){
   .v2-guide-scene{--orb-size:clamp(277.12125px,min(46.186875vw,57.73359375dvh),738.99px)}
   .v2-orb:not(.is-compact) .focus-orb-3d{inset:-31.4%}
   .v2-orb-grab{inset:-5%}

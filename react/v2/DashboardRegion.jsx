@@ -2,7 +2,7 @@ import React, {useRef} from 'react';
 import {taskProgress, taskSteps} from '../src/task-model';
 import {formatTimer} from './model';
 import ConstellationNav from './ConstellationNav';
-import DashboardReminders from './DashboardReminders';
+import DashboardReminders, {FocusPriority} from './DashboardReminders';
 
 const stages = [
   ['Backlog', 'Backlog'],
@@ -34,7 +34,7 @@ export default function DashboardRegion({uid, data, plan, timer, desktop, onInsp
       <div className="v2-guide-mission">
         <span className="v2-guide-kicker">IN FOCUS</span>
         {focus ? <h2 title={focus.title}>{focus.title}</h2> : <p className="v2-guide-empty">No task selected</p>}
-        {next && <p className="v2-guide-nextline" title={next.title || next.text}><span>Next</span>{next.title || next.text}</p>}
+        {plan.active ? <FocusPriority uid={uid} priority={plan.active}/> : next && <p className="v2-guide-nextline" title={next.title || next.text}><span>Next</span>{next.title || next.text}</p>}
         {focus && <button className="v2-guide-primary" onClick={() => onInspect(focus.id)}>Resume <span aria-hidden="true">↗</span></button>}
         {focus && <div className="v2-guide-progress" aria-label="Project progress">
           <span>{progress.total ? `${progress.done} / ${progress.total} steps` : 'No steps'}</span>
@@ -42,7 +42,7 @@ export default function DashboardRegion({uid, data, plan, timer, desktop, onInsp
         </div>}
       </div>
 
-      <DashboardReminders uid={uid} priority={plan.active} onOpen={()=>onTravel({href:"/invincible/reminders/",label:"Reminders"})}/>
+      <DashboardReminders uid={uid} priority={plan.active} showPriority={false} onOpen={()=>onTravel({href:"/invincible/reminders/",label:"Reminders"})}/>
       </div>
 
       <div className="v2-guide-session-panel">

@@ -1,6 +1,8 @@
-/* Loaded only inside the desktop connected workspace. Mobile routes stay intact. */
-.connected-space-document { color-scheme: dark; background: #03070b }
-.connected-space-document body { margin: 0; padding-top: 0!important; padding-bottom: 0!important; background-color: #03070b }
+/* Shared by desktop and phone connected spaces. The parent owns the backdrop. */
+.connected-space-document { color-scheme: dark; background: transparent!important }
+.connected-space-document body { margin: 0; padding-top: 0!important; padding-bottom: 0!important; background: transparent!important }
+.connected-space-document .dashboard-backdrop { display:none!important }
+.connected-space-document :is(.react-app-shell,.workday-page,.invincible-ai-page,.app-viewport-wrapper,.stage-container,.focus-shell) { background:transparent!important }
 .connected-space-document :is(.global-nav,.react-topbar,.react-mobile-tabs,.mobile-tabbar,.invincible-ai-dock,.invincible-ai-launcher,.global-ai-widget) { display:none!important }
 .connected-space-document .react-app-shell { min-height:100dvh; padding:0 }
 .connected-space-document .react-app-shell > main { padding-top:0; margin-top:0 }

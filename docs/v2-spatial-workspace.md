@@ -1,5 +1,39 @@
 # Invincible V2: spatial prototype
 
+## Current workspace — Electric Blue, 12 December 2026
+
+The historical prototype notes below are superseded by the current shared
+desktop/phone shell. Both widths use the thirteen destinations in
+`shared/navigation.js`; phones no longer switch to a separate two-region app.
+The phone dock provides Home, Work, Apps and previous/next controls. Apps opens
+a labelled icon grid. Native pages keep their existing runtimes and URLs inside
+the same account-keyed connected frames. Visited drafts survive navigation;
+account changes still tear the frames down. Edge swipes change spaces without
+claiming maps, fields, draggable items or horizontally scrolling editors.
+
+`shared/visual-theme.js` owns the default Electric Blue and the existing saved
+theme/motion keys. Explicit Gold/Forest choices remain valid. Workspace controls
+and the shared Profile → Settings dialog expose all themes on phones and PCs.
+The shared backdrop owns one SVG whose ring and circuit endpoints use the same
+viewport geometry. Resizing cannot stretch the circle or leave disconnected
+traces. Embedded documents hide their duplicate backdrop/navigation, so scrolling
+and page changes leave the parent background stationary. Reduced motion and
+hidden-page pausing apply to the circuit animation.
+
+Phone Dashboard shortcuts form compact icon squares above the focus, reminders
+and session content in one vertical scroll. The current priority can be completed
+once, within the focus area, rather than repeated in Reminders. The desktop halo
+keeps its open composition; Gold's desktop sizing no longer depends on a browser
+reporting a fine pointer. The native and React routes share compact translucent
+surfaces. Garage metrics are flat readings; Portfolio uses the selected blue
+palette; Creator's Open action no longer stretches across an empty row. Repeated
+page labels, taglines, routine sync messages and navigation instructions recede.
+Journal's drawing surface, LIC artwork, policy calculations and recordings retain
+their existing implementations.
+
+Verification and known baseline limits are recorded in
+`docs/ui-ux-design-system.md` under the Electric Blue release.
+
 Baseline: `master` at `3579614` (PR #64). Branch: `codex/invincible-v2-spatial-prototype`.
 This is the initial two-region technical prototype, not the completion of all six phases.
 

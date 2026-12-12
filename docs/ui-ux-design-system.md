@@ -392,3 +392,69 @@ full-card artwork. Phone/desktop screenshots at 393px/1280px were visually
 inspected. Three UI-system checks, site references and whitespace passed. This
 is a native catalogue HTML/CSS change; no React rebuild, recording generation,
 Firebase operation or physical-device Safari verification was needed or claimed.
+
+### Electric Blue and connected phones — 12 December 2026
+
+Electric Blue is the default when no valid theme preference exists. Existing
+explicit Gold/Forest preferences are preserved. All three themes and motion
+controls are available on phones through Workspace controls and Profile →
+Settings; the shared settings also work on standalone native/React pages.
+
+The shell uses the existing thirteen-destination registry at every width. Its
+phone Apps grid, Home/Work buttons and previous/next controls replace the old
+header/footer instructions. Pages retain their own vertical scrolling, forms
+and nested horizontal editors. Visited frames retain unsaved drafts and are
+removed on account changes. Region restoration guards against resize/scroll-snap
+races; inactive regions cannot capture keyboard focus. The parent owns the
+stationary backdrop, and connected child documents hide duplicate navigation
+and backgrounds. Journal paper and specialist LIC presentations keep their
+existing content surfaces.
+
+The Electric halo and four circuit traces share actual viewport coordinates;
+trace endpoints lie on the circle in portrait, landscape and desktop layouts.
+The grid, ring and moving highlights remain decorative. Off/Subtle/Full,
+reduced motion and document visibility remain honoured. Gold's desktop globe
+size now follows viewport width even when a browser reports no pointer type.
+
+The phone Dashboard uses square line-icon shortcuts and one vertical content
+flow. Its priority checkbox is within the current project's focus card, rather
+than repeated in Reminders. Garage has compact metric readings, preserved
+vehicle silhouettes and quieter panels. Portfolio inherits the blue palette,
+including its balance tile. Creator has compact Open/Edit actions and no empty
+"No date"/"Project" fillers. Repeated page labels, taglines and routine sync
+success messages are removed or hidden; error, offline, form and destructive
+confirmation states remain available. No storage schema, ownership rules,
+financial model, narration bytes or video renderer was changed.
+
+Verification:
+
+- Shared UI contract: 3 passed. V2 model/plan/canvas units: 19 passed. Geometry
+  and default-preference checks cover eight sizes, valid old choices and
+  unavailable storage.
+- Full connected-workspace scenarios pass in Chromium and Firefox: navigation,
+  fractional stops, resize, history/reload, focus timer, task edits/moves,
+  nested editor drafts, conflict/denied-save recovery and account isolation.
+  The Gold/orb suite explicitly selects Gold; default Blue is checked separately.
+- Electric-specific scenarios pass in both engines at 320×568, 390×844,
+  844×390, 768×1024, 1024×768, 1280×720, 1440×900 and 1920×1080. They check one
+  fixed backdrop, circular geometry, thirteen phone destinations, retained
+  Creator drafts, vertical dashboard scrolling, target sizes, saved settings
+  and theme switching. Phone/desktop screenshots were inspected.
+- Actual-page suites pass for Garage CRUD/recovery and responsive dialogs,
+  shared navigation, account updates/settings, LIC hub/catalogue, Reminders,
+  unified reminders, Finance, task copy/editing, Workday cases/photos, Portfolio
+  and the Journal notebook. Creator home passes three themes at eight sizes.
+- LIC CRM emulator rules and actual Agent CRM browser workflows pass, including
+  import, customers, follow-ups, responsive views and account isolation.
+- Backend units after integrating current master: Functions 59 passed; media 13 passed. Root units: 448 passed,
+  2 skipped, with the same two existing Utsav opening assertions failing.
+- Production and V2 builds, V2 stage, site references and whitespace checks pass.
+
+Known baseline limits: the older Creator storyboard suite waits for a hidden
+inspector, Journal tools waits for its former capture dialog, legacy CRM waits
+for "Open sales presentation", and Cashier waits for a removed #status element.
+All four failures reproduced in an untouched checkout at 54a6a75. The standalone
+orb comparison also references a historical Git object absent from this checkout;
+the current full V2 suite independently exercises the real Gold globe and
+fallback. These failures are not reported as passing. Physical Android/iOS
+interaction and signed-in production records are not established by fixtures.
