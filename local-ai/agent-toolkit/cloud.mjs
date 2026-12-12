@@ -1,0 +1,14 @@
+import {writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {tmpdir} from 'node:os';
+import {runToolkit,publicWorkflowInput,validateRequest} from './runner.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),repo=path.resolve(here,'../..');
+const request={operation:process.env.TOOLKIT_OPERATION||'demo'};
+if(process.env.TOOLKIT_MODEL_SOURCE)request.source=process.env.TOOLKIT_MODEL_SOURCE;
+if(process.env.TOOLKIT_INPUT_PATH)request.input=await publicWorkflowInput(repo,process.env.TOOLKIT_INPUT_PATH);
+validateRequest(request);
+const output=path.join(process.env.RUNNER_TEMP||tmpdir(),'.invincible-toolkit-'+Date.now());
+const result=await runToolkit(request,output);
+if(process.env.GITHUB_OUTPUT)await writeFile(process.env.GITHUB_OUTPUT,`output_dir=${output}\n`,{flag:'a'});
+console.log(JSON.stringify(result,null,2));

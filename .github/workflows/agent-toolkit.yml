@@ -1,0 +1,56 @@
+name: Agent toolkit
+on:
+  push:
+    paths: ['local-ai/agent-toolkit/**', 'docs/agent-toolkit/**', 'tests/agent-toolkit.mjs', 'plugins/invincible-video-director/**', '.github/workflows/agent-toolkit.yml']
+  pull_request:
+    paths: ['local-ai/agent-toolkit/**', 'docs/agent-toolkit/**', 'tests/agent-toolkit.mjs', 'plugins/invincible-video-director/**', '.github/workflows/agent-toolkit.yml']
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Toolkit operation
+        type: choice
+        default: demo
+        options: [demo, model, vectorize, svg-render, svg-optimize, glb-inspect, glb-optimize, map-simplify]
+      input_path:
+        description: Optional tracked public repository file (no private media)
+        type: string
+        default: ''
+      model_source:
+        description: Optional self-contained Sculta source, at most 8000 bytes
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: agent-toolkit-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned CPU and WASM tools
+        run: npm ci --prefix local-ai/agent-toolkit --ignore-scripts --no-audit --no-fund
+      - name: Verify tool operations and input boundaries
+        run: npm --prefix local-ai/agent-toolkit test
+      - name: Verify agent routing and preserved plugin connection
+        run: node --test tests/agent-toolkit.mjs tests/hyperframes-integration.mjs
+      - name: Run requested operation
+        id: toolkit
+        env:
+          TOOLKIT_OPERATION: ${{ inputs.operation || 'demo' }}
+          TOOLKIT_INPUT_PATH: ${{ inputs.input_path || '' }}
+          TOOLKIT_MODEL_SOURCE: ${{ inputs.model_source || '' }}
+        run: node local-ai/agent-toolkit/cloud.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-toolkit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.toolkit.outputs.output_dir }}
+          if-no-files-found: error
+          retention-days: 7

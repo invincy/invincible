@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@jscad/modeling": "2.13.0",
+    "@resvg/resvg-js": "2.6.2",
+    "@visioncortex/vtracer": "1.0.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "mapshaper": "0.8.22",
+    "sculta-3d": "0.4.6",
+    "svgo": "4.1.0"
+  },
+  "name": "invincible-agent-toolkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bounded CPU/WASM tools for cloud agents",
+  "scripts": {
+    "test": "node --test test/*.mjs",
+    "capabilities": "node runner.mjs capabilities"
+  }
+}
