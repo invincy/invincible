@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "beats": [
+    {
+      "id": "equator",
+      "title": "Equatorial low",
+      "text": "Globe पर equator को देखिए। यहाँ औसतन ज्यादा solar energy मिलती है। नम air ऊपर उठती है और surface पर winds converge करती हैं। यह equatorial low pressure belt है। Low और high का comparison हमेशा एक ही altitude पर करना है।"
+    },
+    {
+      "id": "hadley",
+      "title": "Hadley circulation",
+      "text": "ऊपर उठी air का कुछ हिस्सा ऊँचाई पर poles की तरफ जाता है। करीब तीस degree latitude पर air नीचे उतरती है। यहाँ subtropical highs बनते हैं। Surface पर equator की ओर लौटती air, Coriolis से मुड़कर trade winds बनाती है। इस tropical circulation को Hadley cell कहते हैं।"
+    },
+    {
+      "id": "three-cells",
+      "title": "Three cells in each hemisphere",
+      "text": "हर hemisphere में idealised Hadley, Ferrel और Polar cells दिखाए जाते हैं। तीस degree के पास high, करीब साठ पर subpolar low, और poles पर high होता है। Ferrel cell को सिर्फ गर्म होकर उठने वाला loop मत समझिए। Mid-latitude weather systems इसे चलाने में बड़ी भूमिका निभाते हैं।"
+    },
+    {
+      "id": "winds",
+      "title": "The three surface wind families",
+      "text": "Surface पर तीन wind families पहचानिए। Tropics में trade winds, middle latitudes में westerlies, और poles के पास polar easterlies। Winds का नाम उस दिशा से आता है जहाँ से वे आती हैं। ये belts annual average की simplified picture हैं। Continents और seasons इन्हें बदलते रहते हैं।"
+    }
+  ]
+}

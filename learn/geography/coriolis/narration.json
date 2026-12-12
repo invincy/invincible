@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "beats": [
+    {
+      "id": "straight",
+      "title": "Air is already moving",
+      "text": "पिछले experiment में हमने देखा कि pressure difference, air को चलाता है। अब सवाल है, बड़ी दूरी पर wind सीधी क्यों नहीं चलती? इस model में air पहले से moving है। शुरुआत में Earth की rotation को off रखिए। Path सीधा दिखाई देता है।"
+    },
+    {
+      "id": "north",
+      "title": "Northern Hemisphere",
+      "text": "अब rotation on करते हैं। हम जमीन से air का path देख रहे हैं। Northern Hemisphere में horizontal motion, अपनी direction of travel के right की तरफ मुड़ता है। North की ओर जाती air के लिए right, east है। इसी deflection को Coriolis effect कहते हैं।"
+    },
+    {
+      "id": "heading",
+      "title": "Right depends on the heading",
+      "text": "अब उसी Northern Hemisphere में air को south की ओर भेजिए। इस बार वह screen पर left की तरफ मुड़ती है। लेकिन south की ओर देख रहे यात्री के लिए यह उसका right है। इसलिए rule, screen का right नहीं है। Rule है, direction of travel का right।"
+    },
+    {
+      "id": "southern",
+      "title": "Southern Hemisphere",
+      "text": "Southern Hemisphere में direction उलट जाती है। Moving air, अपनी direction of travel के left की तरफ मुड़ती है। Latitude और starting direction बदलकर दोनों hemispheres compare कीजिए। Coriolis effect खुद wind शुरू नहीं करता। वह पहले से moving air की direction बदलता है।"
+    },
+    {
+      "id": "equator",
+      "title": "At the equator",
+      "text": "Equator पर, इस horizontal model में Coriolis deflection zero है। Equator से दूर जाने पर इसका horizontal effect बढ़ता है। यहाँ बाकी forces हटाकर सिर्फ Coriolis का असर अलग दिखाया गया है। असली wind का path, pressure difference और friction से भी बदलता है।"
+    },
+    {
+      "id": "explore",
+      "title": "Try any starting direction",
+      "text": "अब Explore में rotation off और on compare कीजिए। Latitude बदलिए। North, east, south या west चुनकर air release कीजिए। Blue arrow motion बताता है, और orange arrow Coriolis acceleration की direction। Right और left को हमेशा moving air की नजर से देखिए।"
+    }
+  ]
+}

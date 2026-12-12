@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "beats": [
+    {
+      "id": "lifting",
+      "title": "Why rain falls",
+      "text": "Moist air ऊपर जाती है तो expand होकर ठंडी होती है। पर्याप्त cooling से condensation और clouds बनते हैं। Western Ghats के windward slopes पर forced ascent से rain बढ़ती है। Leeward side अपेक्षाकृत dry हो सकती है। Himalayas भी moisture flow और lifting को प्रभावित करते हैं।"
+    },
+    {
+      "id": "trough",
+      "title": "Monsoon trough and breaks",
+      "text": "Monsoon के दौरान rain लगातार बराबर नहीं गिरती। Bay के low pressure systems और monsoon trough की position rain को बदलते हैं। Trough Himalayan foothills की तरफ चली जाए तो central India में break हो सकता है, जबकि foothills में rain बढ़ सकती है। Break का मतलब पूरे India में rain बंद होना नहीं है।"
+    },
+    {
+      "id": "retreat",
+      "title": "Withdrawal and northeast monsoon",
+      "text": "Autumn में summer circulation कमजोर होकर monsoon धीरे-धीरे withdraw करता है। बाद में northeast winds, Bay of Bengal से moisture लेकर Tamil Nadu और southeast coast को rain दे सकती हैं। इसलिए winter direction वाली winds को हमेशा dry कहना गलत है। Terrain, sea और season साथ देखिए।"
+    }
+  ]
+}

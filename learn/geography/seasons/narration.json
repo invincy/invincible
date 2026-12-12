@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "beats": [
+    {
+      "id": "tilt",
+      "title": "Seasons move the heating",
+      "text": "Earth की axis tilted है। साल में सबसे सीधी sunlight मिलने वाला क्षेत्र north और south जाता है। अभी month बदलकर दोनों hemispheres compare कीजिए। Pressure और wind belts भी मौसम के साथ बदलती हैं। Heating और circulation का response पूरे globe पर एक जैसा नहीं होता।"
+    },
+    {
+      "id": "convergence",
+      "title": "Where the trades meet",
+      "text": "दोनों hemispheres की trade winds के मिलने वाले zone को Inter Tropical Convergence Zone, यानी ITCZ कहते हैं। यहाँ convergence, rising moist air और clouds अक्सर साथ मिलते हैं। ITCZ कोई fixed latitude की पतली line नहीं है। यह चौड़ा, बदलता हुआ zone है।"
+    },
+    {
+      "id": "shift",
+      "title": "A seasonal shift over South Asia",
+      "text": "Northern summer में South Asia के ऊपर monsoon trough north की ओर विकसित होता है। Indian Ocean से moist air इस low pressure region की तरफ आती है। दिख रही band एक schematic seasonal position है। असली ITCZ longitude, land, ocean और weather के साथ अलग-अलग बदलती है।"
+    }
+  ]
+}

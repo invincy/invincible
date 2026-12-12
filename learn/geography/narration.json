@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "language": "hi-IN",
   "speaker": "Aoede",
   "delivery": "social",
@@ -15,7 +15,7 @@
     {
       "id": "heating",
       "title": "Heat changes the air column",
-      "text": "अब दाईं तरफ की जमीन को गर्म करते हैं। जमीन के पास की air गर्म होकर expand होती है। आसपास की air से कम dense होने पर वह ऊपर उठ सकती है। गर्म air column फैलता है। ध्यान रहे, सिर्फ गर्म करने से surface pressure अपने आप कम नहीं हो जाता।"
+      "text": "अब इस जमीन को गर्म करते हैं। जमीन के पास की air गर्म होकर expand होती है। आसपास की air से कम dense होने पर वह ऊपर उठ सकती है। गर्म air column फैलता है। ध्यान रहे, सिर्फ गर्म करने से surface pressure अपने आप कम नहीं हो जाता।"
     },
     {
       "id": "aloft",
@@ -37,5 +37,6 @@
       "title": "Try it yourself",
       "text": "अब Explore चुनिए। Heating बढ़ाइए और घटाइए। इस model में temperature contrast बढ़ने पर pressure difference और circulation मजबूत होते हैं। Heating को zero पर लाकर दोनों columns compare कीजिए। Pressure labels छिपाकर airflow follow कीजिए। यही basic idea आगे हमें pressure belts और Indian monsoon समझने में मदद करेगा।"
     }
-  ]
+  ],
+  "revisionNote": "The heating line uses a neutral direction for the warm-land-left coastal scene. All original MP3s are retained."
 }
