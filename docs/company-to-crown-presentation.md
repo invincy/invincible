@@ -15,9 +15,17 @@ The player resolves the latest saved revision when a part is explicitly opened.
 That revision stays fixed throughout the playback/export session. Chapter times
 are derived from stable scene IDs, so a timing revision does not leave obsolete
 hardcoded navigation timestamps. A removed chapter scene produces an actionable
-error rather than a jump into an unrelated scene. The historical date indicator
-uses the authored chapter date/range; it does not interpolate invented years.
+error rather than a jump into an unrelated scene. The historical year nodes
+use the authored chapter date/range; they do not interpolate invented years.
 Historical chronology can rewind independently of the narration playhead.
+
+The map has one 64px bottom timeline rail (60px on smaller screens), with a 2px
+progress edge. Play/pause and scene arrows sit on the left; draggable year nodes
+fill the middle; fullscreen and the existing menu sit on the right. The active
+node expands to show its beat title. The old story header, elapsed/total clocks
+and video range scrubber are removed. Touch scrolling, mouse dragging and
+keyboard node navigation remain available. Nodes retain stable scene IDs for
+later event-specific exploration; no unavailable lesson links are shown.
 
 On phones, a prominent portrait guide asks the viewer to rotate and enter
 fullscreen. In landscape it becomes a dismissible fullscreen prompt and clears
@@ -31,11 +39,16 @@ Browsers without fullscreen support retain an explicit manual-view fallback.
 
 `creator/presentation/` is the reusable runtime, separated from the film metadata.
 The renderer delegates native maps, graphics, portraits and animation to the
-existing `createStudioRenderer`. It loads one scene's artwork at a time and
-releases the previous scene/map before allocating another. The fetched-original
-cache is bounded to 24 MiB and does not retain larger originals. Scene changes
-can buffer while a new native map initializes; seamless prewarmed maps are not
-claimed. There is at most one active native map per presentation renderer.
+existing `createStudioRenderer`. Its bounded double buffer retains the current
+scene and one prepared successor. Preparing the successor includes native map
+initialization, geometry, artwork, initial map tiles and a rendered first frame
+on its own canvas. It cannot paint over the visible map. The previous scene is
+retired when the next successor is prepared; there are at most two cached scene
+renderers. Abandoned preparation is cancelled, including native map-load waits.
+Failed speculative loads are not retried on every animation frame. The
+fetched-original cache remains bounded to 24 MiB and does not retain larger
+originals. Slow or unavailable providers can still cause genuine buffering;
+preloading is not a guarantee of uninterrupted playback on every network.
 The native frame stays at the authored Full HD dimensions in preview and export;
 CSS fits it to the screen. Reducing the native map viewport without compensating
 its zoom would change the visible geography, so that optimization is not applied.
@@ -45,9 +58,13 @@ editor UI or the encoding vendor bundle. Auth and rendering load on Open. The
 other part and its media remain unloaded until selected. Playback uses streamed
 HTML audio and the original media URLs, not whole-recording Web Audio decoding.
 Media-element audio supplies narration time. Intentional narration gaps use a
-monotonic clock. A boundary that needs a new scene/recording pauses preparation
-and resumes from the same timestamp. Seeks are serialized and coalesced; stale
-operations cannot restart playback. Hidden pages pause.
+monotonic clock. The next audio boundary is prepared without playing its audio;
+an idle original is reused across an inserted recording. A ready map handoff
+does not pause or seek the narration. A genuine cache miss retains the completed
+visible frame while buffering, without a dimmed sequential-transition overlay.
+A manual jump into an unprepared event gets a delayed small corner indicator,
+never a map-wide dimmer. Seeks are serialized and coalesced; stale operations
+cannot restart playback. Hidden pages pause.
 
 Part One retains the original three-clip edit: the first 101.56 seconds of the
 original recording, the 18.472583333333333-second Mir Jafar insertion, then the
@@ -58,7 +75,7 @@ or synthesis runs. Existing speed adjustments in the source bytes are retained.
 Download narrated MP4 loads the existing encoder on demand. It uses the same
 timestamp-based native renderer at Full HD/30 fps and the existing audio mixer,
 including original trims, insertions, fades and gains. Export alone decodes the
-needed source recordings. The preview renderer is released during export and
+needed source recordings. Both preview cache slots are released during export and
 restored afterward. Downloading creates a local MP4; it does not upload another
 copy to cloud media. Missing originals block completion.
 
@@ -127,3 +144,30 @@ describe controlled browser fixtures as completion of those checks.
   separately because the root command stops before them on those assertions.
 
 No live draft was changed, no media uploaded or deleted, and no TTS was generated.
+
+### Continuous playback and single-rail revision
+
+- Nine presentation unit cases and 69 existing focused Creator/map cases pass.
+- The revised test shell fetches 28,805 bytes of subresources before opening a
+  lesson. Auth, maps, fonts and source media still load on demand.
+- The mounted native-browser test verifies that normal sequential playback shows
+  no loading overlay and starts only the three authored narration clips. The map
+  boundary adds no recording restart. Backward seeks restore identical map
+  pixels; native web/export parity and the narrated MP4 proof still pass.
+- A separate preload browser scenario holds the successor's initialization
+  deliberately. Current frames continue rendering. Jumping elsewhere cancels
+  the stale preparation, which cannot overwrite the selected scene. The cache
+  remains bounded, failed speculation is throttled, and the original audio
+  element is reused after the inserted recording. Mouse drag, keyboard year
+  navigation and the rail's 70px maximum are checked.
+- Native Map Editor and map-animation browser checks pass, including real
+  landscape and portrait MP4s. The actual cloud worker's graphics/map test also
+  passes with moving Full HD video, AAC audio and full FFmpeg decoding. This is
+  local worker acceptance, not a new production Google Cloud deployment.
+- Build/site checks pass. Root units retain only the two unchanged Jeevan Utsav
+  opening failures (435 passed, two skipped). Default Functions (50) and media
+  service (13) cases pass separately. The original private films and physical
+  phone/network performance still need signed-in owner review.
+
+The supplied visual reference guides the map-first rail layout, not historical
+boundaries, dates or narration changes. No source media is duplicated or deleted.

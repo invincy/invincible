@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {chapterStops, activeStop, boundedFileCache, formatTime} from '../creator/presentation/model.js';
 import {createPresentationController} from '../creator/presentation/controller.js';
 import {journey} from '../learn/company-to-crown.js';
+import {abortable} from '../creator/abortable.js';
 
 test('chapter navigation follows stable scene IDs after retiming and supports historical rewind', () => {
  const manifest = {scenes: [{id: 'opening', startSeconds: 0}, {id: 'future', startSeconds: 8}, {id: 'rewind', startSeconds: 30}]};
@@ -54,4 +55,24 @@ test('renderer failure stops narration and keeps retry possible', async () => {
  const f = fixture(), draw = f.renderer.draw.bind(f.renderer); f.renderer.draw = async () => { throw Error('Missing artwork'); };
  await assert.rejects(f.controller.seek(2), /Missing artwork/); assert.equal(f.controller.state.busy, false); assert.equal(f.live, false);
  f.renderer.draw = draw; await f.controller.seek(1); assert.equal(f.controller.state.time, 1); await f.controller.destroy();
+});
+test('a ready sequential scene handoff neither pauses nor seeks the recording', async () => {
+ const f = fixture(); f.renderer.isReady = () => true; f.audio.isReady = () => true;
+ let pauses = 0, seeks = 0, warmed = 0;
+ const pause = f.audio.pause, seek = f.audio.seek;
+ f.audio.pause = () => { pauses++; return pause(); }; f.audio.seek = async t => { seeks++; await seek(t); };
+ f.renderer.prefetch = async () => { warmed++; }; f.audio.prefetch = async () => {};
+ await f.controller.seek(0); await f.controller.play(); const before = {pauses, seeks};
+ await f.advance(2.5);
+ assert.equal(f.renderer.currentSceneId, 'b'); assert.equal(pauses, before.pauses); assert.equal(seeks, before.seeks);
+ assert.equal(f.controller.state.busy, false); assert.ok(warmed > 0); await f.controller.destroy();
+});
+test('a genuinely cold sequential scene buffers without becoming a manual-seek loader', async () => {
+ const f = fixture(); f.renderer.isReady = t => t < 2; await f.controller.seek(0); await f.controller.play();
+ await f.advance(2.5); assert.ok(f.states.some(state => state.busy && state.busyKind === 'buffer'));
+ assert.equal(f.controller.state.playing, true); await f.controller.destroy();
+});
+test('abandoned map preparation rejects immediately instead of waiting for a provider', async () => {
+ const abort = new AbortController(), never = new Promise(() => {}), pending = abortable(never, abort.signal);
+ abort.abort(); await assert.rejects(pending, error => error.name === 'AbortError');
 });

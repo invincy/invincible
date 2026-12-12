@@ -10,6 +10,7 @@ import {parallaxTransform,projectLayer} from './parallax.js';
 import {fitMedia} from './composition.js?v=2026120607';
 import {applyStyleToMapProject,drawStyleFrame,resolveSceneStyle,styledLayerFrame} from './style-presets.js?v=2026111813';
 import {drawWeatherEffect,orderOverlays,resolveOverlayLayout} from './weather-effects.js';
+import {abortable} from '../abortable.js?v=2026121203';
 export function mapDraft(animation,geometryReviewed,mapAssets=[]){
  return compileAnimation({scenes:[],historicalMap:{version:1,theme:'night',events:[],features:{type:'FeatureCollection',features:[]},camera:[],visual:{version:1,assets:referencedMapAssets(mapAssets,animation),layers:[]}}},animation,{geometryReviewed}).project;
 }
@@ -62,7 +63,7 @@ export async function createStudioRenderer(canvas,manifest,timeline,brand,{getFi
   const sourceDraft=sourceProject?structuredClone(sourceProject):mapDraft(scene.engineData.animation,scene.engineData.geometryReviewed===true,mapAssets),draft=applyStyleToMapProject(sourceDraft,resolveSceneStyle(manifest,scene)),host=document.createElement('div');
   host.className='vs-map-host';Object.assign(host.style,{position:'fixed',left:'-20000px',top:'0',width:width+'px',height:height+'px',pointerEvents:'none'});document.body.append(host);hosts.push(host);
   const errors=[];let player;
-  try{player=await createHistoryPlayer(host,draft,draft.historicalMap,{onError:e=>errors.push(e)});const entry={player,host,errors};maps.set(scene.id,entry);await player.loaded;frameSignal?.throwIfAborted();if(disposed)throw new DOMException('Renderer closed','AbortError');player.map.setPixelRatio?.(1);player.map.resize();await player.setSpec(draft.historicalMap);return entry;}catch(e){player?.destroy();host.remove();maps.delete(scene.id);throw e;}
+  try{player=await createHistoryPlayer(host,draft,draft.historicalMap,{onError:e=>errors.push(e)});frameSignal?.throwIfAborted();if(disposed)throw new DOMException('Renderer closed','AbortError');const entry={player,host,errors};maps.set(scene.id,entry);await abortable(player.loaded,frameSignal);frameSignal?.throwIfAborted();if(disposed)throw new DOMException('Renderer closed','AbortError');player.map.setPixelRatio?.(1);player.map.resize();await abortable(player.setSpec(draft.historicalMap),frameSignal);return entry;}catch(e){player?.destroy();host.remove();maps.delete(scene.id);throw e;}
  }
  async function threeFor(scene, frameSignal){
   if(stage?.id===scene.id)return stage.renderer;

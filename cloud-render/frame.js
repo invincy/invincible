@@ -1,6 +1,6 @@
 // Internal worker mount: the actual Studio compositor and mixer, without editor UI.
 import {validateManifest,validateBrand,compileTimeline,exportDimensions} from '../creator/video-studio/model.js?v=2026120607';
-import {createStudioRenderer} from '../creator/video-studio/adapters.js?v=2026120607';
+import {createStudioRenderer} from '../creator/video-studio/adapters.js?v=2026121203';
 import {decodeVoiceover,loadAudioTracks,mixAudioChunk,audioChunk} from '../creator/video-studio/audio.js?v=2026112201';
 const canvas=document.querySelector('canvas');
 let renderer,timeline,audio,tracks,manifest;

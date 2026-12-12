@@ -6,7 +6,7 @@
  <meta name="theme-color" content="#0b1119">
  <title>Company to Crown · AdiChimp</title>
  <link rel="icon" href="../pwa-icon.svg" type="image/svg+xml">
- <link rel="stylesheet" href="presentation.css?v=2026121202">
+ <link rel="stylesheet" href="presentation.css?v=2026121203">
 </head>
 <body>
  <main id="lesson" class="lesson">
@@ -33,20 +33,23 @@
     </div>
     <div class="stage-notice" id="stageNotice" role="status" hidden><span class="loader" aria-hidden="true"></span><span id="stageMessage">Preparing your presentation…</span></div>
    </div>
-   <div class="history-line" aria-label="Historical context"><span class="history-label">IN THE STORY</span><strong id="historicalDate">1600–1799</strong><span class="history-rule" aria-hidden="true"></span><span id="sceneName">Trade, battles and the making of Company rule</span><span id="sceneCount"></span></div>
-   <nav id="chapters" class="chapters" aria-label="Story chapters"></nav>
-   <div class="transport" id="transport">
-    <button id="previous" class="icon" aria-label="Previous scene" title="Previous scene" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14m12-14L8 12l10 7z"/></svg></button>
-    <button id="play" class="icon play" aria-label="Play narration" title="Play or pause (Space)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playPath" d="m8 5 11 7-11 7z"/></svg></button>
-    <button id="next" class="icon" aria-label="Next scene" title="Next scene" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l10 7-10 7z"/></svg></button>
-    <output id="elapsed">0:00</output><input id="seek" type="range" min="0" max="1" value="0" step="0.01" aria-label="Presentation playback position" disabled><output id="duration">—</output>
-    <button id="fullscreen" class="icon" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
-    <details class="more"><summary aria-label="More presentation options">•••</summary><div class="more-menu"><a id="edit" href="../creator/">Edit in Creator Studio</a><button id="export" disabled>Download narrated MP4</button><button id="cancelExport" hidden>Cancel export</button><span id="revision"></span></div></details>
-   </div>
+   <nav id="transport" class="timeline-rail" aria-label="Historical timeline and playback">
+    <div id="progress" class="rail-progress" role="progressbar" aria-label="Story progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-time="0"><span></span></div>
+    <div class="rail-controls">
+     <button id="play" class="icon play" aria-label="Play narration" title="Play or pause (Space)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playPath" d="m8 5 11 7-11 7z"/></svg></button>
+     <button id="previous" class="icon" aria-label="Previous scene" title="Previous scene" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+     <button id="next" class="icon" aria-label="Next scene" title="Next scene" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+    </div>
+    <div id="chapters" class="timeline-track" role="group" aria-label="Historical events; drag to explore"></div>
+    <div class="rail-tools">
+     <button id="fullscreen" class="icon" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+     <details class="more"><summary aria-label="More presentation options">•••</summary><div class="more-menu"><a id="edit" href="../creator/">Edit in Creator Studio</a><button id="export" disabled>Download narrated MP4</button><button id="cancelExport" hidden>Cancel export</button><span id="revision"></span></div></details>
+    </div>
+   </nav>
   </section>
   <p id="status" class="status" role="status">Choose a part to begin. Your existing Invincible sign-in is used.</p>
   <div id="signIn" class="sign-in" hidden><p>Sign in with the Google account that owns this presentation.</p><button id="googleSignIn">Continue with Google</button></div>
  </main>
- <script type="module" src="presentation.js?v=2026121202"></script>
+ <script type="module" src="presentation.js?v=2026121203"></script>
 </body>
 </html>
