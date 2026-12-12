@@ -1,0 +1,10 @@
+{
+  "operations": ["demo", "model", "vectorize", "svg-render", "svg-optimize", "glb-inspect", "glb-optimize", "map-simplify"],
+  "maxSourceBytes": 8000,
+  "maxInputBytes": 33554432,
+  "maxOutputBytes": 67108864,
+  "maxOutputFiles": 16,
+  "artifactRetentionDays": 1,
+  "maxJobsPerDay": 20,
+  "jobLifetimeMs": 86400000
+}
