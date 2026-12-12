@@ -6,7 +6,7 @@
  <meta name="theme-color" content="#0b1119">
  <title>Company to Crown · AdiChimp</title>
  <link rel="icon" href="../pwa-icon.svg" type="image/svg+xml">
- <link rel="stylesheet" href="presentation.css?v=2026121201">
+ <link rel="stylesheet" href="presentation.css?v=2026121202">
 </head>
 <body>
  <main id="lesson" class="lesson">
@@ -16,6 +16,12 @@
    <div class="part-picker" aria-label="Choose a part"><button data-part="0" aria-pressed="true">Part One</button><button data-part="1" aria-pressed="false">Part Two</button></div>
   </header>
   <section class="presentation" aria-label="Narrated historical presentation">
+   <aside id="mobileView" class="mobile-view" aria-label="Mobile viewing guide" hidden>
+    <svg class="rotate-phone" viewBox="0 0 64 64" aria-hidden="true"><rect x="23" y="12" width="24" height="40" rx="4" transform="rotate(-30 35 32)"/><path d="M12 31a22 22 0 0 1 34-18m-1-8 2 9-9-1M53 34a22 22 0 0 1-33 18m1 8-2-9 9 1"/></svg>
+    <div><h2 data-view-heading>Turn your phone sideways</h2><p data-view-copy>This presentation is made for landscape. Turn your phone sideways, then enter fullscreen.</p></div>
+    <button type="button" class="view-fullscreen" data-view-fullscreen>Enter fullscreen</button>
+    <button type="button" class="view-dismiss" data-view-dismiss>Continue in browser</button>
+   </aside>
    <div class="stage" id="stage">
     <canvas id="picture" width="1280" height="720" aria-label="Historical map and animated scenes" hidden></canvas>
     <div class="opening" id="opening">
@@ -26,7 +32,6 @@
      <span class="opening-note">Landscape presentation · Original Hindi narration</span>
     </div>
     <div class="stage-notice" id="stageNotice" role="status" hidden><span class="loader" aria-hidden="true"></span><span id="stageMessage">Preparing your presentation…</span></div>
-    <div class="rotation-note">For a larger map, turn your phone sideways.</div>
    </div>
    <div class="history-line" aria-label="Historical context"><span class="history-label">IN THE STORY</span><strong id="historicalDate">1600–1799</strong><span class="history-rule" aria-hidden="true"></span><span id="sceneName">Trade, battles and the making of Company rule</span><span id="sceneCount"></span></div>
    <nav id="chapters" class="chapters" aria-label="Story chapters"></nav>
@@ -42,6 +47,6 @@
   <p id="status" class="status" role="status">Choose a part to begin. Your existing Invincible sign-in is used.</p>
   <div id="signIn" class="sign-in" hidden><p>Sign in with the Google account that owns this presentation.</p><button id="googleSignIn">Continue with Google</button></div>
  </main>
- <script type="module" src="presentation.js?v=2026121201"></script>
+ <script type="module" src="presentation.js?v=2026121202"></script>
 </body>
 </html>

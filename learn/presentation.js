@@ -1,5 +1,6 @@
 import {journey} from './company-to-crown.js?v=2026121201';
 import {chapterStops, activeStop, formatTime} from '../creator/presentation/model.js?v=2026121201';
+import {mountMobileView} from './mobile-view.js?v=2026121202';
 
 const $ = id => document.getElementById(id);
 const params = new URL(location.href).searchParams;
@@ -97,8 +98,6 @@ let scrubbing = false, resumeScrub = false;
 function beginScrub() { if (!scrubbing && session) { resumeScrub = session.controller.state.playing; session.controller.pause(); scrubbing = true; } }
 $('seek').oninput = () => { const target = $('seek').value; beginScrub(); $('seek').value = target; $('elapsed').textContent = formatTime(Number(target)); };
 $('seek').onchange = () => { const value = Number($('seek').value), resume = resumeScrub; scrubbing = false; run(() => session.controller.seek(value, {resume})); };
-$('fullscreen').onclick = () => run(async () => { if (document.fullscreenElement) await document.exitFullscreen(); else await document.querySelector('.presentation').requestFullscreen(); });
-document.addEventListener('fullscreenchange', () => $('fullscreen').setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'));
 document.addEventListener('keydown', event => {
  if (!session || loading || exporting || /INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A/.test(event.target.tagName)) return;
  if (event.code === 'Space') { event.preventDefault(); $('play').click(); }
@@ -127,5 +126,6 @@ $('export').onclick = () => run(async () => {
  }
 });
 $('cancelExport').onclick = () => exporting?.abort();
-window.addEventListener('pagehide', () => { mutedErrors = true; epoch++; exporting?.abort(); session?.destroy(); stopAuth?.(); });
+const mobileView = mountMobileView({root: $('mobileView'), presentation: document.querySelector('.presentation'), fullscreenButton: $('fullscreen'), onPortrait: () => { if (session?.controller.state.playing) session.controller.pause(); }});
+window.addEventListener('pagehide', () => { mutedErrors = true; epoch++; exporting?.abort(); session?.destroy(); stopAuth?.(); mobileView.destroy(); });
 renderPart();

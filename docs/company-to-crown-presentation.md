@@ -19,6 +19,14 @@ error rather than a jump into an unrelated scene. The historical date indicator
 uses the authored chapter date/range; it does not interpolate invented years.
 Historical chronology can rewind independently of the narration playhead.
 
+On phones, a prominent portrait guide asks the viewer to rotate and enter
+fullscreen. In landscape it becomes a dismissible fullscreen prompt and clears
+in landscape fullscreen. Fullscreen is requested directly from a tap; landscape
+locking is attempted only when supported, with manual rotation instructions
+otherwise. Returning to portrait pauses active narration without restarting it.
+Browsers without fullscreen support retain an explicit manual-view fallback.
+`tests/creator-mobile-view-browser.cjs` covers this guide independently of media.
+
 ## Playback and export
 
 `creator/presentation/` is the reusable runtime, separated from the film metadata.
