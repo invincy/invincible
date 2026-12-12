@@ -1,5 +1,4 @@
-// New lesson narration released with Learn. Decoded final MP3 durations drive
-// the shared audio clock. Final speed 1.2x is already applied; play at rate 1.
+// Final-speed lesson MP3s play at rate 1. Original recordings are preserved.
 export const recordings = [
   {
     "id": "equal",
@@ -12,10 +11,10 @@ export const recordings = [
   {
     "id": "heating",
     "title": "Heat changes the air column",
-    "file": "heating.mp3",
-    "durationSeconds": 15.531708333333333,
-    "sha256": "a98373a65a02db3e57bdb318f4c5e961b809f99a73a4d848ddda4bc534d99e55",
-    "bytes": 312524
+    "file": "heating-coast.mp3",
+    "durationSeconds": 16.289458333333332,
+    "sha256": "e201ff283c600d761a9482e0e34d2a9724bffe3548692745c46309c7d699af26",
+    "bytes": 327404
   },
   {
     "id": "aloft",

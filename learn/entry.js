@@ -1,10 +1,9 @@
-// Keep History's existing renderer/media private and lazy. Geography is a lesson
-// in the same Learn entry, not a second film editor or an alternate Studio draft.
-if (new URL(location.href).searchParams.get('subject') === 'geography') {
- const style = document.createElement('link');
- style.rel = 'stylesheet'; style.href = new URL('./geography/lesson.css', import.meta.url).href;
- document.head.append(style);
- await import('./geography/lesson.js');
-} else {
- await import('./presentation.js?v=2026121203');
-}
+// Geography stays public and independent of History’s private media/account client.
+const params=new URL(location.href).searchParams;
+if(params.get('subject')==='geography'){
+ const monsoon=params.get('topic')==='monsoon';
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL(monsoon?'./geography/lesson.css?v=2026121207':'./geography/home.css?v=2026121207',import.meta.url).href;
+ const styled=new Promise(resolve=>{style.onload=resolve;style.onerror=resolve;});document.head.append(style);await styled;
+ try{if(monsoon)await import('./geography/lesson.js?v=2026121207');else await import('./geography/home.js?v=2026121207');}
+ catch(error){const host=document.querySelector('#lesson');host.dataset.ready='true';host.textContent='Geography could not load. Please refresh to try again.';console.error(error);}
+}else await import('./presentation.js?v=2026121203');

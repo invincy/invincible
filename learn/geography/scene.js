@@ -1,76 +1,78 @@
-// The single SVG scene is updated by both Watch and Explore.
-const NS = 'http://www.w3.org/2000/svg';
-export function mountCirculationScene(host) {
- host.innerHTML = `<svg class="circulation-scene" viewBox="0 0 960 620" role="img" aria-labelledby="sceneTitle sceneDescription">
- <title id="sceneTitle">Heating, pressure and air circulation</title>
- <desc id="sceneDescription">Two neighbouring air columns. Compare pressure horizontally at the surface and aloft. Warm-side rising air, upper return flow, cool-side descent and surface inflow make a circulation.</desc>
- <defs>
-  <linearGradient id="atmosphere" x2="0" y2="1"><stop stop-color="#152c43"/><stop offset="1" stop-color="#0c1b2c"/></linearGradient>
-  <linearGradient id="warmColumn" x2="0" y2="1"><stop stop-color="#f2966e" stop-opacity=".02"/><stop offset="1" stop-color="#f2966e" stop-opacity=".25"/></linearGradient>
-  <linearGradient id="coolColumn" x2="0" y2="1"><stop stop-color="#69bfee" stop-opacity=".02"/><stop offset="1" stop-color="#69bfee" stop-opacity=".2"/></linearGradient>
-  <linearGradient id="groundHeat"><stop stop-color="#765840"/><stop offset="1" stop-color="#e89263"/></linearGradient>
-  <marker id="coolArrow" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6" fill="none" stroke="#75c5ee" stroke-width="1.4"/></marker>
-  <marker id="warmArrow" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6" fill="none" stroke="#f2a581" stroke-width="1.4"/></marker>
- </defs>
- <rect x="52" y="44" width="856" height="494" rx="30" fill="url(#atmosphere)" stroke="#44617a" stroke-opacity=".35"/>
- <rect x="112" y="110" width="252" height="402" rx="20" fill="url(#coolColumn)"/>
- <rect data-warm-column x="596" y="110" width="252" height="402" rx="20" fill="url(#warmColumn)"/>
- <path d="M144 110H332" stroke="#75c5ee" stroke-opacity=".45" stroke-dasharray="4 5"/>
- <path data-column-top d="M628 110H816" stroke="#f2a581" stroke-opacity=".65" stroke-dasharray="4 5"/>
- <g class="height-guides"><path d="M84 178H876M84 450H876" stroke="#7694ae" stroke-dasharray="5 9" stroke-opacity=".38"/>
-  <text x="480" y="92" text-anchor="middle">ALOFT</text><text x="480" y="505" text-anchor="middle">SURFACE</text></g>
- <g data-pressure class="pressure-labels">
-  <g transform="translate(238 172)"><rect x="-110" y="-34" width="220" height="68" rx="17"/><text data-upper-cool text-anchor="middle" y="11">Equal</text></g>
-  <g transform="translate(722 172)"><rect x="-110" y="-34" width="220" height="68" rx="17"/><text data-upper-warm text-anchor="middle" y="11">Equal</text></g>
-  <g transform="translate(238 452)"><rect x="-110" y="-34" width="220" height="68" rx="17"/><text data-lower-cool text-anchor="middle" y="11">Equal</text></g>
-  <g transform="translate(722 452)"><rect x="-110" y="-34" width="220" height="68" rx="17"/><text data-lower-warm text-anchor="middle" y="11">Equal</text></g>
- </g>
- <g class="flow-paths" fill="none" stroke-width="3.5">
-  <path data-flow="aloft" d="M592 250C520 220 440 220 368 250" stroke="#f2a581" marker-end="url(#warmArrow)"/>
-  <path data-flow="surface" d="M368 380C440 410 520 410 592 380" stroke="#75c5ee" marker-end="url(#coolArrow)"/>
-  <path data-flow="rising" d="M788 385C842 345 842 288 788 250" stroke="#f2a581" marker-end="url(#warmArrow)"/>
-  <path data-flow="sinking" d="M172 250C118 288 118 345 172 385" stroke="#75c5ee" marker-end="url(#coolArrow)"/>
- </g>
- <g data-particles></g>
- <path d="M84 530H480V562H84Z" fill="#2e5268"/><path data-ground d="M480 530H876V562H480Z" fill="url(#groundHeat)"/>
- <g class="ground-labels"><text x="250" y="601" text-anchor="middle" data-cool-label>Equal temperature</text><text x="712" y="601" text-anchor="middle" data-ground-label>Equal temperature</text></g>
- <g data-sun opacity="0"><path d="M640 526c-9-10 9-16 0-26m70 26c-9-10 9-16 0-26m70 26c-9-10 9-16 0-26" fill="none" stroke="#f2a581" stroke-width="2.5"/></g>
- </svg>`;
- const root = host.firstElementChild, $ = selector => root.querySelector(selector), paths = [...root.querySelectorAll('[data-flow]')];
- const particles = paths.map(path => Array.from({length: 7}, (_, index) => {
-  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', '3.5'); dot.setAttribute('fill', path.getAttribute('stroke'));
-  $('[data-particles]').append(dot); return {dot, path, index, length: path.getTotalLength()};
- })).flat();
- function draw(state, {reducedMotion = false} = {}) {
-  const p = state.derivedPressure, active = state.heating > .005;
-  const name = (value, other) => Math.abs(value - other) < .02 ? 'Equal' : value > other ? 'Higher' : 'Lower';
-  $('[data-upper-cool]').textContent = name(p.upper.cool, p.upper.warm);
-  $('[data-upper-warm]').textContent = name(p.upper.warm, p.upper.cool);
-  $('[data-lower-cool]').textContent = name(p.lower.cool, p.lower.warm);
-  $('[data-lower-warm]').textContent = name(p.lower.warm, p.lower.cool);
-  if (state.showPressureLabels) $('[data-pressure]').removeAttribute('style');
-  else $('[data-pressure]').style.display = 'none';
-  $('[data-warm-column]').setAttribute('opacity', String(.15 + .85 * state.heating));
-  const top = 110 - 48 * state.heating;
-  $('[data-warm-column]').setAttribute('y', top);
-  $('[data-warm-column]').setAttribute('height', 512 - top);
-  $('[data-column-top]').setAttribute('d', `M628 ${top}H816`);
-  $('[data-ground]').setAttribute('opacity', String(.25 + .75 * state.heating));
-  $('[data-sun]').setAttribute('opacity', String(state.heating));
-  $('[data-ground-label]').textContent = active ? 'Warmer ground' : 'Equal temperature';
-  $('[data-cool-label]').textContent = active ? 'Cooler ground' : 'Equal temperature';
-  const strengths = {...state.airflow, sinking: state.airflow.surface};
-  const introduced = {rising: 1, aloft: 2, surface: 3, sinking: 4};
-  for (const key of Object.keys(strengths)) if (state.stage < introduced[key]) strengths[key] = 0;
-  for (const path of paths) path.setAttribute('opacity', strengths[path.dataset.flow] > .005 ? String(.35 + .65 * strengths[path.dataset.flow]) : '0');
-  for (const {dot, path, index, length} of particles) {
-   const strength = strengths[path.dataset.flow];
-   const fraction = (index / 7 + (reducedMotion ? 0 : state.time * .12 * strength)) % 1;
-   const point = path.getPointAtLength(fraction * length);
-   dot.setAttribute('cx', point.x); dot.setAttribute('cy', point.y); dot.setAttribute('opacity', strength > .005 ? '.85' : '0');
-  }
-  root.dataset.heating = state.heating.toFixed(4); root.dataset.surfaceFlow = state.airflow.surface.toFixed(4);
-  root.dataset.aloftFlow = state.airflow.aloft.toFixed(4); root.dataset.time = state.time.toFixed(4);
+// Rendered scenery is a static art asset. All sunlight, heating, flow and
+// pressure comparisons remain live and come from the shared scientific state.
+const TAU=Math.PI*2;
+const blend=(a,b,t)=>a+(b-a)*t;
+const cubic=(p,t)=>{const s=1-t;return{x:s*s*s*p[0].x+3*s*s*t*p[1].x+3*s*t*t*p[2].x+t*t*t*p[3].x,y:s*s*s*p[0].y+3*s*s*t*p[1].y+3*s*t*t*p[2].y+t*t*t*p[3].y};};
+const tangent=(p,t)=>{const s=1-t;return{x:3*s*s*(p[1].x-p[0].x)+6*s*t*(p[2].x-p[1].x)+3*t*t*(p[3].x-p[2].x),y:3*s*s*(p[1].y-p[0].y)+6*s*t*(p[2].y-p[1].y)+3*t*t*(p[3].y-p[2].y)};};
+export function mountCirculationScene(host){
+ host.innerHTML=`<div class="coastal-scene" role="img" aria-label="A rendered coast with live atmospheric circulation"><picture><source media="(orientation:portrait)" srcset="./geography/images/coastal-portrait-v2.webp"><img class="coast-art" src="./geography/images/coastal-landscape-v2.webp" alt="" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas><div class="scene-label warm-label" data-label="warm" aria-hidden="true"><span>Warm land</span><i></i></div><div class="scene-label cool-label" data-label="cool" aria-hidden="true"><span>Cooler sea</span><i></i></div><div class="scene-label flow-label" data-label="flow" aria-hidden="true"><span>Airflow</span><i></i></div><div class="pressure-layer" hidden aria-hidden="true"><span class="pressure-badge" data-pressure="upper-warm"></span><span class="pressure-badge" data-pressure="upper-cool"></span><span class="pressure-badge" data-pressure="lower-warm"></span><span class="pressure-badge" data-pressure="lower-cool"></span><span class="same-height">Compare at the same height</span></div></div>`;
+ const root=host.firstElementChild,image=root.querySelector('img'),canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d'),$=s=>root.querySelector(s);
+ let width=1,height=1,dpr=1,last=null,disposed=false;
+ function resize(){
+  const bounds=host.getBoundingClientRect();width=Math.max(1,bounds.width);height=Math.max(1,bounds.height);
+  dpr=Math.min(devicePixelRatio||1,1.6,Math.sqrt(1800000/(width*height)));
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(last)draw(last.state,last.options);
  }
- return {draw, root, destroy() { host.replaceChildren(); }};
+ function positions(){
+  const iw=image.naturalWidth||1672,ih=image.naturalHeight||941,scale=Math.max(width/iw,height/ih),rendered=iw*scale,offset=(width-rendered)/2;
+  const warm=Math.max(width*.19,Math.min(width*.34,offset+rendered*.30)),cool=Math.max(width*.72,Math.min(width*(height>width?.82:.84),offset+rendered*.80));
+  return{warm,cool,ground:height*(height>width?.75:.77),top:height*.24};
+ }
+ function glow(x,y,rx,ry,color,alpha){ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,color);g.addColorStop(1,'rgba(255,130,40,0)');ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,TAU);ctx.fill();ctx.restore();}
+ function curve(path){ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);ctx.bezierCurveTo(path[1].x,path[1].y,path[2].x,path[2].y,path[3].x,path[3].y);}
+ function streams(path,strength,time,kind,index,reduced){
+  if(strength<.005)return;
+  const color=t=>kind==='upper'?`rgb(${Math.round(blend(255,93,t))},${Math.round(blend(174,196,t))},${Math.round(blend(92,241,t))})`:kind==='warm'?'#ffb568':'#78d0f5';
+  const mid=kind==='warm'?'#fca361':'#69c9ee';
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=mid;ctx.globalAlpha=.10+.16*strength;ctx.lineWidth=8+7*strength;curve(path);ctx.stroke();
+  ctx.globalAlpha=.16+.20*strength;ctx.lineWidth=1.2+strength;curve(path);ctx.stroke();
+  const arrows=width<500?3:4,dots=width<500?7:10;
+  for(let i=0;i<arrows;i++){
+   const t=(i/arrows+(reduced?0:time*(.022+.027*strength))+index*.11)%1,p=cubic(path,t),v=tangent(path,t),length=(width<500?16:28)*( .70+.45*strength),wing=length*.33;
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(v.y,v.x));ctx.strokeStyle=color(t);ctx.globalAlpha=(.42+.48*strength)*Math.sin(Math.PI*Math.max(.04,Math.min(.96,t)));ctx.lineWidth=width<500?2.3:3.8;
+   ctx.beginPath();ctx.moveTo(-length,0);ctx.lineTo(0,0);ctx.lineTo(-wing,-wing);ctx.moveTo(0,0);ctx.lineTo(-wing,wing);ctx.stroke();ctx.restore();
+  }
+  for(let i=0;i<dots;i++){
+   const t=(i/dots+(reduced?0:time*(.028+.033*strength))+index*.17)%1,p=cubic(path,t);
+   ctx.fillStyle=color(t);ctx.globalAlpha=(.12+.45*strength)*Math.sin(Math.PI*t);ctx.beginPath();ctx.arc(p.x,p.y,(width<500?1:1.4)+(i%3)*.35,0,TAU);ctx.fill();
+  }
+  ctx.restore();
+ }
+ function draw(state,options={}){
+  if(disposed)return;last={state,options};const{warm,cool,ground,top}=positions(),h=state.heating,time=options.reducedMotion?0:state.time;
+  ctx.clearRect(0,0,width,height);
+  // Live sunlight, rather than an arrow/text baked into the scene artwork.
+  const sx=width*.14,sy=height*.19,sr=Math.max(25,Math.min(52,width*.035));
+  glow(sx,sy,sr*3.4,sr*3.4,'rgba(255,183,75,.68)',.15+.75*h);
+  ctx.save();ctx.globalAlpha=.65+.35*h;
+  for(let i=0;i<3;i++){const ray=ctx.createLinearGradient(sx,sy,warm,ground);ray.addColorStop(0,'rgba(255,210,137,.16)');ray.addColorStop(1,'rgba(255,183,82,0)');ctx.fillStyle=ray;ctx.beginPath();ctx.moveTo(sx-sr*.4+i*sr*.3,sy);ctx.lineTo(warm-width*.13+i*width*.06,ground);ctx.lineTo(warm-width*.02+i*width*.06,ground);ctx.closePath();ctx.fill();}
+  const sun=ctx.createRadialGradient(sx-sr*.25,sy-sr*.25,1,sx,sy,sr);sun.addColorStop(0,'#fff2b1');sun.addColorStop(.55,'#ffd178');sun.addColorStop(1,'#efa24b');ctx.fillStyle=sun;ctx.beginPath();ctx.arc(sx,sy,sr,0,TAU);ctx.fill();ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='screen';glow(warm,ground,width*.13,height*.035,'rgba(255,141,42,.95)',h*.8);glow(warm,ground,width*.07,height*.012,'rgba(255,208,115,.9)',h*.85);ctx.restore();
+  const strengths={warm:h,upper:state.airflow.aloft,cool:state.airflow.surface,surface:state.airflow.surface};
+  if(state.stage<1)strengths.warm=0;if(state.stage<2)strengths.upper=0;if(state.stage<3)strengths.surface=0;if(state.stage<4)strengths.cool=0;
+  for(let i=0;i<3;i++){
+   const o=(i-1)*width*.025,dy=(i-1)*height*.018;
+   streams([{x:warm+o,y:ground},{x:warm-width*.09+o,y:height*.60},{x:warm-width*.08+o,y:height*.39},{x:warm+width*.04+o,y:top+dy}],strengths.warm,time,'warm',i,options.reducedMotion);
+   streams([{x:warm+width*.04+o,y:top+dy},{x:warm+width*.22,y:height*.12+dy},{x:cool-width*.12,y:height*.13+dy},{x:cool-width*.02+o,y:top+dy}],strengths.upper,time,'upper',i,options.reducedMotion);
+   streams([{x:cool-width*.02+o,y:top+dy},{x:cool+width*.09+o,y:height*.41},{x:cool+width*.09+o,y:height*.65},{x:cool+o,y:ground+height*.02}],strengths.cool,time,'cool',i,options.reducedMotion);
+   streams([{x:cool+o,y:ground+height*.02},{x:cool-width*.14,y:height*(height>width?.81:.86)+dy},{x:warm+width*.18,y:height*(height>width?.80:.84)+dy},{x:warm+o,y:ground}],strengths.surface,time,'surface',i,options.reducedMotion);
+  }
+  // The aloft recording explicitly refers to this equal-height comparison.
+  // It is a visual teaching cue, independent of pressure-label visibility.
+  if(state.stage===2){ctx.save();ctx.strokeStyle='rgba(215,239,250,.62)';ctx.lineWidth=1;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(warm,top);ctx.lineTo(cool,top);ctx.stroke();ctx.setLineDash([]);for(const x of [warm,cool]){ctx.beginPath();ctx.arc(x,top,4,0,TAU);ctx.stroke();}ctx.restore();}
+  const pin=(element,x,y)=>{element.style.left=x+'px';element.style.top=y+'px';};
+  pin($('[data-label=warm]'),warm,ground-height*.075);pin($('[data-label=cool]'),cool,ground-height*.04);pin($('[data-label=flow]'),warm+width*.13,height*.43);
+  $('[data-label=warm] span').textContent=h>.005?'Warm land':'Land';$('[data-label=cool] span').textContent=h>.005?'Cooler sea':'Sea';
+  $('[data-label=flow]').hidden=h<.01;const pressure=state.showPressureLabels;$('.pressure-layer').hidden=!pressure;
+  $('[data-label=warm]').hidden=pressure;$('[data-label=cool]').hidden=pressure;
+  const compare=(a,b)=>Math.abs(a-b)<.02?'Equal pressure':a>b?'Higher pressure':'Lower pressure';
+  const fields=[['upper-warm',state.derivedPressure.upper.warm,state.derivedPressure.upper.cool,warm,top],['upper-cool',state.derivedPressure.upper.cool,state.derivedPressure.upper.warm,cool,top],['lower-warm',state.derivedPressure.lower.warm,state.derivedPressure.lower.cool,warm,ground-height*.05],['lower-cool',state.derivedPressure.lower.cool,state.derivedPressure.lower.warm,cool,ground-height*.05]];
+  for(const[name,a,b,x,y]of fields){const badge=$('[data-pressure='+name+']');badge.textContent=compare(a,b);pin(badge,x,y);}
+  pin($('.same-height'),(warm+cool)/2,top-height*.09);
+  root.dataset.heating=h.toFixed(4);root.dataset.surfaceFlow=state.airflow.surface.toFixed(4);root.dataset.aloftFlow=state.airflow.aloft.toFixed(4);root.dataset.time=state.time.toFixed(4);
+  root.setAttribute('aria-label',`Ground heating ${Math.round(h*100)} percent. ${h>.005?'Air rises over warmer land; the completed circulation returns cooler air from the sea.':'Equal temperatures with no organised circulation.'}`);
+ }
+ const observer=new ResizeObserver(resize);observer.observe(host);image.addEventListener('load',resize);resize();
+ return{draw,root,resize,destroy(){disposed=true;observer.disconnect();image.removeEventListener('load',resize);host.replaceChildren();}};
 }

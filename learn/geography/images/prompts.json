@@ -1,0 +1,20 @@
+{
+  "note": "Prompt briefs for original website scenery; exact scientific overlays remain live code. WebP conversions preserve appearance and cloud transparency.",
+  "assets": [
+    {
+      "asset": "ghats-landscape-v1.webp",
+      "mode": "built-in image generation",
+      "brief": "Wide 16:9 rendered Western Ghats scenery. Clean deep blue sky above a narrow Arabian Sea coast at left, lush escarpment and rounded plateau near the centre, drier ochre Deccan to the right. Natural terrain to bottom edge; no text, arrows, labels, UI, rain, snow or clouds. Original illustrative scenery, not a measured map."
+    },
+    {
+      "asset": "ghats-portrait-v1.webp",
+      "mode": "built-in image edit using wide scenery as reference",
+      "brief": "Portrait 9:16 companion, recomposing rather than cropping away the sea. Same blue sky, green escarpment and dry plateau; upper 58 percent clear sky, ridge near x52 percent/y62 percent. Preserve visible sea/coast/steep mountain/drier plateau. No scientific overlays or UI."
+    },
+    {
+      "asset": "cumulus-v1.webp",
+      "mode": "built-in image generation; genuine transparent background preserved in WebP",
+      "brief": "One isolated wide 3:1 ordinary cumulus cloud. White sunlit lobes, blue-grey flatter underside, soft volumetric natural-history rendering lit from upper left. No sky, ground, rain, lightning, text, arrows or symbols."
+    }
+  ]
+}

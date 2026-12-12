@@ -1,101 +1,172 @@
-# Learn Geography: Indian Monsoon foundations
+# Learn Geography: Indian Monsoon
 
-Goal: [#242](https://github.com/invincy/invincible/issues/242).
-Open `learn/index.html?subject=geography`. History's existing `?part=1` and
-`?part=2` routes and saved Creator projects remain unchanged.
+Goal: [#244](https://github.com/invincy/invincible/issues/244).
+The [Geography topic library](../learn/index.html?subject=geography) opens the
+[Indian Monsoon presentation](../learn/index.html?subject=geography&topic=monsoon).
+Himalayas is an illustrated future topic, clearly marked as such. Existing
+Company to Crown routes and private Creator projects retain their original flow.
 
-## Approved scope and next stages
+## Visual direction and learning sequence
 
-Prototype 1 teaches heating, expansion/buoyancy, upper-level pressure differences,
-column-mass redistribution, surface pressure and the complete thermal circulation.
-It uses one SVG scene and one model for both narrated Watch and interactive Explore.
-No globe, numerical fluid solver, HyperFrames dependency, new editor, backend
-deployment, authentication change or private-film migration is introduced.
+The lesson is a no-scroll presentation. A slim breadcrumb/stage bar sits above an
+edge-to-edge visual stage. A single floating dock holds Watch/Explore, the current
+cause/selection slider, a display/comparison toggle and Replay. Extra explanations,
+sources, chapter selection and optional native fullscreen stay in the stage menu.
+There is no sidebar, dashboard, textbook panel or duplicated script on screen.
 
-The subsequent learning sequence is Coriolis, global circulation and pressure
-belts, seasonal ITCZ movement, then Indian monsoon flow/moisture/terrain and
-relevant jets. A rotatable globe belongs to those later spatial explanations;
-cross-sections remain available where they explain vertical motion better.
+1. Heating & rising air — rendered coastal cross-section; heating drives live
+   sunlight, surface warmth, buoyancy and the two-column circulation.
+2. Earth’s rotation — an analytic local horizontal parcel model on a rotatable
+   satellite-textured Earth; compare latitude, rotation and four launch headings.
+3. Pressure belts & circulation — equatorial/subpolar lows, subtropical/polar
+   highs, Hadley/Ferrel/Polar cells, trades/westerlies/polar easterlies.
+4. Seasons & ITCZ — tilted-axis globe, month control, seasonal heating and an
+   explicitly regional schematic convergence zone.
+5. India’s summer monsoon — Mascarene high, monsoon trough, cross-equatorial
+   flow, Arabian Sea and Bay of Bengal moisture pathways.
+6. Jet streams — Somali low-level jet, seasonal subtropical westerly jet shift,
+   tropical easterly jet and Tibetan upper-level high; distinct height layers.
+7. Rain, mountains & retreat — rendered Western Ghats cross-section, lifting,
+   condensation, rain shadow, a globe comparison,
+   monsoon trough/breaks, withdrawal and northeast-monsoon rain on the southeast coast.
+8. Variability — ENSO, positive/negative IOD and the complete connected mechanism.
 
-## Source and model
+The presentation advances automatically after each narrated chapter, with a
+4.5-second next-chapter cue. Explore cancels the pending advance and hands the
+same scene state to the learner. Any chapter is reachable from the stage pill;
+direct links use `&stage=1` through `&stage=8`. Loading/auth-independent geography
+never preloads History's private media or account client. Chapter audio is loaded
+on demand, rather than downloading the entire course at startup.
 
-- [University of Wisconsin–Madison CIMSS: sea breeze](https://cimss.ssec.wisc.edu/wxwise/gifs/seabrz.html)
-  explains expansion, the upper horizontal gradient, removal/addition of column
-  mass, surface gradients and the return circulation.
-- [NOAA: The Sea Breeze](https://www.noaa.gov/jetstream/ocean/sea-breeze)
-  provides the surface/upper return-flow mechanism and same-altitude comparison.
+## Model and scientific limits
 
-`learn/geography/model.js` describes two equal-area, isothermal hydrostatic
-columns with pressure `p(z) = p_surface * exp(-g*z/(R*T))`. The reference column
-is 288.15 K; the heated column adds up to 20 K. An equal-and-opposite surface
-pressure transfer conserves combined column mass. At full redistribution,
-the pressure contrast reverses at 1.5 km; the upper comparison is at 3 km.
+`model.js` preserves Prototype 1's hydrostatic equal-area two-column model:
+`p(z) = p_surface * exp(-g*z/(R*T))`. Reference temperature 288.15 K; heating
+adds up to 20 K. Equal/opposite mass transfer conserves combined column mass.
+The prescribed equilibrium reverses the horizontal contrast near 1.5 km; upper
+comparison is at 3 km. Heating alone first expands the column without lowering
+surface pressure. Upper outflow then redistributes mass and establishes a surface
+low. Pressure decreases with height in both columns. This is a teaching model,
+not a solved weather forecast. Warm land is LEFT in the revised coastal artwork.
 
-This is a prescribed illustrative equilibrium, not a solved weather simulation.
-Explore's heating slider controls the established circulation. Watch first
-changes temperature without redistributing column mass, then introduces upper
-flow, then changes mass/surface pressure. It does not teach that heating alone
-instantly lowers surface pressure. Pressure decreases with height in BOTH columns.
-Higher/Lower always compares left/right at the same altitude. Directions,
-relative strength and exaggerated column expansion are schematic, not observations.
+`coriolis/model.js` solves `du/dt = f*v`, `dv/dt = -f*u`, with
+`f = 2*Omega*sin(latitude)` and Omega = 7.292115e-5 rad/s. Initial speed 20 m/s;
+a three-hour flight is time-compressed. Speed is conserved; acceleration is
+perpendicular to travel. Northern southbound motion turns screen-left in the
+initial view, while remaining travel-right. The equator has no horizontal term.
+Pressure-gradient/friction forces are deliberately absent after launch. The
+local tangent-plane path is magnified eight times on the globe and is not an
+exact global trajectory. Blue is velocity, orange is Coriolis acceleration.
 
-`scene.js` owns the only SVG scene. `lesson.js` hands the same live state to
-Explore, pauses narration and accepts heating input; returning to Watch restores
-the saved narration position. Labels do not alter physics. Reduced motion keeps
-static arrows and particles. Hidden pages pause playback and exploration.
+`atmosphere-model.js` records ideal annual-mean pressure belts at 0/30/60/90°
+and the three surface wind families. Belts are not permanent, zonally uniform
+walls. The Ferrel cell is indirectly driven by mid-latitude weather systems.
+`seasonalState` separates approximate solar declination (±23.44°) from an Indian
+Ocean/South Asia ITCZ anchor (~5°S in January, ~20°N in July). The latter is NOT a
+universal global ITCZ latitude or forecast. Geography, oceans and weather matter.
 
-## Narration and timing
+Monsoon paths are original schematic routes over real geographic imagery.
+Atmospheric heights are exaggerated for visibility. The low-level Somali jet
+(about 1–1.5 km) is not conflated with upper-tropospheric jets. The Tibetan high
+shown is upper-level, not an invented surface low on an elevated plateau.
+The autumn/northeast flow can acquire Bay moisture and bring southeast-coast rain.
+ENSO and IOD alter probabilities; neither guarantees drought/flood. Ocean spots
+show explanatory anomalies, never current SST measurements or predicted totals.
 
-Six new Hindi+English recordings were generated through the existing Creator
-Studio connection with Gemini Aoede, Social delivery, final speed 1.2x applied
-once. Browser playback stays at rate 1. The final decoded duration is
-105.1917916667 seconds. `narration.json` stores the text; `recordings.js` stores
-each final file's decoded duration, size and SHA-256 identity.
+## Rendering and media architecture
 
-These six new educational lesson MP3s are intentionally released as site assets.
-No existing project audio, private film, original recording or account media was
-published, overwritten or retimed. Expiring signed URLs are not source references.
+`scene.js` owns the coastal artwork plus live 2D canvas. `rain-scene.js` uses
+rendered Western Ghats art and live moist-ascent, cloud, rain and descent overlays. `earth-source.js` owns
+the single Three.js Earth scene and its original dynamic paths, arrowheads,
+labels, camera, clouds and comparison overlays. `earth.mjs` is its checked-in
+bundle, built using an existing dependency, with no new service/runtime CDN:
 
-Watch reuses `creator/presentation/audio.js` and `controller.js`. Audio time is
-the master clock. Each separately recorded passage is one conceptual visual
-anchor; heating and redistribution ease in over the first 1.2 seconds of their
-passage. These are clip-boundary cues, not word-level alignment. Particle positions
-are evaluated from absolute narration time, so backward seek/replay restores the
-same frame. Explore uses its own elapsed phase only while the user controls it.
-MP3 container duration includes encoder padding; decoded durations drive the
-authored timeline, as in the existing presentation runtime.
+```
+node_modules/.bin/esbuild learn/geography/earth-source.js --bundle --format=esm --minify --outfile=learn/geography/earth.mjs
+```
 
-Two jobs hit the backend's combined quota/concurrency guard. No limits or models
-were changed. Later bounded attempts completed; all six saved MP3s passed checksum
-verification and full FFmpeg decoding. Human pronunciation/style listening is
-still an owner review item; automated playback does not establish speech quality.
+`course.js` supplies chapter metadata and deterministic concept states. `lesson.js`
+uses the existing `creator/presentation/audio.js` and `controller.js`; native audio
+time is the master clock. Watch and Explore share each renderer/state. There is
+no HyperFrames dependency or parallel Watch-video pipeline. Explore's ambient
+motion is capped at roughly 30 fps; pixels/DPR are capped. Hidden pages pause,
+reduced-motion removes ambient looping, and the globe supports touch/mouse drag
+and keyboard arrows. Scene labels avoid overlaps and retain geographic leaders.
 
-## Verification — 12 December 2026
+Art provenance is in `learn/geography/images/README.md`; Three.js's full MIT
+notice is in `THIRD_PARTY_NOTICES.txt`. NASA Blue Marble July 2004 is a static
+satellite mosaic; month controls alter overlays, not the date of the imagery.
+Original generated backgrounds intentionally contain no scientific arrows/text.
 
-- Eight focused unit cases cover equal-pressure/no-flow, expansion without a
-  surface low, mass conservation/opposite gradients, decreasing pressure with
-  height, heating response, label isolation, measured boundaries, deterministic
-  seeking and all six released media identities.
-- `node tests/learn-geography-browser.cjs` exercises the real scene and MP3s,
-  Watch/Explore handoff, label visibility, zero/strong heating, pause/seek/replay,
-  blocked playback, delayed playback cancellation, reduced motion and layout at
-  320x568, 390x844, 844x390, 768x1024, 1024x768, 1280x720, 1440x900 and 1920x1080.
-- Existing History presentation units (9) and preload/rail browser checks pass.
-  Its mobile guide check initially timed out on the final synthetic coarse-pointer
-  resize; the unchanged baseline and a bounded retry both passed. The History
-  renderer, original narration and export code were not changed.
-- Production React build, UI design-system checks and site references pass.
-  Root units: 442 pass, 2 skip, 2 unchanged Utsav opening assertion failures before
-  the final media-identity case was added; all eight final geography units pass.
-  Default Functions: 50 pass. Media Functions: 13 pass.
+Each chapter's `narration.json` stores original Hindi+English scripts.
+`recordings.js` stores final decoded duration, SHA-256 and byte count. All audio
+was generated through the existing Creator Studio connection, Aoede, Social,
+final 1.2× applied once; native playback stays at rate 1. Original Prototype 1
+recordings are retained. `heating-coast.mp3` adds direction-neutral wording in
+place of the old right-side reference; the original `heating.mp3` is untouched.
+Stable idempotency keys avoid duplicate jobs. Quota/concurrency denials were
+left intact; subsequent attempts were bounded, with terminal job statuses checked
+before another request. No limits, voice models or backend settings were changed.
 
-The complete 105.1917916667-second narrated journey passed in Chromium, playing
-all six actual MP3s once in order at rate 1 and stopping on the final step. Missing
-audio, autoplay denial and delayed-play cancellation also passed; no browser
-page errors were reported. The two-column scene was visually reviewed on desktop
-and phone screenshots, with primary playback beside the diagram and Explore's
-heating control above it on phones.
+Concept cues are the boundaries of separately recorded passages, not fabricated
+word alignment. Replays/seeks derive visuals from absolute audio time. No private
+film, account media, original historical narration or financial presentation was
+copied into this public course. New educational MP3s are intentionally site assets.
 
-Local screenshots are development evidence, not a physical-device performance
-claim. Live publication is checked separately. No MP4 export was requested for
-this interactive lab.
+## Primary sources and curriculum references
+
+- [UW–Madison CIMSS: sea breeze](https://cimss.ssec.wisc.edu/wxwise/gifs/seabrz.html):
+  expansion, upper horizontal gradient, mass redistribution and surface flow.
+- [NOAA global circulation](https://www.noaa.gov/jetstream/global/global-atmospheric-circulations)
+  and [Met Office](https://weather.metoffice.gov.uk/learn-about/weather/atmosphere/global-circulation-patterns):
+  cells, average belts and prevailing surface winds.
+- [NOAA Coriolis](https://oceanservice.noaa.gov/education/tutorial_currents/04currents1.html)
+  and [Penn State METEO 300](https://courses.ems.psu.edu/meteo300/book/export/html/709):
+  rotating-frame/local horizontal dynamics.
+- [NASA: seasons](https://spaceplace.nasa.gov/seasons/en/): axial tilt and changing direct sunlight.
+- [Penn State: orographic effect](https://courses.ems.psu.edu/earth111/node/751):
+  expansion/cooling, condensation and descending leeward air.
+- [NCERT Class XI, Climate](https://www.ncert.nic.in/textbook/pdf/kegy104.pdf):
+  regional seasonal circulation, ITCZ, monsoon and rainfall/terrain.
+- [IMD monsoon FAQ](https://mausam.imd.gov.in/imd_latest/monsoonfaq.pdf):
+  heat low versus upper ridge, monsoon trough, Mascarene high, Somali jet,
+  tropical easterly jet, Tibetan high, breaks, moisture systems and variability.
+- [IMD seasonal forecast background](https://mausam.imd.gov.in/backend/assets/press_release_pdf/lrfapr21_presrelease_15apr.pdf):
+  ENSO/monsoon association is not one-to-one.
+- [Japan Meteorological Agency IOD](https://www.data.jma.go.jp/tcc/tcc/products/elnino/iodevents.html):
+  SST-anomaly contrast and phase definitions.
+- [PMF IAS mechanism outline](https://www.pmfias.com/indian-monsoons-mechanism-of-indian-monsoons-itcz-inter-tropical-convergence-zone/)
+  guides topic coverage. Its text/figures were not copied. Simplifications such
+  as equating the tropical easterly jet with the African easterly jet are not reused.
+
+## Verification — 13 December 2026 (IST)
+
+- 21 focused model/media cases pass: hydrostatic mass/pressure, directional
+  Coriolis and conserved speed, mirrored belts, seasonal anchors, distinct jet
+  layers, deterministic concept seeking and all 31 media identities.
+- Full native-audio browser journey passes: 31 actual MP3s, 522.12925 decoded
+  seconds, native rate 1 throughout, eight automatic chapter handoffs and the final
+  connected-system scene. Observed run 569.09 seconds including chapter holds and
+  buffering; no page or WebGL errors. Future chapter modules/audio load on demand.
+- `tests/learn-geography-browser.cjs` independently passes all six coastal MP3s,
+  eight no-scroll viewports, real heating/lighting changes, pressure isolation,
+  pause/replay, blocked audio and stale-play cancellation. Its equal-height
+  comparison frame was visually reviewed against the narration.
+- `tests/learn-monsoon-browser.cjs` passes globe drag and keyboard rotation,
+  hemisphere/heading comparisons, ITCZ/pressure visibility, every chapter's
+  Explore controls, four viewport classes (including 320 px), minimal text and
+  recovery to the 2D lesson when WebGL2 is unavailable.
+- Coast, satellite globe, pressure/cell/wind views, ITCZ, India routes, jet layers,
+  rendered Western Ghats, retreat and ocean-anomaly views were visually reviewed
+  in desktop and portrait screenshots. Labels are limited and avoid overlaps.
+- Production React build, site references and UI design-system checks pass.
+  Root units: 465 total, 461 pass, 2 skip, 2 established Utsav opening assertion
+  failures. The geography cases all pass. No financial model was changed.
+- Integrated Functions: 59/59; Media Functions: 13/13. Existing History's
+  preload/cancellation, draggable rail/keyboard and mobile guide checks pass.
+
+Human pronunciation/style listening and physical-device performance remain owner
+acceptance items. Automated browser playback does not establish either. Source
+recordings, private films, account permissions and the existing financial
+presentations are preserved. No MP4 export was requested for this interactive
+course. Live release verification is recorded after Pages publishes.

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "beats": [
+    {
+      "id": "enso",
+      "title": "ENSO changes the background",
+      "text": "अब India से Pacific तक zoom out कीजिए। El Niño, tropical Pacific का warmer phase है और अक्सर Indian summer monsoon के कमजोर होने की संभावना से जुड़ा है। La Niña अक्सर उलटा influence देती है। लेकिन हर El Niño drought और हर La Niña flood की guarantee नहीं है।"
+    },
+    {
+      "id": "iod",
+      "title": "Indian Ocean Dipole",
+      "text": "Indian Ocean Dipole में western और eastern tropical Indian Ocean की sea surface temperature anomalies का contrast बदलता है। Positive IOD में west, east की तुलना में warmer anomaly रखता है। यह monsoon को influence कर सकता है और कभी ENSO के असर को modify करता है। इसका effect भी fixed guarantee नहीं है।"
+    },
+    {
+      "id": "connect",
+      "title": "Connect the complete chain",
+      "text": "अब पूरी chain जोड़िए। Uneven heating pressure gradients बनाती है। Rotation moving air को मोड़ती है। Global circulation और seasons wind belts बदलते हैं। Oceans moisture देते हैं। Mountains, troughs, jets और distant ocean conditions rain को shape करते हैं। यही Indian monsoon है: एक connected system, किसी एक arrow का नाम नहीं।"
+    }
+  ]
+}

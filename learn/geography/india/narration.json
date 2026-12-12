@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "beats": [
+    {
+      "id": "gradient",
+      "title": "A seasonal pressure contrast",
+      "text": "अब Indian Ocean पर ध्यान दीजिए। Northern summer में South Asia की heating और बदलती circulation, low pressure और monsoon trough को मजबूत करती हैं। South Indian Ocean का Mascarene high cross equatorial flow में मदद करता है। Monsoon सिर्फ बहुत बड़ा sea breeze नहीं है।"
+    },
+    {
+      "id": "crossing",
+      "title": "Across the equator",
+      "text": "Southern Hemisphere की southeast trades equator पार करके north की ओर बढ़ती हैं। Northern Hemisphere में Coriolis इन्हें travel की right तरफ मोड़ता है। ये southwesterly flow बनकर Arabian Sea की moisture India तक लाती हैं। Equator पर horizontal Coriolis zero होता है, pressure gradient नहीं।"
+    },
+    {
+      "id": "branches",
+      "title": "Two moisture pathways",
+      "text": "Moisture Arabian Sea और Bay of Bengal, दोनों रास्तों से आती है। Bay की winds northeast India और monsoon trough के साथ आगे बढ़ती हैं। Branches इस complex flow की teaching picture हैं। हवा की direction अकेले rain नहीं बनाती। Moisture, convergence और lifting भी चाहिए।"
+    }
+  ]
+}

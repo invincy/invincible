@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "beats": [
+    {
+      "id": "lowjet",
+      "title": "Somali low level jet",
+      "text": "East Africa के पास concentrated cross equatorial flow को Somali low level jet कहते हैं। यह करीब एक से डेढ़ kilometre की height पर होता है। यह Arabian Sea से moisture transport में मदद करता है। इसे upper atmosphere के jet streams के साथ एक ही layer मत समझिए।"
+    },
+    {
+      "id": "westerly",
+      "title": "Subtropical westerly jet",
+      "text": "अब ऊँचाई पर देखिए। Subtropical westerly jet, west से east चलने वाली fast air current है। Winter में इसकी southern branch Himalayas के south रहती है। Summer monsoon की seasonal transition में यह north की तरफ हटती है। यह surface monsoon arrow नहीं है।"
+    },
+    {
+      "id": "easterly",
+      "title": "Tropical easterly jet",
+      "text": "Summer में South Asia के upper troposphere में Tropical Easterly Jet दिखाई देता है। इसका flow east से west है। Tibetan upper level high और regional circulation भी इस system का हिस्सा हैं। Low level moisture flow और upper level circulation साथ काम करते हैं। कोई एक jet अकेला monsoon का on switch नहीं है।"
+    }
+  ]
+}
