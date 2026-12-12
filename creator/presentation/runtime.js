@@ -1,7 +1,7 @@
 import {PRESETS, validateManifest, compileTimeline, exportDimensions} from '../video-studio/model.js?v=2026120607';
-import {createPresentationRenderer} from './renderer.js?v=2026121201';
-import {createPresentationAudio} from './audio.js?v=2026121201';
-import {createPresentationController} from './controller.js?v=2026121201';
+import {createPresentationRenderer} from './renderer.js?v=2026121203';
+import {createPresentationAudio} from './audio.js?v=2026121203';
+import {createPresentationController} from './controller.js?v=2026121203';
 import {boundedFileCache} from './model.js?v=2026121201';
 
 export function readPresentationDraft(draft) {

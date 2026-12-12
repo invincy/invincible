@@ -6,7 +6,7 @@ import {appendProjectMaps,arrangeScenes,upgradeVideo,resizeScene} from './compos
 import {emptyBattlefield} from './battlefield.js?v=2026111014';
 import {decodeVoiceover,audioClipsForManifest,findAudioClip} from './audio.js?v=2026112201';
 import {validateManifest} from './model.js?v=2026120607';
-import {mapDraft} from './adapters.js?v=2026120607';
+import {mapDraft} from './adapters.js?v=2026121203';
 import {mountMapEditor} from '../map-editor.js?v=2026120607';
 import {safeRelativeAssetPath} from '../map-editor-model.js?v=2026120607';
 import {mountBattlefieldEditor} from './battlefield-editor.js?v=2026111014';
