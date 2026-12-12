@@ -5,8 +5,8 @@ let opening=false;
 document.querySelector('#monsoonTopic').onclick=async event=>{
  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();if(opening)return;opening=true;const url=new URL(location.href);url.searchParams.set('subject','geography');url.searchParams.set('topic','monsoon');url.searchParams.set('autoplay','1');history.pushState(null,'',url);
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./lesson.css?v=2026121207',import.meta.url).href;document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./lesson.css?v=2026121208',import.meta.url).href;document.head.append(style);
  await new Promise(resolve=>{style.onload=resolve;style.onerror=resolve;});
- await import('./lesson.js?v=2026121207');
+ await import('./lesson.js?v=2026121208');
 };
 window.addEventListener('popstate',()=>location.reload());

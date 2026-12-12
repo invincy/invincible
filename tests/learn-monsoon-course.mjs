@@ -28,7 +28,7 @@ test('Watch states follow measured concept boundaries and replay deterministical
   const recordings=await chapterRecordings(chapter),timeline=lessonTimeline(recordings);
   for(const [phase,beat] of timeline.beats.entries()){
    const at=beat.startSeconds+.01,state=chapterWatchState(chapter,timeline,at);
-   assert.equal(state.phase,phase,chapter.id);assert.ok(state.cue);
+   assert.equal(state.phase,phase,chapter.id);assert.ok(state.cue);if(chapter.id==='variability')assert.equal(state.toggle,phase===1,'Watch hands the narrated ocean comparison to Explore');
    chapterWatchState(chapter,timeline,timeline.duration-.01);
    assert.deepEqual(chapterWatchState(chapter,timeline,at),state);
   }

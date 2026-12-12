@@ -19,7 +19,7 @@ export function chapterWatchState(chapter,timeline,time,toggle=false){
  const beat=beatAt(timeline,time),phase=timeline.beats.indexOf(beat),elapsed=time-beat.startSeconds;
  if(chapter.id==='coriolis'){const s=coriolisWatchState(timeline,time,true);return{...s,chapter:chapter.id,phase,toggle:true,cue:chapter.cues[phase]};}
  const value=chapter.id==='belts'?30:chapter.id==='seasons'?(phase===0?1+Math.floor(clamp(elapsed/12)*11):phase===1?3:7):chapter.id==='india'?phase+1:chapter.id==='jets'||chapter.id==='rain'?phase:1;
- return{...chapterState(chapter,{value,toggle,time,phase}),cue:chapter.cues[phase]};
+ return{...chapterState(chapter,{value,toggle:chapter.id==='variability'?phase===1:toggle,time,phase}),cue:chapter.cues[phase]};
 }
 export function formatControl(chapter,value){
  if(chapter.id==='coast')return value+'%';
@@ -30,4 +30,4 @@ export function formatControl(chapter,value){
  if(chapter.id==='rain')return ['Lift','Trough','Retreat'][value];
  return value<0?'Cool phase':value>0?'Warm phase':'Neutral';
 }
-export async function chapterRecordings(chapter){return chapter.id==='coast'?(await import('./recordings.js?v=2026121207')).recordings:(await import(`./${chapter.id}/recordings.js?v=2026121207`)).recordings;}
+export async function chapterRecordings(chapter){return chapter.id==='coast'?(await import('./recordings.js?v=2026121208')).recordings:(await import(`./${chapter.id}/recordings.js?v=2026121208`)).recordings;}
