@@ -42,5 +42,25 @@ current tools do not expose generic download of legacy uploaded originals.
 
 ## Cloud and plugin release
 
-Cloud workflow execution and private plugin save/read-back are separate acceptance
-steps from local tests; their exact results are appended once observed.
+Both the push and PR toolkit jobs passed on code commit
+`ea4b537819b1695df22b580e2eeac681b86a00cc`:
+[PR cloud run](https://github.com/invincy/invincible/actions/runs/49007733068)
+and [push cloud run](https://github.com/invincy/invincible/actions/runs/49007726967).
+Downloaded artifact `16631425629` and verified the ZIP plus every result-file
+SHA-256. Its 13 files contain a watertight 60 × 40 × 4 mm model, GLB validation
+with zero errors/warnings, and an SVG with two traced paths. The initial cloud
+attempt ran the tools successfully but artifact upload excluded its hidden output
+folder; switching to a visible temporary directory fixed that failure.
+
+The original private Video Director plugin was updated to 1.2.0. Read-back matches
+both versioned manifests, the amended video guidance, and the new toolkit skill
+and reference. Both original MCP configuration files are byte-identical to the
+previous release. The authenticated profile still succeeds after the update.
+This is a package/read-back and connection check; it does not assert that this
+already-open chat's cached skill catalog has refreshed.
+
+The broader V2 workflow is not claimed green. Its Video Studio job passes all
+39 unit cases, then its unchanged browser fixture expects `recordings in the Audio
+timeline` while the UI returns `1 clips in the Audio timeline`. The existing root
+Life Reserve assertions also remain failing. No unrelated UI/test repair is
+included in this toolkit release.
