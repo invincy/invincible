@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "language": "hi-IN",
+  "speaker": "Aoede",
+  "delivery": "social",
+  "finalSpeed": 1.2,
+  "playbackRate": 1,
+  "scope": "New educational narration for this Learn lesson only. Existing Studio projects and recordings are unchanged.",
+  "beats": [
+    {
+      "id": "equal",
+      "title": "Start with two air columns",
+      "text": "Monsoon को समझने के लिए, पहले एक छोटी सी air circulation समझते हैं। यहाँ दो air columns हैं। शुरुआत में दोनों का temperature बराबर है। एक ही height पर दोनों का pressure भी बराबर है। इसलिए अभी कोई organised horizontal airflow नहीं है।"
+    },
+    {
+      "id": "heating",
+      "title": "Heat changes the air column",
+      "text": "अब दाईं तरफ की जमीन को गर्म करते हैं। जमीन के पास की air गर्म होकर expand होती है। आसपास की air से कम dense होने पर वह ऊपर उठ सकती है। गर्म air column फैलता है। ध्यान रहे, सिर्फ गर्म करने से surface pressure अपने आप कम नहीं हो जाता।"
+    },
+    {
+      "id": "aloft",
+      "title": "Compare pressure at equal height",
+      "text": "अब ऊपर की इस horizontal line पर दोनों तरफ का pressure compare कीजिए। गर्म column में, इस height पर pressure ठंडे column से ज्यादा हो सकता है। यह horizontal pressure difference air को ठंडी तरफ धकेलता है। ऊपर का high, नीचे से ज्यादा pressure नहीं है। Comparison हमेशा एक ही height पर है।"
+    },
+    {
+      "id": "surface",
+      "title": "Air redistribution changes surface pressure",
+      "text": "ऊपर से air निकलने पर गर्म तरफ के column में air का कुल mass कम होता है। इसलिए surface pressure कम होता है। ठंडी तरफ mass बढ़ने से surface pressure बढ़ता है। अब surface पर pressure difference उलटी दिशा में है। Air, ठंडी high pressure वाली तरफ से गर्म low pressure वाली तरफ चलती है।"
+    },
+    {
+      "id": "loop",
+      "title": "Follow the complete circulation",
+      "text": "अब पूरा loop follow कीजिए। Surface पर air गर्म तरफ आती है, ऊपर उठती है, और ऊँचाई पर ठंडी तरफ लौटती है। ठंडी तरफ नीचे उतरकर circulation पूरी होती है। ये arrows एक simplified model दिखाते हैं। असली atmosphere में rotation, friction और दूसरे weather systems भी airflow को बदलते हैं।"
+    },
+    {
+      "id": "explore",
+      "title": "Try it yourself",
+      "text": "अब Explore चुनिए। Heating बढ़ाइए और घटाइए। इस model में temperature contrast बढ़ने पर pressure difference और circulation मजबूत होते हैं। Heating को zero पर लाकर दोनों columns compare कीजिए। Pressure labels छिपाकर airflow follow कीजिए। यही basic idea आगे हमें pressure belts और Indian monsoon समझने में मदद करेगा।"
+    }
+  ]
+}
