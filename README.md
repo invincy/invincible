@@ -28,6 +28,12 @@ The main React app chooses and lazily loads its page in `react/src/App.jsx`. Its
 
 ## Creator Studio: one video flow
 
+Company to Crown also opens as a [landscape learning presentation](learn/index.html).
+Both parts reference their existing saved scenes and private media, with chapter
+navigation, streamed original narration and an on-demand narrated MP4 export.
+No second media upload or independent film draft is created. See the
+[presentation architecture and verification](docs/company-to-crown-presentation.md).
+
 Studio now opens with shared cloud uploads, one complete-video JSON import, the scene/audio timeline and MP4 export on the same screen. Assets uploaded through Studio, Maps or production clips use the same private account library; owners can sync complete video drafts across devices. Existing projects and detailed editors remain available. See [the workflow and storage contract](docs/creator-single-flow.md).
 
 Creator Studio works directly with Codex through its native project tools, measured
