@@ -4,6 +4,8 @@
 @import './editor.css';
 @import './task-focus.css';
 @import '../../shared/spatial-workspace.css';
+@import '../../shared/workspace-polish.css';
+@import './connected-mobile.css';
 .v2-controls, .v2-hud > .inv-account-host { pointer-events: auto; }
 .v2-controls { position: relative; }
 .v2-controls > summary {

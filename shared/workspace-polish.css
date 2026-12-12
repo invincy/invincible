@@ -1,0 +1,104 @@
+/* One visual foundation for existing workspaces; forms, paper and media keep their own layout. */
+html[data-visual-theme="three"] {
+  --ui-accent:#75e9ff; --ui-focus-ring:#75e9ff; --app-canvas:#060b14;
+  --app-surface:rgba(8,22,35,.84); --app-surface-raised:#0c1c2b;
+  --ui-border:#63cde326; --ui-text:#eaf5fc; --ui-text-muted:#aac1d0;
+}
+html[data-visual-theme="two"] {
+  --ui-accent:#bbef9a; --ui-focus-ring:#bbef9a;
+  --app-surface:rgba(9,27,20,.84); --app-surface-raised:#11291d;
+}
+html[data-visual-theme="one"] {
+  --ui-accent:#ffd27e; --ui-focus-ring:#ffd27e;
+  --app-surface:rgba(25,21,16,.86); --app-surface-raised:#211d16;
+}
+.invincible-page-chrome body { color:var(--ui-text,#eaf5fc); font-family:Inter,system-ui,sans-serif; }
+.invincible-page-chrome :is(.v2-shell,.v2-canvas,.v2-auth,.react-app-shell,.app-loading,.app-login,.focus-shell,.app-viewport-wrapper,.stage-container) { background:transparent!important; }
+.invincible-page-chrome :is(.space-panels>.space-panel,.garage-page .panel,.garage-page .summary-grid article,.reminder-card,.v2-panel,.v2-kanban-lane) {
+  background:var(--app-surface)!important; border-color:var(--ui-border); box-shadow:none;
+}
+.invincible-page-chrome .space-panels>.space-panel { border:0; border-radius:16px; padding:16px; }
+.invincible-page-chrome :is(.garage-page,.workday-page,.reminders-page,.task-workspace-page,.invincible-ai-page) {
+  --cyan:var(--ui-accent); --cyan2:var(--ui-accent); --line:var(--ui-border); --muted:var(--ui-text-muted);
+}
+.invincible-page-chrome :is(.react-topbar,.global-nav) { background:transparent!important; border-color:var(--ui-border); box-shadow:none; }
+.invincible-page-chrome :is(.react-mobile-tabs,.mobile-tabbar,.desktop-nav,.react-desktop-nav) { border-color:var(--ui-border); }
+.invincible-page-chrome :is(.eyebrow,.v2-eyebrow,.finance-eyebrow,.ai-eyebrow) { font-size:12px; }
+.invincible-page-chrome .react-mobile-title { display:none; }
+.invincible-page-chrome :is(.ai-page-header>div>p,.ai-page-header .ai-eyebrow,.ai-welcome>.ai-eyebrow,.ai-welcome>p) { display:none; }
+.invincible-page-chrome .v2-auth h1 { font-size:40px; }
+.invincible-page-chrome .v2-auth .v2-primary { background:var(--ui-accent); color:#06121b; border-color:transparent; }
+.invincible-page-chrome .mobile-page-name { display:none; }
+.invincible-page-chrome :is(button,a,input,select,textarea):focus-visible { outline:2px solid var(--ui-focus-ring); outline-offset:3px; }
+.invincible-page-chrome :is(.space-panel,.panel,.vehicle-copy,.v2-task-card,.reminder-card) { overflow-wrap:anywhere; min-width:0; }
+
+/* Garage: the vehicle is the visual; metrics are compact readings, not four empty billboards. */
+.invincible-page-chrome .garage-page .app-header { background:transparent!important; padding:12px 24px; border:0; }
+.invincible-page-chrome .garage-page .brand .eyebrow { display:none; }
+.invincible-page-chrome .garage-page .brand h1 { font-family:inherit; font-size:26px; letter-spacing:-.03em; }
+.invincible-page-chrome .garage-page .vehicle-hero { min-height:0; padding:20px 24px; border:0; background:var(--app-surface)!important; box-shadow:none; }
+.invincible-page-chrome .garage-page .vehicle-hero::after { display:none; }
+.invincible-page-chrome .garage-page .vehicle-hero h2 { font-family:inherit; font-size:clamp(24px,3vw,34px); text-shadow:none; }
+.invincible-page-chrome .garage-page .vehicle-art { opacity:.3; }
+.invincible-page-chrome .garage-page .summary-grid { gap:0; padding:12px 0; margin:12px 0; border-block:1px solid var(--ui-border); }
+.invincible-page-chrome .garage-page .summary-grid article { padding:8px 16px; border:0; border-radius:0; background:transparent!important; box-shadow:none; }
+.invincible-page-chrome .garage-page .summary-grid article+article { border-left:1px solid var(--ui-border); }
+.invincible-page-chrome .garage-page .summary-grid article::before { display:none; }
+.invincible-page-chrome .garage-page .summary-grid strong { font-family:inherit; font-variant-numeric:tabular-nums; }
+.invincible-page-chrome .garage-page .summary-grid span { font-size:12px; text-transform:none; letter-spacing:0; margin-bottom:5px; }
+.invincible-page-chrome .garage-page .space-panel>.panel { padding:0; border:0; border-radius:0; background:transparent!important; box-shadow:none; }
+.invincible-page-chrome .garage-page .panel-title .eyebrow { display:none; }
+.invincible-page-chrome .garage-page .panel-title h2 { font-size:20px; }
+.invincible-page-chrome .garage-page .record-icon { border:0; background:transparent; box-shadow:none; color:var(--ui-accent); }
+.invincible-page-chrome .garage-page .empty { padding:12px 0; text-align:left; font-size:14px; }
+.invincible-page-chrome .garage-page :is(.primary,.secondary) { min-height:44px; }
+.invincible-page-chrome .garage-page :is(input,select,select option) { background:var(--app-surface-raised); color:var(--ui-text); border-color:var(--ui-border); }
+.invincible-page-chrome .garage-page .primary { background:var(--ui-accent); color:#06121b; box-shadow:none; }
+.invincible-page-chrome .garage-page .status.ok:empty { display:none; }
+
+/* Repeated captions and success footers do not need a permanent slot. */
+.invincible-page-chrome :is(.v2-region-tag,.v2-preview-label,.v2-prototype-note,.v2-brand small) { display:none; }
+.invincible-page-chrome .v2-move-feedback:empty { display:none; }
+.invincible-page-chrome .v2-theme-three-brand>span,.invincible-page-chrome .v2-theme-two-brand>span { display:none; }
+.invincible-page-chrome .v2-region-connected>.v2-region-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.invincible-page-chrome :is(.v2-theme-three,.v2-theme-two) .v2-guide-mission { min-height:0; }
+.invincible-page-chrome :is(.v2-theme-three,.v2-theme-two) :is(.v2-guide-mission,.v2-guide-todos,.v2-guide-work) { box-shadow:none; border-color:var(--ui-border); }
+.invincible-page-chrome .v2-shell .v2-arc-nav .v2-arc-stop[data-destination="dashboard"] { color:var(--ui-accent); }
+.invincible-page-chrome .v2-shell .v2-arc-nav .v2-arc-stop[data-destination="dashboard"] svg { color:inherit; filter:none; }
+.invincible-page-chrome .portfolio-page:has(.pf) { background:transparent!important; }
+.invincible-page-chrome[data-visual-theme="three"] .pf { --pf-glass:linear-gradient(145deg,#0d2437de,#091a29db); --pf-bg:#143c5826; --pf-raised:#53cbe51c; --pf-field:#061624a8; --pf-line:#65cde32e; --pf-ink:#eaf5fc; --pf-muted:#acc4d2; --pf-accent:#75e9ff; }
+.invincible-page-chrome[data-visual-theme="three"] .pf .pf-primary { background:linear-gradient(120deg,#75e9ff,#21b2d8); color:#051521; }
+.invincible-page-chrome[data-visual-theme="three"] .pf-balance { background:radial-gradient(ellipse at 85% 0,#64dfff20,transparent 65%),linear-gradient(120deg,#12374e,#0b2436); border-color:#65cde32e; }
+.invincible-page-chrome[data-visual-theme="three"] .pf-balance .pf-balance-icon { background:#75e9ff18; color:#75e9ff; box-shadow:none; }
+.invincible-page-chrome[data-visual-theme="three"] .pf-growth .pf-switch button[aria-pressed=true] { background:#75e9ff; color:#051521; }
+.invincible-page-chrome .pf-dialog { background:var(--app-surface-raised); }
+.invincible-page-chrome .wc-toolbar>.wd-primary { margin-left:auto; }
+.invincible-page-chrome .creator-page .project-home-actions { justify-content:flex-end; border-top:0; padding-top:0; }
+.invincible-page-chrome .creator-page .project-home-actions .open-project { flex:none; width:auto; min-width:48px; }
+.invincible-page-chrome .creator-page :is(.due,.project-progress-copy strong):empty { display:none; }
+.invincible-page-chrome .pf>.pf-columns>.space-panel { background:transparent!important; padding:12px 0; border-radius:0; }
+.invincible-page-chrome :is(.task-workspace-page .project-identity>.eyebrow,.task-workspace-page .journey-head .eyebrow,.task-workspace-page .mission-topline .eyebrow,.task-workspace-page .vault-hint) { display:none; }
+.invincible-page-chrome .reminder-shell .sync-status.cloud { display:none; }
+.v2-focus-priority { margin:10px 0 14px; font-size:14px; line-height:1.5; color:#bfd5e1; }
+.v2-focus-priority label { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+.v2-focus-priority input { width:18px; height:18px; flex:none; accent-color:var(--ui-accent); }
+.v2-focus-priority small { display:block; color:#ffb5a7; font-size:12px; }
+@media(min-width:901px) {
+  .invincible-page-chrome .v2-theme-three .v2-guide-timer { aspect-ratio:auto; min-height:0; padding:20px; border-radius:16px; }
+  .invincible-page-chrome .v2-theme-three .v2-theme-three-timer-ring { display:none; }
+  .invincible-page-chrome .v2-theme-three .v2-guide-timer output { font-size:44px; }
+}
+@media(max-width:900px) {
+  .invincible-page-chrome .space-panels>.space-panel { padding:14px; }
+  .invincible-page-chrome .garage-page .app-header { padding:12px 16px; }
+  .invincible-page-chrome .garage-page .vehicle-hero { padding:18px; }
+  .invincible-page-chrome .garage-page .summary-grid article { padding:10px 12px; }
+  .invincible-page-chrome .garage-page .summary-grid article:nth-child(3) { border-left:0; }
+  .invincible-page-chrome .garage-page .summary-grid strong { font-size:21px; }
+}
+@media(max-width:350px) {
+  .invincible-page-chrome .pf .pf-holdings-caption { margin-block:4px; font-size:12px; }
+  .invincible-page-chrome .pf>.pf-columns>.space-panel { padding-block:6px; }
+  .invincible-page-chrome .pf .pf-summary>div { padding-block:5px; }
+}
+@media(prefers-reduced-motion:reduce) { .invincible-page-chrome .circuit-particles { animation:none!important; } }

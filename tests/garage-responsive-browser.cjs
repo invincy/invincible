@@ -40,6 +40,7 @@ const server = http.createServer((req, res) => {
       await page.route('https://**/*', route => route.abort());
       await page.goto(`http://127.0.0.1:${server.address().port}/invincible/garage/index.html`);
       await page.locator('#serviceList .record').waitFor();
+      if([1280,390].includes(width)){fs.mkdirSync(path.join(root,'.test-output/electric-garage'),{recursive:true});await page.screenshot({path:path.join(root,'.test-output/electric-garage',`garage-${width}.png`)});}
       const measurements = await page.evaluate(() => {
         const bounds = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; };
         const textOverflow = ['.vehicle-copy', '#serviceList .record-main > div', '#reminderList .record > div:first-child', '#lastService'].filter(selector => { const el = document.querySelector(selector); return el.scrollWidth > el.clientWidth + 1; });

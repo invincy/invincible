@@ -54,9 +54,9 @@ exports.check=async({browser,base,output,name})=>{
     await frame.getByLabel('Draft').click();await frame.getByLabel('Draft').fill('Account private draft');assert.equal(await frame.getByLabel('Draft').inputValue(),'Account private draft');
     await page.evaluate(()=>window.switchAccount('bob'));await page.waitForTimeout(200);
     assert.equal(await frame.getByLabel('Draft').inputValue(),'','Account change remounts embedded tools');
-    await page.setViewportSize({width:393,height:852});await page.getByRole('navigation',{name:'Explore spaces'}).getByRole('link',{name:'01 Main Dashboard'}).waitFor();
-    assert.equal(await page.locator('.v2-canvas>.v2-region').count(),2,'Mobile retains its current two spaces');
-    assert.equal(await page.locator('.v2-connected-space iframe').count(),0);
+    await page.setViewportSize({width:393,height:852});await page.getByRole('navigation',{name:'Explore spaces'}).getByRole('button',{name:'01 Main Dashboard'}).waitFor();
+    assert.equal(await page.locator('.v2-canvas>.v2-region').count(),13,'Mobile retains the connected destinations');
+    assert.ok(await page.locator('.v2-connected-space iframe').count()>0,'Resizing keeps visited tools mounted');
     assert.deepEqual(errors,[]);
     console.log(name+' connected spaces: order, lazy loading, equal panels, drafts, project reload, account isolation and mobile passed');
   }catch(error){await page.screenshot({path:path.join(output,name+'-connected-failure.png')}).catch(()=>{});throw error;}finally{await context.close();}

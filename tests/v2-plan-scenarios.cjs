@@ -144,12 +144,12 @@ module.exports = async function exercisePlanEditor({browser, base, output, name}
     await page.screenshot({path:path.join(output,name+'-plan-phone.png')});
     await page.getByRole('button',{name:'Close plan importer',exact:true}).click();
     await page.evaluate(()=>window.switchAccount('bob'));
-    await page.getByRole('link',{name:'02 My Workspace'}).click();
+    await page.getByRole('button',{name:'02 My Workspace'}).click();
     await paste();
     assert.equal(await page.getByLabel('Plan text',{exact:true}).inputValue(),'','another account cannot inherit the saved plan draft');
     await page.getByRole('button',{name:'Close plan importer',exact:true}).click();
     await page.evaluate(()=>window.switchAccount('alice'));
-    await page.getByRole('link',{name:'02 My Workspace'}).click();
+    await page.getByRole('button',{name:'02 My Workspace'}).click();
     await paste();
     assert.equal(await page.getByLabel('Plan text',{exact:true}).inputValue(),plan);
     await page.getByRole('button',{name:'Clear draft',exact:true}).click();

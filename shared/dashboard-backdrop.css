@@ -11,17 +11,7 @@
 }
 
 .dashboard-backdrop svg { display: none; }
-[data-visual-theme="three"] .dashboard-backdrop::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(62vmin, 680px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: url("./electric-backdrop-ring.svg") center / contain no-repeat;
-  filter: drop-shadow(0 0 4px #00dfff70);
-}
+.dashboard-backdrop::before { content:none!important; }
 [data-visual-theme="three"] .dashboard-backdrop {
   background-color: #060b14;
   background-image: radial-gradient(ellipse at 50% 44%, #09213b88, transparent 46%),
@@ -40,11 +30,14 @@
   height: 100%;
 }
 
-.dashboard-backdrop use {
+.dashboard-backdrop :is(path,circle,use) {
   fill: none;
   stroke: #1b91c07a;
   vector-effect: non-scaling-stroke;
 }
+.dashboard-backdrop .electric-ring-track { stroke: #38bdf82e; stroke-width: 1; }
+.dashboard-backdrop .electric-ring { stroke: #00dfff99; stroke-width: 1.2; transform-origin: center; transform: rotate(-90deg); filter: drop-shadow(0 0 4px #00dfff70); }
+.backdrop-paused .circuit-particles { animation-play-state: paused; }
 
 .dashboard-backdrop .circuit-particles {
   stroke: #00dfff;

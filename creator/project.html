@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../site-nav.css?v=19">
-  <link rel="stylesheet" href="../shared/dashboard-backdrop.css?v=4">
+  <link rel="stylesheet" href="../shared/dashboard-backdrop.css?v=5">
   <link rel="stylesheet" href="project.css?v=2026112403">
   <link rel="stylesheet" href="video-studio/editor-shell.css?v=2026112302">
   <link rel="stylesheet" href="storyboard.css?v=5">
@@ -29,7 +29,7 @@
     document.documentElement.dataset.visualTheme = 'one';
     try {
       const theme = localStorage.getItem('invincible-visual-theme');
-      if (theme === 'two' || theme === 'three') document.documentElement.dataset.visualTheme = theme;
+      if (['one','two','three'].includes(theme)) document.documentElement.dataset.visualTheme = theme;
       document.documentElement.dataset.backdropMotion = localStorage.getItem('invincible-electric-motion') || 'subtle';
     } catch {}
   </script>
@@ -41,7 +41,7 @@
     </svg>
   </div>
   <nav class="global-nav" data-compact-nav data-icon-nav aria-label="Primary navigation"><a class="nav-brand" href="/invincible/">INVINCIBLE</a></nav>
-  <script type="module" src="../site-nav.js?v=8"></script>
+  <script type="module" src="../site-nav.js?v=9"></script>
 
   <header class="project-header">
     <a class="project-icon back" href="/invincible/creator/" title="Back to projects" aria-label="Back to projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg></a>

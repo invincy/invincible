@@ -9,7 +9,7 @@ function controls(){document.querySelectorAll('#addVehicle,#app button,#vehicleS
 function dialogError(message){document.querySelectorAll('.garage-save-error').forEach(node=>node.remove());if(!message)return;const dialog=document.querySelector('dialog[open]');if(dialog){const node=document.createElement('p');node.className='garage-save-error';node.setAttribute('role','alert');node.textContent=message;dialog.querySelector('.dialog-actions').before(node)}}
 const monthKey=()=>cursor.getFullYear()+"-"+String(cursor.getMonth()+1).padStart(2,"0");
 function esc(v){const d=document.createElement("div");d.textContent=v??"";return d.innerHTML}
-function status(m,t=""){$("status").textContent=m;$("status").className="status "+t}
+function status(m,t=""){$("status").textContent=m;$("status").className="status "+t;$("status").hidden=t==='ok'&&/^(Saved|Synced) to Firebase$/.test(m)}
 function vehicle(){return state.vehicles.find(x=>x.id===activeId)}
 function rows(key){return state[key].filter(x=>x.vehicleId===activeId)}
 function formValue(form,name,value){const el=form.elements[name];if(el)el.type==="checkbox"?el.checked=!!value:el.value=value??""}

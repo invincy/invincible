@@ -19,7 +19,7 @@ if (window.parent !== window) {
   const syncTheme = () => {
    let theme;
    try { theme = localStorage.getItem('invincible-visual-theme'); } catch {}
-   document.documentElement.dataset.visualTheme = theme === 'two' || theme === 'three' ? theme : 'one';
+   document.documentElement.dataset.visualTheme = ['one','two','three'].includes(theme) ? theme : 'three';
   };
   syncTheme();
   window.addEventListener('storage', event => {
@@ -35,7 +35,7 @@ if (window.parent !== window) {
 <body class="voiceover-page studio-ui">
 <canvas class="tts-forest" aria-hidden="true"></canvas>
 <nav class="global-nav" data-compact-nav data-icon-nav aria-label="Primary navigation"><a class="nav-brand" href="/invincible/">INVINCIBLE</a></nav>
-<script type="module" src="../site-nav.js?v=8"></script>
+<script type="module" src="../site-nav.js?v=9"></script>
 <main>
 <header class="heading"><a class="back" href="./">← Creator Studio</a><nav class="creator-tool-nav" aria-label="Creator tools"><a class="current-tool" href="tts.html" aria-current="page"><h1>Voiceover</h1></a><a href="images.html">Image generator</a></nav></header>
 <p id="accountStatus" class="account" role="status">Restoring your Invincible account…</p>

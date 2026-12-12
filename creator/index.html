@@ -14,14 +14,14 @@
   <link rel="stylesheet" href="../site-nav.css?v=20">
   <script>
     const root = document.documentElement;
-    root.dataset.visualTheme = 'one';
+    root.dataset.visualTheme = 'three';
     try {
       const theme = localStorage.getItem('invincible-visual-theme');
-      if (theme === 'two' || theme === 'three') root.dataset.visualTheme = theme;
+      if (['one','two','three'].includes(theme)) root.dataset.visualTheme = theme;
       root.dataset.backdropMotion = localStorage.getItem('invincible-electric-motion') || 'subtle';
     } catch {}
   </script>
-  <link rel="stylesheet" href="../shared/dashboard-backdrop.css?v=4">
+  <link rel="stylesheet" href="../shared/dashboard-backdrop.css?v=5">
   <link rel="stylesheet" href="creator.css?v=2026112402">
   <link rel="stylesheet" href="production-workbench.css?v=13">
 <meta name="theme-color" content="#000000">  <link rel="stylesheet" href="history-workspace.css?v=2026110903">
@@ -39,7 +39,7 @@
     </svg>
   </div>
   <nav class="global-nav" data-compact-nav data-icon-nav aria-label="Primary navigation"><a class="nav-brand" href="/invincible/">INVINCIBLE</a></nav>
-  <script type="module" src="../site-nav.js?v=8"></script>
+  <script type="module" src="../site-nav.js?v=9"></script>
 
   <header class="studio-header">
     <div class="studio-header-title"><a id="creatorHomeBack" href="./" hidden>← Creator Studio</a><h1 id="creatorPageTitle">Creator Studio</h1></div>
@@ -123,6 +123,6 @@
       <div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button id="toolNewProject" type="button" class="primary">New project</button></div>
     </form>
   </dialog>
-  <script type="module" src="creator.js?v=2026120801"></script>
+  <script type="module" src="creator.js?v=2026121201"></script>
 </body>
 </html>
