@@ -74,3 +74,20 @@ test('the returned duration comes from decoding the final MP3',async()=>{
  await f.worker(jobId,{measureMp3:async bytes=>{assert.equal(bytes.toString(),'final mp3');return 9.987;}});
  assert.equal((await f.api.retrieve(f.identity,jobId)).recording.durationSeconds,9.987);
 });
+
+test('3.8 is opt-in with independent job identity; existing completed 2.5 recording is immutable',async()=>{
+ const f=fixture(),legacy=await f.api.generate(f.identity,f.request);await f.worker(legacy.jobId);
+ const before=await f.api.retrieve(f.identity,legacy.jobId);
+ assert.equal(before.settings.modelName,'gemini-2.5-flash-tts');
+ const recipe={...f.request,modelName:'gemini-3.8-flash-tts'};
+ await assert.rejects(()=>f.api.generate(f.identity,recipe),/different narration/);
+ const fresh=await f.api.generate(f.identity,{...recipe,idempotencyKey:'gemini38-gu-canary'});
+ assert.notEqual(fresh.jobId,legacy.jobId);
+ await f.worker(fresh.jobId,{generateRecording:async input=>{
+  assert.equal(input.data.modelName,'gemini-3.8-flash-tts');assert.equal(input.data.speed,1);assert.equal(input.data.voiceName,'gu-IN-Gemini-Aoede');
+  return {audioBase64:Buffer.from('new source').toString('base64'),filename:'gemini38.mp3',durationSeconds:12};
+ }});
+ const after=await f.api.retrieve(f.identity,legacy.jobId),next=await f.api.retrieve(f.identity,fresh.jobId);
+ assert.equal(after.recording.sha256,before.recording.sha256);assert.equal(after.recording.finalSpeed,1.2);
+ assert.equal(next.recording.finalSpeed,1.2);assert.equal(next.recording.playbackRate,1);assert.equal(f.retimes,2);
+});

@@ -1,5 +1,5 @@
 // Gemini uses the same authenticated Cloud TTS endpoint, with separate text and prompt fields.
-const MODELS=['gemini-2.5-flash-tts','gemini-2.5-pro-tts'];
+const MODELS=['gemini-2.5-flash-tts','gemini-2.5-pro-tts','gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'];
 const LANGUAGES=['hi-IN','en-IN','en-US','gu-IN'];
 const SPEAKERS=[['Charon','MALE'],['Fenrir','MALE'],['Puck','MALE'],['Kore','FEMALE'],['Aoede','FEMALE'],['Leda','FEMALE']];
 const DELIVERY={

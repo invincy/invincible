@@ -3,8 +3,8 @@ const path=require('node:path'),os=require('node:os'),{execFile}=require('node:c
 const {getApp}=require('firebase-admin/app');
 const {normalizeVoices,parseInput,prepareRequests,readWav,makeWav,SAMPLE_RATE}=require('./tts-model');
 const {geminiVoices}=require('./tts-gemini');
+const {isGemini38,requestGemini38,applyGain,GoogleTtsError}=require('./tts-gemini38');
 const execute=promisify(execFile);
-class GoogleTtsError extends Error{constructor(status){super('Google Text-to-Speech request failed.');this.status=status;}}
 async function googleRequest(route,body,{fetcher=fetch,credential=getApp().options.credential}={}){
  const {access_token}=await credential.getAccessToken();
  const response=await fetcher('https://texttospeech.googleapis.com/v1/'+route,{
@@ -46,7 +46,7 @@ async function retimeMp3(mp3,speed,{ffmpeg=require('ffmpeg-static'),tempRoot=os.
   const bytes=await readFile(output);if(!bytes.length)throw Error('Speed-adjusted MP3 encoding produced empty audio.');return bytes;
  }finally{await rm(directory,{recursive:true,force:true});}
 }
-async function generate(data,{voices,request=googleRequest,encoder=encodeMp3}={}){
+async function generate(data,{voices,request=googleRequest,encoder=encodeMp3,agentRequest=(args)=>requestGemini38(args,{credential:getApp().options.credential,projectId:getApp().options.projectId||process.env.GCLOUD_PROJECT||process.env.GOOGLE_CLOUD_PROJECT})}={}){
  voices=voices||await listVoices(request);
  const voice=voices.find(v=>v.name===data?.voiceName),input=parseInput(data,voice),requests=prepareRequests(input,voice);
  const chunks=[];let pcmBytes=0;
@@ -54,9 +54,15 @@ async function generate(data,{voices,request=googleRequest,encoder=encodeMp3}={}
   const audioConfig={audioEncoding:'LINEAR16',sampleRateHertz:SAMPLE_RATE,volumeGainDb:input.volume};
   if(voice.capabilities.speed&&voice.family!=='Gemini')audioConfig.speakingRate=input.speed;
   if(voice.capabilities.pitch)audioConfig.pitch=input.pitch;
-  const response=await request('text:synthesize',{input:part,voice:{languageCode:input.languageCode,name:voice.speaker||voice.name,...(input.modelName?{modelName:input.modelName}:{})},audioConfig});
-  if(typeof response.audioContent!=='string')throw Error('Google returned no audio.');
-  const pcm=readWav(Buffer.from(response.audioContent,'base64'));
+  let pcm;
+  if(voice.family==='Gemini'&&isGemini38(input.modelName)){
+   const wav=await agentRequest({modelName:input.modelName,text:part.text,style:part.prompt,languageCode:input.languageCode,speaker:voice.speaker});
+   pcm=applyGain(readWav(wav),input.volume);
+  }else{
+   const response=await request('text:synthesize',{input:part,voice:{languageCode:input.languageCode,name:voice.speaker||voice.name,...(input.modelName?{modelName:input.modelName}:{})},audioConfig});
+   if(typeof response.audioContent!=='string')throw Error('Google returned no audio.');
+   pcm=readWav(Buffer.from(response.audioContent,'base64'));
+  }
   pcmBytes+=pcm.length;
   if(pcmBytes>SAMPLE_RATE*2*600)throw Error('Audio exceeds the ten-minute recording limit. Split this narration.');
   chunks.push(pcm);
