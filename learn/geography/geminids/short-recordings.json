@@ -1,0 +1,93 @@
+[
+  {
+    "id": "hook",
+    "title": "hook",
+    "file": "hook.mp3",
+    "text": "आज और कल रात—बाहर निकलकर आसमान देखना! Geminids meteor shower अपने peak के आसपास होगा। लेकिन ये shooting stars आते कहाँ से हैं?",
+    "durationSeconds": 8.210625,
+    "sha256": "629b2d9bf006dea2e3328c5697ae5787985de37b3928fc005408a86a06596d7f",
+    "bytes": 166124,
+    "finalSpeed": 1.2,
+    "playbackRate": 1,
+    "trimStart": 0.125,
+    "trimEnd": 0
+  },
+  {
+    "id": "asteroid",
+    "title": "asteroid",
+    "file": "asteroid.mp3",
+    "text": "ज़्यादातर meteor showers comets से आते हैं। लेकिन Geminids के पीछे है तीन हज़ार दो सौ Phaethon नाम का एक asteroid।",
+    "durationSeconds": 8.384916666666667,
+    "sha256": "2c2c28a74a145f9af3e4d6f940af4dd9e4a222eeb0bd1c504df648d80aeba235",
+    "bytes": 169484,
+    "finalSpeed": 1.2,
+    "playbackRate": 1,
+    "trimStart": 0,
+    "trimEnd": 0
+  },
+  {
+    "id": "orbit",
+    "title": "orbit",
+    "file": "orbit.mp3",
+    "text": "इसके रास्ते में धूल और पत्थर के छोटे-छोटे टुकड़े फैले हैं। हर December, Earth इसी debris stream से गुज़रती है।",
+    "durationSeconds": 7.1505,
+    "sha256": "166f35b297605bac130444b31f760db2fae729a7dca6bbe49efd808a01405204",
+    "bytes": 144524,
+    "finalSpeed": 1.2,
+    "playbackRate": 1,
+    "trimStart": 0,
+    "trimEnd": 0
+  },
+  {
+    "id": "entry",
+    "title": "entry",
+    "file": "entry.mp3",
+    "text": "ये टुकड़े पैंतीस kilometres per second की speed से atmosphere में घुसते हैं। हवा से टकराकर ये और आसपास की gases चमकने लगती हैं।",
+    "durationSeconds": 7.369958333333333,
+    "sha256": "48f16291e0e82dcac70cf8cadf3006fed0632fb3743a6e29c41e703429c55e76",
+    "bytes": 149324,
+    "finalSpeed": 1.2,
+    "playbackRate": 1,
+    "trimStart": 0,
+    "trimEnd": 0
+  },
+  {
+    "id": "radiant",
+    "title": "radiant",
+    "file": "radiant.mp3",
+    "text": "नाम Geminids इसलिए है क्योंकि ये Gemini constellation की दिशा से आते दिखाई देते हैं, लेकिन पूरे आसमान में दिख सकते हैं।",
+    "durationSeconds": 6.765833333333333,
+    "sha256": "d8a692ed3db7f45ab5581ab254773f2c856d427a5743e9eba514bae89d28f298",
+    "bytes": 136844,
+    "finalSpeed": 1.2,
+    "playbackRate": 1,
+    "trimStart": 0,
+    "trimEnd": 0
+  },
+  {
+    "id": "colors",
+    "title": "colors",
+    "file": "colors.mp3",
+    "text": "पीली चमक sodium से, blue-green magnesium से, और लाल चमक atmospheric gases से आ सकती है।",
+    "durationSeconds": 6.156541666666667,
+    "sha256": "76021b87561c1265aef90787cf811debf74d3ad5ad49fbe51257a1d72bc0744c",
+    "bytes": 124844,
+    "finalSpeed": 1.2,
+    "playbackRate": 1,
+    "trimStart": 0,
+    "trimEnd": 0
+  },
+  {
+    "id": "guide",
+    "title": "guide",
+    "file": "guide.mp3",
+    "text": "इस बार चाँद भी जल्दी डूब जाएगा। रात बारह के बाद, खासकर दो बजे के आसपास, शहर की lights से दूर आसमान देखना। Telescope नहीं चाहिए। इसीलिए कह रहा हूँ…",
+    "durationSeconds": 10.265333333333333,
+    "sha256": "35bc2bf477155686d1fe47dfb53b897c47b6c096e17a921a53e7beb3972b1035",
+    "bytes": 206924,
+    "finalSpeed": 1.2,
+    "playbackRate": 1,
+    "trimStart": 0,
+    "trimEnd": 0
+  }
+]

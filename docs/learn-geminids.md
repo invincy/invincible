@@ -57,3 +57,21 @@ with correct rate-1 narration and no browser errors. The representative
 13-second orbit segment encoded as H.264 1080×1920 at 30 fps with Opus audio
 and decoded cleanly in FFmpeg. Full render and Pages deployment are tracked
 separately from this segment check.
+
+## Event-specific looping Short
+
+The separate 2026 cut uses the same scene renderer and existing
+HyperFrames/GSAP adapter; `short-export.js` overrides only the dated opening
+and adds a deterministic 1.35-second closing dissolve into a cached exact
+opening frame. The seven separate final-speed Aoede recordings and their
+SHA-256 identities/trim decisions are in `short-recordings.json`. The hook
+has 125 ms of measured initial silence removed; no narration is accelerated
+again. The final spoken phrase "इसीलिए कह रहा हूँ…" leads into the opening
+hook. The MP4 is loop-ready, rather than attempting to force a video player
+to automatically repeat the file.
+
+Reproduce via `node tests/geminids-short-render.cjs` with Playwright/Chrome.
+It asserts exact source-frame equality at the loop boundary and a genuine
+transition frame, then renders through the native Studio encoder. For
+distribution, transcode Opus audio to AAC without re-encoding H.264 picture
+if the browser lacks AAC support. Total audio timeline: 54.178708 s.

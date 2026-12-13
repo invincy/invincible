@@ -48,13 +48,13 @@ function drawGuide(c,a,p,t){sky(c,t,true);for(let i=0;i<3;i++){const path=meteor
  txt(c,'Ahmedabad moonset ~9:35 PM · 13 Dec',270,746,19,colors.white,600,'center');txt(c,'Times vary by location; clouds may affect viewing.',270,776,15,colors.muted,500,'center');}
 const drawers=[drawHook,drawAsteroid,drawOrbit,drawEntry,drawRadiant,drawColors,drawGuide];
 
-export async function makeGeminidRenderer(canvas,{gsap=globalThis.gsap,reduced=false}={}){
+export async function makeGeminidRenderer(canvas,{gsap=globalThis.gsap,reduced=false,sceneSet=scenes}={}){
  const [earth,sun,asteroid]=await Promise.all([load('earth.webp'),load('sun.webp'),load('asteroid-turntable.webp')]);
  const media={earth,sun,asteroid},c=canvas.getContext('2d',{alpha:false});const motion={alpha:0,raise:14};
  // The existing pinned HyperFrames GSAP adapter provides deterministic frame
  // seeking; no independent wall-clock animation or second renderer.
  let adapter=null,animation=null;if(gsap){animation=gsap.timeline({paused:true});animation.to(motion,{alpha:1,raise:0,duration:.18,ease:'power2.out'}).to(motion,{alpha:1,raise:0,duration:.82});adapter=createGSAPFrameAdapter({id:'geminids-scene-entrance',fps:30,timeline:animation});adapter.init();}
- const drawScene=(index,p,time=0)=>{index=clamp(index,0,scenes.length-1);p=clamp(p);const s=scenes[index];if(adapter)adapter.seekFrame(reduced?30:Math.min(30,3+p*60));else{motion.alpha=1;motion.raise=0;}
+ const drawScene=(index,p,time=0)=>{index=clamp(index,0,sceneSet.length-1);p=clamp(p);const s=sceneSet[index];if(adapter)adapter.seekFrame(reduced?30:Math.min(30,3+p*60));else{motion.alpha=1;motion.raise=0;}
   c.save();c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
   drawers[index](c,media,p,time);header(c,s,motion);footer(c,s,motion);c.restore();};
  return{drawScene,draw(time,timeline){const i=beatIndex(timeline,time),beat=timeline.beats[i];drawScene(i,clamp((time-beat.startSeconds)/beat.durationSeconds),time);},isReady:()=>true,destroy(){animation?.kill();},motionEngine:adapter?'hyperframes-gsap':'native'};
