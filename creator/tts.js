@@ -1,3 +1,4 @@
+import {withMotionDefaults} from './video-studio/motion-instructions.js?v=2026121301';
 import {observeAuth} from '../shared/firebase-client.js';
 import {loadVoices,generateVoiceover,retimeVoiceover,runCreatorOpenAi} from './tts-api.js';
 import {createVoiceDemoPlayer} from './tts-voice-demo-player.js?v=2026111113';
@@ -110,7 +111,7 @@ function refreshAvailability(){
  $('copyMeasuredTiming').disabled=!timedTranscript||analysisBusy;
  $('playbackSpeed').disabled=!audioBytes||busy||loading||speedBusy;
  $('download').setAttribute('aria-disabled',String(!audioBytes||busy||loading||speedBusy));
- $('generateScenePlan').disabled=!timedTranscript||!validTimedTranscript().valid||!$('creativeInstructions').value.trim()||analysisBusy||scenePlanBusy||!user;
+ $('generateScenePlan').disabled=!timedTranscript||!validTimedTranscript().valid||analysisBusy||scenePlanBusy||!user;
  $('generateScenePlan').textContent=scenePlanBusy?'Generating sync plan…':'Next · Generate sync plan';
  $('openMotionStudio').setAttribute('aria-disabled',String(!scenePlanSaved));
  $('preview').disabled=!ready||!$('script').value.trim()||$('mode').value==='ssml';
@@ -442,7 +443,7 @@ function validTimedTranscript(){
  if(!Number.isFinite(timedTranscript.duration)||difference>.5)return{valid:false,message:`The final timestamp differs from the ${clock(timedTranscript.duration)} MP3 duration by ${difference.toFixed(3)} seconds.`};
  return{valid:true,message:`${timedTranscript.segments.length} segments · ${clock(timedTranscript.duration)} · timing locked`};
 }
-function updateScenePlanGate(){const check=validTimedTranscript();$('scenePlanGate').textContent=!check.valid?check.message:!$('creativeInstructions').value.trim()?'Paste animation instructions to continue.':check.message;refreshAvailability();}
+function updateScenePlanGate(){const check=validTimedTranscript();$('scenePlanGate').textContent=!check.valid?check.message:!$('creativeInstructions').value.trim()?'Ready. Standing documentary motion direction applies; additional instructions are optional.':check.message;refreshAvailability();}
 function repairTranscriptTiming(transcript) {
  const repaired = [];
  for (const item of transcript.segments) {
@@ -504,16 +505,16 @@ async function analyzeLocal(){
   const payload=timingProvider==='cloud'
    ?await runCreatorOpenAi({action:'transcribe',projectId:projectVoiceoverId,audioBase64:audioBase64()})
    :await localWorker.request('/api/voiceover/transcribe',{audioBase64:audioBase64()},{timeoutMs:180000});
-  timedTranscript=payload.transcript;renderTranscript();$('localAnalysisStatus').textContent=`${timingProviderName()} timing is ready. Saving this project checkpoint…`;try{await persistScriptSync({includeAudio:true});$('localAnalysisStatus').textContent=`${timingProviderName()} timing is saved. Review the words, add animation instructions, then generate the plan with ${providerName()}.`;}catch(saveError){$('localAnalysisStatus').textContent=`${timingProviderName()} timing is ready, but its project checkpoint could not be saved: ${saveError.message}`;}}
+  timedTranscript=payload.transcript;renderTranscript();$('localAnalysisStatus').textContent=`${timingProviderName()} timing is ready. Saving this project checkpoint…`;try{await persistScriptSync({includeAudio:true});$('localAnalysisStatus').textContent=`${timingProviderName()} timing is saved. Review the words, add any film-specific instructions if needed, then generate the plan with ${providerName()}.`;}catch(saveError){$('localAnalysisStatus').textContent=`${timingProviderName()} timing is ready, but its project checkpoint could not be saved: ${saveError.message}`;}}
  catch(error){timedTranscript=null;$('retryAnalysis').hidden=false;$('localAnalysisStatus').textContent=timingProvider==='cloud'?`OpenAI timing failed: ${friendly(error)} Your MP3 is still here.`:localVoiceoverError(error,'Scripting · Step 2');}
  finally{analysisBusy=false;updateScenePlanGate();updateAiFlow();}
 }
 async function generateScenePlan(){
- const check=validTimedTranscript();if(!check.valid||!$('creativeInstructions').value.trim()||scenePlanBusy)return;scenePlanBusy=true;scenePlanSaved=false;$('scenePlanReview').hidden=true;const started=Date.now(),flow=document.querySelector('.ai-script-flow');flow.classList.remove('plan-review-active');flow.classList.add('plan-generating');$('scenePlanProgress').hidden=false;
+ const check=validTimedTranscript();if(!check.valid||scenePlanBusy)return;scenePlanBusy=true;scenePlanSaved=false;$('scenePlanReview').hidden=true;const started=Date.now(),flow=document.querySelector('.ai-script-flow');flow.classList.remove('plan-review-active');flow.classList.add('plan-generating');$('scenePlanProgress').hidden=false;
  const showProgress=()=>{const seconds=Math.max(1,Math.round((Date.now()-started)/1000));$('localAnalysisStatus').textContent=`${providerName()} is creating the sync plan. Review will open automatically when it is ready.`;$('scenePlanProgressTime').textContent=`Matching ${timedTranscript.segments.length} locked timestamp${timedTranscript.segments.length===1?'':'s'} · ${seconds} sec elapsed`;};showProgress();scenePlanProgressTimer=setInterval(showProgress,1000);$('scenePlanProgress').scrollIntoView({behavior:'smooth',block:'start'});refreshAvailability();
  try{
   await persistScriptSync();
-  const planRequest={title:$('title').value,creativeInstructions:$('creativeInstructions').value,transcript:timedTranscript,production:true};
+  const planRequest={title:$('title').value,creativeInstructions:withMotionDefaults($('creativeInstructions').value),transcript:timedTranscript,production:true};
   const rawPayload=aiProvider==='cloud'?await runCreatorOpenAi({action:'plan',projectId:projectVoiceoverId,...planRequest}):await localWorker.request('/api/voiceover/plan',planRequest,{timeoutMs:330000});
   let payload=rawPayload;try{payload=await resolveCreatorPlanResourcesFromLibrary(rawPayload);}catch(resourceError){for(const scene of payload.analysis?.scenes||[])scene.missingInfo=[...new Set([...(scene.missingInfo||[]),resourceError.message])];}
   clearInterval(scenePlanProgressTimer);scenePlanProgressTimer=null;renderScenePlan(payload);$('localAnalysisStatus').textContent='Sync plan generated. Saving it with the final MP3…';refreshAvailability();

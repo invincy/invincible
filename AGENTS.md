@@ -27,6 +27,19 @@ that listing asset metadata downloads the recording. See the toolkit guide for
 current access boundaries. Keep private originals out of public Actions inputs,
 logs and artifacts. Use the browser for unsupported UI work or visual review.
 
+## Documentary motion — standing standard for every video and guided presentation
+
+For any Invincible/AdiChimp documentary, Short, explainer, narrated Learn lesson
+or plan presentation, even when the task starts in an ordinary chat, read
+[the standing documentary motion standard](docs/adichimp/DIRECTION.md#visual-focus-and-motion)
+before planning or editing. It is non-optional production direction, not a
+brand preset or topic-only note. Plan spoken-anchor visuals, purposeful motion
+through holds, progressive object reveals, minimal kinetic text and actual
+render/audio QA; brief purposeful holds are allowed. Keep the native contract,
+facts, approved audio and current film choices intact. Use the shared
+Creator Studio/Map Editor handoffs and Video Director skill. Never wait for the
+owner to repeat these preferences.
+
 ## Map Editor — permanent standard for every film
 
 For **any** Map Editor or map-video task, read and follow [docs/map-editor-production-standard.md](docs/map-editor-production-standard.md) before planning, editing, importing, previewing or exporting. This applies to every project and future video, not only Panipat. It defines the existing NASA imagery/country-overlay reference, source accuracy, large typography and rounded cards, intentional camera/layer animation, audio timing, preservation of editor features and actual-video acceptance checks. Current user instructions override style defaults. Keep film-specific content in its own brief.
@@ -62,7 +75,7 @@ The owner's intended voice defaults are Gemini Aoede (female), Social media /
 engaging delivery, and 1.2× final speed. Preserve them. Retiming must happen once;
 reopening the final MP3 must retain its displayed speed without accelerating it again.
 
-These rules belong to `invincy/invincible`. Keep project knowledge in this repository; do not copy its creative style, film content or architecture into global agent settings. No global configuration change is needed for a task here.
+These rules belong to `invincy/invincible`. Keep the detailed production knowledge here and in the generated motion reference bundled with the existing Video Director skill. A short, conditional user preference may point ordinary chats to this standard; do not apply the whole project architecture or film-specific content to unrelated work.
 
 ### Read only the context the task needs
 

@@ -1,5 +1,5 @@
 # AdiChimp storytelling playbook
-Version: v1.0 | Updated: 2026-12-01
+Version: v1.1 | Updated: 2026-12-13
 
 ## Identity and scope
 Take the audience on a discovery. Explain how systems work through geography,
@@ -84,11 +84,14 @@ Record PASS / REVISE / UNREVIEWED with evidence in the individual video's handof
 A checklist is a review aid, not a prediction of retention or proof of video quality.
 
 ## ChatGPT Project setup
-Create a Project named **AdiChimp Production Studio**. Upload ADICHIMP_CONTEXT.md;
+The **AdiChimp Production Studio** Project is optional. If using it, upload ADICHIMP_CONTEXT.md;
 its appendix includes the editorial schema. Use a separate chat per video and keep
 that video's latest brief/research with it. A Custom GPT is optional later.
 Replace the previous context upload when the master changes; do not accumulate old
 versions. Project uploads are snapshots, not an automatic connection to GitHub.
+For ordinary new chats, use the existing Invincible Video Director skill or read
+the current repository AGENTS.md and DIRECTION.md; the motion standard does not
+depend on starting a chat inside the Project.
 For older films, explicitly identify their locked version before applying newer rules.
 
 Paste this into Project instructions:
@@ -105,6 +108,9 @@ Paste this into Project instructions:
 > an editorial sidecar, not Studio import JSON. For animation, request the current
 > Studio Copy ChatGPT brief and measured voiceover timing; preserve the approved
 > narration, existing assets and native scene IDs. Never invent timing or media IDs.
+> Always apply the standing documentary motion standard in DIRECTION.md: cue-led
+> visual actions, purposeful motion, clean kinetic labels and rendered-video QA,
+> including any work begun outside this Project.
 > Record audience analytics as observations and causal explanations as hypotheses.
 
 ## Maintenance and production contracts

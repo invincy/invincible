@@ -58,11 +58,15 @@ maintained [Director integration](docs/invincible-video-director-plugin.md) is o
 the normal Creator workflow.
 
 AdiChimp scripts and animation share the versioned [storytelling context](docs/adichimp/ADICHIMP_CONTEXT.md).
-Upload that single file to the **AdiChimp Production Studio** ChatGPT Project and
-paste the [Project instructions](docs/adichimp/CHATGPT_PROJECT_INSTRUCTIONS.txt).
-The [playbook](docs/adichimp/PLAYBOOK.md) explains the four source files, manual
-Project refresh and editorial brief sidecar. Studio's **Copy ChatGPT brief** includes
-the bundled direction for AdiChimp videos. Regenerate both consumers with
+The **AdiChimp Production Studio** ChatGPT Project is optional. If used, upload
+the current context file and paste the [Project instructions](docs/adichimp/CHATGPT_PROJECT_INSTRUCTIONS.txt).
+The [standing documentary motion standard](docs/adichimp/DIRECTION.md#visual-focus-and-motion)
+applies to all Invincible moving productions, even ordinary new chats. The Video
+Director skill carries the same generated reference; Creator Studio applies the
+compact defaults automatically in the sync planner, and includes the full
+motion standard in its storyboard, Map Editor and Motion Studio briefs.
+Additional film instructions take priority and are optional. The [playbook](docs/adichimp/PLAYBOOK.md)
+explains the canonical files and editorial sidecar. Regenerate all consumers with
 `node scripts/build-adichimp-context.mjs`; verify freshness with `--check`.
 
 Motion Studio includes a small [renderer-native visual styling library](docs/creator-visual-styles.md) for History, Geography, Science and Finance. Presets inherit at video, scene and element scope, preserve existing layout/maps/timing, support saved variants, render identically in preview and MP4, and are available through the authenticated Creator agent/plugin tools.

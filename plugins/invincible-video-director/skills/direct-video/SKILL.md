@@ -1,11 +1,26 @@
 ---
 name: direct-invincible-video
-description: Use for Invincible Creator Studio video-production requests involving existing projects, scene JSON, private assets, Motion Studio previews or selected-scene JPG export, and HyperFrames evaluation for existing LIC presentations. Preserve the existing project and use bounded, revision-safe operations.
+description: Use for Invincible or AdiChimp documentary films, Shorts, science/geography/map animation, narrated Learn and LIC presentations, and Creator Studio video-production requests in ordinary chats or Projects, including HyperFrames, visual direction, scene JSON, assets, Motion Studio previews, and export. Preserve the existing project and use bounded, revision-safe operations.
 ---
 
 # Operate an Invincible Creator Studio project
 
 Use the saved Creator Studio project as the source of truth. Reuse the named project for edits. For an explicitly requested new film, inspect the project list first and use the native Creator Studio project-creation flow if the live tool catalogue has no creation action.
+
+## Standing documentary motion direction — read before planning
+
+For all relevant Invincible video, documentary, Short, animated learning and
+narrated presentation work, read [the versioned documentary motion standard](references/documentary-motion.md)
+before planning, editing or reviewing visuals. It is the default even outside
+AdiChimp Production Studio, without a user reminder. When a repository checkout
+is available, prefer current `docs/adichimp/DIRECTION.md#visual-focus-and-motion`
+and `AGENTS.md` over the packaged snapshot. Preserve the current brief, approved
+audio, accessibility and native renderer. Use spoken-anchor visual progression,
+continuous purposeful motion, concept-linked camera/element transitions,
+essential kinetic typography and actual motion/audio review. The full reference
+includes the quality gate and when a brief still hold is justified. For pure
+editorial planning that needs no saved project, do not block on account access;
+discover live Creator tools when an existing project or asset operation is needed.
 
 ## Start each session with connection discovery
 

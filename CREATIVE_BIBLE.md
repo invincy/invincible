@@ -19,12 +19,21 @@ Build a clear sequence: establish the location or question, reveal the relevant 
 
 History needs dated sources and honest uncertainty. Geography needs precise locations and scale. Science needs correct units, dates and a clear distinction between measured observations, models and illustrative diagrams. Do not add unsupported statistics or make an illustration look like verified evidence. Do not invent details to complete a visually pleasing shot.
 
+## Documentary motion — permanent direction
+
+Apply the [standing documentary motion standard](docs/adichimp/DIRECTION.md#visual-focus-and-motion)
+for every documentary, Short, science/geography explainer and narrated presentation.
+Use actual spoken-anchor visuals, meaningful continuity and subtle motion during
+readable holds; keep text sparse, anchored and gently animated. The standard is
+not limited to the AdiChimp brand or a particular ChatGPT Project.
+
 ## Visual identity
 
 - Default new shorts to portrait 9:16, normally 1080×1920 at 30 fps. Preserve an existing project's format unless the user requests a change.
 - Aim for premium documentary restraint: real terrain/imagery, warm white text, deep navy or the existing dark documentary card colour, and selective muted gold accents. Keep natural terrain colours; use semantic river/border/highlight colours when they communicate meaning. Do not recolour all geography gold or apply this video palette to unrelated dashboard/LIC pages.
 - Reuse versioned presentation settings in `creator/map-defaults.js` and [Documentary Terrain](docs/documentary-terrain.md). Saved maps retain their settings; a new style default must not rewrite old projects. Do not introduce a parallel CSS/JSON theme system.
-- Use the existing locally bundled Latin/Devanagari fonts through `creator/map-fonts.js`. Check Hindi shaping, long place names, contrast and output-size legibility. Prefer a coherent family, clear weight hierarchy, generous spacing and restrained rounded cards or local halos over decorative font mixing.
+- Use the existing locally bundled Latin/Devanagari fonts through `creator/map-fonts.js`. Check Hindi shaping, long place names, contrast and output-size legibility. Prefer a coherent family, clear weight hierarchy, generous spacing and unobtrusive local halos or compact label backing only where needed, rather
+  than decorative font mixing or large repeated text cards.
 - Follow the permanent standard's output-scaled label targets (key locations 48–64 px at a 1080-pixel short edge). Start from the actual saved preset and verify encoded output; do not shrink labels to squeeze in extra information. Keep labels near geographic anchors, clear of routes, borders and faces.
 - Use the existing presentation safe areas for platform controls and captions if requested. Inspect at full resolution and phone size, including moving transitions. Keep the map's focal point legible in the narrow portrait composition.
 

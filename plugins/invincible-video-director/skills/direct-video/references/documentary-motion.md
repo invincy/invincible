@@ -1,0 +1,132 @@
+# Invincible standing documentary motion standard
+Version: v1.1 | Updated: 2026-12-13
+Source SHA-256: ca4a23a7b6b713a718a9661d7f8ef8c0984a97ea3d11ed6395dbb44ffcc061c7
+
+Generated from docs/adichimp/DIRECTION.md; use the repository source when available.
+
+**Standing documentary motion standard — all Invincible productions.** Apply this
+before planning, authoring, editing or exporting any Invincible/AdiChimp documentary,
+Short, explainer, geographic or science video, and narrated Learn or plan
+presentation, including work started in an ordinary ChatGPT conversation. Do not
+require a particular project, brand, existing preset or user reminder to use it.
+The current film brief, factual correctness, accessibility and existing native
+renderer contracts remain authoritative. This is the motion direction, not a rule
+for unrelated app UI or static documents.
+
+### Narration drives the picture
+
+- Plan **phrase-level visual beats**, not just a slide per full narration paragraph.
+  For each spoken anchor, record the actual object, action or relationship the
+  viewer should see, its reveal/arrival and meaningful hold, the previous visual
+  that leads into it, and the few essential labels. Use measured voiceover cues
+  when available; mark provisional anchors as estimates and never invent exact
+  timestamps. The recorded narration and asset identities stay locked.
+- Show the concrete noun or mechanism when it is spoken. If narration contrasts
+  a comet with an asteroid, first show the comet and its tail, then reveal the
+  asteroid; if it describes escaping light pollution, travel from the illuminated
+  city into a visibly darker sky. Do not leave a rotating asteroid on screen
+  during a different explanation or substitute an on-screen sentence for action.
+  These are examples of directing logic, not mandatory content in other episodes.
+- Build each mechanism progressively: introduce a subject; animate cause, motion
+  or interaction; reveal its consequence. Keep the previous visual alive or
+  connected where it supports continuity. Use a motivated pullback, push-in,
+  scale shift, map camera move, layered parallax, mask reveal, match cut or
+  controlled dissolve instead of unrelated slide changes. No decorative motion
+  in place of the actual explanation.
+
+### Continuous purposeful movement
+
+- Avoid long static frames and repetitive object spins. Even on a readable hold,
+  normally retain subtle, bounded ambient motion (camera drift, parallax, moving
+  particles, directional light, environmental change) or continued causal motion.
+  A still hold is justified only when it clearly improves comprehension,
+  accessibility, emphasis or an image's integrity; record that choice rather
+  than leaving a scene static by accident. Honor pause, seek and reduced-motion
+  controls in interactive presentations.
+- Choose a coherent motion language per film: one signature easing family, a
+  small timing vocabulary and a limited set of transitions; adapt durations to
+  object size, weight and the spoken beat. Enter decisively and settle gently;
+  let supporting elements follow rather than having everything animate at once.
+  Main subject = primary action; supporting labels/objects = secondary; slow
+  background life = ambient. A camera move alone is not a motion plan.
+- Introduce newly named elements with deliberate appearance: fade/rise,
+  bounded scale-in, clip/mask, line draw-on, or movement from the prior shot.
+  Favor motivated choreography over repeated entrance effects. Avoid constant
+  zooms, forced cuts on timers, decorative bounces, perpetual title movement,
+  chaotic particle effects and arbitrary pans. The eye needs time to settle.
+
+### Typography and composition
+
+- Keep the subject dominant and the frame populated with relevant artwork,
+  evidence, maps, diagrams or space, not small illustrations surrounded by text
+  panels. One dominant focal relationship per beat. Use subject-appropriate
+  colors and a restrained documentary / premium futuristic treatment where
+  appropriate; do not force every topic into dark neon, navy-and-gold, or one
+  generic template.
+- On-screen text defaults to essential names, numbers, dates, units or short
+  cues. A handful of words per beat is a useful target, not a hard limit; retain
+  necessary factual qualifications, source attribution and accessibility labels.
+  No automatic transcript subtitles, step-number stickers, repeated title/summary
+  bands, oversized fact-card blocks, or explanatory prose that repeats the voice.
+  Provide captions separately when requested or required; do not obscure the hero.
+- Animate text intentionally at its narrated arrival: use a clean masked rise or
+  directional reveal, restrained scale/fade, progressive number count, anchored
+  leader line, or subtle accent line; keep it readable and stable after arrival
+  and clear it when the idea ends. Set typography, hierarchy, contrast and spacing
+  first. Anchor labels to their objects, keep them horizontal during camera moves,
+  preserve Hindi/Gujarati shaping, and prefer a local halo or unobtrusive backing
+  over a large opaque box. Check actual mobile size, safe areas, and moving
+  transitions; never shrink important type just to fit more wording.
+
+### Maps, science and reusable workflow
+
+- For maps, start from verified geography and established terrain; default to
+  north-up. Move from context to location before its spoken cue, draw routes in
+  the correct direction, pin relevant places, reveal sourced region/polity
+  highlights only at the corresponding cue, and keep camera/overlay projection
+  synchronized. Use the separate permanent map standard for historical accuracy,
+  faction identities and native supported label/keyframe behavior.
+- For science, compare or animate the actual process, including its intermediate
+  states, scale, direction and resulting effects. Clearly distinguish schematic
+  demonstrations, plausible hypotheses, and measured facts. A diagram, photographic
+  view or cross-section may replace the map if it explains the idea better.
+- Reuse existing assets/tools, the native Creator Studio / Map Editor / applicable
+  HyperFrames or presentation timeline and a single deterministic clock. Use only
+  supported schema fields. Never add a separate renderer, hosted service, new
+  dependency, or browser-frame capture pipeline solely to mimic a reference.
+  A stylized stepped graphic-overlay cadence is optional when the brief warrants
+  it; preserve smooth full-rate camera, base motion, narration and existing
+  output format by default.
+- **Quality gate before delivery:** for every important spoken beat, verify
+  (1) the named subject and causal action arrive on the intended cue; (2) motion
+  evolves through the beat rather than holding the same object; (3) labels remain
+  readable and spare; (4) transitions connect the concepts; (5) facts, units,
+  geography, attribution and asset identities are correct. Inspect start, within
+  beat and transition frames, and short representative motion with actual audio.
+  An attractive still, successful schema check or completed encode alone is not
+  acceptance. Verify the final native MP4 when requested; report estimated timing,
+  unresolved visual inputs or failed checks rather than claiming perfection.
+
+### Compact sync-plan instruction
+
+INVINCIBLE STANDING MOTION DEFAULTS (current project instructions take priority):
+Choose a concrete focal subject and show each named object, contrast or causal
+step at its spoken anchor. Plan progressive actions and motivated transitions
+inside each locked narration segment; do not settle for static slides or
+repetitive spins. Keep subtle meaningful motion through readable holds, with
+one primary focus, restrained support/ambient motion and clean coherent easing.
+Use minimal essential labels, short masked/scale/fade entrances, anchored
+readable typography, and no repeated large text cards or automatic transcripts.
+Use the actual geography, assets, recorded timing and supported native
+capabilities. Mark missing resources or uncertain timing; never invent them.
+Inspect rendered cue arrivals, motion, text and audio before approving a film.
+
+Reference techniques adapted for Invincible (not external renderer requirements):
+[iArt motion-skills](https://github.com/iart-ai/motion-skills),
+[Vox-style editorial map animation](https://github.com/iart-ai/map-animation-skills),
+[motion art direction](https://github.com/iart-ai/motion-skills/tree/master/skills/motion-art-direction),
+[animation principles](https://github.com/iart-ai/motion-skills/tree/master/skills/animation-principles),
+[explainer video](https://github.com/iart-ai/motion-skills/tree/master/skills/explainer-video),
+and [kinetic typography](https://github.com/iart-ai/kinetic-typography-skills).
+These are open-source technique references, not a request to copy another
+publisher's assets, proprietary visual identity, or hosted workflow.

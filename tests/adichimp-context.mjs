@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {studioBrief} from '../creator/video-studio/handoff.js';
-import {adichimpContextHash} from '../creator/video-studio/adichimp-context.js';
+import {adichimpContextHash,adichimpContextVersion,invincibleMotionDirection,invinciblePlannerDirection} from '../creator/video-studio/adichimp-context.js';
+import {withMotionDefaults} from '../creator/video-studio/motion-instructions.js';
 
 test('both consumers match the canonical source files',()=>{
  execFileSync(process.execPath,['scripts/build-adichimp-context.mjs','--check'],{cwd:new URL('..',import.meta.url),stdio:'pipe'});
@@ -23,8 +24,23 @@ test('AdiChimp handoff includes versioned direction without mutating the locked 
  assert.ok(!brief.includes('Paste this into Project instructions'));
 });
 
-test('other brands retain the existing renderer brief without AdiChimp direction',()=>{
+test('other brands receive the universal motion direction but not AdiChimp editorial rules',()=>{
  const brief=studioBrief({schemaVersion:2,brandPresetId:'other',scenes:[],assets:[],audioClips:[]});
  assert.ok(!brief.includes('ADICHIMP EDITORIAL DIRECTION'));
+ assert.ok(brief.includes(invincibleMotionDirection));
+ assert.ok(brief.includes(adichimpContextHash));
  assert.match(brief,/schemaVersion 2/);
+});
+
+test('same versioned reference is in every handoff and automatic planning defaults stay subordinate',()=>{
+ assert.equal(adichimpContextVersion,'v1.1');
+ assert.match(invincibleMotionDirection,/phrase-level visual beats/);
+ assert.match(invincibleMotionDirection,/Avoid long static frames/);
+ assert.match(invincibleMotionDirection,/oversized fact-card blocks/);
+ assert.match(invincibleMotionDirection,/quality gate/i);
+ assert.equal(withMotionDefaults(''),invinciblePlannerDirection);
+ const custom='Hold at this diagram for a crucial comparison.';
+ assert.ok(withMotionDefaults(custom).startsWith(custom+'\n\n'));
+ assert.equal(withMotionDefaults(withMotionDefaults(custom)),withMotionDefaults(custom),'Never duplicate defaults');
+ assert.equal(withMotionDefaults('a'.repeat(11999)),'a'.repeat(11999),'Preserve long explicit instructions');
 });

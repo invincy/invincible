@@ -449,6 +449,7 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('.wb-status').innerText(),/Generator brief copied/);
    await page.waitForFunction(()=>window.copied?.includes('FULL RECORDING VOICEOVER'));
   assert.match(await page.evaluate(()=>window.copied),/FULL RECORDING VOICEOVER\nभारत का मिशन 1!/);
+  assert.match(await page.evaluate(()=>window.copied),/INVINCIBLE DOCUMENTARY MOTION STANDARD/);
   await openArea('Storyboard');
   assert.match(await page.evaluate(()=>window.copied),/Video Prompt \| Timestamp \|/);
   assert.match(await page.evaluate(()=>window.copied),/00:00.250–00:04.900/);

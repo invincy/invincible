@@ -1,6 +1,7 @@
+import {invincibleMotionDirection} from './video-studio/adichimp-context.js?v=2026121301';
 import {mountAgentPanel} from './agent-panel.js?v=2026112201';
 import{makeScene}from'./storyboard-model.js?v=3';
-import{createProductionWorkbench}from'./production-workbench.js?v=2026120801';
+import{createProductionWorkbench}from'./production-workbench.js?v=2026121301';
 import{projectProgress,canonicalScript}from'./production-model.js?v=2026111002';
 import{auth,db,authReady,observeAuth,storageError}from'../shared/firebase-client.js?v=2026111701';
 import{collection,doc,getDoc,getDocs,onSnapshot,query,runTransaction,serverTimestamp,where}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -58,7 +59,7 @@ const storyboard=createProductionWorkbench($("projectStoryboard"),{
  copyText,
  onCopyBrief:async()=>{
   if(!canonicalScript(project).trim()&&!project.script?.trim())throw Error("Add scene narration or a script draft first.");
-  await copyText(buildAiBrief());
+  await copyText(invincibleMotionDirection+"\n\n"+buildAiBrief());
  },
  onSplitScript:()=>{
   const text=project.script?.trim();if(!text)throw Error("Add a full-script draft first.");
@@ -150,7 +151,7 @@ async function selectProjectArea(area,mode=""){
   const isTiming=area==="Storyboard";
   if(showScriptWorkspace){
     const frame=$("projectVoiceoverFrame");
-    if(!frame.hasAttribute("src"))frame.src="tts.html?"+new URLSearchParams({embed:"project",project:projectId,view:isTiming?"timing":"script",build:"2026120607"});
+    if(!frame.hasAttribute("src"))frame.src="tts.html?"+new URLSearchParams({embed:"project",project:projectId,view:isTiming?"timing":"script",build:"2026121301"});
     else frame.contentWindow?.postMessage({type:"invincible-project-script-view",view:isTiming?"timing":"script"},location.origin);
   }else if(area==="Video Studio"&&mode==="map-review"){const reviewing=await storyboard.reviewMaps();if(!reviewing)setProjectAreaState("Video Studio","");}
   else storyboard.open({area,quickPreview:mode==='quick-preview'});

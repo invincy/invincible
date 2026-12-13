@@ -1,3 +1,4 @@
+import {invincibleMotionDirection} from './video-studio/adichimp-context.js?v=2026121301';
 import {styleControls,labelControls,informationControls} from './map-documentary-ui.js?v=2026120607';
 import {applyPresentationPreset} from './map-defaults.js?v=2026110903';
 import {initializeMapProject,imagePlacementCorners} from './map-defaults.js?v=2026110903';
@@ -128,7 +129,7 @@ export function mountMapEditor(root,{getProject,onChange,onAdvanced,initialTime=
   if(b.dataset.mapExport==='cancel'){await handleMapExport(root,player,'cancel');return;}
   if(b.dataset.edit==='open-instructions'||b.dataset.edit==='open-library'){const panel=q(b.dataset.edit==='open-instructions'?'.map-instructions':'.map-library');panel.open=true;panel.scrollIntoView({block:'nearest'});return;}
   if(b.dataset.edit==='advanced'){onAdvanced();return;}
-  if(b.dataset.edit==='animation-brief'){await navigator.clipboard.writeText(animationBrief(spec.visual.assets));status('ChatGPT brief copied. Add your narration and desired timing before sending it.');return;}
+  if(b.dataset.edit==='animation-brief'){await navigator.clipboard.writeText(invincibleMotionDirection+"\n\n"+animationBrief(spec.visual.assets));status('ChatGPT brief copied. Add your narration and desired timing before sending it.');return;}
   requireReady();
   if(b.dataset.mapExport){working=true;try{await handleMapExport(root,player,b.dataset.mapExport);}finally{working=false;}return;}
   if(b.dataset.infoRemove){await edit(m=>m.visual.overlays=m.visual.overlays.filter(o=>o.id!==b.dataset.infoRemove));return;}

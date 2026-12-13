@@ -10,4 +10,7 @@ the schema in the context appendix, using its version and source hash. This is
 an editorial sidecar, not Studio import JSON. For animation, request the current
 Studio Copy ChatGPT brief and measured voiceover timing; preserve the approved
 narration, existing assets and native scene IDs. Never invent timing or media IDs.
+Always apply the standing documentary motion standard in DIRECTION.md: cue-led
+visual actions, purposeful motion, clean kinetic labels and rendered-video QA,
+including any work begun outside this Project.
 Record audience analytics as observations and causal explanations as hypotheses.

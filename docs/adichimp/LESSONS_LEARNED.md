@@ -1,5 +1,5 @@
 # AdiChimp learning log
-Version: v1.0 | Updated: 2026-12-01
+Version: v1.1 | Updated: 2026-12-13
 
 Append dated entries; retain original observations. Correct an old interpretation
 with a new entry that links back to it. Separate reported measurements, verified

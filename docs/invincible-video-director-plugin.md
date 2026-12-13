@@ -161,3 +161,26 @@ The skill feature-detects optional tools, uses native creation for new films whe
 the live server lacks a creation tool, and retains the selected timing provider.
 Verification covers package JSON/YAML, live tool names, retained connection
 configuration and source diff checks. No server authentication logic changed.
+
+## Standing documentary motion — December 13, 2026 (v1.4.0)
+
+The existing private Director package now carries the versioned, generated
+[documentary motion reference](../plugins/invincible-video-director/skills/direct-video/references/documentary-motion.md)
+and reads it before planning or editing Invincible/AdiChimp videos, Shorts,
+narrated Learn and plan presentations in ordinary chats as well as Projects.
+The canonical authoring source is the Visual focus and motion section of
+`docs/adichimp/DIRECTION.md`. Regenerate the context and package reference
+using `node scripts/build-adichimp-context.mjs`; no competing instruction
+bundle. Implicit invocation remains enabled for relevant requests, but a
+new chat only benefits when its host actually loads this skill or the repo
+context; this update is not an account-wide ChatGPT setting.
+
+The existing plugin identity, audience, tool connection, OAuth configuration,
+onboarding, default prompts and toolkit skill are unchanged. Private package
+release and read-back verified version 1.4.0 and the exact generated reference.
+The Creator Studio planner now injects the compact standing directions into
+both existing provider requests and accepts an empty optional film-specific
+field. The storyboard, Map Editor and Motion Studio copy-brief paths use the
+same generated direction. No renderer, provider, model or Firebase backend
+was redeployed; direct backend callers still need the skill or their own
+production instructions.
