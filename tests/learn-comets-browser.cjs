@@ -1,0 +1,39 @@
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const {chromium}=require('playwright'),root=path.resolve(__dirname,'..'),out=path.join(root,'.test-output/comets');fs.mkdirSync(out,{recursive:true});
+const server=http.createServer((req,res)=>{try{const route=new URL(req.url,'http://localhost').pathname.replace(/^\/invincible/,''),file=path.resolve(root,'.'+(route.endsWith('/')?route+'index.html':route));if(!file.startsWith(root+path.sep))throw Error('path');const bytes=fs.readFileSync(file);res.setHeader('Content-Type',({'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp','.jpg':'image/jpeg','.mp3':'audio/mpeg','.ttf':'font/ttf','.json':'application/json'})[path.extname(file)]||'application/octet-stream');res.setHeader('Accept-Ranges','bytes');const range=req.headers.range?.match(/bytes=(\d+)-(\d*)/);if(range){const a=Number(range[1]),b=range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;res.writeHead(206,{'Content-Range':`bytes ${a}-${b}/${bytes.length}`,'Content-Length':b-a+1});res.end(bytes.subarray(a,b+1))}else{res.writeHead(200,{'Content-Length':bytes.length});res.end(bytes)}}catch{res.writeHead(404).end()}});
+(async()=>{let b;try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/invincible/learn/';
+ b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE||'/tmp/chromium',args:['--autoplay-policy=no-user-gesture-required','--no-sandbox']});
+ const p=await b.newPage({viewport:{width:390,height:844},acceptDownloads:true});let errors=[],requests=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>requests.push(r.url()));p.on('console',m=>{if(m.type()==='error')console.log('Browser console:',m.text().slice(0,200))});await p.addInitScript(()=>{window.rates=[];const o=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){rates.push(this.playbackRate);return o.call(this)}});
+ await p.goto(base+'geography/comets/');await p.waitForFunction(()=>document.querySelector('#lesson').dataset.motionEngine==='hyperframes-gsap',{},{timeout:25000});assert.equal(await p.locator('.gem-step').count(),6);
+ if(process.env.COMET_EXPORT){
+  const variant=process.env.COMET_EXPORT;const dl=p.waitForEvent('download',{timeout:0});
+  await p.evaluate(async variant=>{const m=await import('./export.js');const v=await m.exportCometVideo(variant==='sample'?'short':variant,{sampleSeconds:variant==='sample'?2:undefined,onProgress:s=>window.cometProgress=s.progress});let a=document.createElement('a');a.href=URL.createObjectURL(v);a.download='comet-'+variant+'.mp4';a.click()},variant);await (await dl).saveAs(path.join(out,'comet-'+variant+'.mp4'));console.log('Exported '+variant);return;
+ }
+ // Render exact source frames for each aspect as part of the renderer review.
+ const previews=await p.evaluate(async()=>{const {makeCometRenderer}=await import('./renderer.js');const out={};
+ for(const [label,w,h] of [['portrait',540,960],['landscape',960,540]]){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const r=await makeCometRenderer(c);
+  for(const [id,q] of [['cover',.62],['hook',.48],['nucleus',.55],['approach',.26],['approach',.89],['ion',.84],['dust',.85],['return',.62],['bridge',.5],['link',.85]]){r.drawScene(id,q,3+q);out[label+'-'+id+'-'+q]=c.toDataURL('image/png').split(',')[1]}
+  r.explore(.50,0);out[label+'-explore-near']=c.toDataURL('image/png').split(',')[1];r.explore(.12,0);out[label+'-explore-far']=c.toDataURL('image/png').split(',')[1];r.destroy()
+ }return out});
+ for(const [name,data] of Object.entries(previews))fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(data,'base64'));
+ assert.notEqual(previews['portrait-explore-near'],previews['portrait-explore-far']);
+ for(const [width,height] of [[320,568],[390,844],[430,932],[768,1024],[1440,900]]){
+  await p.setViewportSize({width,height});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.documentElement.scrollHeight<=innerHeight+1));const c=await p.locator('#cometCanvas').boundingBox();assert.ok(c.width<=width&&c.height>0&&Math.abs(c.width/c.height-9/16)<.025);
+ }
+ await p.setViewportSize({width:390,height:844});const canvas=p.locator('#cometCanvas');
+ await p.getByRole('button',{name:'Play narration'}).click();await p.waitForFunction(()=>document.querySelector('#lesson').dataset.playing==='true'&&Number(document.querySelector('#lesson').dataset.playhead)>.35,{},{timeout:25000});await p.getByRole('button',{name:'Pause narration'}).click();assert.ok(await p.evaluate(()=>rates.length&&rates.every(x=>x===1)));
+ for(let i=0;i<6;i++){await p.locator('.gem-step').nth(i).click();await p.waitForFunction(i=>document.querySelectorAll('.gem-step')[i].getAttribute('aria-current')==='step',i)}
+ await p.getByRole('button',{name:'Explore',exact:true}).click();await p.locator('#cometPhase').fill('500');let near=Number(await p.locator('#lesson').getAttribute('data-distance'));let nearActivity=Number(await p.locator('#lesson').getAttribute('data-activity'));
+ await p.locator('#cometPhase').fill('0');let far=Number(await p.locator('#lesson').getAttribute('data-distance'));let farActivity=Number(await p.locator('#lesson').getAttribute('data-activity'));
+ assert.ok(far>near&&nearActivity>farActivity);await p.locator('#cometPhase').fill('560');
+ let before=await canvas.evaluate(c=>c.toDataURL());await p.locator('#ionToggle').click();assert.notEqual(before,await canvas.evaluate(c=>c.toDataURL()));await p.locator('#ionToggle').click();
+ await p.locator('#orbitPlay').click();await p.waitForFunction(()=>Number(document.querySelector('#lesson').dataset.orbitPhase)>.561);await p.locator('#orbitPlay').click();assert.equal(await p.locator('#orbitPlay').getAttribute('aria-pressed'),'false');
+ await p.screenshot({path:path.join(out,'explore-mobile.png')});await p.locator('#watchMode').click();assert.equal(await p.locator('#lesson').getAttribute('data-mode'),'watch');await p.screenshot({path:path.join(out,'watch-mobile.png')});
+ const loop=await p.evaluate(async()=>{const m=await import('./export.js');const c=document.createElement('canvas');c.width=540;c.height=960;const s=await m.makeCometComposition(c);s.draw(0);const a=c.toDataURL();s.draw(s.timeline.duration-1/30);const z=c.toDataURL();s.draw(s.timeline.duration-.45);const y=c.toDataURL();s.destroy();return{same:a===z,transition:a!==y}});assert.deepEqual(loop,{same:true,transition:true});
+ assert.equal(await p.locator('#signIn').count(),0);assert.ok(!requests.some(u=>/firebase|identitytoolkit|accounts.google.com/i.test(u)));assert.deepEqual(errors,[]);
+ const noJS=await b.newContext({javaScriptEnabled:false});const plain=await noJS.newPage();await plain.goto(base+'geography/comets/');assert.ok(await plain.getByRole('heading',{name:'Why comet tails point away from the Sun'}).isVisible());assert.equal(await plain.locator('#signIn').count(),0);assert.ok((await plain.locator('meta[property="og:image"]').getAttribute('content')).endsWith('/comets/assets/share.jpg'));await noJS.close();
+ const library=await b.newPage();await library.goto(base+'?subject=geography');await library.getByRole('link',{name:'Open Comet Tails'}).click();await library.waitForFunction(()=>document.querySelector('#lesson').dataset.motionEngine==='hyperframes-gsap');assert.equal(new URL(library.url()).pathname,'/invincible/learn/geography/comets/');
+ console.log(JSON.stringify({sixScenes:true,staticPreview:true,libraryRoute:true,viewports:5,previews:Object.keys(previews).length,narrationPlayback:true,explore:{near,far,nearActivity,farActivity,tailToggle:true,animate:true},loop,authRequests:false,errors}));
+ }finally{await b?.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});

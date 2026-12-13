@@ -46,6 +46,9 @@ A rendered coastal cross-section leads into a rotatable satellite-textured Earth
 Coriolis, pressure belts/cells, seasonal ITCZ, monsoon pathways, jets, rainfall,
 retreat and ocean variability. Each scene shares its live state between narrated
 Watch and direct Explore. See the [model, sources and verification](docs/learn-geography.md).
+The public [Comet Tails astronomy chapter](learn/geography/comets/) shares a native
+renderer between narrated Watch, interactive orbit Explore, portrait Short and
+landscape documentary. See [the pilot architecture](docs/learn-comets.md).
 
 Studio now opens with shared cloud uploads, one complete-video JSON import, the scene/audio timeline and MP4 export on the same screen. Assets uploaded through Studio, Maps or production clips use the same private account library; owners can sync complete video drafts across devices. Existing projects and detailed editors remain available. See [the workflow and storage contract](docs/creator-single-flow.md).
 
