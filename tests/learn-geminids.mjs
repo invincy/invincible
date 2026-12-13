@@ -20,11 +20,20 @@ test('all lessons use separate original measured audio without double speed',()=
   assert.equal(file.length,r.bytes);assert.equal(r.playbackRate,1);assert.equal(r.finalSpeed,1.2);assert.ok(r.durationSeconds>0);
  }
  const timeline=lessonTimeline(recordings);
- for(let i=0;i<7;i++)assert.equal(beatIndex(timeline,timeline.beats[i].startSeconds),i);
+ for(let i=0;i<scenes.length;i++)assert.equal(beatIndex(timeline,timeline.beats[i].startSeconds),i);
  assert.ok(timeline.duration>60&&timeline.duration<120);
 });
 test('year-specific facts are isolated to viewing guide',()=>{
  assert.equal(guide.peakIST,'14 Dec · 7:30 PM');
  for(const r of recordings.slice(0,-1))assert.ok(!/2026|तेरह से पंद्रह|साढ़े सात बजे/.test(r.text));
  assert.ok(guide.sources.some(x=>x.includes('imo.net')));
+});
+
+test('short cut preserves all eight scene IDs and reuses the one shared heat recording',()=>{
+ const rows=JSON.parse(readFileSync(new URL('../learn/geography/geminids/short-recordings.json',import.meta.url)));
+ assert.deepEqual(rows.map(r=>r.id),scenes.map(s=>s.id));
+ assert.equal(rows.filter(r=>r.shared).length,1);
+ assert.equal(rows.find(r=>r.shared).id,'heat');
+ for(const r of rows){const bytes=readFileSync(new URL('../learn/geography/geminids/'+(r.shared?'audio/':'short-audio/')+r.file,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),r.sha256);}
+ assert.equal(rows.find(r=>r.id==='heat').sha256,recordings.find(r=>r.id==='heat').sha256);
 });

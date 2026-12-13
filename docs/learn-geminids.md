@@ -1,12 +1,12 @@
 # Geminids — mobile Learn presentation (13 December 2026)
 
 Open `learn/?subject=geography&topic=geminids` from the existing Geography topic
-library. The portrait (9:16) lesson has seven numbered, independently selectable
+library. The portrait (9:16) lesson now has eight numbered, independently selectable
 scenes, a scrubber, narration play/pause/restart, and continuous auto-advance.
-The first six lessons are evergreen; only the final 2026 viewing guide uses
+The first seven lessons are evergreen; only the final 2026 viewing guide uses
 the current dates. Original conversational Hindi+English narration is in
-`learn/geography/geminids/recordings.js`; the seven measured final-speed Aoede
-MP3s have a combined duration of 92.75875 seconds and play at rate 1.
+`learn/geography/geminids/recordings.js`; the eight measured final-speed Aoede
+MP3s have a combined duration of 105.2695 seconds and play at rate 1.
 Audio is the clock via the shared Creator presentation controller and audio
 module. Scene boundaries are measured recording boundaries; local choreography
 is proportional within each clip, not word-level alignment.
@@ -63,7 +63,7 @@ separately from this segment check.
 The separate 2026 cut uses the same scene renderer and existing
 HyperFrames/GSAP adapter; `short-export.js` overrides only the dated opening
 and adds a deterministic 1.35-second closing dissolve into a cached exact
-opening frame. The seven separate final-speed Aoede recordings and their
+opening frame. The eight separate final-speed Aoede recordings and their
 SHA-256 identities/trim decisions are in `short-recordings.json`. The hook
 has 125 ms of measured initial silence removed; no narration is accelerated
 again. The final spoken phrase "इसीलिए कह रहा हूँ…" leads into the opening
@@ -74,4 +74,24 @@ Reproduce via `node tests/geminids-short-render.cjs` with Playwright/Chrome.
 It asserts exact source-frame equality at the loop boundary and a genuine
 transition frame, then renders through the native Studio encoder. For
 distribution, transcode Opus audio to AAC without re-encoding H.264 picture
-if the browser lacks AAC support. Total audio timeline: 54.178708 s.
+if the browser lacks AAC support. Initial cut audio timeline: 54.178708 s; revised cut: 66.689458 s.
+
+## Revision: uncluttered visual storytelling and heat/breakup
+
+V2 removes the repeated headings, kicker/summary boxes, cards around the
+colour examples, and label plates. The labels that remain have a local text
+halo rather than a block behind them. The orbit rotates into the portrait
+long axis, increasing the rendered geometry without changing the model.
+A new scene between Phaethon and the orbital crossing illustrates possible
+near-Sun thermal cracking, then separately a hypothetical past breakup.
+The Sun and asteroid do not physically overlap, and the rocky surface and
+fragment trajectories are illustrative. NASA's Parker Solar Probe research
+provides evidence for a catastrophic origin, but the exact event is unknown:
+https://science.nasa.gov/blogs/parker-solar-probe/2023/06/14/scientists-shed-light-on-the-unusual-origin-of-a-familiar-meteor-shower/
+
+One new 12.51075-second Aoede recording is shared between both cuts; all
+original recordings and checksums are retained. The measured intersentence
+pause near 6.2 seconds separates the cracking and possible breakup phases.
+The revised Short is 66.69 seconds, and the revised Learn lesson is 105.27
+seconds. The viewing guide retains the predicted peak and practical viewing
+window; the city-specific moonset has moved into the source details.

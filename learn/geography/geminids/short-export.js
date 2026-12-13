@@ -1,13 +1,13 @@
-import {scenes,clamp,beatIndex} from './model.js';
-import {makeGeminidRenderer} from './renderer.js';
+import {scenes,clamp,beatIndex} from './model.js?v=2026121302';
+import {makeGeminidRenderer} from './renderer.js?v=2026121302';
 import {lessonTimeline} from '../model.js';
 import {loadAudioTracks} from '../../../creator/video-studio/audio.js?v=2026112201';
 import {encodeStudioVideo} from '../../../creator/video-studio/export.js?v=2026120605';
 
-const shortScenes=scenes.map((scene,i)=>i===0?{...scene,kicker:'13–15 DECEMBER 2026',title:'Look up tonight',subtitle:'Tonight & tomorrow night',fact:'One of the strongest annual meteor showers'}:scene);
+const shortScenes=scenes.map((scene,i)=>i===0?{...scene,kicker:'13–15 DECEMBER 2026',title:'Look up tonight',subtitle:'Tonight & tomorrow night',fact:'One of the strongest annual meteor showers',short:true}:{...scene,short:true});
 
 export function shortTimeline(rows){
- const adjusted=rows.map(row=>({...row,sourceDurationSeconds:row.durationSeconds,durationSeconds:row.durationSeconds-row.trimStart-row.trimEnd,url:new URL('./short-audio/'+row.file,import.meta.url).href}));
+ const adjusted=rows.map(row=>({...row,sourceDurationSeconds:row.durationSeconds,durationSeconds:row.durationSeconds-row.trimStart-row.trimEnd,url:new URL((row.shared?'./audio/':'./short-audio/')+row.file,import.meta.url).href}));
  const timeline=lessonTimeline(adjusted);
  return {...timeline,audioClips:timeline.audioClips.map((clip,i)=>({...clip,sourceDurationSeconds:adjusted[i].sourceDurationSeconds,trimStart:adjusted[i].trimStart}))};
 }

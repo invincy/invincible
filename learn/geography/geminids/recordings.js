@@ -23,6 +23,17 @@ export const recordings = [
     "playbackRate": 1
   },
   {
+    "id": "heat",
+    "title": "heat",
+    "file": "heat.mp3",
+    "text": "जब Phaethon Sun के बेहद करीब पहुँचता है, तो तेज़ गर्मी से इसकी चट्टानों में दरारें पड़ सकती हैं। वैज्ञानिकों को लगता है कि अतीत में किसी बड़े टूटने की घटना से Geminids का debris stream बना होगा।",
+    "durationSeconds": 12.51075,
+    "sha256": "a974cd604a101f3dd362ee7ee381674e0d032af5f16e213a63ce8977f6237077",
+    "bytes": 252044,
+    "finalSpeed": 1.2,
+    "playbackRate": 1
+  },
+  {
     "id": "orbit",
     "title": "orbit",
     "file": "orbit.mp3",

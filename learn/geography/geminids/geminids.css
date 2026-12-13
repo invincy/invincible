@@ -14,7 +14,7 @@ body.geminids-page{margin:0!important;overflow:hidden;background:#030814!importa
 .gem-control-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .gem-play{background:#86d6ff;color:#071729;border-color:transparent;font-weight:750;min-width:85px}
 .gem-play svg{fill:currentColor;stroke:none}.gem-time{font-size:12px;white-space:nowrap;color:#b0c2d7;font-variant-numeric:tabular-nums}
-.gem-step-rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative;isolation:isolate;margin-top:3px}
+.gem-step-rail{display:grid;grid-template-columns:repeat(var(--gem-scenes,8),minmax(0,1fr));gap:0;position:relative;isolation:isolate;margin-top:3px}
 .gem-step-rail:before{content:'';position:absolute;top:11px;left:7%;right:7%;height:1px;background:#42647e66;z-index:-1}
 .gem-step{background:transparent;border:0;color:#779ab8;height:36px;position:relative;font:600 12px system-ui;cursor:pointer;padding:16px 0 0}
 .gem-step:before{content:'';position:absolute;top:7px;left:calc(50% - 5px);width:10px;height:10px;border:1px solid #446987;border-radius:50%;background:#0b1827}
