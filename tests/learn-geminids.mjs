@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {scenes,guide,orbit,phaethon,cross,earthAt,crossingProgress,beatIndex} from '../learn/geography/geminids/model.js';
+import {recordings} from '../learn/geography/geminids/recordings.js';
+import {lessonTimeline} from '../learn/geography/model.js';
+test('orbits cross on the December cue and Sun is at the ellipse focus',()=>{
+ assert.ok(Math.abs(Math.hypot(cross.x,cross.y)-orbit.earthRadius)<1e-9);
+ const earth=earthAt(crossingProgress);
+ assert.ok(Math.hypot(earth.x-cross.x,earth.y-cross.y)<1e-9);
+ assert.ok(Math.abs(Math.hypot(...Object.values(phaethon(0)))-orbit.a*(1-orbit.e))<1e-9);
+ assert.ok(Math.abs(Math.hypot(...Object.values(phaethon(Math.PI)))-orbit.a*(1+orbit.e))<1e-9);
+});
+test('all lessons use separate original measured audio without double speed',()=>{
+ assert.deepEqual(recordings.map(r=>r.id),scenes.map(s=>s.id));
+ for(const r of recordings){
+  const file=readFileSync(new URL('../learn/geography/geminids/audio/'+r.file,import.meta.url));
+  assert.equal(createHash('sha256').update(file).digest('hex'),r.sha256);
+  assert.equal(file.length,r.bytes);assert.equal(r.playbackRate,1);assert.equal(r.finalSpeed,1.2);assert.ok(r.durationSeconds>0);
+ }
+ const timeline=lessonTimeline(recordings);
+ for(let i=0;i<7;i++)assert.equal(beatIndex(timeline,timeline.beats[i].startSeconds),i);
+ assert.ok(timeline.duration>60&&timeline.duration<120);
+});
+test('year-specific facts are isolated to viewing guide',()=>{
+ assert.equal(guide.peakIST,'14 Dec · 7:30 PM');
+ for(const r of recordings.slice(0,-1))assert.ok(!/2026|तेरह से पंद्रह|साढ़े सात बजे/.test(r.text));
+ assert.ok(guide.sources.some(x=>x.includes('imo.net')));
+});

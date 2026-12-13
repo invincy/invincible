@@ -1,0 +1,32 @@
+@font-face{font-family:Invincible Sans;src:url('../../../creator/fonts/noto-sans-600.ttf') format('truetype');font-display:swap}
+body.geminids-page{margin:0!important;overflow:hidden;background:#030814!important;color:#eaf3fe;font-family:system-ui, sans-serif}
+#lesson.geminids-player{box-sizing:border-box;width:min(100%,560px);height:100dvh;min-height:0;margin:auto;display:flex;flex-direction:column;padding:0 8px max(6px,env(safe-area-inset-bottom));gap:3px;background:#050c17;border:0;overflow:hidden}
+.gem-bar{min-height:44px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;padding:0 8px;gap:8px;font-size:13px;letter-spacing:.1px;color:#c1d0e5}
+.gem-bar a{color:#b8d6f1;text-decoration:none;display:flex;gap:6px;align-items:center;min-height:44px}
+.gem-bar strong{font-weight:600;color:#eaf3fe}.gem-bar button,.gem-button{appearance:none;background:#102034;color:#eaf4ff;border:1px solid #38536a80;border-radius:12px;padding:7px 12px;min-height:42px;min-width:42px;display:inline-flex;gap:7px;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+.gem-bar button:focus-visible,.gem-button:focus-visible,.gem-step:focus-visible,.gem-scrub:focus-visible{outline:2px solid #66d4ff;outline-offset:2px}
+.gem-bar svg,.gem-button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gem-stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}
+.gem-picture{display:block;object-fit:contain;max-width:100%;height:100%;aspect-ratio:9/16;border-radius:18px;background:#030814;outline:1px solid #20354a67}
+.gem-status{position:absolute;left:16px;right:16px;bottom:12px;border-radius:12px;text-align:center;background:#12273bee;padding:10px;color:#d5e8fa;font-size:13px;z-index:1}.gem-status:empty{display:none}
+.gem-controls{flex-shrink:0;gap:4px;display:flex;flex-direction:column;padding:0 4px}
+.gem-scrub{width:100%;height:17px;margin:0;appearance:auto;accent-color:#72d6ff;cursor:pointer}
+.gem-control-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.gem-play{background:#86d6ff;color:#071729;border-color:transparent;font-weight:750;min-width:85px}
+.gem-play svg{fill:currentColor;stroke:none}.gem-time{font-size:12px;white-space:nowrap;color:#b0c2d7;font-variant-numeric:tabular-nums}
+.gem-step-rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative;isolation:isolate;margin-top:3px}
+.gem-step-rail:before{content:'';position:absolute;top:11px;left:7%;right:7%;height:1px;background:#42647e66;z-index:-1}
+.gem-step{background:transparent;border:0;color:#779ab8;height:36px;position:relative;font:600 12px system-ui;cursor:pointer;padding:16px 0 0}
+.gem-step:before{content:'';position:absolute;top:7px;left:calc(50% - 5px);width:10px;height:10px;border:1px solid #446987;border-radius:50%;background:#0b1827}
+.gem-step[data-done=true]:before{background:#4aa8d1;border-color:#4aa8d1}.gem-step[aria-current=step]{color:#c5f1ff;font-weight:800}.gem-step[aria-current=step]:before{background:#b1eeff;border-color:#b1eeff;box-shadow:0 0 11px #66d6ff}
+.gem-dialog{border:1px solid #426888;background:#0c1c2c;color:#e9f4ff;max-width:min(430px,88vw);border-radius:18px;padding:20px;font-size:14px;line-height:1.6;max-height:85dvh;overflow:auto}
+.gem-dialog::backdrop{background:#000b}.gem-dialog h2{font-size:21px;margin:0 0 10px}.gem-dialog a{color:#91dcff}
+.gem-dialog .gem-button{width:100%;margin:7px 0;box-sizing:border-box}.gem-dialog p{color:#c2d4e8}
+.gem-close{position:absolute;right:15px;top:12px;border:0;background:transparent;color:#dceeff;font-size:24px;cursor:pointer}
+.gem-dialog summary{cursor:pointer;color:#dceeff}.gem-dialog .gem-export-note{margin:6px 0;font-size:12px}
+@media(min-width:740px){#lesson.geminids-player{padding:4px 12px 8px;max-width:520px}.gem-bar{font-size:14px}.gem-stage{margin:0 4px}}
+@media(max-height:620px){#lesson.geminids-player{padding-bottom:3px;gap:0}.gem-bar{min-height:39px}.gem-bar a,.gem-bar button,.gem-button{min-height:38px}.gem-step{height:28px;font-size:11px}.gem-scrub{height:12px}}
+/* Constrain the actual element, not only its object-fit contents. */
+.gem-stage{container-type:size}
+.gem-picture{width:auto;height:auto;max-height:100%;max-width:100%}
+@supports(width:1cqw){.gem-picture{width:min(100cqw,56.25cqh);height:auto;max-height:none;max-width:none}}

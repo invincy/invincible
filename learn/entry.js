@@ -2,8 +2,9 @@
 const params=new URL(location.href).searchParams;
 if(params.get('subject')==='geography'){
  const monsoon=params.get('topic')==='monsoon';
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL(monsoon?'./geography/lesson.css?v=2026121208':'./geography/home.css?v=2026121208',import.meta.url).href;
+ const geminids=params.get('topic')==='geminids';
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL(geminids?'./geography/geminids/geminids.css?v=2026121301':monsoon?'./geography/lesson.css?v=2026121208':'./geography/home.css?v=2026121301',import.meta.url).href;
  const styled=new Promise(resolve=>{style.onload=resolve;style.onerror=resolve;});document.head.append(style);await styled;
- try{if(monsoon)await import('./geography/lesson.js?v=2026121208');else await import('./geography/home.js?v=2026121208');}
+ try{if(geminids){const {openGeminids}=await import('./geography/geminids/player.js?v=2026121301');await openGeminids();}else if(monsoon)await import('./geography/lesson.js?v=2026121208');else await import('./geography/home.js?v=2026121301');}
  catch(error){const host=document.querySelector('#lesson');host.dataset.ready='true';host.textContent='Geography could not load. Please refresh to try again.';console.error(error);}
 }else await import('./presentation.js?v=2026121203');
