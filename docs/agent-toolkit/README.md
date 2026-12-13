@@ -5,6 +5,12 @@ The goal is reusable tools across videos, websites, 3D models, maps and document
 Use the [47-entry catalog](catalog.json) to discover candidates. Its `tested`
 status records the bounded evaluation on 12 December 2026, not universal access.
 
+For documentary motion, Shorts, and narrated presentations, apply the
+[standing motion standard](../adichimp/DIRECTION.md#visual-focus-and-motion)
+before selecting a tool. It adapts the iArt/Vox-style map, direction, and
+kinetic typography references to our native editor and audio clock; the
+reference links do not imply installed runtimes or a new production pipeline.
+
 ## Execution routes
 
 | Route | What runs | Requirement |
