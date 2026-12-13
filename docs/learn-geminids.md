@@ -1,6 +1,6 @@
 # Geminids — mobile Learn presentation (13 December 2026)
 
-Open `learn/?subject=geography&topic=geminids` from the existing Geography topic
+Open `learn/geography/geminids/` from the existing Geography topic
 library. The portrait (9:16) lesson now has eight numbered, independently selectable
 scenes, a scrubber, narration play/pause/restart, and continuous auto-advance.
 The first seven lessons are evergreen; only the final 2026 viewing guide uses
@@ -156,3 +156,26 @@ onto the new native H.264 export because its recorded timeline is unchanged.
 The 15-frame Short preview includes the connected transitions; the Learn
 player shares the text and viewing-guide improvements without changing its
 interactive chapter timings.
+
+## Public sharing entry (2026-12-13)
+
+Share the canonical static page:
+`https://invincy.github.io/invincible/learn/geography/geminids/`.
+The former query link redirects there in JavaScript while preserving scene,
+autoplay and other query parameters. Its raw HTML remains the private History
+shell because GitHub Pages cannot serve different static HTML for query
+parameters; it is therefore not a suitable social-preview URL. The new page
+has its own static title, description, canonical URL and Open Graph/Twitter
+metadata, with a 1200×630 JPEG derived from the existing meteor cover.
+A no-JavaScript visitor sees the Geminids overview and can listen to the
+opening recording. A module/resource failure displays a retry prompt.
+The existing public renderer/audio files and controls are reused; no Firebase
+access, account login, private History authorization or data migration is
+involved.
+
+Verification: a fresh unauthenticated browser opens the public route,
+checks all eight scenes and actual rate-1 playback at five viewport sizes,
+and asserts that no auth endpoint was requested. Browser checks also cover
+the old URL redirect, scene deep link, geography back link, static no-JS
+page and simulated module failure. The public social metadata is static;
+individual messaging apps may cache old previews.
