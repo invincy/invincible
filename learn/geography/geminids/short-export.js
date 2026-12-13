@@ -1,5 +1,5 @@
-import {scenes,clamp,beatIndex} from './model.js?v=2026121302';
-import {makeGeminidRenderer} from './renderer.js?v=2026121302';
+import {scenes,clamp,beatIndex} from './model.js?v=2026121303';
+import {makeGeminidRenderer} from './renderer.js?v=2026121303';
 import {lessonTimeline} from '../model.js';
 import {loadAudioTracks} from '../../../creator/video-studio/audio.js?v=2026112201';
 import {encodeStudioVideo} from '../../../creator/video-studio/export.js?v=2026120605';
@@ -16,7 +16,7 @@ export async function makeShortComposition(canvas,rows,{gsap=globalThis.gsap}={}
  const opening=document.createElement('canvas');opening.width=canvas.width;opening.height=canvas.height;
  // Cache the *source renderer's* exact opening frame, not a UI screenshot.
  renderer.drawScene(0,0,0);opening.getContext('2d').drawImage(canvas,0,0);
- const c=canvas.getContext('2d'),end=timeline.duration,fade=1.35,freeze=.23;
+ const c=canvas.getContext('2d'),end=timeline.duration,fade=.85,freeze=.18;
  function draw(time){
   const p=clamp(time,0,end-1e-6),i=beatIndex(timeline,p),beat=timeline.beats[i];
   renderer.drawScene(i,(p-beat.startSeconds)/beat.durationSeconds,p);

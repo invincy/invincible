@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{try{const route=new URL(req.url,'http
   const canvas=await page.locator('#gemCanvas').boundingBox();assert.ok(canvas.height>0&&canvas.width<=width&&Math.abs(canvas.width/canvas.height-9/16)<.015,'Portrait aspect preserved');
  }
  await page.setViewportSize({width:390,height:844});
- const timeline=await page.evaluate(async()=>{const m=await import('./geography/geminids/player.js?v=2026121302');return m.timeline.beats.map(b=>({id:b.id,start:b.startSeconds,duration:b.durationSeconds}));});
+ const timeline=await page.evaluate(async()=>{const m=await import('./geography/geminids/player.js?v=2026121303');return m.timeline.beats.map(b=>({id:b.id,start:b.startSeconds,duration:b.durationSeconds}));});
  const canvas=page.locator('#gemCanvas');
  for(let i=0;i<timeline.length;i++){
   await page.locator('.gem-step').nth(i).click();
@@ -39,6 +39,6 @@ const server=http.createServer((req,res)=>{try{const route=new URL(req.url,'http
  // Test the native encoder for one representative scene. Full export is explicit.
  if(process.env.GEMINIDS_EXPORT){
   const name=process.env.GEMINIDS_EXPORT==='full'?'Geminids-Learn-2026.mp4':'Geminids-sample.mp4';
-  const result=await page.evaluate(async(full)=>{const m=await import('./geography/geminids/player.js?v=2026121302');const b=await m.exportGeminids({first:full?0:2,count:full?m.timeline.beats.length:1});const ar=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<ar.length;i+=16384)s+=String.fromCharCode(...ar.subarray(i,i+16384));return btoa(s);},process.env.GEMINIDS_EXPORT==='full');fs.writeFileSync(path.join(out,name),Buffer.from(result,'base64'));console.log('Encoded '+name);
+  const result=await page.evaluate(async(full)=>{const m=await import('./geography/geminids/player.js?v=2026121303');const b=await m.exportGeminids({first:full?0:2,count:full?m.timeline.beats.length:1});const ar=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<ar.length;i+=16384)s+=String.fromCharCode(...ar.subarray(i,i+16384));return btoa(s);},process.env.GEMINIDS_EXPORT==='full');fs.writeFileSync(path.join(out,name),Buffer.from(result,'base64'));console.log('Encoded '+name);
  }
 }finally{await browser?.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});

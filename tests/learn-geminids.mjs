@@ -37,3 +37,8 @@ test('short cut preserves all eight scene IDs and reuses the one shared heat rec
  for(const r of rows){const bytes=readFileSync(new URL('../learn/geography/geminids/'+(r.shared?'audio/':'short-audio/')+r.file,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),r.sha256);}
  assert.equal(rows.find(r=>r.id==='heat').sha256,recordings.find(r=>r.id==='heat').sha256);
 });
+
+import {comparisonState,viewingState,sceneCue} from '../learn/geography/geminids/motion-cues.js';
+test('comet appears before Phaethon, and guide travel reveals dark skies after time cue',()=>{
+ for(const short of [false,true]){const early=comparisonState(short,.10),late=comparisonState(short,.58);assert.equal(early.cometAlpha,1);assert.equal(early.rockAlpha,0);assert.equal(late.cometAlpha,0);assert.ok(late.rockAlpha>0.9);const c=viewingState(short,.10),d=viewingState(short,.90);assert.equal(c.dark,0);assert.ok(d.dark>.93);assert.ok(c.city>d.city);assert.ok(sceneCue('orbit',short,.5).earthIn>0);}
+});

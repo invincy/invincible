@@ -95,3 +95,42 @@ pause near 6.2 seconds separates the cracking and possible breakup phases.
 The revised Short is 66.69 seconds, and the revised Learn lesson is 105.27
 seconds. The viewing guide retains the predicted peak and practical viewing
 window; the city-specific moonset has moved into the source details.
+
+## Revision: narration-led cinematography (V3)
+
+The eight original recordings, their speeds, order, trim boundaries and both
+total durations are unchanged. A separate, seekable visual cue map
+(`motion-cues.js`) gives the educational and Short cuts their own transitions.
+Major phrase boundaries use measured narration pauses; positions within
+sentences are editorial approximations, not a word-aligned transcript.
+
+- An icy, two-tailed comet travels away from the illuminated direction before
+  dissolving into the rotating 3200 Phaethon. The Learn cut then illustrates
+  its 524-day orbit on the relevant phrase.
+- The Sun, orbit path, debris, and Earth are introduced in the order spoken;
+  the atmospheric shot starts with a dark space fragment and only ignites at
+  the atmosphere. The glowing flight fades above the Earth's limb.
+- Constellation lines build sequentially; the Learn cut briefly shows the
+  converging-road perspective analogy. Spectral labels enter on individual
+  element cues, with each streak visibly travelling.
+- The observing guide shows the illuminated skyline, crescent moon, timed
+  viewing dial, a pullback away from the urban lights into a rural ridge and
+  a naked-eye observer. The illustrated location is intentionally generic.
+- Essential text uses a deterministic masked-rise reveal and subtle thin
+  accents rather than opaque cards. The existing HyperFrames GSAP adapter,
+  shared audio controller and native Studio encoder remain in use.
+
+2026 timing: American Meteor Society says the radiant is well placed from
+around 22:00 local time. IMO identifies the predicted global maximum near
+14 Dec 14:00 UTC (19:30 IST), and the radiant is highest near 02:00 local
+time. Do not present the global predicted maximum as the only practical
+viewing window. The Short shows the maximum briefly and a separate 10 PM
+onward / best around 2 AM viewing dial; the original narration correctly
+recommends after midnight. The exact timing varies by location.
+Sources: https://www.amsmeteors.org/meteor-showers/meteor-shower-calendar/
+and https://www.imo.net/2026/12/viewing-the-2026-geminid-meteor-shower/.
+
+Browser verification: five viewports, eight narrated scenes, unchanged rate-1
+playback, eleven distinct Short phase preview frames and exact equality of
+the last and first native source frames. The short closing dissolve is
+0.85 seconds plus 0.18 seconds of the opening frame; no audio is re-recorded.
