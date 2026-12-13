@@ -1,5 +1,5 @@
 import {scenes,guide,beatIndex} from './model.js?v=2026121303';
-import {makeGeminidRenderer} from './renderer.js?v=2026121303';
+import {makeGeminidRenderer} from './renderer.js?v=2026121304';
 import {recordings} from './recordings.js?v=2026121303';
 import {lessonTimeline} from '../model.js';
 import {createPresentationController} from '../../../creator/presentation/controller.js?v=2026121203';

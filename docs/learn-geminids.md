@@ -134,3 +134,25 @@ Browser verification: five viewports, eight narrated scenes, unchanged rate-1
 playback, eleven distinct Short phase preview frames and exact equality of
 the last and first native source frames. The short closing dissolve is
 0.85 seconds plus 0.18 seconds of the opening frame; no audio is re-recorded.
+
+## Revision: standing documentary motion standard (V4)
+
+Audited the rendered V3 loop against
+[documentary motion direction](adichimp/DIRECTION.md#visual-focus-and-motion).
+Retained the eight audio beats, cue map, astronomy claims, artwork, native
+HyperFrames/GSAP path and short duration. The revised shared kinetic labels
+animate whole words with an eased rise and accent line, without partial
+glyphs or opaque backplates. The Short's intro title releases before the
+question ends. Phaethon's close-up now carries into the solar-heating scene
+as the camera pulls back and the Sun enters; a debris-stream dissolve and
+Earth-centred iris connect the orbital view to atmospheric entry. Other
+brief controlled transitions are confined to related sky concepts.
+The viewing guide gives the predicted global maximum its own larger type,
+separate from the existing local viewing-time dial, and the urban glow,
+foreground parallax and observer make the dark-sky pullback clearer.
+Closing dissolve: 0.72 seconds plus approximately two matching opening
+frames at 30 fps. The original V3 distribution AAC track can be stream-copied
+onto the new native H.264 export because its recorded timeline is unchanged.
+The 15-frame Short preview includes the connected transitions; the Learn
+player shares the text and viewing-guide improvements without changing its
+interactive chapter timings.

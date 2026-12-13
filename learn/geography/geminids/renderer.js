@@ -14,15 +14,14 @@ function txt(c,s,x,y,size=22,color=colors.white,weight=600,align='left'){c.font=
 function label(c,s,x,y,{size=22,color=colors.white,weight=650,align='left',alpha=1}={}){
  c.save();c.globalAlpha*=clamp(alpha);c.shadowColor='#02060b';c.shadowBlur=12;c.shadowOffsetY=2;txt(c,s,x,y,size,color,weight,align);c.restore();
 }
-// Animate lettering as part of each concept: a short masked rise, gentle
-// scale and optional accent stroke. No full-size text blocks.
+// Reveal complete glyphs with a short eased rise, scale and optional
+// independently drawn accent stroke. Never expose truncated letters mid-beat.
 function kinetic(c,s,x,y,{u=1,size=22,color=colors.white,align='left',weight=650,alpha=1,accent=false}={}){
  const q=smooth(u);if(q<=0||alpha<=0)return;
  c.save();c.globalAlpha*=alpha; c.font=weight+' '+size+'px "Invincible Sans", Arial, sans-serif';
  const width=c.measureText(s).width,origin=align==='center'?-width/2:align==='right'?-width:0;
  c.translate(x,y+mix(16,0,q));c.scale(mix(.95,1,q),mix(.95,1,q));
- c.save();c.beginPath();c.rect(origin-14,-size*.8-15,(width+28)*Math.min(1,q*1.35),size*1.6+30);c.clip();
- label(c,s,0,0,{size,color,align,weight,alpha:q});c.restore();
+ label(c,s,0,0,{size,color,align,weight,alpha:q});
  if(accent){c.globalAlpha*=q*.7;line(c,origin, size*.78,origin+width*Math.min(1,q*1.2),size*.78,color,1.25);}
  c.restore();
 }
@@ -39,9 +38,10 @@ function drawHook(c,a,p,t,s,m){
  const camera=1+.045*p;c.save();c.translate(270,440);c.scale(camera,camera);c.translate(-270,-440);
  for(let i=0;i<meteorPaths.length;i++){const path=meteorPaths[i],phase=(p*2.45+i*.235)%1,f=phase*1.14;met(c,path.x+path.dx*f,path.y+path.dy*f,path.dx*.58,path.dy*.58,Math.sin(Math.PI*phase)*.98,i===3?'#9affbd':'#bce8ff',3.1);}
  c.restore();vignette(c,595,H,.84);
- kinetic(c,'GEMINIDS',270,690,{size:64,align:'center',weight:800,u:clamp(.18+p*6),accent:true});
+ const titleAlpha=s.short?1-smooth(range(p,.78,.98)):1;
+ kinetic(c,'GEMINIDS',270,690,{size:64,align:'center',weight:800,u:clamp((p-.025)*7),alpha:titleAlpha,accent:true});
  const date=s.short?'13–15 December 2026':'Every December';
- kinetic(c,date,270,765,{size:23,align:'center',color:colors.blue,u:clamp((p-.065)*6)});
+ kinetic(c,date,270,765,{size:23,align:'center',color:colors.blue,u:clamp((p-.065)*6),alpha:titleAlpha});
 }
 function comet(c,a,x,y,r,t){
  // The blue ion and ivory dust tails are oriented away from the Sun
@@ -95,14 +95,16 @@ function fissures(c,x,y,r,strength){
  for(const [j,path] of paths.entries()){c.beginPath();const f=clamp(strength*1.8-j*.13);if(f<=0)continue;const n=(path.length-1)*f;path.forEach(([x,y],i)=>{if(i===0)c.moveTo(x,y);else if(i<=n)c.lineTo(x,y);else if(i-1<n){const a=path[i-1];c.lineTo(mix(a[0],x,n-i+1),mix(a[1],y,n-i+1));}});c.strokeStyle='#2f1c17';c.lineWidth=.026;c.stroke();c.shadowColor='#ff873e';c.shadowBlur=15;c.strokeStyle='#ffbf6c';c.lineWidth=.009;c.stroke();}
  c.restore();
 }
-function drawHeat(c,a,p,t){
+function drawHeat(c,a,p,t,s){
  sky(c,t);const breakup=clamp((p-.53)/.47),heat=clamp(p/.50),ease=heat*heat*(3-2*heat);
  // Near-Sun heating is a model of possible surface cracking; the separate
  // late beat is a hypothetical past breakup, not a claim about today's orbit.
  const first=1-clamp((p-.51)/.12);
- if(first>0){c.save();c.globalAlpha=first;const sx=mix(640,555,ease),sy=375,rx=mix(125,185,ease),ry=470,r=mix(151,150,ease);
+ if(first>0){c.save();c.globalAlpha=first;const match=s.short?smooth(range(p,0,.085)):1;
+  const sx=mix(790,mix(640,555,ease),match),sy=375,rx=mix(264,mix(125,185,ease),match),ry=mix(450,470,match),r=mix(252,mix(151,150,ease),match);
   radial(c,sx,sy,410,[[0,'#ffbb4e66'],[.45,'#ff8d2538'],[1,'#ff762900']]);sun(c,a,sx,sy,180);
-  asteroid(c,a,rx,ry,r,p*.72);radial(c,rx+r*.58,ry,110,[[0,'#ff7f251d'],[1,'#ff7f2500']]);fissures(c,rx,ry,r,clamp((p-.13)*4));
+  asteroid(c,a,rx,ry,r,s.short?.73+p*.72:p*.72);radial(c,rx+r*.58,ry,110,[[0,'#ff7f251d'],[1,'#ff7f2500']]);fissures(c,rx,ry,r,clamp((p-.13)*4));
+  if(s.short&&match<1){kinetic(c,'3200 Phaethon',270,761,{size:42,align:'center',weight:750,u:1,alpha:1-match,accent:true});kinetic(c,'Asteroid',270,818,{size:24,align:'center',color:colors.warm,u:1,alpha:1-match});}
   kinetic(c,'Sun',485,136,{size:23,align:'right',color:colors.warm,u:heat});
   if(p>.23)kinetic(c,'Thermal cracking',42,755,{size:29,color:colors.warm,u:clamp((p-.23)*7),accent:true});
   c.restore();
@@ -197,7 +199,7 @@ function observer(c,x,y,q){
 }
 function clock(c,t,x,y,q,alpha){
  c.save();c.globalAlpha=alpha;const r=83;
- disc(c,x,y,r,'#091728b0');c.strokeStyle='#5688a85d';c.lineWidth=1.5;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
+ disc(c,x,y,r,'#09172838');c.strokeStyle='#5688a85d';c.lineWidth=1.5;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
  for(let i=0;i<12;i++){const a=i*TAU/12-Math.PI/2;line(c,x+Math.cos(a)*(r-10),y+Math.sin(a)*(r-10),x+Math.cos(a)*(r-3),y+Math.sin(a)*(r-3),'#9cd8f484',i%3===0?2:1);}
  const h=mix(22,26,q),ang=(h%12)*TAU/12-Math.PI/2;
  c.strokeStyle='#7cdcff';c.lineWidth=4;c.beginPath();c.arc(x,y,r+7,22%12*TAU/12-Math.PI/2,ang+(h>=24?TAU:0));c.stroke();
@@ -217,14 +219,18 @@ function drawGuide(c,a,p,t,s){
  c.strokeStyle='#e1b57962';c.lineWidth=2;c.beginPath();c.moveTo(316,cityY);c.quadraticCurveTo(302,cityY+35,390,H);c.stroke();
  c.strokeStyle='#75b9e44c';c.lineWidth=1.2;c.beginPath();c.moveTo(325,cityY);c.quadraticCurveTo(324,cityY+35,417,H);c.stroke();c.restore();
  city(c,t,cityX,cityY,cityScale,mix(.97,.31,d));
+ // Distant glow falls away with the city while the foreground gains parallax.
+ if(d>.02&&d<.98){c.save();c.globalAlpha=Math.sin(d*Math.PI)*.66;radial(c,cityX+260*cityScale,cityY-24,116+145*(1-d),[[0,'#fdcd855e'],[1,'#fdcd8500']]);c.restore();}
  const darkForeground=pulse(d,.04,.6);
- if(darkForeground>0){c.save();c.globalAlpha=darkForeground;ridge(c,mix(1002,785,d),38,'#0a1723',.5);ridge(c,mix(1045,854,d),42,'#040c15',2.1);observer(c,404,861,clamp((d-.45)*2));c.restore();}
+ if(darkForeground>0){c.save();c.globalAlpha=darkForeground;ridge(c,mix(1002,785,d),38,'#0a1723',.5);ridge(c,mix(1045,854,d),42,'#040c15',2.1);c.save();c.translate(408,874);c.scale(1.33,1.33);observer(c,0,0,clamp((d-.45)*2));c.restore();c.restore();}
  if(st.moon>0){c.save();c.globalAlpha=st.moon;const my=mix(210,750,smooth(range(sec,0,st.moonEnd)));disc(c,452,my,31,'#f5e8be');disc(c,438,my-7,31,'#0a1626');c.restore();}
  for(let i=0;i<7;i++){const a=meteorPaths[i%meteorPaths.length],q=(p*2.5+i*.19)%1;met(c,a.x+a.dx*q,a.y+a.dy*q,a.dx*.42,a.dy*.42,Math.sin(q*Math.PI)*clamp(.18+d*.85),'#d7f4ff',2.6);}
  const dateEnd=s.short?st.clockIn:st.peakIn;
  const dateAlpha=1-pulse(sec,dateEnd-.38,.45);
- kinetic(c,'13–15 December 2026',270,101,{size:30,align:'center',u:clamp(sec/.45),alpha:dateAlpha,accent:true});
- if(s.short)kinetic(c,'Predicted max · 14 Dec, 7:30 PM IST',270,148,{size:19,align:'center',color:colors.warm,u:pulse(sec,.24,.37),alpha:dateAlpha});
+ if(s.short){
+  kinetic(c,'Predicted peak',270,92,{size:23,align:'center',color:colors.muted,u:pulse(sec,0,.34),alpha:dateAlpha});
+  kinetic(c,'14 Dec · 7:30 PM IST',270,139,{size:33,align:'center',color:colors.warm,u:pulse(sec,.12,.4),alpha:dateAlpha,accent:true});
+ }else kinetic(c,'13–15 December 2026',270,101,{size:30,align:'center',u:clamp(sec/.45),alpha:dateAlpha,accent:true});
  if(!s.short){const peak=pulse(sec,st.peakIn,.5)*(1-pulse(sec,st.clockIn-.35,.5));if(peak>0){
   kinetic(c,'Predicted maximum',270,168,{size:23,align:'center',color:colors.muted,u:peak});kinetic(c,'14 Dec · 7:30 PM IST',270,218,{size:34,align:'center',color:colors.warm,u:peak,alpha:peak,accent:true});
  }}
