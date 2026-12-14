@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "language": "hi-IN",
   "speaker": "Aoede",
   "delivery": "social",
@@ -9,13 +9,13 @@
   "beats": [
     {
       "id": "equal",
-      "title": "Start with two air columns",
-      "text": "Monsoon को समझने के लिए, पहले एक छोटी सी air circulation समझते हैं। यहाँ दो air columns हैं। शुरुआत में दोनों का temperature बराबर है। एक ही height पर दोनों का pressure भी बराबर है। इसलिए अभी कोई organised horizontal airflow नहीं है।"
+      "title": "Why land warms faster",
+      "text": "समुद्र किनारे दोपहर में, हवा अक्सर समुद्र से ज़मीन की तरफ़ क्यों चलती है? धूप तो दोनों पर पड़ती है। लेकिन उतना ही गर्म होने के लिए पानी को ज़्यादा energy चाहिए। लहरें गर्मी को गहराई तक मिलाती हैं, और evaporation भी गर्मी ले जाता है। इसलिए दिन में ज़मीन जल्दी गर्म होती है।"
     },
     {
       "id": "heating",
-      "title": "Heat changes the air column",
-      "text": "अब इस जमीन को गर्म करते हैं। जमीन के पास की air गर्म होकर expand होती है। आसपास की air से कम dense होने पर वह ऊपर उठ सकती है। गर्म air column फैलता है। ध्यान रहे, सिर्फ गर्म करने से surface pressure अपने आप कम नहीं हो जाता।"
+      "title": "Buoyancy",
+      "text": "गर्म ज़मीन अपने पास की हवा को गर्म करती है। हवा फैलती है। अब एक ही pressure पर, बराबर volume में गर्म हवा का mass कम है, यानी उसकी density कम है। आसपास की ज़्यादा dense हवा उसे ऊपर धकेलती है। इसे buoyancy कहते हैं।"
     },
     {
       "id": "aloft",
@@ -29,14 +29,13 @@
     },
     {
       "id": "loop",
-      "title": "Follow the complete circulation",
-      "text": "अब पूरा loop follow कीजिए। Surface पर air गर्म तरफ आती है, ऊपर उठती है, और ऊँचाई पर ठंडी तरफ लौटती है। ठंडी तरफ नीचे उतरकर circulation पूरी होती है। ये arrows एक simplified model दिखाते हैं। असली atmosphere में rotation, friction और दूसरे weather systems भी airflow को बदलते हैं।"
+      "title": "Sea breeze circulation",
+      "text": "अब पूरा चक्कर देखिए। ज़मीन पर गर्म हवा उठती है। ऊपर हवा समुद्र की ओर जाती है। वहाँ ऊपर से हवा आ रही है, और नीचे से किनारे की तरफ़ निकल रही है। इस बहाव को पूरा करने के लिए समुद्र के ऊपर हवा धीरे धीरे नीचे उतरती है। यही है sea breeze circulation।"
     },
     {
       "id": "explore",
-      "title": "Try it yourself",
-      "text": "अब Explore चुनिए। Heating बढ़ाइए और घटाइए। इस model में temperature contrast बढ़ने पर pressure difference और circulation मजबूत होते हैं। Heating को zero पर लाकर दोनों columns compare कीजिए। Pressure labels छिपाकर airflow follow कीजिए। यही basic idea आगे हमें pressure belts और Indian monsoon समझने में मदद करेगा।"
+      "title": "Friction and rotation",
+      "text": "अब धूप कम करके देखिए। जब दोनों तरफ़ तापमान बराबर हो जाए, तो इस मॉडल में हवा चलाने वाला pressure gradient भी ख़त्म हो जाता है। असल दुनिया में, सतह के पास friction हवा को धीमा करता है। और लंबी दूरी पर, पृथ्वी का rotation हवा का रास्ता कैसे मोड़ता है? आइए देखते हैं।"
     }
-  ],
-  "revisionNote": "The heating line uses a neutral direction for the warm-land-left coastal scene. All original MP3s are retained."
+  ]
 }

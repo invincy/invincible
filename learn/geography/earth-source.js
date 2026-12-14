@@ -96,6 +96,16 @@ export function mountEarthScene(host,{onGesture=()=>{}}={}){
  function draw(s){if(disposed)return;current=s;const newChapter=s.chapter!==chapter;if(newChapter){chapter=s.chapter;view={lat:s.chapter==='belts'?8:12,lon:s.chapter==='belts'?35:78,zoom:['india','jets','rain'].includes(s.chapter)?1.8:1};}
   const nextKey=JSON.stringify([s.chapter,s.phase,s.latitude,s.heading,s.rotating,s.toggle,s.month,s.factor]);if(nextKey!==key){key=nextKey;rebuild(s);}
   if(s.guided&&!s.reduced&&s.chapter==='variability'&&s.phase===0){const u=Math.max(0,Math.min(1,s.time/2));view.lon=78+127*u*u*(3-2*u);}
+  // Follow the narrated route. Keep the last camera pose on handoff.
+  if(s.guided&&!s.reduced&&Number.isFinite(s.fraction)){
+   const u=.5-.5*Math.cos(Math.PI*s.fraction),swell=Math.sin(u*Math.PI);
+   if(s.chapter==='belts'){view.lon=35+14*swell;view.zoom=1+.10*swell;}
+   if(s.chapter==='seasons'){view.lon=78-12*swell;view.zoom=1+.12*swell;}
+   if(s.chapter==='india'){view.lon=78+(s.phase===2?10:-12)*swell;view.lat=12-10*swell;view.zoom=1.8+.15*swell;}
+   if(s.chapter==='jets'){view.lat=12+(s.phase===1?15:0)*swell;view.lon=78+(s.phase===0?-16:0)*swell;}
+   if(s.chapter==='rain'){view.lat=12+(s.phase===1?12:0)*swell;view.zoom=1.8+.2*swell;}
+   if(s.chapter==='variability'&&s.phase===2)view.zoom=1.6-.55*u;
+  }
   const fit=s.chapter==='belts'&&(s.phase===0||s.phase===3)||s.chapter==='variability'&&s.phase===0?1.05:1.2;camera.position.z=fit/Math.sin(Math.atan(Math.tan(17.5*DEG)*Math.min(1,width/Math.max(1,height))))/.88;
   earth.rotation.set(view.lat*DEG,(-90-view.lon)*DEG,s.chapter==='seasons'?-23.44*DEG:0);earth.scale.setScalar(view.zoom);
   if(parcel){const prog=s.progress??((s.time||0)%12)/12,p=parcelAt({...s,seconds:FLIGHT_SECONDS*prog}),pos=local(p,s.latitude);parcel.position.copy(pos);const delta=local({x:p.x+p.u*300,y:p.y+p.v*300},s.latitude).sub(pos);moveArrow.position.copy(pos);moveArrow.setDirection(delta.normalize());moveArrow.setLength(.15,.045,.026);forceArrow.position.copy(pos);forceArrow.visible=Math.abs(p.f)>1e-10;const a=local({x:p.x+p.ax*300000,y:p.y+p.ay*300000},s.latitude).sub(pos);if(a.length())forceArrow.setDirection(a.normalize());}

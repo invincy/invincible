@@ -1,20 +1,19 @@
-// Final-speed lesson MP3s play at rate 1. Original recordings are preserved.
 export const recordings = [
   {
     "id": "equal",
-    "title": "Start with two air columns",
-    "file": "equal.mp3",
-    "durationSeconds": 15.057375,
-    "sha256": "067cdecbf4ed9d785d42bdaa897390d325d7181ee9b096bef0db529aa7d53095",
-    "bytes": 302924
+    "title": "Why land warms faster",
+    "file": "breeze0.mp3",
+    "durationSeconds": 16.917583333333333,
+    "sha256": "2eab877e70b5b3fac5078e2c6c5e8a550400cb0a7efa83bf50ad8e2896926157",
+    "bytes": 339884
   },
   {
     "id": "heating",
-    "title": "Heat changes the air column",
-    "file": "heating-coast.mp3",
-    "durationSeconds": 16.289458333333332,
-    "sha256": "e201ff283c600d761a9482e0e34d2a9724bffe3548692745c46309c7d699af26",
-    "bytes": 327404
+    "title": "Buoyancy",
+    "file": "breeze1.mp3",
+    "durationSeconds": 14.613041666666666,
+    "sha256": "00e04500f1fc32daf163535bb429830a1936760c329496181462885ca9527973",
+    "bytes": 293804
   },
   {
     "id": "aloft",
@@ -34,18 +33,18 @@ export const recordings = [
   },
   {
     "id": "loop",
-    "title": "Follow the complete circulation",
-    "file": "loop.mp3",
-    "durationSeconds": 19.249958333333332,
-    "sha256": "14d97ee8906fa1558a30f5e4cd1cb29558cc29a2e8f3b0074a90521212bb4e8d",
-    "bytes": 386924
+    "title": "Sea breeze circulation",
+    "file": "breeze2.mp3",
+    "durationSeconds": 16.70825,
+    "sha256": "c508f4784719c54fd9fcd2a5407874b6d2973f079615b7682b6b63a22e35212d",
+    "bytes": 336044
   },
   {
     "id": "explore",
-    "title": "Try it yourself",
-    "file": "explore.mp3",
-    "durationSeconds": 19.66475,
-    "sha256": "ce43cdb054cf320714d15a9cf4b84c72184fbcb3f438ba8f066550a05b623b14",
-    "bytes": 395084
+    "title": "Friction and rotation",
+    "file": "breeze3.mp3",
+    "durationSeconds": 16.841125,
+    "sha256": "74ed069c801e190b7644ae9ae8baff9669d10125c4332ed97d606a5db483234f",
+    "bytes": 338444
   }
 ];

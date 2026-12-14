@@ -28,3 +28,21 @@ body.geography{--ink:#eef5fa;--muted:#afc3d2;--accent:#8bd5f4;margin:0;backgroun
 @media(max-height:480px) and (orientation:landscape){.scene-next,.scene-status{bottom:100px}}
 .heat-control label{white-space:nowrap}
 @media(max-height:480px) and (orientation:landscape){.heat-control{min-width:185px}}
+
+.contents{background:linear-gradient(90deg,#031121fa,#04172ae0 40%,#03182950),url(images/coastal-landscape-v2.webp) center/cover;display:grid;align-items:center;height:100dvh;padding:0 7vw;color:white;overflow:auto}
+.contents>div{width:min(100%,520px);padding:2vh 0}
+.contents a{color:#d1eafb;text-decoration:none;font-size:14px}
+.contents h1{font:italic clamp(31px,5vmin,58px) Georgia;margin:3vh 0}
+.contents nav a{display:flex;gap:1em;align-items:center;border-top:1px solid #b8deff36;min-height:clamp(42px,8.4dvh,72px);font-size:clamp(14px,2.1vmin,20px);color:white}
+.contents nav a:hover,.contents nav a:focus-visible{color:#ffc983;background:#90dfff12}
+.contents small{color:#ffca8b;font:12px monospace}
+.contents b{margin-left:auto;color:#9cdfff}
+@media (orientation:landscape) and (max-height:600px){.contents>div{width:100%}.contents nav{display:grid;grid-template-columns:1fr 1fr;column-gap:4vw}}
+.focus-line{position:absolute;pointer-events:none;z-index:4;inset:4% 0 auto;text-align:center;font:italic clamp(17px,3.4vmin,32px) Georgia;color:#fff;text-shadow:0 2px 7px #000}
+[data-mode=explore] .focus-line,.monsoon-player[data-mode=watch] :is(.earth-cue,.rain-cue){display:none}
+@media(max-height:480px){.focus-line{font-size:15px;top:3%}}
+.contents,.contents *{box-sizing:border-box}
+.contents>div{min-width:0}
+.contents nav a{min-width:0}
+@media(max-height:370px){.contents h1{font-size:23px;margin:1.5vh 0}.contents nav a{min-height:38px;font-size:13px}}
+@media(orientation:portrait) and (max-width:650px){.monsoon-player[data-mode=watch] .focus-line{top:2.5%;font-size:16px}}

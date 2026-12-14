@@ -2,7 +2,7 @@
 
 Goal: [#244](https://github.com/invincy/invincible/issues/244).
 The [Geography topic library](../learn/index.html?subject=geography) opens the
-[Indian Monsoon presentation](../learn/index.html?subject=geography&topic=monsoon).
+[Indian Monsoon chapter picker](../learn/index.html?subject=geography&topic=monsoon).
 Himalayas is an illustrated future topic, clearly marked as such. Existing
 Company to Crown routes and private Creator projects retain their original flow.
 
@@ -108,7 +108,7 @@ Stable idempotency keys avoid duplicate jobs. Quota/concurrency denials were
 left intact; subsequent attempts were bounded, with terminal job statuses checked
 before another request. No limits, voice models or backend settings were changed.
 
-Concept cues are the boundaries of separately recorded passages, not fabricated
+Chapter links use stage=1 through stage=8 and start Watch on selection. The MP3 boundaries anchor each passage. Within passages, direction.js uses approximate sub-cues for the visual changes, without measured
 word alignment. Replays/seeks derive visuals from absolute audio time. No private
 film, account media, original historical narration or financial presentation was
 copied into this public course. New educational MP3s are intentionally site assets.
@@ -138,6 +138,10 @@ copied into this public course. New educational MP3s are intentionally site asse
 - [PMF IAS mechanism outline](https://www.pmfias.com/indian-monsoons-mechanism-of-indian-monsoons-itcz-inter-tropical-convergence-zone/)
   guides topic coverage. Its text/figures were not copied. Simplifications such
   as equating the tropical easterly jet with the African easterly jet are not reused.
+
+## December 14 revision
+
+The chapter picker opens before any audio loads. The four breeze recordings replace the opening, buoyancy, circulation and friction passages for playback. The existing pressure recordings remain active. Sound cues are separate from narration and stop on pause. Watch compares the winter and summer westerly jet, the active and break phases, and warm and cool Pacific anomalies. The camera follows the selected region and releases on interaction.
 
 ## Verification — 13 December 2026 (IST)
 
@@ -170,7 +174,6 @@ acceptance items. Automated browser playback does not establish either. Source
 recordings, private films, account permissions and the existing financial
 presentations are preserved. No MP4 export was requested for this interactive
 course. Live release verification is recorded after Pages publishes.
-
 ## Satellite Orbits
 
 Open [the public lesson](../learn/geography/orbit/) or use the geography topic
