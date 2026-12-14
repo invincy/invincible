@@ -7,6 +7,7 @@ const tangent=(p,t)=>{const s=1-t;return{x:3*s*s*(p[1].x-p[0].x)+6*s*t*(p[2].x-p
 export function mountCirculationScene(host){
  host.innerHTML=`<div class="coastal-scene" role="img" aria-label="A rendered coast with live atmospheric circulation"><picture><source media="(orientation:portrait)" srcset="./geography/images/coastal-portrait-v2.webp"><img class="coast-art" src="./geography/images/coastal-landscape-v2.webp" alt="" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas><div class="scene-label warm-label" data-label="warm" aria-hidden="true"><span>Warm land</span><i></i></div><div class="scene-label cool-label" data-label="cool" aria-hidden="true"><span>Cooler sea</span><i></i></div><div class="scene-label flow-label" data-label="flow" aria-hidden="true"><span>Airflow</span><i></i></div><div class="pressure-layer" hidden aria-hidden="true"><span class="pressure-badge" data-pressure="upper-warm"></span><span class="pressure-badge" data-pressure="upper-cool"></span><span class="pressure-badge" data-pressure="lower-warm"></span><span class="pressure-badge" data-pressure="lower-cool"></span><span class="same-height">Compare at the same height</span></div></div>`;
  const root=host.firstElementChild,image=root.querySelector('img'),canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d'),$=s=>root.querySelector(s);
+ const globe=new Image();globe.src=new URL('./images/earth-blue-marble.webp',import.meta.url);
  let width=1,height=1,dpr=1,last=null,disposed=false;
  function resize(){
   const bounds=host.getBoundingClientRect();width=Math.max(1,bounds.width);height=Math.max(1,bounds.height);
@@ -61,15 +62,41 @@ export function mountCirculationScene(host){
   // The aloft recording explicitly refers to this equal-height comparison.
   // It is a visual teaching cue, independent of pressure-label visibility.
   if(state.stage===2){ctx.save();ctx.strokeStyle='rgba(215,239,250,.62)';ctx.lineWidth=1;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(warm,top);ctx.lineTo(cool,top);ctx.stroke();ctx.setLineDash([]);for(const x of [warm,cool]){ctx.beginPath();ctx.arc(x,top,4,0,TAU);ctx.stroke();}ctx.restore();}
+  if(state.focus){
+   const k=state.stage,n=state.part;
+   ctx.save();
+   if(k===0||k===1){
+    // Mixing below the sea surface and expanding parcels above land.
+    for(let j=0;j<36;j++){
+     const a=j*2.4+time*.9,r=Math.sqrt(j/36);
+     const water=k===0,spread=water?1:1+Math.min(1,state.fraction*2);
+     const x=(water?cool:warm)+width*.086*spread*r*Math.cos(a);
+     const y=water?ground+height*(.055+.045*r*Math.sin(a)):ground-height*(.16+.28*state.fraction+.063*spread*r*Math.sin(a));
+     ctx.fillStyle=water?'#9de9ff':'#ffd188';ctx.beginPath();ctx.arc(x,y,2,0,TAU);ctx.fill();
+    }
+   }
+   if(k===5&&n===2){
+    // Shorter arrows nearest the rough surface.
+    for(let j=0;j<3;j++){
+     const x=width*.61,y=height*(.65-j*.057),end=x-width*(.07+.045*j)*(.95+.05*Math.sin(time*4));
+     ctx.strokeStyle='#c6f4ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(end,y);ctx.lineTo(end+7,y-5);ctx.moveTo(end,y);ctx.lineTo(end+7,y+5);ctx.stroke();
+    }
+   }
+   if(k===5&&n===3&&globe.naturalWidth){
+    const r=Math.min(width,height)*.122;
+    ctx.translate(width/2,height*.45);ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='#10385c';ctx.fill();ctx.clip();ctx.drawImage(globe,-r-((time*.19)%1)*2*r,-r,4*r,2*r);ctx.drawImage(globe,3*r-((time*.19)%1)*2*r,-r,4*r,2*r);
+   }
+   ctx.restore();
+  }
   const pin=(element,x,y)=>{element.style.left=x+'px';element.style.top=y+'px';};
   pin($('[data-label=warm]'),warm,ground-height*.075);pin($('[data-label=cool]'),cool,ground-height*.04);pin($('[data-label=flow]'),warm+width*.13,height*.43);
   $('[data-label=warm] span').textContent=h>.005?'Warm land':'Land';$('[data-label=cool] span').textContent=h>.005?'Cooler sea':'Sea';
-  $('[data-label=flow]').hidden=h<.01;const pressure=state.showPressureLabels;$('.pressure-layer').hidden=!pressure;
+  $('[data-label=flow]').hidden=h<.01;const pressure=state.showPressureLabels||state.focus&&(state.stage===2||state.stage===3);$('.pressure-layer').hidden=!pressure;
   $('[data-label=warm]').hidden=pressure;$('[data-label=cool]').hidden=pressure;
   const compare=(a,b)=>Math.abs(a-b)<.02?'Equal pressure':a>b?'Higher pressure':'Lower pressure';
   const fields=[['upper-warm',state.derivedPressure.upper.warm,state.derivedPressure.upper.cool,warm,top],['upper-cool',state.derivedPressure.upper.cool,state.derivedPressure.upper.warm,cool,top],['lower-warm',state.derivedPressure.lower.warm,state.derivedPressure.lower.cool,warm,ground-height*.05],['lower-cool',state.derivedPressure.lower.cool,state.derivedPressure.lower.warm,cool,ground-height*.05]];
-  for(const[name,a,b,x,y]of fields){const badge=$('[data-pressure='+name+']');badge.textContent=compare(a,b);pin(badge,x,y);}
-  pin($('.same-height'),(warm+cool)/2,top-height*.09);
+  for(const[name,a,b,x,y]of fields){const badge=$('[data-pressure='+name+']');badge.hidden=!!state.focus&&((state.stage===2&&name.startsWith('lower'))||(state.stage===3&&name.startsWith('upper')));badge.textContent=compare(a,b);pin(badge,x,y);}
+  $('.same-height').hidden=!!state.focus;pin($('.same-height'),(warm+cool)/2,top-height*.09);
   root.dataset.heating=h.toFixed(4);root.dataset.surfaceFlow=state.airflow.surface.toFixed(4);root.dataset.aloftFlow=state.airflow.aloft.toFixed(4);root.dataset.time=state.time.toFixed(4);
   root.setAttribute('aria-label',`Ground heating ${Math.round(h*100)} percent. ${h>.005?'Air rises over warmer land; the completed circulation returns cooler air from the sea.':'Equal temperatures with no organised circulation.'}`);
  }

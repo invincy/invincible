@@ -8,9 +8,9 @@ if(params.get('subject')==='geography'){
   for(const [key,value] of params)if(!['subject','topic'].includes(key))target.searchParams.append(key,value);
   target.hash=location.hash;location.replace(target.href);
  }else{
- const style=document.createElement('link');style.rel='stylesheet';style.href=new URL(monsoon?'./geography/lesson.css?v=2026121208':'./geography/home.css?v=2026121301',import.meta.url).href;
+ const style=document.createElement('link');style.rel='stylesheet';style.href=new URL(monsoon?'./geography/lesson.css?v=2026121409':'./geography/home.css?v=2026121301',import.meta.url).href;
  const styled=new Promise(resolve=>{style.onload=resolve;style.onerror=resolve;});document.head.append(style);await styled;
- try{if(monsoon)await import('./geography/lesson.js?v=2026121208');else await import('./geography/home.js?v=2026121307');}
+ try{if(monsoon&&!params.has('stage'))await import('./geography/chapters.js?v=2026121409');else if(monsoon)await import('./geography/lesson.js?v=2026121409');else await import('./geography/home.js?v=2026121409');}
  catch(error){const host=document.querySelector('#lesson');host.dataset.ready='true';host.textContent='Geography could not load. Please refresh to try again.';console.error(error);}
  }
 }else await import('./presentation.js?v=2026121203');
