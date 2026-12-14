@@ -3,8 +3,9 @@ const params=new URL(location.href).searchParams;
 if(params.get('subject')==='geography'){
  const monsoon=params.get('topic')==='monsoon';
  const geminids=params.get('topic')==='geminids',comets=params.get('topic')==='comets';
- if(geminids||comets){
-  const target=new URL(comets?'./geography/comets/':'./geography/geminids/',import.meta.url);
+ const orbit=params.get('topic')==='orbit';
+ if(geminids||comets||orbit){
+  const target=new URL(orbit?'./geography/orbit/':comets?'./geography/comets/':'./geography/geminids/',import.meta.url);
   for(const [key,value] of params)if(!['subject','topic'].includes(key))target.searchParams.append(key,value);
   target.hash=location.hash;location.replace(target.href);
  }else{

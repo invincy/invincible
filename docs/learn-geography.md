@@ -174,3 +174,18 @@ acceptance items. Automated browser playback does not establish either. Source
 recordings, private films, account permissions and the existing financial
 presentations are preserved. No MP4 export was requested for this interactive
 course. Live release verification is recorded after Pages publishes.
+## Satellite Orbits
+
+Open [the public lesson](../learn/geography/orbit/) or use the geography topic
+alias `?subject=geography&topic=orbit`. The chapter picker uses the 79-second
+AdiChimp film as its clock, with the existing Hindi-English audio and WebVTT
+captions. Explore pauses playback and the launch scrubber previews the same film.
+The other controls reuse the Earth and satellite artwork. They model a standard
+four-signal fix, tangential insertion at 20,200 km, circular speed and period,
+and one-way vacuum delay. Earth radius 6,371 km; GM 398,600 km³/s². The
+two-body model ignores drag and perturbations. Motion is accelerated. Signal
+geometry is illustrative; LVM3 is not presented as a GPS mission.
+Run `node tests/learn-orbit.cjs` with Playwright and an H.264-capable browser
+(CHROME can specify its executable). Set LEARN_URL to a served learn/index.html
+to test outside the fixture. Tested the topic link, CC, seek, Watch/Explore,
+thresholds, replay and small/landscape/desktop layouts in Chrome.

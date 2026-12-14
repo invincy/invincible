@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071323"><title>Satellite Orbits · Invincible Learn</title>
+<link rel="stylesheet" href="orbit.css"></head>
+<body>
+<header><a href="../../index.html?subject=geography">‹ Geography</a><strong>Satellite Orbits</strong><button id="menu" aria-label="Chapters and sources">Chapters ☰</button></header>
+<main>
+ <video id="film" playsinline preload="metadata" poster="cover.webp" hidden aria-label="How satellites stay in orbit"><source src="orbit.mp4" type="video/mp4"><track label="Hindi + English" kind="captions" srclang="hi" src="orbit.vtt"></video>
+ <section id="lab" hidden><h2 id="headline"></h2><canvas aria-hidden="true"></canvas><p id="explain" aria-live="polite"></p></section>
+ <section id="home">
+  <div class="hero"><small>GPS &nbsp; / &nbsp; 1:19</small><h1>How satellites<br>stay in orbit</h1><button id="start">▶ &nbsp; Watch lesson</button></div>
+  <div class="list"><h2>Chapters</h2><nav id="chapters"></nav></div>
+ </section>
+ <div id="message" role="status" hidden></div>
+</main>
+<footer hidden>
+ <div id="progress"><label id="parameter" for="range"></label><input type="range" id="range"><output id="value" for="range"></output></div>
+ <div id="controls"><button id="back" aria-label="Previous chapter">‹</button><button id="watch">Watch</button><button id="explore">Explore</button><button id="replay" aria-label="Replay chapter">↻</button><button id="cc" aria-label="Captions">CC</button><button id="next" aria-label="Next chapter">›</button></div>
+</footer>
+<dialog><button id="close" aria-label="Close">×</button><h2>Chapters</h2><nav id="jump"></nav>
+<p>Watch the film or pause to explore. The launch is illustrative, not a GPS mission. Graphics are schematic.</p>
+<a href="https://www.gps.gov/space-segment">GPS orbits</a> · <a href="https://www.nist.gov/how-do-you-measure-it/how-do-you-measure-your-location-using-gps">Positioning</a> · <a href="https://www.isro.gov.in/Launchers.html">ISRO</a>
+<button id="overview">Lesson overview</button></dialog>
+<script type="module" src="orbit.js"></script></body></html>
