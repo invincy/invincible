@@ -1,41 +1,40 @@
 {
-  "version": 3,
+  "version": 4,
   "language": "hi-IN",
   "speaker": "Aoede",
   "delivery": "social",
   "finalSpeed": 1.2,
   "playbackRate": 1,
-  "scope": "New educational narration for this Learn lesson only. Existing Studio projects and recordings are unchanged.",
   "beats": [
     {
-      "id": "equal",
-      "title": "Why land warms faster",
-      "text": "समुद्र किनारे दोपहर में, हवा अक्सर समुद्र से ज़मीन की तरफ़ क्यों चलती है? धूप तो दोनों पर पड़ती है। लेकिन उतना ही गर्म होने के लिए पानी को ज़्यादा energy चाहिए। लहरें गर्मी को गहराई तक मिलाती हैं, और evaporation भी गर्मी ले जाता है। इसलिए दिन में ज़मीन जल्दी गर्म होती है।"
+      "id": "rise",
+      "title": "Warm air rises",
+      "text": "दोपहर की धूप में, बीच की रेत कितनी गर्म हो जाती है! ये गर्म रेत अपने पास की हवा को भी गर्म करती है। हवा फैलती है। अब उतनी ही जगह में हवा का वज़न कम है। यानी उसकी density कम है। आसपास की भारी हवा उसे ऊपर की तरफ़ धकेलती है।"
     },
     {
-      "id": "heating",
-      "title": "Buoyancy",
-      "text": "गर्म ज़मीन अपने पास की हवा को गर्म करती है। हवा फैलती है। अब एक ही pressure पर, बराबर volume में गर्म हवा का mass कम है, यानी उसकी density कम है। आसपास की ज़्यादा dense हवा उसे ऊपर धकेलती है। इसे buoyancy कहते हैं।"
+      "id": "weight",
+      "title": "The weight of air",
+      "text": "अब सोचिए, ज़मीन पर air pressure कहाँ से आता है? हमारे ऊपर जितनी हवा है, उसके वज़न से। गर्म हवा ऊपर उठकर फैलती है, और कुछ हवा समुद्र की तरफ़ निकल जाती है। अब ज़मीन के ऊपर हवा का कुल वज़न घटता है। इसलिए यहाँ surface pressure कम हो जाता है।"
     },
     {
-      "id": "aloft",
-      "title": "Compare pressure at equal height",
-      "text": "अब ऊपर की इस horizontal line पर दोनों तरफ का pressure compare कीजिए। गर्म column में, इस height पर pressure ठंडे column से ज्यादा हो सकता है। यह horizontal pressure difference air को ठंडी तरफ धकेलता है। ऊपर का high, नीचे से ज्यादा pressure नहीं है। Comparison हमेशा एक ही height पर है।"
+      "id": "waves",
+      "title": "Why water warms slowly",
+      "text": "धूप तो समुद्र पर भी पड़ रही है। फिर पानी उतना गर्म क्यों नहीं हुआ? रेत में गर्मी ज़्यादातर ऊपर की पतली layer में रहती है। पानी को गर्म करने के लिए ज़्यादा energy चाहिए। और ये देखिए, लहरें ऊपर के गर्म पानी को नीचे के ठंडे पानी से मिला देती हैं। इसलिए समुद्र की surface धीरे गर्म होती है।"
     },
     {
-      "id": "surface",
-      "title": "Air redistribution changes surface pressure",
-      "text": "ऊपर से air निकलने पर गर्म तरफ के column में air का कुल mass कम होता है। इसलिए surface pressure कम होता है। ठंडी तरफ mass बढ़ने से surface pressure बढ़ता है। अब surface पर pressure difference उलटी दिशा में है। Air, ठंडी high pressure वाली तरफ से गर्म low pressure वाली तरफ चलती है।"
+      "id": "breeze",
+      "title": "Sea breeze",
+      "text": "अब नीचे, दोनों तरफ़ का pressure compare कीजिए। समुद्र की तरफ़ pressure ज़्यादा है, और ज़मीन की तरफ़ कम। इस फ़र्क की वजह से हवा समुद्र से किनारे की तरफ़ चलती है। यही ठंडी हवा है sea breeze।"
     },
     {
-      "id": "loop",
-      "title": "Sea breeze circulation",
-      "text": "अब पूरा चक्कर देखिए। ज़मीन पर गर्म हवा उठती है। ऊपर हवा समुद्र की ओर जाती है। वहाँ ऊपर से हवा आ रही है, और नीचे से किनारे की तरफ़ निकल रही है। इस बहाव को पूरा करने के लिए समुद्र के ऊपर हवा धीरे धीरे नीचे उतरती है। यही है sea breeze circulation।"
+      "id": "return",
+      "title": "Offshore flow aloft",
+      "text": "लेकिन ऊपर हवा उल्टी तरफ़ क्यों चली? गर्म हवा फैलती है, तो ज़मीन के ऊपर हवा की layer और ऊँची हो जाती है। अब इस लाइन पर देखिए। एक ही height पर, ज़मीन की तरफ़ pressure ज़्यादा है, समुद्र की तरफ़ कम। इसलिए ऊपर हवा ज़मीन से समुद्र की तरफ़ जाती है।"
     },
     {
-      "id": "explore",
-      "title": "Friction and rotation",
-      "text": "अब धूप कम करके देखिए। जब दोनों तरफ़ तापमान बराबर हो जाए, तो इस मॉडल में हवा चलाने वाला pressure gradient भी ख़त्म हो जाता है। असल दुनिया में, सतह के पास friction हवा को धीमा करता है। और लंबी दूरी पर, पृथ्वी का rotation हवा का रास्ता कैसे मोड़ता है? आइए देखते हैं।"
+      "id": "sink",
+      "title": "Sinking air and the full loop",
+      "text": "अब समुद्र के ऊपर देखिए। ऊपर से हवा यहाँ आ रही है, और नीचे से हवा किनारे की तरफ़ निकल रही है। उसकी जगह लेने के लिए ऊपर की हवा धीरे धीरे नीचे उतरती है। अब पूरा चक्कर देखिए। किनारे पर हवा ऊपर उठी, ऊपर से समुद्र की तरफ़ गई, वहाँ नीचे उतरी, और फिर किनारे पर लौट आई।"
     }
   ]
 }
