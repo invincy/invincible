@@ -44,8 +44,10 @@ export function watchState(timeline, time, showPressureLabels = true) {
  // clip boundaries, never fabricated word/phrase alignment or character timing.
  const elapsed = Math.max(0, time - beat.startSeconds);
  const ease = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
- const heating = index === 0 ? .8 * ease((elapsed - 6) / 10) : index === 5 ? .8 * (1 - ease(elapsed / 4)) + .7 * ease((elapsed - 7) / 2) : .8;
- const redistribution = index < 3 ? 0 : index === 3 ? ease(elapsed / 1.2) : 1;
+ const u = elapsed / beat.durationSeconds;
+ const heating = index === 0 ? .8 * ease(u / .45) : .8;
+ // Heating expands the column. Surface pressure changes only after outflow.
+ const redistribution = index === 0 ? 0 : index === 1 ? ease((u-.49)/.24) : 1;
  return {...circulationState({heating, redistribution, showPressureLabels}), beatId: beat.id,
   stage: index, time: clamp(time, 0, timeline.duration)};
 }

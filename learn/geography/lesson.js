@@ -1,8 +1,8 @@
-import {direct} from './direction.js';
-import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121409';
-import {mountRainScene} from './rain-scene.js?v=2026121409';
-import {mountCirculationScene} from './scene.js?v=2026121409';
-import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121409';
+import {direct} from './direction.js?v=2026121503';
+import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121503';
+import {mountRainScene} from './rain-scene.js?v=2026121503';
+import {mountCirculationScene} from './scene.js?v=2026121503';
+import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121503';
 import {createPresentationAudio} from '../../creator/presentation/audio.js?v=2026121203';
 import {createPresentationController} from '../../creator/presentation/controller.js?v=2026121203';
 
@@ -17,7 +17,7 @@ export function openMonsoon(){
  const effects=new Map();
  let sound;
  function playCue(next){
-  const file=/rain|condensation|water/i.test(next.focus)?'shower-fx':
+  const file=/rain|condensation|waves/i.test(next.focus)?'shower-fx':
    /wind|air|breeze|moisture|friction|jet/i.test(next.focus)?'breeze-fx':
    next.part===0?'turn-fx':'pulse';
   sound?.pause();
@@ -52,7 +52,7 @@ export function openMonsoon(){
   const input=$('heating');input.min=c.min;input.max=c.max;input.step=c.step||1;input.value=c.value;input.setAttribute('aria-label',c.control);document.querySelector('.heat-control label').textContent=c.control;document.querySelector('.pressure-control span').textContent=c.toggle;$('pressureLabels').checked=labels;$('pressureLabels').setAttribute('aria-label',chapterIndex===0?'Show pressure':c.toggle);
   if(updateUrl){const url=new URL(location.href);url.searchParams.set('stage',chapterIndex+1);url.searchParams.delete('autoplay');history.replaceState(null,'',url);}
   mode=play?'watch':'explore';$('watchMode').setAttribute('aria-pressed',String(play));$('exploreMode').setAttribute('aria-pressed',String(!play));
-  if(chapterIndex&&!earth){status('Loading Earth…');const {mountEarthScene}=await import('./earth.mjs?v=2026121409');if(closed||token!==loadToken)return;earth=mountEarthScene($('earthHost'),{onGesture:()=>setMode('explore')});}
+  if(chapterIndex&&!earth){status('Loading Earth…');const {mountEarthScene}=await import('./earth.mjs?v=2026121503');if(closed||token!==loadToken)return;earth=mountEarthScene($('earthHost'),{onGesture:()=>setMode('explore')});}
   const rows=await chapterRecordings(c);if(closed||token!==loadToken)return;
   timeline=lessonTimeline(rows.map(r=>({...r,url:new URL((chapterIndex?'./'+c.id+'/audio/':'./audio/')+r.file,import.meta.url).href})));
   const renderer={draw(time){if(mode!=='watch'||closed||token!==loadToken)return;const next=chapterIndex===0?watchState(timeline,time,labels):chapterWatchState(c,timeline,time,labels);draw(direct(next,chapterIndex,timeline,time));},isReady:()=>true,destroy(){}};

@@ -139,6 +139,10 @@ copied into this public course. New educational MP3s are intentionally site asse
   guides topic coverage. Its text/figures were not copied. Simplifications such
   as equating the tropical easterly jet with the African easterly jet are not reused.
 
+## December 15 coastal lesson
+
+The opening follows hot sand, rising air, column weight, ocean heat capacity and wave mixing, surface wind, offshore return and sinking. Six new recordings replace the previous playback list. Watch isolates the individual flows, then a single tracer follows the completed circulation. Explore still uses the two-column model. The depth of mixing and the tracer path are illustrative. The film uses the same scene and keeps chapters 2–8.
+
 ## December 14 revision
 
 The chapter picker opens before any audio loads. The four breeze recordings replace the opening, buoyancy, circulation and friction passages for playback. The existing pressure recordings remain active. Sound cues are separate from narration and stop on pause. Watch compares the winter and summer westerly jet, the active and break phases, and warm and cool Pacific anomalies. The camera follows the selected region and releases on interaction.
