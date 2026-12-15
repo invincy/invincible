@@ -1,9 +1,11 @@
+export const colours = {Pink:'#f779b1',Blue:'#53aaff',Mint:'#50d5ae',Lavender:'#b59bff',Amber:'#ffbf55',Coral:'#ff887a'};
+export const validColour=value=>Object.values(colours).includes(value);
 export const stages = ['New','Contacted','Interested','Quote sent','Converted','Lost'];
 export function assignee(space,uid,me){
-  const role=space.members?.[uid];
+  const role=space.members?.[uid], chosen=space.memberProfiles?.[uid]?.colour;
   return {
     name: !uid?'Unassigned':uid===me?'Me':space.memberProfiles?.[uid]?.name||'Former member',
-    color: !role?'#94a3b8':space.shared && uid===space.ownerUid?'#f779b1':'#53aaff'
+    color: !role?'#94a3b8':validColour(chosen)?chosen:space.shared && uid===space.ownerUid?'#f779b1':'#53aaff'
   };
 }
 export function leadDraft(input){

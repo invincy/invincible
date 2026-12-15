@@ -96,3 +96,25 @@ test('lead is one assigned task, with stale edits rejected and closure retained'
  assert.deepEqual((await read()).map(f=>f.status),['Completed']);
  assert.equal((await run('followupHistory',{id:'one'})).rows.length,2);
 });
+
+test('shared task colours follow the member and respect account boundaries',async()=>{
+ const {run,service}=await fixture();
+ const {assignee}=await import('../lic/crm/lead.mjs');
+ await run('invite',{email:'editor@example.com',role:'editor',operationId:'invite-editor'});
+ const invitationId=(await service(auth('editor'),{action:'list'})).invitations[0].id;
+ await service(auth('editor'),{action:'accept',invitationId});
+ const set=(uid,colour,operationId,user)=>run('memberColour',{uid,colour,operationId},user);
+ await set('owner','#53aaff','blue');
+ await set('editor','#f779b1','pink');
+ for(const viewer of ['owner','editor']){
+  const {workspace}=await run('load',{},viewer);
+  assert.equal(assignee(workspace,'owner',viewer).color,'#53aaff');
+  assert.equal(assignee(workspace,'editor',viewer).color,'#f779b1');
+ }
+ await set('editor','#50d5ae','mint','editor');
+ await assert.rejects(set('owner','#ffbf55','other','editor'),/owner/);
+ await assert.rejects(set('owner','red','bad'),/colour/);
+ const {workspace}=await run('load');
+ assert.equal(workspace.memberProfiles.editor.colour,'#50d5ae');
+ assert.equal(workspace.memberProfiles.editor.email,'editor@example.com');
+});
