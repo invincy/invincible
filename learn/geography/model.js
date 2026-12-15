@@ -45,9 +45,10 @@ export function watchState(timeline, time, showPressureLabels = true) {
  const elapsed = Math.max(0, time - beat.startSeconds);
  const ease = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
  const u = elapsed / beat.durationSeconds;
- const heating = index === 0 ? .8 * ease(u / .45) : .8;
+ const heating = beat.id === 'river' ? 0 : beat.id === 'rise' ? .8 * ease((u-.15)/.45) : .8;
  // Heating expands the column. Surface pressure changes only after outflow.
- const redistribution = index === 0 ? 0 : index === 1 ? ease(u/.54) : 1;
+ const redistribution = beat.id === 'river' ? 0 : beat.id === 'rise' ? ease((u-.72)/.17) : 1;
  return {...circulationState({heating, redistribution, showPressureLabels}), beatId: beat.id,
   stage: index, time: clamp(time, 0, timeline.duration)};
 }
+
