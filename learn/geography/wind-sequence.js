@@ -1,3 +1,4 @@
+import {circulationState} from './model.js?v=2026121516';
 // One deterministic coastal scene for Watch, Explore, and both film aspect ratios.
 const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>(x=sat(x),x*x*(3-2*x)),lerp=(a,b,t)=>a+(b-a)*t;
 const {sin,cos,PI,sqrt}=Math, tau=PI*2,rand=i=>((sin(i*412.72+72)*4213.7)%1+1)%1;
@@ -6,12 +7,12 @@ export function windState(id,u,short=false){
  const r=(a,b)=>ease((u-a)/(b-a)),at=(a,b,c,d)=>short?r(c,d):r(a,b);
  const k=['river','rise','sea','breeze','upper','loop','earth','explore'].indexOf(id);
  const gate=(n,v)=>k<n?0:k>n?1:v;
- return {heat:gate(1,at(.19,.39,0,.22)),expand:gate(1,at(.39,.58,.22,.39)),
- rise:gate(1,at(.57,.71,.37,.56)),out:gate(1,at(.70,.81,.55,.72)),
- lowerL:gate(1,at(.86,.94,.80,.92)),lowerH:gate(2,at(.88,.96,.70,.86)),
- surface:gate(3,at(.52,.78,.05,.55)),upper:gate(4,at(.53,.62,.22,.34)),
- seaLow:gate(4,at(.71,.79,.41,.53)),returnFlow:gate(4,at(.84,.99,.65,.94)),
- sink:gate(5,at(.14,.31,.01,.30))};
+ return {heat:gate(1,r(.05,.23)),expand:gate(1,r(.24,.43)),
+ rise:gate(1,r(.43,.62)),out:gate(1,r(.62,.77)),
+ lowerL:gate(1,r(.83,.95)),lowerH:gate(2,r(.83,.96)),
+ surface:gate(3,r(.50,.75)),upper:gate(4,r(.81,.89)),
+ seaLow:gate(4,r(.91,.99)),returnFlow:gate(5,r(.38,.75)),
+ sink:gate(4,r(.12,.36))};
 }
 export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  const P=H>W,S=Math.min(W,H),X=v=>v*W,Y=v=>v*H, ramp=(a,b)=>ease((u-a)/(b-a));
@@ -75,7 +76,7 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
   const at=(x,y)=>[cx+(x-1080)*z,cy+(y-575)*z];
   c.drawImage(A.map,...at(0,0),1920*z,1080*z);
   if(P){for(const side of [0,1080]){let y=at(0,side)[1];c.fillStyle=grad(y-(side?S*.16:0),S*.16,side?['#09142400','#091424']:['#091424','#09142400']);c.fillRect(0,y-(side?S*.16:0),W,S*.16)}}
-  const a=at(916,929),b=at(1067,233),hi=ease((f-(short?.21:.088))/(short?.135:.05)),lo=ease((f-(short?.49:.15))/(short?.13:.05)),push=ease((f-(short?.59:.708))/(short?.26:.216));
+  const a=at(916,929),b=at(1067,233),hi=ease((f-( .13))/.14),lo=ease((f-(.45))/.14),push=ease((f-(.67))/.22);
   for(let x=0;x<W;x+=S*.028)shape([[x,cy],[x+S*.014,cy]],light,.39,S*.0016);
   words('Equator',W*.86,cy-S*.034,.026,.9);
   haze(...a,S*.185,S*.133,ice,hi*.54);haze(...b,S*.18,S*.113,'#ff7534',lo*.76);
@@ -93,12 +94,12 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
     c.beginPath();c.arc(...p,S*(.054+.025*alpha),0,tau);c.lineWidth=S*.003;c.strokeStyle=color;c.globalAlpha=alpha;c.stroke();c.globalAlpha=1
    }
   }
-  words('Pressure-gradient force',tx,H*(P?.898:.65),P?.042:.037,ease((f-(short?.54:.68))/.13));
+  words('Pressure-gradient force',tx,H*(P?.898:.65),P?.042:.037,ease((f-(.61))/.13));
   words('High to low pressure',tx,H*(P?.94:.712),.032,push,ice);
   words('Summer in India',tx,H*(P?.069:.565),.039,1);
  }
  if(id==='river'){
-  const v=short?.49:.23;
+  const v=.42;
   if(u<v)valley(sat(u/v));else region((u-v)/(1-v));
   c.globalAlpha=1-ease(Math.abs(u-v)/(short?.036:.016));c.fillStyle='#102338';c.fillRect(0,0,W,H);c.restore();return
  }
@@ -122,6 +123,10 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  shape([...side,xyz(1,1,-depth),xyz(1,0,-depth)],grad(Y(.60-cut*.22),H*.32,['#19769a','#071931']));
  shape([...front,xyz(1,1,-depth),xyz(.82,1,-depth),...bed.slice().reverse()],grad(front[0][1],H*.219,['#47c9e6','#156894','#092946']));
  c.save();c.beginPath();for(let p of [...front,...bed.slice().reverse()])c.lineTo(...p);c.closePath();c.clip();
+ if(cut>.003){
+ const a=xyz(.75,1)[1],g=grad(a,H*.16,['#fdbb536c','#55c5e84a','#1177dd83']);c.globalAlpha=cut;c.fillStyle=g;c.fillRect(0,a-S*.025,W,H*.27);c.globalAlpha=1;
+ for(let j=0;j<60;j++){let phase=t*.9+j*2.4,depth=.045+.055*sin(phase),col=depth<.04?amber:ice;disk(...xyz(.63+.29*rand(j)+.025*cos(phase),1,-depth),S*.0032,col,.77*mix*cut)}
+ }
  for(let i=0;i<9;i++){let x=.51+.056*i;shape([xyz(x,1,.026),xyz(x+.027,1,.022),xyz(x+.082,1,-.045-.121*deep),xyz(x+.063,1,-.045-.121*deep)],'#ffe39d',.091+cut*.39)}
  for(let j=0;j<3;j++){let p=[];for(let i=0;i<44;i++){let a=t*1.56+j-i*.112;p.push(xyz(.666+.131*j+.05*cos(a),1,-.072+.04*sin(a)))}
   shape(p,ice,.15+.73*mix,S*.0027);arrow(...p[0],Math.atan2(p[0][1]-p[1][1],p[0][0]-p[1][0]),ice,.29+.7*mix,.64)}
@@ -155,6 +160,13 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
   }
   for(let i=0;i<90;i++){let v=i*2.4+t*.48+phase,r=.87*sqrt(rand(i+1));disk(x+rx*r*cos(v),y+ry*r*sin(v),S*(.0016+.002*rand(i)),light,a*.73)}
  }
+ // Faint ambient air remains above land and sea before heating.
+ for(let i=0;i<130;i++){
+  let ax=X(.07+.86*rand(i+701)),ay=Y(.12+.40*rand(i+902))+.008*H*sin(t*.52+i);
+  disk(ax,ay,S*.0018,ice,.13);
+ }
+ haze(L,top+.027*H,W*.17,H*.092,ice,.16);
+ haze(R,top+.027*H,W*.17,H*.092,ice,.13);
  const A0=[L,bottom],B=[L,top],C=[R,top],D=[R,bottom];
  const legs=[[A0,B,-.083*W,0],[B,C,0,-.086*H],[C,D,.076*W,0],[D,A0,0,.018*H]];
  function point(n,f,l=0){const [a,b,x,y]=legs[n],v=sin(f*PI);return [lerp(a[0],b[0],f)+x*v+(n%2?0:l),lerp(a[1],b[1],f)+y*v+(n%2?l:0)]}
@@ -170,8 +182,8 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  if(id==='rise'){
   let lift=s.rise,spread=s.out;
   const y=Y(.598)-lift*H*.34-spread*H*.065;
-  parcel(L+spread*.052*W,y,W*(.083+.062*s.expand+.043*spread),H*(.047+.049*s.expand+.033*lift-.044*spread),h>.34?amber:'#c8efff',ramp(.04,.16));
-  if(spread)haze(L+spread*W*.17,y,W*.12,H*.059,amber,.52*spread);
+  parcel(L+spread*.052*W,y,W*(.083+.062*s.expand+.043*spread),H*(.047+.049*s.expand+.033*lift-.044*spread),h>.34?amber:'#c8efff',ramp(.04,.16)*(1-.48*lift));
+  if(spread){haze(L+spread*W*.17,y,W*.12,H*.059,ice,.52*spread);parcel(L+spread*.052*W,y,W*.16,H*.08,ice,.55*spread);}
   if(!s.lowerL)words(lift>.07?'Warm air rises':s.expand>.04?'Air expands':'Land heats up',W*.5,H*.12,.048,h);
  }else{
   const strength=explore?h:1-cut;
@@ -183,24 +195,39 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
   if(s.sink){let f=(t*.13)%1;parcel(...point(2,f*(explore?1:s.sink)),W*.092,H*.078,ice,.66*s.sink*sin(f*PI))}
  }
  if(id==='upper'){
-  const a=ramp(.015,.21);parcel(L,top+.065*H*(1-a),W*(.08+.083*a),H*.082,amber,.72*(1-s.returnFlow));
-  const b=ramp(.29,.4);for(let j=0;j<22;j++)shape([[lerp(L,R,j/22),top],[lerp(L,R,(j+.56)/22),top]],light,.72*b,S*.002);
-  words('Same height',W*.5,top-H*.107,.039,b);
+  const a=ramp(.37,.66);parcel(L,top+.065*H*(1-a),W*(.08+.083*a),H*.082,amber,.72*(1-a));parcel(L,top,W*.15,H*.083,ice,.7*a);
  }
- badge(L,bottom,'L',s.lowerL*(1-cut),id==='rise'||id==='sea'||id==='breeze');
- badge(R,bottom,'H',s.lowerH,id==='sea'||id==='breeze');
- badge(L,top,'H',s.upper);badge(R,top,'L',s.seaLow);
+ const pressure=explore?explore.derivedPressure:circulationState({heating:1,redistribution:1}).derivedPressure;
+ const compare=id==='breeze'?ramp(.01,.15):id==='rise'||id==='sea'?0:1;
+ const upperCompare=id==='upper'?ramp(.71,.82):id==='loop'||id==='earth'||explore?1:0;
+ function level(y,a,caption){
+  if(a<.01)return;
+  for(let j=0;j<20;j++)shape([[lerp(L,R,j/20),y],[lerp(L,R,(j+.54)/20),y]],light,.36*a,S*.0015);
+  words(caption,W*.51,y-S*(P?.174:.106),.032,a,'#b8d4e6')
+ }
+ const showLower=explore?(explore.showPressureLabels?1:0):compare,showUpper=explore?(explore.showPressureLabels?1:0):upperCompare;
+ level(bottom,showLower,'Surface · same height');level(top,showUpper,'1,500 m · same height');
+ function marker(x,y,name,a,value,show){
+  const equal=explore&&h<.003;
+  if(equal&&show){words(Math.round(value)+' hPa',x,y-S*.073,.038,show);return}
+  badge(x,y,name,a);
+  words(Math.round(value)+' hPa',x,y-S*.073,.038,a*show,light)
+ }
+ marker(L,bottom,'L',s.lowerL*(1-cut),pressure.lower.warm,showLower);
+ marker(R,bottom,'H',s.lowerH,pressure.lower.cool,showLower);
+ marker(L,top,'H',s.upper,pressure.upper.warm,showUpper);marker(R,top,'L',s.seaLow,pressure.upper.cool,showUpper);
+ if((showLower||showUpper)&&!explore)words('Illustrative pressures',W*.5,H*.947,.026,1,'#92adc2');
 
  if(explore){
   words(h>.003?'Warm land':'Land',L,H*.805,.039,1,light);
   words(h>.003?'Cooler sea':'Sea',R,H*.805,.039,1,light);
   if(h<.003)words('Equal temperatures',W*.5,H*.46,.043);
  }
- if(id==='breeze')words('Sea Breeze',W*.5,mid,.064,ramp(short?.59:.81,short?.7:.88),ice);
+ if(id==='breeze')words('Sea Breeze',W*.5,mid,.064,ramp(.84,.96),ice);
  if(id==='loop'||id==='explore'){
   let f=short?ramp(.06,.72):ramp(.407,.78),n=Math.min(3,Math.floor(f*4)),p=point(n,f*4-n);
   if(id==='loop'&&f>0&&f<1){haze(...p,S*.067,S*.067,'#fff5b3',1);disk(...p,S*.012,light)}
-  if(id==='loop')words('Circulation Loop',W*.5,mid,.053,ramp(short?.63:.83,short?.79:.9));
+  if(id==='loop')words('Circulation Loop',W*.5,mid,.053,ramp(.81,.94));
  }
  if(id==='earth')earth();
  if(id==="rise"&&u<.11){c.fillStyle="#0e1b30";c.globalAlpha=1-ramp(.052,.11);c.fillRect(0,0,W,H)}

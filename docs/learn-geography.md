@@ -228,3 +228,13 @@ is a conceptual pressure-gradient force, not a trajectory or forecast.
 The coastal section is a projected teaching model with an exaggerated mixing
 layer. The portrait film uses separate condensed readings. Within-clip cues
 are estimated. Test both orientations and zero heating.
+
+### Relative-pressure edition
+The same-height pressure example is computed hydrostatically with effective
+isothermal column temperatures of 304 K (land) and 298 K (sea). The simplified
+mass redistribution gives 1012 and 1014 hPa at sea level and 855.01 and
+853.80 hPa at 1500 m. These are illustrative conditions, not measured weather.
+Both movie orientations share the full approved comparative explanation.
+Sinking is introduced during the upper-air passage; upper return is revealed
+with the final loop. Ambient blue particles and cooling warm parcels illustrate
+mixing schematically. Within-passage phrase timing remains editorial.
