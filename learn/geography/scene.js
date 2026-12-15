@@ -93,7 +93,7 @@ export function mountCirculationScene(host){
   if(guided){
    // Isolate each leg until it is explained. Keep the physical model intact.
    strengths.warm*=k===0?ramp((u-.67)*8):k===2?.12:k===3?.3:1;
-   strengths.upper*=k===1?.42*ramp((u-.46)*10):k===4?ramp((u-.74)*9):k===5?1:0;
+   strengths.upper*=k===1?.58*ramp(u*8):k===4?ramp((u-.74)*9):k===5?1:0;
    strengths.surface*=k===3?ramp((u-.44)*9):k===4?.22:k===5?1:0;
    strengths.cool*=k===5?ramp((u-.30)*10):0;
   }
@@ -119,7 +119,7 @@ export function mountCirculationScene(host){
      ctx.fillStyle='#ffda91';ctx.beginPath();ctx.arc(x,y,2.3,0,TAU);ctx.fill();
     }
    }
-   if(k===1&&n<3){
+   if(k===1&&n===0){
     const weight=1-state.redistribution*.62;
     ctx.lineWidth=2;ctx.strokeStyle='#ffe6b6';ctx.globalAlpha=.78;
     for(const dx of [-.047,0,.047]){
@@ -144,7 +144,7 @@ export function mountCirculationScene(host){
   pin($('[data-label=warm]'),warm,ground-height*.075);pin($('[data-label=cool]'),cool,ground-height*.04);pin($('[data-label=flow]'),warm+width*.13,height*.43);
   $('[data-label=warm] span').textContent=h>.005?'Warm land':'Land';$('[data-label=cool] span').textContent=h>.005?'Cooler sea':'Sea';
   $('[data-label=flow]').hidden=guided||h<.01;
-  const pressure=guided?((k===1&&n===3)||k===3||(k===4&&n>=2)):state.showPressureLabels;$('.pressure-layer').hidden=!pressure;
+  const pressure=guided?((k===1&&n===1)||k===3||(k===4&&n>=2)):state.showPressureLabels;$('.pressure-layer').hidden=!pressure;
   $('[data-label=warm]').hidden=pressure;$('[data-label=cool]').hidden=pressure||guided&&k<2;
   const compare=(a,b)=>Math.abs(a-b)<.02?'Equal pressure':a>b?'Higher pressure':'Lower pressure';
   const fields=[['upper-warm',state.derivedPressure.upper.warm,state.derivedPressure.upper.cool,warm,top],['upper-cool',state.derivedPressure.upper.cool,state.derivedPressure.upper.warm,cool,top],['lower-warm',state.derivedPressure.lower.warm,state.derivedPressure.lower.cool,warm,ground-height*.05],['lower-cool',state.derivedPressure.lower.cool,state.derivedPressure.lower.warm,cool,ground-height*.05]];

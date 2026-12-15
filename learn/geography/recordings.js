@@ -11,7 +11,7 @@ export const recordings = [
     "id": "weight",
     "title": "The weight of air",
     "file": "coast-v3-1.mp3",
-    "durationSeconds": 16.161916666666666,
+    "trimStart": 10.48, "durationSeconds": 5.681916666666666,
     "sha256": "f71d783cb6e8bfa59290921feb38a9bc7525e06456ba0acdf47642a63c0bb35b",
     "bytes": 325004
   },

@@ -28,7 +28,7 @@ export const recordings = [
     "id": "southern",
     "title": "Southern Hemisphere",
     "file": "southern.mp3",
-    "durationSeconds": 18.67075,
+    "trimStart": 1.3, "durationSeconds": 17.37075,
     "sha256": "e25f2cfd871edf44a971315450f51bc52d4f1f4e45f8569e85fe67b1c3a526d0",
     "bytes": 374924
   },
@@ -36,7 +36,7 @@ export const recordings = [
     "id": "equator",
     "title": "At the equator",
     "file": "equator.mp3",
-    "durationSeconds": 18.116416666666666,
+    "trimStart": 1.46, "durationSeconds": 16.656416666666665,
     "sha256": "0f1a1e664d5f510775ff9cab4391471819f3c93908c5483a03427dcee1b0cd03",
     "bytes": 363884
   },
