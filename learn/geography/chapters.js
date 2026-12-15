@@ -13,5 +13,5 @@ host.querySelector('nav').onclick=async e=>{
  e.preventDefault();
  history.pushState(null,'',link.href);
  window.addEventListener('popstate',()=>location.reload());
- await import('./lesson.js?v=2026121512');
+ await import('./lesson.js?v=2026121513');
 };

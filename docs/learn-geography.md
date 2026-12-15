@@ -202,7 +202,7 @@ surface low, slower ocean heating, sea breeze, the equal-height upper pressure
 comparison, the complete circulation and a NASA-texture India/Earth transition.
 The shared `wind-sequence.js` deterministic canvas function also drives the
 landscape and condensed portrait exports. Existing Explore state and controls
-remain in `scene.js` / `model.js`. New recordings are Aoede at final 1.1×
+remain in `lesson.js` and `model.js`. New recordings are Aoede at final 1.1×
 (played at 1), 146.538 seconds total. Within-passage timings are editorial
 estimates. The initial aloft dispersion precedes the surface low, while the
 complete return leg and upper labels are revealed later for teaching clarity.
@@ -214,3 +214,7 @@ lifting. Its outline represents a volume of air, not a visible cloud.
 Render drawWind at the passage fraction and elapsed seconds, using short=true
 only for the condensed recordings. Check both aspect ratios at the waterfall,
 parcel lift, ocean cutaway, surface inflow and upper return.
+
+V3 draws the valley, moving river, shore and waves procedurally. The coast stays
+visible while the waterline rises for the ocean cutaway. Only the India globe
+uses an image. Explore uses the same scene with adjustable ground heating.
