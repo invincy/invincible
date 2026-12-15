@@ -3,9 +3,9 @@ export const recordings = [
     "id": "river",
     "title": "River",
     "file": "atlas-river.mp3",
-    "durationSeconds": 22.677917,
-    "sha256": "a6302af126fae0e8aab91c5a5d4b1f945a0ee9249ac5281414f2b689313e0b37",
-    "bytes": 455084
+    "durationSeconds": 23.575625,
+    "sha256": "8c3061f6a8937d2abb846a651c3e2aa993f30c2ae23ca95ed37822dc2ba2a2c5",
+    "bytes": 473324
   },
   {
     "id": "rise",

@@ -71,11 +71,11 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
   words('Why does wind blow?',W*.5,H*.076,.052,1-ease((f-.27)/.24))
  }
  function region(f){
-  const z=Math.min(H/1090,W/795)*(1+.43*(1-ease(f/.42))+.79*ease((f-.91)/.09)),cx=W*(P?.5:.57),cy=H*.485;
+  const z=Math.min(H/1090,W/795)*(1+.145*(1-ease(f/.32))+.79*ease((f-.91)/.09)),cx=W*(P?.5:.57),cy=H*.485;
   const at=(x,y)=>[cx+(x-1080)*z,cy+(y-575)*z];
   c.drawImage(A.map,...at(0,0),1920*z,1080*z);
   if(P){for(const side of [0,1080]){let y=at(0,side)[1];c.fillStyle=grad(y-(side?S*.16:0),S*.16,side?['#09142400','#091424']:['#091424','#09142400']);c.fillRect(0,y-(side?S*.16:0),W,S*.16)}}
-  const a=at(916,929),b=at(1067,233),hi=ease((f-.22)/.13),lo=ease((f-.43)/.12),push=ease((f-.66)/.24);
+  const a=at(916,929),b=at(1067,233),hi=ease((f-(short?.21:.088))/(short?.135:.05)),lo=ease((f-(short?.49:.15))/(short?.13:.05)),push=ease((f-(short?.59:.708))/(short?.26:.216));
   for(let x=0;x<W;x+=S*.028)shape([[x,cy],[x+S*.014,cy]],light,.39,S*.0016);
   words('Equator',W*.86,cy-S*.034,.026,.9);
   haze(...a,S*.185,S*.133,ice,hi*.54);haze(...b,S*.18,S*.113,'#ff7534',lo*.76);
@@ -86,14 +86,21 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
    arrow(...pos(push),d,light,1,1.2)}
   badge(...a,'H',hi);badge(...b,'L',lo);
   const tx=W*(P?.5:.169);
-  words('Pressure-gradient force',tx,H*(P?.898:.65),P?.042:.037,ease((f-.58)/.13));
+  if(!short){
+   const emphasis=ease((f-.43)/.06)*(1-ease((f-.538)/.055));
+   const emphasisLand=ease((f-.55)/.05)*(1-ease((f-.69)/.05));
+   for(const [p,color,alpha] of [[a,ice,emphasis],[b,'#ff886d',emphasisLand]]){
+    c.beginPath();c.arc(...p,S*(.054+.025*alpha),0,tau);c.lineWidth=S*.003;c.strokeStyle=color;c.globalAlpha=alpha;c.stroke();c.globalAlpha=1
+   }
+  }
+  words('Pressure-gradient force',tx,H*(P?.898:.65),P?.042:.037,ease((f-(short?.54:.68))/.13));
   words('High to low pressure',tx,H*(P?.94:.712),.032,push,ice);
   words('Summer in India',tx,H*(P?.069:.565),.039,1);
  }
  if(id==='river'){
-  const v=short?.421:.362;
+  const v=short?.49:.23;
   if(u<v)valley(sat(u/v));else region((u-v)/(1-v));
-  c.globalAlpha=1-ease(Math.abs(u-v)/.039);c.fillStyle='#102338';c.fillRect(0,0,W,H);c.restore();return
+  c.globalAlpha=1-ease(Math.abs(u-v)/(short?.036:.016));c.fillStyle='#102338';c.fillRect(0,0,W,H);c.restore();return
  }
  if(id==="rise"&&u<.052){region(1);c.fillStyle="#0e1b30";c.globalAlpha=ramp(0,.052);c.fillRect(0,0,W,H);c.restore();return}
  const h=s.heat,sea=id==='sea',cut=sea?ramp(.01,.13)*(1-ramp(.572,.76)):0,mix=sea?ramp(short?.17:.37,short?.47:.53):0,deep=sea?ramp(short?.02:.237,short?.2:.35):0;

@@ -30,4 +30,4 @@ export function formatControl(chapter,value){
  if(chapter.id==='rain')return ['Lift','Trough','Retreat'][value];
  return value<0?'Cool phase':value>0?'Warm phase':'Neutral';
 }
-export async function chapterRecordings(chapter){return chapter.id==='coast'?(await import('./recordings.js?v=2026121514')).recordings:(await import(`./${chapter.id}/recordings.js?v=2026121504`)).recordings;}
+export async function chapterRecordings(chapter){return chapter.id==='coast'?(await import('./recordings.js?v=2026121515')).recordings:(await import(`./${chapter.id}/recordings.js?v=2026121504`)).recordings;}
