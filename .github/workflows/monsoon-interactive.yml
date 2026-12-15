@@ -15,4 +15,5 @@ jobs:
           /tmp/monsoon/node_modules/.bin/playwright install chromium
       - run: |
           python3 -m http.server 8123 --bind 127.0.0.1 &
+          NODE_PATH=/tmp/monsoon/node_modules node scripts/monsoon-review.cjs
           NODE_PATH=/tmp/monsoon/node_modules node tests/monsoon-watch.cjs
