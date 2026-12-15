@@ -46,3 +46,6 @@ body.geography{--ink:#eef5fa;--muted:#afc3d2;--accent:#8bd5f4;margin:0;backgroun
 .contents nav a{min-width:0}
 @media(max-height:370px){.contents h1{font-size:23px;margin:1.5vh 0}.contents nav a{min-height:38px;font-size:13px}}
 @media(orientation:portrait) and (max-width:650px){.monsoon-player[data-mode=watch] .focus-line{top:2.5%;font-size:16px}}
+
+.weather-film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#03111f;pointer-events:none}
+.weather-film[hidden]{display:none}

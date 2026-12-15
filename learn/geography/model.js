@@ -32,8 +32,8 @@ export function lessonTimeline(recordings) {
   const beat = {...recording, startSeconds: start}; start += recording.durationSeconds; return beat;
  });
  return {beats, duration: start, audioClips: beats.map(beat => ({id: beat.id, name: beat.title, role: 'voiceover', url: beat.url,
-  startSeconds: beat.startSeconds, durationSeconds: beat.durationSeconds, sourceDurationSeconds: beat.durationSeconds,
-  trimStart: 0, loop: false, gain: 1, fadeInSeconds: 0, fadeOutSeconds: 0}))};
+  startSeconds: beat.startSeconds, durationSeconds: beat.durationSeconds, sourceDurationSeconds: beat.durationSeconds + (beat.trimStart||0),
+  trimStart: beat.trimStart||0, loop: false, gain: 1, fadeInSeconds: 0, fadeOutSeconds: 0}))};
 }
 export function beatAt(timeline, time) {
  return timeline.beats.filter(beat => beat.startSeconds <= time + 1e-6).at(-1) || timeline.beats[0];
@@ -47,7 +47,7 @@ export function watchState(timeline, time, showPressureLabels = true) {
  const u = elapsed / beat.durationSeconds;
  const heating = index === 0 ? .8 * ease(u / .45) : .8;
  // Heating expands the column. Surface pressure changes only after outflow.
- const redistribution = index === 0 ? 0 : index === 1 ? ease((u-.49)/.24) : 1;
+ const redistribution = index === 0 ? 0 : index === 1 ? ease(u/.54) : 1;
  return {...circulationState({heating, redistribution, showPressureLabels}), beatId: beat.id,
   stage: index, time: clamp(time, 0, timeline.duration)};
 }
