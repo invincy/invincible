@@ -218,3 +218,13 @@ parcel lift, ocean cutaway, surface inflow and upper return.
 V3 draws the valley, moving river, shore and waves procedurally. The coast stays
 visible while the waterline rises for the ocean cutaway. Only the India globe
 uses an image. Explore uses the same scene with adjustable ground heating.
+
+### Atlas edition
+Watch and Explore share wind-sequence.js. Seven Aoede social recordings (1.1×
+baked in, playback rate 1) run 142.907 s. The schematic river mesh stores
+RGB terrain tint and scaled elevation in alpha. India relief uses Natural Earth
+coastlines via QGIS and NOAA ETOPO1 via Basemap. The summer dashed vector
+is a conceptual pressure-gradient force, not a trajectory or forecast.
+The coastal section is a projected teaching model with an exaggerated mixing
+layer. The portrait film uses separate condensed readings. Within-clip cues
+are estimated. Test both orientations and zero heating.

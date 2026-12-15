@@ -2,57 +2,57 @@ export const recordings = [
   {
     "id": "river",
     "title": "River",
-    "file": "wind-v4-river.mp3",
-    "durationSeconds": 20.707292,
-    "sha256": "5ac9c7dbeeff0c8e2182ade3d3340b7eb4735aa70f1c1b4041d66c38d49c4f30",
-    "bytes": 415724
+    "file": "atlas-river.mp3",
+    "durationSeconds": 22.677917,
+    "sha256": "a6302af126fae0e8aab91c5a5d4b1f945a0ee9249ac5281414f2b689313e0b37",
+    "bytes": 455084
   },
   {
     "id": "rise",
     "title": "Rise",
-    "file": "wind-v4-rise.mp3",
-    "durationSeconds": 22.707708,
-    "sha256": "d4f2098b9923d34ddecd57e1792402ef4bb21e15b006006dfda1bb93feee5742",
-    "bytes": 456044
+    "file": "atlas-rise.mp3",
+    "durationSeconds": 22.921958,
+    "sha256": "51e4db1c40931731f516ae768cf760af35f3d7e6b4d2759bd96ffd7642749ca6",
+    "bytes": 460364
   },
   {
     "id": "sea",
     "title": "Sea",
-    "file": "wind-v4-sea.mp3",
-    "durationSeconds": 27.254,
-    "sha256": "2c0ad493cc303bfc2f38c4466a61cc93d6389a89256db7a39575534ff69a004d",
-    "bytes": 546764
+    "file": "atlas-sea.mp3",
+    "durationSeconds": 26.9265,
+    "sha256": "fcdf9193a8a397a8813cbfdc3e35f1168273a8ac65152a992144a0116c163f3d",
+    "bytes": 540044
   },
   {
     "id": "breeze",
     "title": "Breeze",
-    "file": "wind-v4-breeze.mp3",
-    "durationSeconds": 14.455667,
-    "sha256": "bf6fa5e98823f3798c4a75072fc92a3aabbe85934ec4078cd86f0de0326099ba",
-    "bytes": 290924
+    "file": "atlas-breeze.mp3",
+    "durationSeconds": 13.388,
+    "sha256": "969244f5c2777791de605393ad58f6c9d67c3731a78305963fcedbfd84493d20",
+    "bytes": 269324
   },
   {
     "id": "upper",
     "title": "Upper",
-    "file": "wind-v4-upper.mp3",
-    "durationSeconds": 23.23425,
-    "sha256": "894aa24cd44b13abfb9c1c4eb02a41bffe96316b1410842412240996eeda342d",
-    "bytes": 466604
+    "file": "atlas-upper.mp3",
+    "durationSeconds": 21.070417,
+    "sha256": "3f6f90e46c6d095ef222ea50333aa75284bdea68ae583306b8032d95017fcac5",
+    "bytes": 422924
   },
   {
     "id": "loop",
     "title": "Loop",
-    "file": "wind-v4-loop.mp3",
-    "durationSeconds": 22.25325,
-    "sha256": "f438185039c31783bdaed5eb66af67185ba05c3ed8498875f0eb60c8ffb5ad7a",
-    "bytes": 446924
+    "file": "atlas-loop.mp3",
+    "durationSeconds": 20.727417,
+    "sha256": "48f1ecc57385445e720d888fcad7382f730ffe16a542f67dd369918776b01f5e",
+    "bytes": 416204
   },
   {
     "id": "earth",
     "title": "Earth",
-    "file": "wind-v4-earth.mp3",
-    "durationSeconds": 15.926,
-    "sha256": "3a138bcb3478bde167fc89ee1aae9db448ee9683ff03ec2c98b893dceded865f",
-    "bytes": 320204
+    "file": "atlas-earth.mp3",
+    "durationSeconds": 15.195,
+    "sha256": "94a4d09f994efd1ed9b7ed25ea1b39e88dca510e1c37d7345b8291b800e67480",
+    "bytes": 305804
   }
 ];

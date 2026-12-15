@@ -27,61 +27,9 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
   if(a<.002)return;c.save();c.translate(x,y);c.scale(w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(.5,col+'96');g.addColorStop(1,col+'00');disk(0,0,1,g,a);c.restore()
  }
  function words(str,x,y,sz=.046,a=1,col=light){
-  if(a<.01)return;c.save();c.globalAlpha=sat(a);c.font='700 '+Math.round(S*sz*(P?1.12:1))+'px Lato, sans-serif';c.textBaseline='middle';c.textAlign='center';c.lineWidth=S*.005;c.strokeStyle='#021931bf';c.strokeText(str,x,y,W*.92);c.fillStyle=col;c.fillText(str,x,y,W*.92);c.restore()
+  if(a<.01)return;c.save();c.globalAlpha=sat(a);c.font='700 '+Math.round(S*sz*(P?1.12:1))+'px Inter, sans-serif';c.textBaseline='middle';c.textAlign='center';c.lineWidth=S*.005;c.strokeStyle='#021931bf';c.strokeText(str,x,y,W*.92);c.fillStyle=col;c.fillText(str,x,y,W*.92);c.restore()
  }
  function grad(y,h,stops){let g=c.createLinearGradient(0,y,0,y+h);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g}
- c.save();c.lineCap='round';c.lineJoin='round';
- // Oblique stream bed. Water follows a continuous narrowing chute, a ballistic
- // drop and a broad runout. A moving front traces the same route as the foam.
- function river(){
-  const zoom=1+.44*(1-ramp(.02,.55)),cx=X(.32+.25*ramp(.06,.48)),cy=Y(.34+.47*ramp(.06,.48));
-  c.save();c.translate(cx,cy);c.scale(zoom,zoom);c.translate(-cx,-cy);
-  c.fillStyle=grad(0,H*.56,['#7cb9dc','#d8e8df','#ffda9f']);c.fillRect(0,0,W,H);
-  for(let j=0;j<4;j++){
-   let pts=[[0,H]];for(let i=0;i<=80;i++){let x=i/80;pts.push([X(x),Y(.21+.055*j+.073*sin(x*8+j*1.6)+.031*cos(x*19+j)+.01*rand(i+j))])}shape([...pts,[W,H]],['#98b4bc','#69919a','#376f73','#234e57'][j]);
-  }
-  const drop=q=>Math.max(0,Math.min(1,(q-.36)/.16));
-  function bed(q,lane=0){
-   let f=drop(q),x=(P?.28:.15)+(P?.43:.72)*q+.072*sin(12*q-.5)+.035*sin(20*q);
-   let y=.285+.49*q+.225*f*f+.022*sin(5*q);
-   if(q<.18)x-=(P?.43:.24)*(1-q/.18)**2;let w=(P?.075:.054)+q*q*(P?.19:.108);
-   return [X(x+lane*w),Y(y-.027*lane)];
-  }
-  // Build the valley in strips, far bank first.
-  const hills=[[0,H]];for(let j=0;j<=90;j++){let x=j/90;hills.push([W*x,H*(.32+.053*sin(12*x)+.022*cos(24*x))])}
-  shape([...hills,[W,H]],grad(H*.19,H*.81,['#688c5a','#345c3e','#597d3f']));
-  for(let j=0;j<60;j++){let y=.38+rand(j+3)*.76;shape([[0,H*y],[W,H*(y-.05)],[W,H*(y+.04)]],j%2?'#9fc969':'#244d38',.087)}
-  function rock(x,y,r){
-   shape([[x-r,y],[x-r*.73,y-r*.77],[x+.18*r,y-r],[x+r,y-.3*r],[x+.75*r,y+.15*r],[x-.4*r,y+.24*r]],'#314944');
-   shape([[x-r,y],[x-r*.73,y-r*.77],[x+.18*r,y-r],[x+.38*r,y-.5*r]],'#98a082');
-   shape([[x+.38*r,y-.5*r],[x+.18*r,y-r],[x+r,y-.3*r],[x+.75*r,y+.15*r]],'#58675b')
-  }
-  for(let j=0;j<500;j++){
-   let q=.04+.96*j/500,side=rand(j+2)<.5?-1:1,[x,y]=bed(q,side*(1.4+rand(j+100)*10)),r=S*(.006+.034*rand(j+76))*(.52+q);
-   if(x<-2*r||x>W+2*r||y<H*.338)continue;
-   if(j%4===0){rock(x,y,r);continue;}
-   disk(x,y,r*1.4,'#0c332c',.35,r*.35);
-   for(let z=0;z<3;z++){let yy=y-z*r*.63;shape([[x-r*(1-.18*z),yy],[x,yy-1.8*r],[x+r*(1-.18*z),yy]],'#143f38');shape([[x-r*(1-.18*z),yy],[x,yy-1.8*r],[x,yy-.37*r]],j%2?'#64934d':'#40754c');}
-  }
-  const strip=(a,b,l,h,n=60)=>{let p=[],v=[];for(let j=0;j<=n;j++){let q=lerp(a,b,j/n);p.push(bed(q,l));v.push(bed(q,h))}return p.concat(v.reverse())};
-  shape(strip(.002,1.23,-1.13,1.13,150),'#263c39');
-  shape(strip(.002,1.23,-1,1,150),grad(H*.25,H*.67,['#7ac4bf','#16788b','#4eb6c1','#07617c','#07949e']));
-  for(let side of [-1,1])for(let j=0;j<68;j++){let q=j/65,[x,y]=bed(q,(1.06+.17*rand(j))*side);rock(x,y,S*(.005+.021*rand(j+side))*(.67+q))}
-  for(let i=0;i<39;i++){let l=i/20-.96;
- shape(strip(.354+.015*sin(i+t),.536,l,l+.058,16),grad(Y(.435),H*.34,['#d6ffff','#3db6cc','#bdf7ff']),.45+.29*rand(i))}
- for(let j=0;j<13;j++){let f=(j/13+t*.28)%1,[x,y]=bed(.534+.045*f,.83*sin(j*6.8));haze(x,y,S*.098,S*.053,'#dfffff',.6*(1-f))}
-  for(let j=0;j<510;j++){
-   let q=(rand(j)+t*(.139+.041*rand(j+400)))%1.1,l=.93*(2*rand(j+42)-1)+.028*sin(q*42+j);
-   const falling=q>.36&&q<.53,d=falling?.045:.014+.019*rand(j+30);
-   shape([bed(q,l),bed(q+d*.5,l+.008),bed(q+d,l+.014)],j%3?'#f3ffff':'#96f8ee',falling?.91:.23+.47*rand(j+91),S*(falling?.004:.002));
-  }
-  for(let j=0;j<134;j++){let v=(rand(j)+t*.84)%1,[x,y]=bed(.53+(j%4)*.007,rand(j+44)*1.9-.95);disk(x+v*S*.048*cos(j),y-S*.05*4*v*(1-v)*rand(j+3),S*(.002+.009*rand(j+51)),'#edffff',.8*(1-v))}
-  const progress=ramp(short?.16:.20,short?.51:.49);
-  if(progress>0&&progress<1){for(let j=0;j<18;j++){let q=.035+.90*progress-.002*j,[x,y]=bed(q,.025*sin(23*q));disk(x,y,S*.006,light,(1-j/18)*.87)}}
-  c.restore();
-  c.fillStyle=grad(0,H*.35,['#051c36bd','#061c3500']);c.fillRect(0,0,W,H*.35);
-  words('Why does wind blow?',W/2,H*.135,.062,1-ramp(short?.18:.1,short?.30:.19));
- }
  function badge(x,y,name,a,full=false){
   if(a<.01)return;let col=name==='H'?ice:'#ff9676',r=S*(P?.043:.039)*(.7+.3*a);
   disk(x,y,r+S*.003,col,a);disk(x,y,r,'#07223b',a);words(name,x,y,.047,a,col);
@@ -90,76 +38,115 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  function arrow(x,y,angle,col,a,scale=1){
   const d=S*.022*scale;c.save();c.translate(x,y);c.rotate(angle);shape([[-d,-d*.56],[0,0],[-d,d*.56]],col,a,S*.005);c.restore()
  }
- if(id==='river'){
-  river();let a=ramp(.48,.62);
-  if(a){c.globalAlpha=a*.64;c.fillStyle='#041c32';c.fillRect(0,0,W,H);c.globalAlpha=1;
-   const y=H*.424;
-   const pulse=ramp(short?.56:.76,short?.96:.98);
-   for(const dir of [-1,1]){
-    const x=X(.5+.33*dir),col=dir<0?ice:'#ff987b';
-    haze(x,y,S*.21,S*.215,col,.34*a);
-    for(let j=0;j<(dir<0?72:25);j++){let theta=j*2.4+t*.12,r=S*(.068+.118*sqrt(rand(j)));disk(x+cos(theta)*r,y+sin(theta)*r,S*.0032,col,.69*a)}
+ c.save();c.lineCap='round';c.lineJoin='round';
+ const bg=c.createRadialGradient(W*.5,H*.43,0,W*.5,H*.43,Math.max(W,H)*.63);bg.addColorStop(0,'#11243b');bg.addColorStop(1,'#08111e');c.fillStyle=bg;c.fillRect(0,0,W,H);
+ function valley(f){
+  if(!A.field){let ctx=A.make(210,150).getContext('2d');ctx.drawImage(A.mesh,0,0);A.field=ctx.getImageData(0,0,210,150).data}
+  const M=A.field,ss=A.soil??=A.make(Math.round(W*.8),Math.round(H*.8)),ctx=ss.getContext('2d'),w=ss.width,h=ss.height,img=ctx.createImageData(w,h),data=img.data;
+  const turn=.29+.23*f,scale=Math.min(W/1775,H/1100)*(.835+.075*sin(f*PI)),pitch=P?.81:.51;
+  const base=(x,y,z)=>[W*.5+scale*((x-.5)*1310*cos(turn)-(y-.5)*1080*sin(turn)),H*(P?.54:.592)+scale*(pitch*((x-.5)*1310*sin(turn)+(y-.5)*1080*cos(turn))-z*(P?1.49:1.06)+45*(1-f))];
+  let front=[],side=[];
+  for(let j=0;j<150;j++){
+   let y=j/149,lastX,lastY,lastI;
+   for(let i=0;i<210;i++){
+    let o=(j*210+i)*4,[xx,yy]=base(i/209,y,M[o+3]*1.55);
+    if(j===149)front.push([xx,yy]);if(i===209)side.push([xx,yy]);
+    xx*=w/W;yy*=h/H;
+    if(i)for(let x=Math.max(0,Math.ceil(lastX));x<Math.min(w,Math.ceil(xx));x++){
+     const a=(x-lastX)/(xx-lastX),start=Math.floor(lastY+(yy-lastY)*a),r=lerp(M[lastI],M[o],a),g=lerp(M[lastI+1],M[o+1],a),b=lerp(M[lastI+2],M[o+2],a);
+     for(let row=Math.max(0,start);row<Math.min(h,start+(j===149?2:Math.ceil(h*.018)));row++){let k=(row*w+x)*4;data[k]=r;data[k+1]=g;data[k+2]=b;data[k+3]=255}
+    }
+    lastX=xx;lastY=yy;lastI=o;
    }
-   words('Pressure difference',W/2,y-S*.30,.046,a);
-   for(let j=0;j<3;j++){let f=(pulse+j*.33)%1;haze(X(.21+.58*f),y,S*.11,S*.085,ice,.38*a*sin(f*PI))}
-
-   for(let j=0;j<120;j++){let f=(rand(j)+t*.145)%1;let x=X(.17+.66*f),b=y+(rand(j+17)-.5)*S*.27+.014*S*sin(j+f*10);
-    shape([[x-S*.036,b],[x,b]],ice,.67*a*sin(f*PI),S*.0035)}
-   for(let j=0;j<4;j++){let f=(j*.25+.145*t)%1;arrow(X(.25+.5*f),y,0,light,a*sin(f*PI),1.35)}
-   badge(X(.17),y,'H',a);badge(X(.83),y,'L',a);words('High pressure',X(.21),y+S*.255,.039,a,ice);words('Low pressure',X(.79),y+S*.255,.039,a,'#ffae91');
-  }c.restore();return;
+  }
+  shape([...side,base(1,1,-57),base(1,0,-57)],'#2e4048');
+  shape([...front,base(1,1,-57),base(0,1,-57)],'#506167');
+  for(let z of [-10,-19,-39])shape([base(0,1,z),base(1,1,z),base(1,0,z)],'#1b303a',.7,S*.002);
+  ctx.putImageData(img,0,0);c.drawImage(ss,0,0,W,H);
+  function water(y,l=0){let x=.555+.077*sin(y*10+2)+.052*sin(y*17+.4)+.014*sin(y*30);return base(x+l*(.008+.012*y),y,(14+132*(1-y)**1.65)*(.38+.28*x)+8)}
+  let path=Array.from({length:150},(_,i)=>water(i/149));
+  shape(path,'#099da9',.68,scale*23);shape(path,'#6cf4ff',.94,scale*14);
+  for(let i=0;i<128;i++){let q=(rand(i)+t*(.137+.055*rand(i+41)))%1,l=rand(i+99)*1.52-.76;shape([water(q,l),water(Math.min(1,q+.014),l)],i%3?light:'#168acf',.86,scale*3)}
+  let q=ease((f-.24)/.73);if(q>0&&q<1){haze(...water(q),S*.045,S*.045,ice,.96);disk(...water(q),S*.008,light)}
+  words('Why does wind blow?',W*.5,H*.076,.052,1-ease((f-.27)/.24))
  }
- // Continuous cross-section. The waterline lifts to expose the mixing layer.
- const L=X(.245),R=X(.755),bottom=Y(.674),top=Y(.235),mid=H*.465;
- const h=s.heat,sea=id==='sea',cut=sea?ramp(.015,.137)*(1-ramp(.565,.745)):0;
- const deep=sea?ramp(short?.04:.24,short?.19:.373):0,mix=sea?ramp(short?.18:.386,short?.49:.531):0;
- const sx=X(.112),sy=Y(.118),line=H*(.777-.254*cut);
- c.fillStyle=grad(0,H*.81,['#061b40','#0a467b','#166196','#24779c','#b8d5cc']);c.fillRect(0,0,W,H);
- haze(sx,sy,S*.34,S*.34,'#ffe4a3',.46);haze(sx,sy,S*.107,S*.107,'#ffb141',.85);
- disk(sx,sy,S*.041,grad(sy-S*.04,S*.08,['#fffddd','#ffce69']));
- for(let j=0;j<4;j++){
-  let pts=[[0,H]];for(let i=0;i<=100;i++){let x=i/100,y=(.603+.044*j+.056*sin(x*9+j)+.019*cos(x*23+j)+.009*rand(i+j)+x*.254);
-   pts.push([W*x,line+H*(y-.777)*(1-.48*cut)])}
-  shape([...pts,[W,H]],['#436f88','#345a72','#245262','#154653'][j]);
+ function region(f){
+  const z=Math.min(H/1090,W/795)*(1+.43*(1-ease(f/.42))+.79*ease((f-.91)/.09)),cx=W*(P?.5:.57),cy=H*.485;
+  const at=(x,y)=>[cx+(x-1080)*z,cy+(y-575)*z];
+  c.drawImage(A.map,...at(0,0),1920*z,1080*z);
+  if(P){for(const side of [0,1080]){let y=at(0,side)[1];c.fillStyle=grad(y-(side?S*.16:0),S*.16,side?['#09142400','#091424']:['#091424','#09142400']);c.fillRect(0,y-(side?S*.16:0),W,S*.16)}}
+  const a=at(916,929),b=at(1067,233),hi=ease((f-.22)/.13),lo=ease((f-.43)/.12),push=ease((f-.66)/.24);
+  for(let x=0;x<W;x+=S*.028)shape([[x,cy],[x+S*.014,cy]],light,.39,S*.0016);
+  words('Equator',W*.86,cy-S*.034,.026,.9);
+  haze(...a,S*.185,S*.133,ice,hi*.54);haze(...b,S*.18,S*.113,'#ff7534',lo*.76);
+  words('INDIA',...at(1145,345),.031,1);words('Indian Ocean',...at(1181,814),.031,.99);
+  if(push){let d=Math.atan2(b[1]-a[1],b[0]-a[0]),l=Math.hypot(a[0]-b[0],b[1]-a[1])-S*.12;
+   const pos=v=>[a[0]+cos(d)*(S*.06+l*v),a[1]+sin(d)*(S*.06+l*v)];
+   for(let j=0;j<18*push;j++)shape([pos(j/18),pos(Math.min(push,(j+.58)/18))],light,1,S*.004);
+   arrow(...pos(push),d,light,1,1.2)}
+  badge(...a,'H',hi);badge(...b,'L',lo);
+  const tx=W*(P?.5:.169);
+  words('Pressure-gradient force',tx,H*(P?.898:.65),P?.042:.037,ease((f-.58)/.13));
+  words('High to low pressure',tx,H*(P?.94:.712),.032,push,ice);
+  words('Summer in India',tx,H*(P?.069:.565),.039,1);
  }
- const swell=x=>S*(.003+.024*cut*(.45+.55*mix))*(sin(18*x+2.15*t)+.31*sin(36*x+4.3*t)+.13*cos(60*x+t));
- const wave=Array.from({length:101},(_,i)=>[W*i/100,line+swell(i/100)]);
- shape([...wave,[W,H],[0,H]],grad(line-S*.03,H-line,['#8ee6dc','#119cba','#065686','#032748']));
- c.save();c.beginPath();wave.forEach(p=>c.lineTo(...p));c.lineTo(W,H);c.lineTo(0,H);c.clip();
- for(let j=0;j<155;j++){let z=rand(j+72)**2,x=(rand(j)+1-(t*(.012+.03*z))%1)%1,y=line+(H-line)*z;
-  let d=S*(.01+.077*z)*(.6+.36*cos(j+2*t));
-  shape([[W*x-d,y],[W*x,y+S*.002*sin(t+j)],[W*x+d,y]],j%4?'#c9ffff':'#004273',(.16+.12*sin(j+t*2))*(1-cut),S*(.0015+.003*z))}
- if(cut>0){
-  c.globalAlpha=cut;c.fillStyle=grad(line-S*.05,H*(.095+.26*mix),['#ffbc4aca','#ffbc4a55','#ffe49700']);c.fillRect(0,line-S*.05,W,H);c.globalAlpha=1;
-  for(let j=0;j<9;j++){let x=X(.39+.077*j);shape([[x,line-S*.05],[x+S*.046,line-S*.05],[x+W*.092,line+H*(.065+.27*deep)*(.86+.12*sin(j+t))]],'#ffee98',cut*(.08+.25*deep))}
-  for(let i=0;i<124;i++){
-   let ang=t*1.3+rand(i+35)*tau,x=X(.46+.525*rand(i)),depth=H*(.038+.148*mix)*(.33+.67*rand(i+25));
-   disk(x+W*.043*cos(ang)*mix,line+depth*(1.3+sin(ang)),S*.0035,i%3?'#ffe192':ice,.89*cut)}
-  for(let j=0;j<3;j++){let p=[];for(let i=0;i<38;i++){let v=t*1.5+j-i*.113;p.push([X(.55+.174*j+.065*cos(v)),line+H*(.177+.109*sin(v))])}
-   shape(p,light,.61*mix*cut,S*.0026);arrow(...p[0],Math.atan2(p[0][1]-p[1][1],p[0][0]-p[1][0]),light,mix*cut)}
+ if(id==='river'){
+  const v=short?.421:.362;
+  if(u<v)valley(sat(u/v));else region((u-v)/(1-v));
+  c.globalAlpha=1-ease(Math.abs(u-v)/.039);c.fillStyle='#102338';c.fillRect(0,0,W,H);c.restore();return
  }
- c.restore();shape(wave,'#e0ffff',.85,S*.003);
- const shore=z=>.49-.128*sin(z*3.5)+.063*z+.01*sin(9*z+t*1.6)+cut*(.005*z-.088);
- function beach(offset,col,a){let p=[[0,line-S*.052],[W*.26,line-S*.042]];
- for(let i=0;i<=80;i++){let z=i/80;p.push([X(shore(z)+offset),line+(H-line)*z])}shape([...p,[0,H]],col,a)}
- beach(.018,'#ccffff',.7);beach(0,grad(line-.05*H,H-line+.05*H,['#ffdd92','#d79551','#683a2c','#33293a']),1);
- for(let j=0;j<5;j++){let q=(t*.21+j*.2)%1,p=[];for(let i=0;i<52;i++){let z=i/51;p.push([X(shore(z)+(.018+(1-q)*.68)*(.3+z)+.006*sin(i+t*3)),line+(H-line)*z])}
- shape(p,'#dfffff',(1-cut)*q*.7,S*(.001+.005*q))}
- for(let j=0;j<70;j++){let z=rand(j),x=X(rand(j+48)*(shore(z)-.052));disk(x,line+z*(H-line),S*(.003+.016*rand(j+123)),j%2?'#5a3029':'#ffe893',.28,S*.0027)}
- for(let j=0;j<13;j++){let x=X(.05+.077*j),y=line+H*.042;shape([[sx,sy],[x,y],[x+W*.053,y]],'#ffd679',(.035+.015*sin(j+t))*h*(j<6?1:cut))}
- haze(L,line,W*.251,H*.067,'#ff750f',h*.88);haze(L,line-S*.017,W*.16,H*.021,'#ffdf68',h*.76);
- if(cut>.01){words(mix>.08?'Waves mix the water':deep>.05?'Sunlight reaches deeper':'Water warms slowly',W*.52,H*.119,P?.039:.047,cut);words('Land',X(.16),Y(.865),.039,cut);words('Sea',X(.69),Y(.865),.039,cut)}
- // Soft cross-sections through a rolling parcel. Each layer expands with the
- // parcel; individual tracers recirculate inside its boundary.
+ if(id==="rise"&&u<.052){region(1);c.fillStyle="#0e1b30";c.globalAlpha=ramp(0,.052);c.fillRect(0,0,W,H);c.restore();return}
+ const h=s.heat,sea=id==='sea',cut=sea?ramp(.01,.13)*(1-ramp(.572,.76)):0,mix=sea?ramp(short?.17:.37,short?.47:.53):0,deep=sea?ramp(short?.02:.237,short?.2:.35):0;
+ const L=X(.26),R=X(.755),bottom=Y(.537),top=Y(.179),mid=H*.381;
+ const yaw=.1+.021*sin(t*.27),dY=P?.085:.127;
+ const xyz=(x,y,z=0)=>[X(.5+.78*(x-.5)+yaw*(.5-y)),Y(.69+.064*(x-.5)+dY*(y-.5)-z-cut*.227)];
+ const bank=y=>.511+.026*sin(6*y)-.019*cos(10*y);
+ const land=(x,y)=>.066*(.55+.4*cos(13*x+3*y)+.13*cos(37*x-11*y)+.08*sin(53*x+19*y))*(1-x/bank(y))**1.5;
+ function shore(y){return xyz(bank(y),y)}
+ const edge=Array.from({length:65},(_,i)=>shore(i/64));
+ const sw=(x,y)=>.006*(1+cut*1.76)*(sin(x*43+3*t+3*y)+.25*sin(x*87+6*t+8*y));
+ const ocean=(x,y)=>xyz(x,y,sw(x,y));
+ const bed=Array.from({length:65},(_,i)=>xyz(bank(1)+(1-bank(1))*i/64,1,-.164*(1-Math.exp(-i/15))));
+ const front=Array.from({length:65},(_,i)=>ocean(bank(1)+(1-bank(1))*i/64,1));
+ const side=Array.from({length:65},(_,i)=>ocean(1,i/64));
+ const depth=P?.151:.176;
+ shape([...Array.from({length:60},(_,j)=>xyz(j/59*bank(1),1,land(j/59*bank(1),1))),...bed,xyz(1,1,-depth),xyz(0,1,-depth)],grad(Y(.68-cut*.22),H*.28,['#c89457','#835135','#3a3233']));
+ for(let i=0;i<6;i++)shape(Array.from({length:55},(_,j)=>xyz(j*.009,1,-.016-.024*i+.005*sin(j*.13+i))),'#ffc881',.37,S*.002);
+ shape([...side,xyz(1,1,-depth),xyz(1,0,-depth)],grad(Y(.60-cut*.22),H*.32,['#19769a','#071931']));
+ shape([...front,xyz(1,1,-depth),xyz(.82,1,-depth),...bed.slice().reverse()],grad(front[0][1],H*.219,['#47c9e6','#156894','#092946']));
+ c.save();c.beginPath();for(let p of [...front,...bed.slice().reverse()])c.lineTo(...p);c.closePath();c.clip();
+ for(let i=0;i<9;i++){let x=.51+.056*i;shape([xyz(x,1,.026),xyz(x+.027,1,.022),xyz(x+.082,1,-.045-.121*deep),xyz(x+.063,1,-.045-.121*deep)],'#ffe39d',.091+cut*.39)}
+ for(let j=0;j<3;j++){let p=[];for(let i=0;i<44;i++){let a=t*1.56+j-i*.112;p.push(xyz(.666+.131*j+.05*cos(a),1,-.072+.04*sin(a)))}
+  shape(p,ice,.15+.73*mix,S*.0027);arrow(...p[0],Math.atan2(p[0][1]-p[1][1],p[0][0]-p[1][0]),ice,.29+.7*mix,.64)}
+ for(let i=0;i<95;i++){let a=t*1.46+i;disk(...xyz(.60+.347*rand(i)+.022*cos(a),1,-.013-(.031+.073*mix)*rand(i+42)+.021*sin(a)),S*.0026,i%3?light:amber,.65)}
+ c.restore();
+ for(let j=0;j<24;j++){let row=y=>Array.from({length:55},(_,i)=>ocean(bank(y)+(1-bank(y))*i/54,y));
+ let p=row(j/24);shape([...p,...row((j+1)/24).reverse()],['#166da1','#1886ab','#1b97b7','#22acc1','#3bc7ce','#67d6d9'][Math.floor(j/4)]);shape(p,ice,.46,S*.0015)}
+ for(let j=0;j<7;j++){let q=(j/7+t*.092)%1;shape(Array.from({length:50},(_,i)=>{let y=i/49;return ocean(lerp(1,bank(y),q),y)}),light,.69*q,S*.003)}
+ for(let j=0;j<46;j++){
+  const row=y=>Array.from({length:60},(_,i)=>{let x=bank(y)*i/59;return xyz(x,y,land(x,y))});
+  let p=row(j/46),q=row((j+1)/46);
+  let g=c.createLinearGradient(...p[0],...p[59]);g.addColorStop(0,'#72845a');g.addColorStop(.49,h>.2?'#b49053':'#9d9e68');g.addColorStop(1,'#efd193');
+  shape([...p,...q.reverse()],g);shape(p,'#caba85',.23,S*.0018)
+ }
+ shape([...edge,...Array.from({length:65},(_,i)=>ocean(bank(1-i/64)+.006,1-i/64))],ice,.93);
+ shape(edge,light,.92,S*.005);
+ const sun=[X(.12),Y(.105)];
+ if(id==='rise'||sea||explore){
+  let a=explore?h:sea?cut:ramp(.1,.24)*(1-ramp(.41,.56));haze(...sun,S*.114,S*.114,'#ffba46',a);disk(...sun,S*.031,'#fff0af',a);
+  for(let i=0;i<16;i++){let x=.01+.061*i;shape([sun,xyz(x,.56),xyz(x+.037,.56)],'#ffe287',a*(i<9?.091:.056)*(.9+.1*sin(i+t)))}
+ }
+ haze(...xyz(.23,.58,.03),W*.227,H*.085,'#ff882c',h*.78);haze(...xyz(.23,.58,.026),W*.146,H*.031,'#ffdf7e',h*.54);
+ if(sea)words(mix>.06?'Waves mix the water':deep>.04?'Sunlight reaches deeper':'Water warms slowly',W*.53,H*.095,P?.04:.051,cut);
  function parcel(x,y,rx,ry,col,a,phase=0){
   if(a<.005)return;
   haze(x,y,rx*1.24,ry*1.24,col,.42*a);
   for(let j=0;j<7;j++){let v=j*tau/7+.35*t+phase;haze(x+rx*.49*cos(v),y+ry*.48*sin(v),rx*.67,ry*.68,col,.18*a)}
   for(let j=0;j<4;j++){
    const p=[];for(let i=0;i<=64;i++){let v=i*tau/64,b=(1-.07*j)*(1+.076*sin(3*v+1.4*t+j*.43)+.048*cos(5*v-t+phase));p.push([x+rx*b*cos(v),y+ry*b*sin(v)])}
-   shape(p,col,a*.018);shape(p,col,a*(j===0?.26:.09),S*.002);
+   shape(p,col,a*.018);shape(p,col,a*(j===0?.045:.017),S*.002);
   }
-  for(let i=0;i<44;i++){let v=i*2.4+t*.48+phase,r=.87*sqrt(rand(i+1));disk(x+rx*r*cos(v),y+ry*r*sin(v),S*(.0016+.002*rand(i)),light,a*.51)}
+  for(let i=0;i<90;i++){let v=i*2.4+t*.48+phase,r=.87*sqrt(rand(i+1));disk(x+rx*r*cos(v),y+ry*r*sin(v),S*(.0016+.002*rand(i)),light,a*.73)}
  }
  const A0=[L,bottom],B=[L,top],C=[R,top],D=[R,bottom];
  const legs=[[A0,B,-.083*W,0],[B,C,0,-.086*H],[C,D,.076*W,0],[D,A0,0,.018*H]];
@@ -175,7 +162,7 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  }
  if(id==='rise'){
   let lift=s.rise,spread=s.out;
-  const y=Y(.680)-lift*H*.365-spread*H*.065;
+  const y=Y(.598)-lift*H*.34-spread*H*.065;
   parcel(L+spread*.052*W,y,W*(.083+.062*s.expand+.043*spread),H*(.047+.049*s.expand+.033*lift-.044*spread),h>.34?amber:'#c8efff',ramp(.04,.16));
   if(spread)haze(L+spread*W*.17,y,W*.12,H*.059,amber,.52*spread);
   if(!s.lowerL)words(lift>.07?'Warm air rises':s.expand>.04?'Air expands':'Land heats up',W*.5,H*.12,.048,h);
@@ -183,7 +170,7 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
   const strength=explore?h:1-cut;
   current(0,strength,amber);current(1,s.returnFlow,amber);current(2,s.sink,ice);current(3,s.surface,ice);
   for(let i=0;i<2;i++){
-   let f=(t*.116+i*.5)%1;parcel(...point(0,f),W*(.071+.07*f),H*(.048+.057*f),amber,.72*sin(f*PI)*strength,i);
+   let f=(t*.116+i*.5)%1;parcel(...point(0,f),W*(.071+.07*f),H*(.048+.057*f),amber,.81*sin(f*PI)*strength,i);
   }
   if(s.surface>0){let f=(t*.17)%1;parcel(...point(3,f*(explore?1:s.surface)),W*.105,H*.042,ice,.71*s.surface*sin(f*PI))}
   if(s.sink){let f=(t*.13)%1;parcel(...point(2,f*(explore?1:s.sink)),W*.092,H*.078,ice,.66*s.sink*sin(f*PI))}
@@ -198,8 +185,8 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  badge(L,top,'H',s.upper);badge(R,top,'L',s.seaLow);
 
  if(explore){
-  words(h>.003?'Warm land':'Land',L,H*.83,.039,1,light);
-  words(h>.003?'Cooler sea':'Sea',R,H*.83,.039,1,light);
+  words(h>.003?'Warm land':'Land',L,H*.805,.039,1,light);
+  words(h>.003?'Cooler sea':'Sea',R,H*.805,.039,1,light);
   if(h<.003)words('Equal temperatures',W*.5,H*.46,.043);
  }
  if(id==='breeze')words('Sea Breeze',W*.5,mid,.064,ramp(short?.59:.81,short?.7:.88),ice);
@@ -209,6 +196,7 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
   if(id==='loop')words('Circulation Loop',W*.5,mid,.053,ramp(short?.63:.83,short?.79:.9));
  }
  if(id==='earth')earth();
+ if(id==="rise"&&u<.11){c.fillStyle="#0e1b30";c.globalAlpha=1-ramp(.052,.11);c.fillRect(0,0,W,H)}
  c.restore();
  function earth(){
   const f=ramp(short?0:.06,short?.42:.37),v=ramp(short?.19:.35,.98);if(!f)return;
@@ -223,7 +211,7 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
 }
 export function mountWindWatch(host){
  const canvas=document.createElement('canvas');canvas.style.cssText='position:absolute;inset:0 0 auto;width:100%;height:100%;display:block';canvas.className='wind-canvas';canvas.setAttribute('aria-label','Illustrative animation of river, coastal heating, pressure and sea breeze');host.append(canvas);
- const files={globe:'wind-india-globe.webp'},assets={};let last,loaded=false;
+ const files={globe:'wind-india-globe.webp',mesh:'atlas-mesh.png',map:'atlas-relief.webp'},assets={make:(width,height)=>Object.assign(document.createElement('canvas'),{width,height})};let last,loaded=false;
  const ready=Promise.all(Object.entries(files).map(async([k,f])=>{const im=new Image();im.src=new URL('./images/'+f,import.meta.url).href;await im.decode();assets[k]=im;})).then(()=>{loaded=true;if(last)draw(...last);});
  function draw(id,u,time,explore){last=[id,u,time,explore];if(!loaded)return;const dock=host.parentElement.querySelector('.learning-dock');const gap=dock?Math.max(0,host.getBoundingClientRect().bottom-dock.getBoundingClientRect().top+6):0;const height='calc(100% - '+gap+'px)';if(canvas.style.height!==height)canvas.style.height=height;const r=canvas.getBoundingClientRect(),d=Math.min(1.5,devicePixelRatio||1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}drawWind(canvas.getContext('2d'),w,h,assets,id,u,time,false,explore);}
  const observer=new ResizeObserver(()=>{if(last)draw(...last)});observer.observe(host);
