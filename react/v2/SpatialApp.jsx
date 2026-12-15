@@ -280,7 +280,7 @@ function SignedInWorkspace({user, logout}) {
     </main>
     <div className={'v2-orb v2-orb-'+(!desktop?'golden':visualTheme)+(orbBox.compact ? ' is-compact' : travelPage && active === 'dashboard' ? ' is-approaching' : '')} style={{left: orbBox.left, top: orbBox.top, width: orbBox.width, height: orbBox.height}}
       onWheel={event => {const distance = event.deltaX + (event.shiftKey ? event.deltaY : 0); if (distance && viewport.current) {event.preventDefault(); viewport.current.scrollLeft += distance;}}}>
-      {visualTheme==='one'&&<FocusOrb theme={orbTheme} spin={false} richParticles dashboardMotion interactionSurface={viewport}/>}
+      {(!desktop||visualTheme==='one')&&<FocusOrb theme={orbTheme} spin={false} richParticles dashboardMotion interactionSurface={viewport}/>}
     </div>
     {desktop?<ArcNavigation regions={regions} activeIndex={activeIndex} onNavigate={navigate}/>:<MobileNavigation regions={regions} activeIndex={activeIndex} onNavigate={navigate}/>}
     {travelPage && <div className="v2-travel" role="status" aria-live="polite"><span>ENTERING</span><strong>{travelPage.label}</strong><i aria-hidden="true"/></div>}

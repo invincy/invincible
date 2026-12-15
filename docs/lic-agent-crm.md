@@ -118,3 +118,9 @@ production rules still require verification. No original private report is in Gi
 Premium alerts appear when opening/resuming CRM from one calendar month before the due date: 26 October appears from 26 September. Short months clamp to month-end; configured longer advance windows remain supported. No scheduler or automatic messaging is used. Policies have a direct Edit policy action, including contact and nominee fields, without another import. Only changed fields receive manual verified provenance; explicit clears are protected from later imports. Policy identity, customer linkage, original agency and claims remain intact.
 
 Verification: calendar boundary and manual edit/provenance unit tests, complete repository unit checks/builds, and dedicated CRM Firestore emulator/browser CI. Existing Journal remains outside this change.
+
+## Shared To-do and Leads
+
+Use a dedicated shared workspace. The owner invites the second Google account as editor in Settings. Members have access to the workspace, including its other CRM records. Personal reminders stay private. Pink denotes the owner and blue denotes the editor. Each lead is one followup with a nested lead field and existing revision/history controls. Converted and Lost close the task. Home and Reminders subscribe to pending and snoozed shared followups by membership. Open a cell to edit in Agent. No rules changes.
+
+Verified with a local Vite build, CRM service and domain fixtures (20 passed, private sample skipped), and a mocked Chromium dashboard layout at 360 and 412 pixels across all three themes. Production sharing, full repository suite and real phone checks remain unverified.

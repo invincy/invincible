@@ -1,0 +1,9 @@
+.team-tasks{font-size:14px;line-height:1.4;margin:8px 0;min-width:0;overflow-wrap:anywhere}
+.team-tasks a{color:inherit;text-decoration:none}
+.team-list header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:static;background:none;padding:0}
+.team-list header strong{flex:1}
+.team-list header a{padding:10px 0;font-weight:600}
+.team-tasks .team-cell{display:grid;padding:9px 12px;gap:3px;margin:5px 0;border-radius:10px;border-inline-start:3px solid var(--person);background:color-mix(in srgb,var(--person) 12%,transparent)}
+.team-cell small{font-size:12px;font-weight:600}
+.team-cell:hover{outline:1px solid var(--person)}
+.v2-guide-todos:has(.team-tasks){overflow-y:auto}

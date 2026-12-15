@@ -1,3 +1,4 @@
+import {leadDraft,closed} from './lead.mjs';
 // Browser-side CRM operations. Firestore Security Rules are the authority.
 const hash = async text => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),byte=>byte.toString(16).padStart(2,'0')).join('');
 const core = import('./domain.mjs');
@@ -127,6 +128,12 @@ export function createCrmRepository(db) {
     if(action==='saveHousehold'){draft={name:text(d.record.name,150),notes:text(d.record.notes,2000),sharedPhone:text(d.record.sharedPhone,30)};if(!draft.name)throw Error('Household name required.');}
     if(action==='saveFollowup'){
      const r=d.record;draft={customerId:r.customerId?id(r.customerId):null,policyId:r.policyId?id(r.policyId):null,category:text(r.category,60),due:text(r.due,10),priority:text(r.priority,20),status:text(r.status,30),notes:text(r.notes,4000),assignedUid:text(r.assignedUid,100),nextAction:text(r.nextAction,1000)};
+     if(r.lead || current?.lead){
+      draft.lead=leadDraft(r.lead||current.lead);
+      draft.category='Lead';
+      draft.status=closed(draft.lead.stage)?'Completed':'Pending';
+      if(!draft.assignedUid || !draft.nextAction)throw Error('Choose a member and a next action.');
+     }
      if(!D.validDate(draft.due)||!['Pending','Completed','Snoozed'].includes(draft.status))throw Error('Valid due date and task status required.');
      if(draft.customerId&&!data(await tx.get(ref.collection('customers').doc(draft.customerId))))throw Error('Customer not found.');if(draft.policyId&&!data(await tx.get(ref.collection('policies').doc(draft.policyId))))throw Error('Policy not found.');
     }
