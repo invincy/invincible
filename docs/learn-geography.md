@@ -203,7 +203,14 @@ comparison, the complete circulation and a NASA-texture India/Earth transition.
 The shared `wind-sequence.js` deterministic canvas function also drives the
 landscape and condensed portrait exports. Existing Explore state and controls
 remain in `scene.js` / `model.js`. New recordings are Aoede at final 1.1×
-(played at 1), 146.976 seconds total. Within-passage timings are editorial
+(played at 1), 146.538 seconds total. Within-passage timings are editorial
 estimates. The initial aloft dispersion precedes the surface low, while the
 complete return leg and upper labels are revealed later for teaching clarity.
 The land–sea heating contrast is one contributor to monsoon circulation.
+
+Watch and Explore share the coastal canvas. The river uses a curved channel,
+accelerating streaks and impact spray. The warm air parcel expands before
+lifting. Its outline represents a volume of air, not a visible cloud.
+Render drawWind at the passage fraction and elapsed seconds, using short=true
+only for the condensed recordings. Check both aspect ratios at the waterfall,
+parcel lift, ocean cutaway, surface inflow and upper return.

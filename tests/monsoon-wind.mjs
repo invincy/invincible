@@ -7,6 +7,10 @@ assert.equal(tl.beats.length,7);
 for(const short of [false,true])for(let i=0;i<=100;i++){
  const u=i/100,s=windState('rise',u,short);
  assert.equal(s.surface,0);assert.equal(s.sink,0);assert.equal(s.upper,0);
+ if(s.rise>0)assert(s.expand>.9);
+ assert.equal(windState("sea",u,short).surface,0);
+ const a=windState("upper",u,short);assert.equal(a.sink,0);
+ if(a.returnFlow>0)assert(a.upper===1 && a.seaLow===1);
  if(s.lowerL>0)assert(s.out>0);
  const b=windState('breeze',u,short);assert.equal(b.upper,0);assert.equal(b.sink,0);
 }
