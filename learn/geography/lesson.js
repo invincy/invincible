@@ -47,7 +47,7 @@ export function openMonsoon(){
  function startExplore(){stopExplore();if(!document.hidden&&!reduced.matches)frame=requestAnimationFrame(animate);}
  function setMode(next){if(next===mode)return;controller?.pause();clearTimeout(advanceTimer);stopExplore();mode=next;host.dataset.mode=mode;$('watchMode').setAttribute('aria-pressed',String(mode==='watch'));$('exploreMode').setAttribute('aria-pressed',String(mode==='explore'));status('');if(mode==='explore'){
    if(state){state={...state,focus:null};if(!chapterIndex){state={...state,stage:5,showPressureLabels:labels};coast.draw(state,{reducedMotion:reduced.matches});}}
-   clock=state?.time||0;if(chapterIndex&&typeof state?.toggle==='boolean')labels=state.toggle;if(chapter().id==='coriolis'&&state){labels=state.rotating;heading=state.heading;}if(state?.month)month=state.month;startExplore();}}
+   clock=state?.time||0;if(chapterIndex&&typeof state?.toggle==='boolean')labels=state.toggle;if(chapter().id==='coriolis'&&state){labels=state.rotating;heading=state.heading;}if(state?.month)month=state.month;if(state&&chapterIndex)draw(state);startExplore();}}
  function run(task){Promise.resolve().then(task).catch(error=>{if(!closed&&error.name!=='AbortError'){host.dataset.loading='false';$('geoReplay').disabled=false;status(chapterIndex?'Could not load this chapter. Try Replay or choose another stage.':'Tap Watch to play the narration.');}});}
  async function loadChapter(index,{play=false,updateUrl=true}={}){
   sound?.pause();lastFocus='';focus.textContent='';const token=++loadToken;host.dataset.loading='true';$('watchMode').disabled=true;$('geoReplay').disabled=true;clearTimeout(advanceTimer);stopExplore();const previous=controller;controller=null;if(previous)await previous.destroy();if(closed||token!==loadToken)return;
@@ -71,7 +71,7 @@ export function openMonsoon(){
    const progress=document.querySelector('.dock-progress'),fraction=playback.time/timeline.duration;progress.setAttribute('aria-valuenow',Math.round(fraction*100));progress.firstElementChild.style.transform='scaleX('+fraction+')';
    if(playback.error&&mode==='watch')status('Tap Watch to retry the narration.');
    const ended=playback.time>=timeline.duration-.05;$('sceneNext').hidden=!ended;$('sceneNext').textContent=chapterIndex<chapters.length-1?'Next · '+chapters[chapterIndex+1].short+' →':'Explore the complete system ↻';
-   if(ended&&mode==='watch'&&chapterIndex<chapters.length-1&&!advanceTimer)advanceTimer=setTimeout(()=>{advanceTimer=0;if(mode==='watch'&&!$('lessonDialog').open)run(()=>loadChapter(chapterIndex+1,{play:true}));},4500);
+   if(ended&&mode==='watch'&&chapterIndex<chapters.length-1&&!advanceTimer)advanceTimer=setTimeout(()=>{advanceTimer=0;if(mode==='watch'&&!$('lessonDialog').open)run(()=>loadChapter(chapterIndex+1,{play:true}));},650);
   }});
   status('');host.dataset.loading='false';$('watchMode').disabled=false;$('geoReplay').disabled=false;draw(chapterIndex===0?{...circulationState({heating:.65,showPressureLabels:labels}),stage:5,time:0}:chapterState(c,{toggle:labels}));
   if(play&&!document.hidden)await controller.play();else if(!play)startExplore();
