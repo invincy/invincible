@@ -1,4 +1,4 @@
-import {chapters} from './course.js?v=2026121504';
+import {chapters} from './course.js?v=2026121510';
 const host=document.querySelector('#lesson');
 document.title='Indian Monsoon · Geography';
 document.body.className='geography';
@@ -13,5 +13,5 @@ host.querySelector('nav').onclick=async e=>{
  e.preventDefault();
  history.pushState(null,'',link.href);
  window.addEventListener('popstate',()=>location.reload());
- await import('./lesson.js?v=2026121504');
+ await import('./lesson.js?v=2026121510');
 };

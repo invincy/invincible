@@ -193,3 +193,17 @@ Run `node tests/learn-orbit.cjs` with Playwright and an H.264-capable browser
 (CHROME can specify its executable). Set LEARN_URL to a served learn/index.html
 to test outside the fixture. Tested the topic link, CC, seek, Watch/Explore,
 thresholds, replay and small/landscape/desktop layouts in Chrome.
+
+
+### Chapter 1 revision — 15 December 2026
+
+The first Watch chapter now introduces the downhill river analogy, heating and
+surface low, slower ocean heating, sea breeze, the equal-height upper pressure
+comparison, the complete circulation and a NASA-texture India/Earth transition.
+The shared `wind-sequence.js` deterministic canvas function also drives the
+landscape and condensed portrait exports. Existing Explore state and controls
+remain in `scene.js` / `model.js`. New recordings are Aoede at final 1.1×
+(played at 1), 146.976 seconds total. Within-passage timings are editorial
+estimates. The initial aloft dispersion precedes the surface low, while the
+complete return leg and upper labels are revealed later for teaching clarity.
+The land–sea heating contrast is one contributor to monsoon circulation.
