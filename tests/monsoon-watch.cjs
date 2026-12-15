@@ -25,7 +25,7 @@ const assert=require('node:assert/strict');
  await page.setViewportSize({width,height});
  let [view,controls]=await Promise.all(['.weather-film','.learning-dock'].map(s=>page.locator(s).boundingBox()));
  console.log(width,view,controls);
- assert(view.width>280&&view.height>170);
+ assert(view.width>280&&view.height>170&&view.y+view.height<=controls.y);
  }
  }
  }
