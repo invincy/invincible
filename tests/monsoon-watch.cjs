@@ -9,8 +9,9 @@ const assert=require('node:assert/strict');
  await page.goto('http://127.0.0.1:8123/learn/?subject=geography&topic=monsoon');
  await page.waitForSelector('a[href*="stage=2"]');
  await page.click('a[href*="stage=2"]');
+ await page.waitForSelector('#lesson[data-loading="false"] #watchMode:enabled');
  for(let i=1;i<=8;i++){
- await page.evaluate(n=>document.querySelector('[data-chapter="'+(n-1)+'"]').click(),i);
+ await page.evaluate(n=>document.querySelector('button[data-chapter="'+(n-1)+'"]').click(),i);
  await page.waitForFunction(n=>{const el=document.querySelector('#lesson');return el.dataset.chapter===['coast','coriolis','belts','seasons','india','jets','rain','variability'][n-1]&&el.dataset.loading==='false'&&Number(el.dataset.playhead)>.1&&el.dataset.playing==='true'},i,{timeout:18000}).catch(async e=>{console.error(await page.evaluate(()=>[document.body.innerText,JSON.stringify(document.querySelector('#lesson').dataset)]));throw e});
  console.log(i,await page.locator('#lesson').getAttribute('data-duration'));
  if(i>1&&i!==7)await page.waitForSelector('.weather-film:visible',{timeout:5000});
