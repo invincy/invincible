@@ -1,7 +1,7 @@
 import {assignee,stages,closed,colours} from './lead.mjs?v=2';
 const destination=new URLSearchParams(location.search);
 import {observeAuth,storageError} from '../../shared/firebase-client.js';
-import {executeCrm,watchWorkspace} from './client.js?v=4';
+import {executeCrm,watchWorkspace} from './client.js?v=5';
 import {premiumSchedule,indiaToday,messageFor,policyKey,parseReports} from './domain.mjs';
 import {dueAlerts} from './due-alerts.mjs';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -134,7 +134,7 @@ function render(){
   html=searchBar()+'<details class="summary"><summary>Filter policies</summary><div class="toolbar">'+[['agency','Agency',rows('agencies').map(a=>[a.code,a.code])],['classification','Portfolio',['Primary','Secondary']],['status','Status',[...new Set(policies.map(p=>p.fields.status).filter(Boolean))]],['mode','Mode',['MLY','QLY','HLY','YLY']],['neft','NEFT',['Yes','No','Unknown']],['dab','DAB',['Yes','No','Unknown']],['mobile','Mobile',['Yes','No']],['assigned','Assigned',memberOptions().slice(1)]].map(([key,label,opts])=>`<label>${label}<select data-filter="${key}"><option value="">All</option>${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option ${filters[key]===v?'selected':''} value="${esc(v)}">${esc(l)}</option>`;}).join('')}</select></label>`).join('')+`<label>FUP<input type="month" data-filter="fup" value="${esc(filters.fup)}"></label></div></details>`;
   html+='<div class="table-wrap"><table><thead><tr><th>Policy / customer</th><th>Premium</th><th>FUP / final due</th><th>Agency</th><th>Status</th><th>Data quality</th><th>Action</th></tr></thead><tbody>'+policies.filter(policyMatches).map(p=>{const f=p.fields,c=customer(p),complete=[!!(c?.phone||f.mobile),f.neft==='Yes',!!f.nominee,!!(f.doc&&f.mode&&f.lastDue&&f.fup)].filter(Boolean).length;return `<tr><td>${button(f.policyNo,'policy',p.id)}<small>${esc(c?.name||f.name)}</small></td><td>${money(f.premium)}<small>${esc(f.mode)}</small></td><td>${esc(f.fup||'Unknown')}<small>Last Due ${esc(f.lastDue||'Unknown')}</small></td><td>${esc(p.originalAgencyCode||'Unknown')}<small>${primary(p)?'Primary':'Secondary / unclassified'}</small></td><td>${esc(f.status)}<small>NEFT ${esc(f.neft||'Unknown')} · DAB ${esc(f.dab||'Unknown')}</small></td><td>${complete}/4 complete<small>Last LIC report ${esc(p.lastReportDate||'Unknown')}</small></td><td>${button('Edit policy','editPolicy',p.id,!edit())}</td></tr>`;}).join('')+'</tbody></table></div>';
  }
- if(tab==='Customers')html=searchBar()+`<div class="toolbar">${button('Prepare selected WhatsApp reminders','bulkMessages','',!edit())}<span class="muted">Prepare individually; each send stays manual.</span></div>`+'<div class="grid">'+customers.filter(c=>[c.name,c.phone,...c.aliases||[]].join(' ').toLowerCase().includes(query.toLowerCase())).map(c=>`<article class="card"><label><span><input type="checkbox" data-bulk="${esc(c.id)}" style="width:auto"> Select</span></label><h2>${esc(c.name)}</h2><span class="muted">${esc(c.phone||'No mobile')} · ${policies.filter(p=>p.customerId===c.id).length} policies</span><p>${esc(c.notes||'')}</p><div class="actions">${button('Details','customerDetail',c.id)}${button('Edit','customer',c.id,!edit())}${button('WhatsApp','message',c.id,!edit())}</div></article>`).join('')+'</div>';
+ if(tab==='Customers')html=searchBar()+`<div class="toolbar">${button('Prepare selected WhatsApp reminders','bulkMessages','',!edit())}<span class="muted">Prepare individually; each send stays manual.</span></div>`+'<div class="grid">'+customers.filter(c=>[c.name,c.phone,...c.aliases||[]].join(' ').toLowerCase().includes(query.toLowerCase())).map(c=>`<article class="card" style="border-inline-start:3px solid ${person(c.createdByUid).color}"><label><span><input type="checkbox" data-bulk="${esc(c.id)}" style="width:auto"> Select</span></label><h2>${esc(c.name)}</h2><span class="muted">${esc(c.phone||'No mobile')} · ${policies.filter(p=>p.customerId===c.id).length} policies</span>${authors(c)}${response(c)}<div class="actions">${button('Log contact','customerContact',c.id,!edit())}${button('Activity','timeline',c.id)}${button('Details','customerDetail',c.id)}${button('Edit','customer',c.id,!edit())}${button('WhatsApp','message',c.id,!edit())}</div></article>`).join('')+'</div>';
  if(tab==='Premiums')html='<p class="muted">Scheduled installments and payment verification · past year / next year. FUP advancement never marks installments paid.</p>'+premiumTable(events.filter(e=>policyMatches(e.policy)));
  if(tab==='Leads'){
   const leads=rows('followups').filter(f=>f.lead).sort((a,b)=>Number(closed(a.lead.stage))-Number(closed(b.lead.stage))||a.due.localeCompare(b.due));
@@ -220,17 +220,62 @@ function chooseColour(uid){
   '<span aria-hidden="true" style="background:'+value+';width:22px;height:22px;border-radius:50%"></span>'+name+'</label>').join('');
  modal('Task colour · '+who.name,choices,v=>api('memberColour',{uid,colour:v.colour,operationId}));
 }
+const person=uid=>uid?assignee(data.workspace,uid,null):{name:'Unknown',color:'#94a3b8'};
+function byline(label,uid){
+ const p=person(uid);
+ return '<small class="byline" style="--ink:'+p.color+'">'+esc(label)+' <b>'+esc(p.name)+'</b></small>';
+}
+function authors(r){
+ return (r.createdByUid?byline('Added by',r.createdByUid):'')+(r.updatedByUid&&r.updatedByUid!==r.createdByUid?byline('Edited by',r.updatedByUid):'');
+}
+function response(r){
+ return r.notes?'<div class="response" style="--ink:'+person(r.notesByUid).color+'">'+(r.notesByUid?byline('Note by',r.notesByUid):'')+'<p>'+esc(r.notes)+'</p></div>':'';
+}
+const activityTime=new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
+function timeline(events){
+ const time=e=>e.writtenAt?.toDate?.()||new Date(e.at);
+ return '<div class="wide activity">'+(events.sort((a,b)=>time(b)-time(a)).map(e=>{
+  const v=e.value,old=e.previous,details=[];
+  let title=e.method||e.source||e.state||e.kind,note=e.note||e.text;
+  if(v){
+   title=e.method||(e.legacy?'Follow-up':(old?'Updated ':'Added ')+(v.lead?'lead':'task'));
+   if(v.lead)details.push(v.lead.name);
+   if(v.lead?.stage&&old?.lead?.stage!==v.lead.stage)details.push([old?.lead?.stage,v.lead.stage].filter(Boolean).join(' → '));
+   if(v.status!==old?.status)details.push(v.status);
+   if(v.assignedUid!==old?.assignedUid)details.push(v.assignedUid?'Assigned to '+person(v.assignedUid).name:'Unassigned');
+   if(v.nextAction!==old?.nextAction||v.due!==old?.due)details.push([v.nextAction,v.due].filter(Boolean).join(' · '));
+   if(e.method||v.notes!==old?.notes)note=v.notes|| (old?.notes?'Note cleared':'');
+  }else if(e.action==='saveCustomer'){
+   title=e.created?'Added customer':'Updated customer';
+   if(!e.created)details.push(e.changed.map(k=>k==='assignedUid'?'assignment':k).join(', '));
+   if(e.assignedUid&&e.changed.includes('assignedUid'))details.push('Assigned to '+person(e.assignedUid).name);
+  }else if(Array.isArray(e.changes))details.push(e.changes.map(c=>c.field).join(', '));
+  const date=time(e);
+  return '<section style="--ink:'+person(e.uid).color+'">'+byline('',e.uid)+'<time>'+(isNaN(date)?'':esc(activityTime.format(date))+' IST')+'</time><strong>'+esc(title)+'</strong><span>'+esc(details.filter(Boolean).join(' · '))+'</span>'+(note?'<p>'+esc(note)+'</p>':'')+'</section>';
+ }).join('')||'No activity yet.')+'</div>';
+}
+function logContact(id,lead){
+ const f=lead&&rows('followups').find(r=>r.id===id);
+ if(lead&&!f)throw Error('Lead unavailable.');
+ modal('Log contact',field('method','Contact via','Call','text',['Call','WhatsApp','Meeting','Email','Other'])+
+ field('note','What did they say?','','textarea')+(f?field('nextAction','Next action',f.nextAction)+field('due','Next follow-up',f.due,'date'):''),v=>{
+  if(!v.note.trim())throw Error('Enter a response or outcome.');
+  if(!f)return api('logContact',{operationId,customerId:id,method:v.method,note:v.note});
+  if(!v.nextAction.trim())throw Error('Enter a next action.');
+  return api('saveFollowup',{id,operationId,revision:f.revision,method:v.method,record:{...f,notes:v.note,nextAction:v.nextAction,due:v.due}});
+ },'Save contact');
+}
 function taskCell(f){
- const who=assignee(data.workspace,f.assignedUid,user.uid),l=f.lead;
- return '<article class="card" style="border-inline-start:3px solid '+who.color+';background:'+who.color+'0e;overflow-wrap:anywhere">'+
- '<small style="color:'+who.color+'">'+esc(who.name)+'</small> · '+esc(l?.stage||f.status)+
+ const who=assignee(data.workspace,f.assignedUid,user.uid),l=f.lead,accent=tab==='Leads'&&f.createdByUid?person(f.createdByUid):who;
+ return '<article class="card" style="border-inline-start:3px solid '+accent.color+';background:'+accent.color+'0e;overflow-wrap:anywhere">'+
+ (f.assignedUid?byline('Assigned to',f.assignedUid):'Unassigned')+' · '+esc(l?.stage||f.status)+
  '<h3>'+esc(l?.name||f.nextAction||f.category)+'</h3><p>'+esc([l?.phone,l?.need,l?.plan,rows('customers').find(c=>c.id===f.customerId)?.name].filter(Boolean).join(' · '))+'</p>'+
- '<p>'+esc(f.notes)+'</p><strong>'+esc(f.status==='Completed'?'Completed':f.due+' · '+(l?f.nextAction:f.category))+'</strong>'+
- '<div class="actions">'+button(l?'Update lead':'Edit / complete / snooze','followup',f.id,!edit())+button('History','taskHistory',f.id)+'</div></article>';
+ authors(f)+response(f)+'<strong>'+esc(f.status==='Completed'?'Completed':f.due+' · '+(l?f.nextAction:f.category))+'</strong>'+
+ '<div class="actions">'+(l?button('Log contact','leadContact',f.id,!edit()):'')+button(l?'Update lead':'Edit / complete / snooze','followup',f.id,!edit())+button('History','taskHistory',f.id)+'</div></article>';
 }
 function salesEditor(f={},isLead=true){
  const l=f.lead||{},id=f.id||uuid();
- const details=isLead?field('name','Name',l.name)+field('phone','Mobile',l.phone,'tel')+
+ const details=isLead?field('customerId','Link to customer',f.customerId,'text',customerOptions())+field('name','Name',l.name)+field('phone','Mobile',l.phone,'tel')+
  field('need','Requirement',l.need)+field('budget','Budget (₹ / period)',l.budget)+field('plan','Plan',l.plan)+
  field('premium','Expected premium (₹ / period)',l.premium)+field('stage','Stage',l.stage||'New','text',stages):
  field('status','Status',f.status||'Pending','text',['Pending','Completed']);
@@ -240,7 +285,7 @@ function salesEditor(f={},isLead=true){
  field('assignedUid','Assigned to',f.assignedUid||user.uid,'text',memberOptions().slice(1))+
  field('notes',isLead?'Latest response':'Notes',f.notes,'textarea'),v=>{
    if(!v.nextAction.trim()||!v.assignedUid)throw Error('Enter a task and choose a member.');
-   const record={...v,category:isLead?'Lead':'Team task',priority:'Normal',status:v.status||'Pending'};
+   const record={customerId:f.customerId,policyId:f.policyId,...v,category:isLead?'Lead':'Team task',priority:'Normal',status:v.status||'Pending'};
    if(isLead)record.lead={name:v.name,phone:v.phone,need:v.need,budget:v.budget,plan:v.plan,premium:v.premium,stage:v.stage};
    return api('saveFollowup',{id,revision:f.revision||0,operationId,record});
  });
@@ -274,8 +319,9 @@ async function action(name,id,element){
  if(name==='link'){const p=rows('policies').find(p=>p.id===id);return modal('Move / unlink policy',field('customerId','Customer',p.customerId||'','text',customerOptions())+'<p class="wide muted">Policy identity, original agency and history stay intact.</p>',v=>api('linkPolicy',{policyId:id,revision:p.revision,customerId:v.customerId,operationId}));}
  if(name==='merge'){const c=rows('customers').find(c=>c.id===id);return modal('Merge customer after identity verification',field('target','Keep this customer','','text',customerOptions().filter(([i])=>i&&i!==id))+'<p class="wide warning">All source policies move to the selected customer. The source record is retained. Contact details are not overwritten. To correct grouping later, create a customer and move policies individually.</p>',v=>{const target=rows('customers').find(c=>c.id===v.target);return api('mergeCustomers',{sourceId:id,targetId:target.id,sourceRevision:c.revision,targetRevision:target.revision,operationId});});}
  if(name==='split'){const merged=rows('customers').filter(c=>c.mergedInto);return modal('Restore a merged customer',field('sourceId','Merged customer to restore','','text',merged.map(c=>[c.id,c.name]))+field('policyNumbers','Policy numbers to move back (comma separated)')+'<p class="wide muted">Only selected policies move. Both customers and all policy histories remain.</p>',v=>{const c=merged.find(c=>c.id===v.sourceId);if(!c)throw Error('Choose a merged customer.');return api('splitCustomer',{sourceId:c.id,revision:c.revision,policyIds:v.policyNumbers.split(',').map(n=>n.trim()).filter(Boolean).map(policyKey),operationId});});}
- if(name==='timeline'){const result=await api('customerTimeline',{id});return modal('Customer activity timeline',`<pre class="wide">${esc(JSON.stringify(result.rows,null,2))}</pre>`,null);}
- if(name==='taskHistory'){const result=await api('followupHistory',{id});return modal('Follow-up history',`<pre class="wide">${esc(JSON.stringify(result.rows,null,2))}</pre>`,null);}
+ if(name==='leadContact'||name==='customerContact')return logContact(id,name==='leadContact');
+ if(name==='timeline'){const result=await api('customerTimeline',{id});return modal('Customer activity timeline',timeline(result.rows),null);}
+ if(name==='taskHistory'){const result=await api('followupHistory',{id});return modal('Follow-up history',timeline(result.rows),null);}
  if(name==='verify')return modal('Confirm an installment payment',field('due','Scheduled installment',element.dataset.due,'date')+field('evidence','Evidence / receipt reference (avoid bank or identity numbers)','','textarea'),v=>api('verifyPayment',{policyId:id,...v,operationId}));
  if(name==='invite'&&owner()&&data.workspace.shared)return modal('Share '+data.workspace.name,
  field('email','Google account email','','email')+field('role','Access','editor','text',[['editor','Editor · view and update'],['viewer','Viewer · read only']])+

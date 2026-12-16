@@ -99,3 +99,11 @@ footer{font-size:12px;opacity:.8}
 }
 
 #content .toolbar>span{overflow-wrap:anywhere;min-width:0}#workspaceTools .danger:hover{background:#502134}#fields button{overflow-wrap:anywhere}
+
+.byline{display:inline-flex;align-items:center;gap:.3rem;margin:.3rem .65rem .3rem 0;flex-wrap:wrap}
+.byline:before{content:"";width:.65rem;height:.65rem;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px #80808044}
+.response,.activity section{border-inline-start:3px solid var(--ink);padding:.5rem .75rem;margin:.65rem 0;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:6px;overflow-wrap:anywhere}
+.response p,.activity p{white-space:pre-wrap;margin:.25rem 0}
+.activity strong,.activity span{display:block}
+.activity time,.activity span{font-size:.82rem;opacity:.8}
+.activity{min-width:0}

@@ -155,3 +155,27 @@ test('rename keeps workspace identity and requires owner access',async()=>{
  assert.equal(workspace.id,id);
  assert.equal(workspace.name,'Sales');
 });
+
+test('separate creator, assignee and contact authors across accounts',async()=>{
+ const {run,service}=await fixture();
+ await run('invite',{email:'editor@example.com',role:'editor',operationId:'invite-editor'});
+ const invitationId=(await service(auth('editor'),{action:'list'})).invitations[0].id;
+ await service(auth('editor'),{action:'accept',invitationId});
+ await run('saveCustomer',{id:'c',record:{name:'Example',notes:'First'},revision:0,operationId:'customer'},'editor');
+ const record={category:'Lead',lead:{name:'Example',stage:'New'},customerId:'c',assignedUid:'owner',notes:'Initial',nextAction:'Call',due:'2027-01-01'};
+ await run('saveFollowup',{id:'f',record,revision:0,operationId:'first'},'editor');
+ await run('saveFollowup',{id:'f',record:{...record,notes:'Call tomorrow',createdByUid:'owner'},revision:1,method:'Call',operationId:'second'});
+ await run('saveFollowup',{id:'f',record:{...record,notes:'Call tomorrow',due:'2027-01-02'},revision:2,operationId:'third'},'editor');
+ const contact={customerId:'c',method:'WhatsApp',note:'Interested',operationId:'reply'};
+ await run('logContact',contact,'editor');await run('logContact',contact,'editor');
+ await assert.rejects(run('logContact',{...contact,method:'invalid',operationId:'bad'}));
+ for(const user of ['owner','editor']){
+  const state=await run('load',{},user),f=state.followups.rows[0];
+  assert.equal(state.customers.rows[0].createdByUid,'editor');
+  assert.deepEqual([f.createdByUid,f.updatedByUid,f.notesByUid,f.assignedUid],['editor','editor','owner','owner']);
+  const {rows}=await run('customerTimeline',{id:'c'},user);
+  assert.equal(rows.filter(e=>e.method==='WhatsApp'&&e.uid==='editor').length,1);
+  assert.equal(rows.find(e=>e.method==='Call'&&e.uid==='owner').value.notes,'Call tomorrow');
+  assert.equal(rows.find(e=>e.created).uid,'editor');
+ }
+});
