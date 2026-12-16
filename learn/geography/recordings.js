@@ -2,57 +2,57 @@ export const recordings = [
   {
     "id": "river",
     "title": "River",
-    "file": "pressure-river.mp3",
-    "durationSeconds": 12.7655,
-    "sha256": "325f9576bfe3b48ff2d84e10d76bc4423e2832045b082896644e6f24dbae11db",
-    "bytes": 256844
+    "file": "final-river.mp3",
+    "durationSeconds": 15.04,
+    "sha256": "1d386f44323fd911aea049f73ff80460b4a176c2d309611a73fe9721cdb3bd0c",
+    "bytes": 241965
   },
   {
     "id": "rise",
     "title": "Rise",
-    "file": "pressure-rise.mp3",
-    "durationSeconds": 19.412208,
-    "sha256": "8a6e904de858263aae1fd0b97765d68237f4bfdf4f82813de705972188277533",
-    "bytes": 389804
+    "file": "final-rise.mp3",
+    "durationSeconds": 13.26,
+    "sha256": "876bcfe51ebd757b9af8c85d6b3d5d0e10ce6b8cfeab7a7fe80883967e78f503",
+    "bytes": 213549
   },
   {
     "id": "sea",
     "title": "Sea",
-    "file": "pressure-sea.mp3",
-    "durationSeconds": 21.252333,
-    "sha256": "3d183866c89e6eb37f8fdaa48c72070bc9d1d88c5f3c7f157c72db1602221dd7",
-    "bytes": 426764
+    "file": "final-sea.mp3",
+    "durationSeconds": 12.86,
+    "sha256": "500db497daf2eac87f2254fa721d189d7e84af7e19ff01242faa4a8fee8a9215",
+    "bytes": 207021
   },
   {
     "id": "breeze",
     "title": "Breeze",
-    "file": "pressure-breeze.mp3",
-    "durationSeconds": 17.881958,
-    "sha256": "7bacc4347dcb5f77da7b67ea20cdeaebb32736d632110a64e87a6e23fc25927b",
-    "bytes": 359564
+    "file": "final-breeze.mp3",
+    "durationSeconds": 19.575,
+    "sha256": "437a6dcd12a8b6d58ed16ef1cdb315a32b091171927cfa836abe91afaf20d6d2",
+    "bytes": 314541
   },
   {
     "id": "upper",
     "title": "Upper",
-    "file": "pressure-upper.mp3",
-    "durationSeconds": 25.009958,
-    "sha256": "0c0f011f2f9b684a0e8a7c1b7d053ebb12d259de25d649d5484db9d6491e6a8b",
-    "bytes": 502124
+    "file": "final-upper.mp3",
+    "durationSeconds": 7.57,
+    "sha256": "5b0942ce1bf5aaf9c51ddb176f56ec507faaf00e89e41691bd82140a16d97cf4",
+    "bytes": 122541
   },
   {
     "id": "loop",
     "title": "Loop",
-    "file": "pressure-loop.mp3",
-    "durationSeconds": 18.407542,
-    "sha256": "d6bd1f61d571dbdc83d59e0928ebdf3934831852d7fa5503c2bf1d9ae09b677f",
-    "bytes": 369644
+    "file": "final-loop.mp3",
+    "durationSeconds": 15.07,
+    "sha256": "642a0bc558229242d157ab8ac1160910149f5eefebc0d63a18df6fa163c76535",
+    "bytes": 242349
   },
   {
     "id": "earth",
     "title": "Earth",
-    "file": "pressure-earth.mp3",
-    "durationSeconds": 7.107792,
-    "sha256": "46c5a54b29966e40634f7b2681dcf1e487493aaaa7526766dd5b9fbdbaba760d",
-    "bytes": 144044
+    "file": "final-earth.mp3",
+    "durationSeconds": 5.724375,
+    "sha256": "530fc4cbdac7f27bd129dbeb3649a942935fa4b295338ae9711bbd1e6fd31edb",
+    "bytes": 92973
   }
 ];

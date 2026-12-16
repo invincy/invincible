@@ -1,4 +1,4 @@
-import {clamp,beatAt} from './model.js?v=2026121516';
+import {clamp,beatAt} from './model.js?v=2026121622';
 import {coriolisWatchState,coriolisState} from './coriolis/model.js';
 export const chapters=[
  {id:'coast',title:'Why does wind blow?',short:'Wind & sea breeze',control:'Ground Heating',min:0,max:100,value:65,toggle:'Pressure',checked:false,cues:[]},
@@ -30,4 +30,4 @@ export function formatControl(chapter,value){
  if(chapter.id==='rain')return ['Lift','Trough','Retreat'][value];
  return value<0?'Cool phase':value>0?'Warm phase':'Neutral';
 }
-export async function chapterRecordings(chapter){return chapter.id==='coast'?(await import('./recordings.js?v=2026121516')).recordings:(await import(`./${chapter.id}/recordings.js?v=2026121504`)).recordings;}
+export async function chapterRecordings(chapter){return chapter.id==='coast'?(await import('./recordings.js?v=2026121622')).recordings:(await import(`./${chapter.id}/recordings.js?v=2026121504`)).recordings;}

@@ -1,9 +1,9 @@
-import {mountWindWatch} from './wind-sequence.js?v=2026121516';
+import {mountWindWatch} from './wind-sequence.js?v=2026121622';
 import {mountWeather} from './weather.js?v=2026121504';
 import {direct} from './direction.js?v=2026121504';
-import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121516';
+import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121622';
 import {mountRainScene} from './rain-scene.js?v=2026121504';
-import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121516';
+import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121622';
 import {createPresentationAudio} from '../../creator/presentation/audio.js?v=2026121203';
 import {createPresentationController} from '../../creator/presentation/controller.js?v=2026121203';
 
