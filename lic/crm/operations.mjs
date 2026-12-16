@@ -34,7 +34,7 @@ export function createCrmRepository(db) {
   if(action==='accept') {
    if(!verified)throw Error('A verified Google-linked email is required.');
    const invitationId=text(d.invitationId,300);if(invitationId.includes('/'))throw Error('Invalid invitation.');const inv=db.collection('licCrmInvitations').doc(invitationId);
-   await db.runTransaction(async tx=>{const i=data(await tx.get(inv));if(!i||i.email!==email||i.expiresAt<=now)throw Error('Invitation is invalid or expired.');const ref=workspaces.doc(i.workspaceId),w=data(await tx.get(ref));if(!w||w.deleting||!w.shared)throw Error('Workspace unavailable.');if(i.accepted){if(i.acceptedBy!==uid||!w.members[uid])throw Error('Invitation already used or access revoked.');return;}if(Object.keys(w.members).length>=100&&!w.members[uid])throw Error('Workspace member limit reached.');tx.update(ref,{members:{...w.members,[uid]:uid===w.ownerUid?'owner':i.role},memberUids:[...new Set([...Object.keys(w.members),uid])],lastInvitationId:inv.id,memberProfiles:{...(w.memberProfiles||{}),[uid]:{name:text(auth.token?.name||email,150),email}}});tx.update(inv,{accepted:true,acceptedBy:uid});});return {ok:true};
+   const workspaceId=await db.runTransaction(async tx=>{const i=data(await tx.get(inv));if(!i||i.email!==email||i.expiresAt<=now)throw Error('Invitation is invalid or expired.');const ref=workspaces.doc(i.workspaceId),w=data(await tx.get(ref));if(!w||w.deleting||!w.shared)throw Error('Workspace unavailable.');if(i.accepted){if(i.acceptedBy!==uid||!w.members[uid])throw Error('Invitation already used or access revoked.');return i.workspaceId;}if(Object.keys(w.members).length>=100&&!w.members[uid])throw Error('Workspace member limit reached.');tx.update(ref,{members:{...w.members,[uid]:uid===w.ownerUid?'owner':i.role},memberUids:[...new Set([...Object.keys(w.members),uid])],lastInvitationId:inv.id,memberProfiles:{...(w.memberProfiles||{}),[uid]:{name:text(auth.token?.name||email,150),email}}});tx.update(inv,{accepted:true,acceptedBy:uid});return i.workspaceId;});return {ok:true,workspaceId};
   }
   const ref=workspaces.doc(id(d.workspaceId)),D=await core;
   // Every action below authorizes inside its transaction, including reads.
@@ -99,21 +99,41 @@ export function createCrmRepository(db) {
    for(const source of sources.docs){const pRef=ref.collection('policies').doc(source.data().policyId),hRef=pRef.collection('history').doc(await hash(batchId+':'+source.id)),receiptRef=pRef.collection('receipts').doc(source.id);results.push(await db.runTransaction(async tx=>{await access(tx,ref,auth,'members');const p=data(await tx.get(pRef)),h=data(await tx.get(hRef)),receipt=data(await tx.get(receiptRef));if(!p||!h||h.importId!==batchId||h.rolledBack)return {skipped:true};const r=D.rollbackFields(p,h.changes,source.id);tx.set(pRef,r.next);tx.update(hRef,{rolledBack:true,rollbackAt:now,rollbackUid:uid});if(receipt?.historyId===hRef.id)tx.update(receiptRef,{rolledBack:true});tx.set(ref.collection('audit').doc('rollback-'+source.id),{action:'rollback',policyId:pRef.id,uid,at:now,skipped:r.skipped});return {policyId:pRef.id,skipped:r.skipped};}));}
    return {results};
   }
+  if(action==='pendingInvitations') {
+   const w=await db.runTransaction(tx=>access(tx,ref,auth,'members'));
+   if(!w.shared)return [];
+   const invites=await db.collection('licCrmInvitations').where('workspaceId','==',ref.id).get();
+   await db.runTransaction(tx=>access(tx,ref,auth,'members'));
+   return invites.docs.map(i=>i.data()).filter(i=>!i.accepted&&i.expiresAt>now)
+     .map(({email,role,expiresAt})=>({email,role,expiresAt}));
+  }
   if(action==='export') {
    await db.runTransaction(tx=>access(tx,ref,auth,'export'));const out={schemaVersion:1,exportedAt:now};for(const c of ['agencies','customers','policies','households','followups','communications'])out[c]=(await ref.collection(c).get()).docs.map(s=>({id:s.id,...s.data()}));await db.runTransaction(tx=>access(tx,ref,auth,'export'));return out;
   }
   if(action==='deleteWorkspace') {
-   await db.runTransaction(async tx=>{await access(tx,ref,auth,'delete');tx.update(ref,{deleting:true});});
-   const inv=await db.collection('licCrmInvitations').where('workspaceId','==',ref.id).get();for(const i of inv.docs)await i.ref.delete();await db.recursiveDelete(ref);return {ok:true};
+   const shared=await db.runTransaction(async tx=>{const w=await access(tx,ref,auth,'delete');tx.update(ref,{deleting:true});return w.shared;});
+   if(shared){const inv=await db.collection('licCrmInvitations').where('workspaceId','==',ref.id).get();for(const i of inv.docs)await i.ref.delete();}await db.recursiveDelete(ref);return {ok:true};
   }
   // Single atomic mutation + stable audit record makes retries safe.
   const op=id(d.operationId),audit=ref.collection('audit').doc(op);
   return db.runTransaction(async tx=>{
-   const w=await access(tx,ref,auth,['invite','removeMember','settings','saveAgency'].includes(action)?'members':'write'),prior=data(await tx.get(audit));if(prior)return prior.result||{ok:true};
+   const w=await access(tx,ref,auth,['invite','renameWorkspace','cancelInvitation','removeMember','settings','saveAgency'].includes(action)?'members':'write'),prior=data(await tx.get(audit));if(prior)return prior.result||{ok:true};
    let result={ok:true};
    if(action==='invite') {
     if(!w.shared)throw Error('Personal workspaces cannot be shared.');const target=text(d.email).toLowerCase();if(!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(target)||!['editor','viewer'].includes(d.role))throw Error('Valid email and collaborator role required.');
     tx.set(db.collection('licCrmInvitations').doc(ref.id+':'+target),{workspaceId:ref.id,name:w.name,email:target,role:d.role,accepted:false,createdBy:uid,expiresAt:new Date(Date.now()+7*86400000).toISOString(),expiresAtMs:Date.now()+7*86400000});
+   } else if(action==='renameWorkspace'){
+    const name=text(d.name,120);
+    if(!name)throw Error('Enter a workspace name.');
+    tx.update(ref,{name});
+   } else if(action==='cancelInvitation'){
+    const email=text(d.email).toLowerCase();
+    if(!w.shared||!email||email.includes('/'))throw Error('Invalid invitation.');
+    const invite=db.collection('licCrmInvitations').doc(ref.id+':'+email);
+    const pending=data(await tx.get(invite));
+    if(!pending||pending.workspaceId!==ref.id||pending.accepted||pending.expiresAt!==d.expiresAt)
+      throw Error('This invitation changed. Refresh Members before trying again.');
+    tx.delete(invite);
    } else if(action==='removeMember') {
     const target=id(d.uid);if(target===w.ownerUid)throw Error('Cannot remove the owner.');const members={...w.members};delete members[target];const memberProfiles={...(w.memberProfiles||{})};delete memberProfiles[target];tx.update(ref,{members,memberProfiles,memberUids:Object.keys(members)});
     // Accepted invitations cannot be reused after removal.

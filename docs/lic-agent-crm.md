@@ -126,3 +126,9 @@ Use a dedicated shared workspace. The owner invites the second Google account as
 Verified with a local Vite build, CRM service and domain fixtures (21 passed, private sample skipped), and a mocked Chromium dashboard layout at 360, 390 and 1366 pixels across all three themes. Production sharing, full repository suite and real phone checks remain unverified.
 
 Mobile Home keeps Today’s Plan, theme navigation and a compact timer. Use Reminders to view team tasks and LIC Agent to edit leads. Golden Orbit uses particles, Electric Blue uses the circuit ring, and Emerald Forest uses its leaf portal.
+
+## Workspace management
+
+The owner can share or delete the selected workspace from the header. Members includes rename, task colours, pending invitations and cancellation. Invitations appear in-app for verified Google emails. Existing private data stays in the personal account. Share from a private workspace offers a team selector or a new, empty shared workspace. Deleting a private workspace skips shared invitation queries. Last opened workspace and section are local preferences scoped to the signed-in UID. No permission rules changed.
+
+Verified with an in-memory CRM repository in Chromium at 320, 390, 768 and 1440 px. Production two-account access and the Firestore emulator were not verified.
