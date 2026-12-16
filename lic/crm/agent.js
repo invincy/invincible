@@ -1,7 +1,7 @@
 import {assignee,stages,closed,colours} from './lead.mjs?v=2';
 const destination=new URLSearchParams(location.search);
 import {observeAuth,storageError} from '../../shared/firebase-client.js';
-import {executeCrm,watchWorkspace} from './client.js?v=3';
+import {executeCrm,watchWorkspace} from './client.js?v=4';
 import {premiumSchedule,indiaToday,messageFor,policyKey,parseReports} from './domain.mjs';
 import {dueAlerts} from './due-alerts.mjs';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,14 +13,15 @@ const tabs=['Overview','Leads','Policies','Customers','Premiums','Follow-ups','F
 const rows=c=>data?.[c]?.rows||[],role=()=>data?.workspace?.members?.[user?.uid],edit=()=>['owner','editor'].includes(role()),owner=()=>role()==='owner';
 function notice(s,error=false){$('status').textContent=s;$('status').className=error?'error':'';}
 async function api(action,payload={}){const token=generation,account=user?.uid,workspaceId=space;if(!account)throw Error('Open Dashboard to restore your Invincible session.');const result=await executeCrm({action,workspaceId,...payload},()=>token===generation&&account===user?.uid&&workspaceId===space);if(token!==generation||account!==user?.uid||workspaceId!==space)throw Error('Account or workspace changed; result discarded.');return result;}
-async function refresh(){if(!space)return;data=await api('load');if(watchedSpace!==space){stopWorkspace();watchedSpace=space;const token=generation;stopWorkspace=watchWorkspace(space,w=>{if(token!==generation)return;if(!w&&data?.workspace?.deleting){stopWorkspace();watchedSpace='';return;}if(!w?.members?.[user.uid]){stopWorkspace();generation++;saving=false;close();data=null;render();notice('Workspace access was removed.',true);}else if(data){
+async function refresh(){if(!space)return;const id=++refreshId;const fresh=await api('load');if(id!==refreshId)return;data=fresh;if(watchedSpace!==space){stopWorkspace();watchedSpace=space;const token=generation,watching=space;stopWorkspace=watchWorkspace(space,w=>{if(token!==generation||watching!==space||watchedSpace!==watching)return;if(!w&&data?.workspace?.deleting){stopWorkspace();watchedSpace='';return;}if(!w?.members?.[user.uid]){stopWorkspace();generation++;saving=false;close();data=null;render();notice('Workspace access was removed.',true);}else if(data){
  const changed=w.writeRevision>data.workspace.writeRevision;
- data.workspace=w;render();
+ data.workspace=w;const current=spaces.find(s=>s.id===watching);if(current&&current.name!==w.name){current.name=w.name;$('workspace').selectedOptions[0].textContent=spaceName(current)+' · '+(w.shared?'Shared':'Private');}render();
  if(changed&&!saving)refresh().catch(e=>{if(token===generation)notice(storageError(e),true);});
- }},error=>{if(token!==generation)return;stopWorkspace();generation++;saving=false;close();data=null;render();notice(storageError(error),true);});}render();notice(`Synced · ${role()}${Object.values(data).some(v=>v?.truncated)?' · Lists show the first 1,000 records. Owner export contains all records.':''}`);}
-async function listSpaces(){const result=await api('list');sharingAvailable=result.sharedAvailable===true;$('workspace').innerHTML='<option value="">Choose workspace</option>'+result.workspaces.map(w=>`<option value="${esc(w.id)}">${esc(w.name)} · ${esc(w.role)}</option>`).join('');if(!result.workspaces.some(w=>w.id===space))space=result.workspaces[0]?.id||'';$('workspace').value=space;$('invitations').innerHTML=result.invitations.map(i=>`<div class="card">Invitation: ${esc(i.name)} · ${esc(i.role)} <button data-accept="${esc(i.id)}">Accept invitation</button></div>`).join('');if(space)await refresh();else{render();notice('Create your personal workspace or a shared workspace to begin.');}}
+ }},error=>{if(token!==generation||watching!==space||watchedSpace!==watching)return;stopWorkspace();generation++;saving=false;close();data=null;render();notice(storageError(error),true);});}render();notice(`Synced · ${role()}${Object.values(data).some(v=>v?.truncated)?' · Lists show the first 1,000 records. Owner export contains all records.':''}`);}
+function spaceName(w){return spaces.filter(s=>s.name===w.name&&s.shared===w.shared).length>1?w.name+' · '+w.id.slice(-6):w.name;}
+async function listSpaces(){const result=await api('list');spaces=result.workspaces;sharingAvailable=result.sharedAvailable===true;$('workspace').innerHTML='<option value="">Choose workspace</option>'+result.workspaces.map(w=>`<option value="${esc(w.id)}">${esc(spaceName(w))} · ${w.shared?"Shared":"Private"}</option>`).join('');if(!spaces.some(w=>w.id===space)){stopWorkspace();watchedSpace='';data=null;space=spaces[0]?.id||'';tab='Overview';render();}$('workspace').value=space;$('invitations').innerHTML=result.invitations.map(i=>`<div class="card">Invitation: ${esc(i.name)} · ${esc(i.role)} <button data-accept="${esc(i.id)}">Accept invitation</button></div>`).join('');if(space)await refresh();else{data=null;render();notice('Create your personal workspace or a shared workspace to begin.');}}
 function button(label,action,id='',disabled=false){return `<button data-action="${esc(action)}" data-id="${esc(id)}" ${disabled?'disabled':''}>${esc(label)}</button>`;}
-function modal(title,html,handler,label='Save'){operationId=uuid();submittedSignature=null;onSubmit=handler;$('submit').disabled=false;$('close').disabled=false;$('cancel').disabled=false;$('dialogTitle').textContent=title;$('fields').innerHTML=html;$('error').textContent='';$('submit').textContent=label;$('submit').hidden=!handler;$('dialog').showModal();}
+function modal(title,html,handler,label='Save'){savedMessage='';operationId=uuid();submittedSignature=null;onSubmit=handler;$('submit').disabled=false;$('close').disabled=false;$('cancel').disabled=false;$('dialogTitle').textContent=title;$('fields').innerHTML=html;$('error').textContent='';$('submit').textContent=label;$('submit').hidden=!handler;$('dialog').showModal();}
 function close(){if(saving)return;$('dialog').close();$('fields').replaceChildren();onSubmit=null;pendingImport=null;}
 function field(name,label,value='',type='text',options=null){if(options&&value!=null&&value!==''&&!options.some(o=>String(Array.isArray(o)?o[0]:o)===String(value)))options=[[value,value],...options];return `<label>${esc(label)}${options?`<select name="${esc(name)}">${options.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(value)===String(v)?'selected':''}>${esc(l)}</option>`;}).join('')}</select>`:type==='textarea'?`<textarea name="${esc(name)}" rows="4">${esc(value)}</textarea>`:`<input name="${esc(name)}" type="${esc(type)}" value="${esc(value)}" maxlength="${type==='number'?20:4000}">`}</label>`;}
 const customerOptions=()=>[['','Unlinked'],...rows('customers').filter(c=>!c.mergedInto).map(c=>[c.id,c.name])];
@@ -32,19 +33,105 @@ function primary(p){return rows('agencies').some(a=>a.code===p.originalAgencyCod
 function policyMatches(p){const f=p.fields,c=customer(p),family=rows('households').find(h=>h.id===c?.householdId);return [f.policyNo,f.name,f.plan,f.mobile,f.agencyCode,c?.name,c?.phone,...(c?.aliases||[]),family?.name].join(' ').toLowerCase().includes(query.toLowerCase())&&(!filters.agency||p.originalAgencyCode===filters.agency)&&(!filters.classification||(primary(p)?'Primary':'Secondary')===filters.classification)&&(!filters.status||f.status===filters.status)&&(!filters.mode||f.mode===filters.mode)&&(!filters.neft||f.neft===filters.neft)&&(!filters.dab||f.dab===filters.dab)&&(!filters.mobile||(!!(c?.phone||f.mobile)?'Yes':'No')===filters.mobile)&&(!filters.assigned||p.assignedUid===filters.assigned)&&(!filters.fup||f.fup===filters.fup);}
 function metric(n,label){return `<div class="metric"><strong>${n}</strong><span>${label}</span></div>`;}
 function searchBar(){return `<div class="toolbar"><label class="sr" for="query">Search</label><input id="query" placeholder="Name, alias, mobile, policy, agency, plan or family" value="${esc(query)}">${edit()?button('Add customer','customer')+button('Add policy','newPolicy')+button('Split merged customer','split'):''}</div>`;}
+const glyphs={
+ Overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ Leads:'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M19 7v6m-3-3h6',
+ Customers:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4a4 4 0 0 1 0 7m1 3q5 1 5 7',
+ Policies:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',
+ Premiums:'M6 4h12M6 8h12M7 4q10 0 7 6-1 3-7 3l8 8',
+ 'Follow-ups':'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4',
+ Families:'M3 11l9-8 9 8M5 10v11h14V10m-10 11v-7h6v7',
+ Agencies:'M2 9l10-6 10 6H2m4 3v6m6-6v6m6-6v6M3 21h18',
+ Studio:'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8h.1',
+ Imports:'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
+ Settings:'M3 7h6m4 0h8M3 17h10m4 0h4M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ Share:'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ Delete:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'
+};
+function icon(key){
+ return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[key]+'"/></svg>';
+}
+let spaces=[],savedMessage='',refreshId=0;
+const preference=()=> 'lic.agent.last.'+user.uid;
+function remember(){
+ if(!user||!space||!data||data.workspace.id!==space)return;
+ try{localStorage.setItem(preference(),JSON.stringify({space,tab}))}catch{}
+}
+function restore(){
+ try{return JSON.parse(localStorage.getItem(preference()))||{}}catch{return {}}
+}
+async function showPending(host){
+ try{
+  const invites=await api('pendingInvitations');
+  if(!host.isConnected)return;
+  host.innerHTML='<h2>Pending invitations</h2>'+(invites.map(i=>'<article class="toolbar"><span>'+esc(i.email)+' · '+esc(i.role)+'</span><button data-action="cancelInvite" data-id="'+esc(i.email)+'" data-expiry="'+esc(i.expiresAt)+'">Cancel invitation</button></article>').join('')||'<p class="muted">No pending invitations.</p>');
+ }catch(error){if(host.isConnected)host.textContent='Could not load pending invitations. '+storageError(error);}
+}
+function panel(){
+ const w=data?.workspace;
+ $('workspaceTools').hidden=!w;
+ $('workspaceTools').innerHTML=w?'<span class="access">'+(w.shared?'Shared':'Private')+' · '+esc(role())+'</span>'+
+ (owner()?'<button data-action="share" class="share">'+icon('Share')+'Share</button>':'')+
+ '<button data-tab="Settings" aria-label="Manage members and settings">'+icon('Settings')+'Members</button>'+
+ (owner()?'<button class="danger" data-action="delete" aria-label="Delete workspace">'+icon('Delete')+'Delete</button>':''):'';
+ $('tabs').hidden=!w||tab==='Overview';
+ $('tabs').innerHTML='<button data-tab="Overview">‹ Overview</button><select id="sectionChoice" aria-label="CRM section">'+tabs.map(t=>'<option '+(t===tab?'selected':'')+'>'+t+'</option>').join('')+'</select>';
+ $('paste').disabled=!edit();$('newWorkspace').disabled=!user;
+ if(w)remember();
+}
+function overview(customers,policies,upcoming,events){
+ const tasks=rows('followups'),pending=tasks.filter(f=>f.status!=='Completed').sort((a,b)=>a.due.localeCompare(b.due));
+ const counts={Leads:tasks.filter(f=>f.lead&&f.status!=='Completed').length,Customers:customers.length,Policies:policies.length,'Follow-ups':pending.length,Premiums:upcoming.length,Families:rows('households').length};
+ const names={Leads:'Open leads',Premiums:'Upcoming dues'};
+ const cards=Object.entries(counts).map(([key,count])=>'<button class="module" data-tab="'+key+'"><span>'+icon(key)+'</span><strong>'+count+'</strong><b>'+(names[key]||key)+'</b></button>').join('');
+ const links=['Agencies','Studio','Imports','Settings'].map(key=>'<button data-tab="'+key+'">'+icon(key)+key+'</button>').join('');
+ const due=pending.filter(f=>f.due<=indiaToday());
+ return '<div class="modules">'+cards+'</div><div class="quick">'+(edit()?button('+ Lead','lead')+button('+ Customer','customer')+button('+ Policy','newPolicy')+button('+ Task','quickTask'):'')+'</div>'+
+ '<div class="moreLinks">'+links+'</div>'+
+ (pending.length?'<div class="sectionTitle"><h2>'+(due.length?'Due today or overdue':'Next follow-ups')+'</h2><button data-tab="Follow-ups">View all →</button></div><div class="grid">'+(due.length?due:pending).slice(0,3).map(taskCell).join('')+'</div>':'')+
+ (policies.length||customers.length?'<details class="summary"><summary>Portfolio details</summary><div class="metrics">'+[[policies.filter(p=>['IF','IN-FORCE','INFORCE','ACTIVE'].includes(p.fields.status)).length,'Active policies'],[policies.filter(primary).length,'Primary policies'],[policies.filter(p=>!primary(p)).length,'Secondary / unclassified'],[events.filter(e=>e.due<=indiaToday()&&e.status!=='Confirmed paid').length,'Payment verification'],[customers.filter(c=>!c.phone).length,'Missing mobile'],[policies.filter(p=>p.fields.neft==='No').length,'NEFT confirmed missing']].map(([n,l])=>metric(n,l)).join('')+'</div></details>':'');
+}
+function switchTab(next){
+ if(!tabs.includes(next)||!data)return;
+ tab=next;query='';filters={};render();window.scrollTo(0,0);
+}
+function shareWorkspace(){
+ if(!owner())return;
+ if(data.workspace.shared)return action('invite');
+ const shared=spaces.filter(w=>w.shared&&w.role==='owner'&&!w.deleting);
+ modal('Share with a teammate','<p class="wide">This workspace is private. Choose a shared workspace below. Your private records will stay here.</p>'+
+ shared.map(w=>'<button type="button" data-action="shareExisting" data-id="'+esc(w.id)+'">'+icon('Share')+esc(spaceName(w))+'</button>').join('')+
+ '<button type="button" data-action="shareNew" class="primary wide">Create shared workspace</button>',null);
+}
+function createSpace(sharedOnly=false){
+ const hasPrivate=spaces.some(w=>!w.shared);
+ const canShare=sharingAvailable;
+ const options=(canShare?'<option value="shared">Shared · invite by Google email</option>':'')+
+ (!hasPrivate&&!sharedOnly?'<option value="personal">Private · only me</option>':'');
+ if(!options)return notice('Shared workspace access is unavailable. Check your sign-in and Firebase rules.',true);
+ const id=uuid();
+ modal('Create workspace',field('name','Workspace name','')+'<label>Visibility<select name="kind">'+options+'</select></label><small class="wide">Only you have access until someone accepts your invitation.</small>',async v=>{
+  if(!v.name.trim())throw Error('Enter a workspace name.');
+  if(spaces.some(w=>w.name.toLowerCase()===v.name.trim().toLowerCase()))throw Error('Choose a different name so you can tell these workspaces apart.');
+  const result=await api('create',{name:v.name,shared:v.kind==='shared',operationId:id});
+  stopWorkspace();watchedSpace='';space=result.id;data=null;tab='Overview';query='';filters={};
+  await listSpaces();savedMessage=v.kind==='shared'?'Workspace saved. Select Share to invite someone.':'Private workspace saved.';
+ },'Save workspace');
+}
+
 function render(){
  if(data)data.alerts={rows:dueAlerts(rows('policies'),indiaToday(),data.workspace.reminderDays),truncated:false};
- $('paste').disabled=!edit();$('newWorkspace').disabled=!user;$('tabs').innerHTML=tabs.map(t=>`<button data-tab="${t}" class="${tab===t?'active':''}">${t==='Follow-ups'?'Agent follow-ups':t}</button>`).join('');
+ panel();
  if(data?.workspace?.deleting){$('content').innerHTML='<p class="warning">Workspace deletion was interrupted. Resume to remove its remaining records.</p>'+button('Resume deletion','delete');return;}
- if(!data){$('content').innerHTML='<div class="empty">Choose or create a workspace. Existing customer records remain available below.</div>';return;}
+ if(!data){$('content').innerHTML=user&&!space?'<div class="empty">'+button('Create a workspace','start')+'</div>':'';return;}
  const policies=rows('policies'),customers=rows('customers').filter(c=>!c.mergedInto),events=schedule();let html='';
  if(tab==='Overview'){
   const visibleDues=new Set(data.alerts.rows.map(a=>a.id)),upcoming=events.filter(e=>e.due>=indiaToday()&&visibleDues.has(e.id)&&e.status!=='Confirmed paid');
-  html='<div class="metrics">'+[[customers.length,'Customers'],[policies.length,'Policies'],[policies.filter(p=>['IF','IN-FORCE','INFORCE','ACTIVE'].includes(p.fields.status)).length,'Active policies'],[policies.filter(primary).length,'Primary policies'],[policies.filter(p=>!primary(p)).length,'Secondary / unclassified'],[upcoming.length,'Projected dues · next month'],[events.filter(e=>e.due<=indiaToday()&&e.status!=='Confirmed paid').length,'Payment verification'],[customers.filter(c=>!c.phone).length,'Missing mobile'],[policies.filter(p=>p.fields.neft==='No').length,'NEFT confirmed missing'],[rows('followups').filter(f=>f.status!=='Completed').length,'Pending follow-ups']].map(([n,l])=>metric(n,l)).join('')+'</div>';
-  html+='<h2>Due soon</h2>'+premiumTable(upcoming.slice(0,12));html+='<h2>Servicing alerts</h2><div class="grid">'+rows('alerts').filter(a=>!a.resolved).slice(0,30).map(a=>`<div class="card"><strong>${esc(a.policyId.replace('LIC-',''))}</strong><p>${esc(a.kind)} · ${esc(displayDate(a.due))}</p>${button('Open policy','policy',a.policyId)}</div>`).join('')+'</div>';
+  html=overview(customers,policies,upcoming,events);
+  if(upcoming.length)html+='<h2>Due soon</h2>'+premiumTable(upcoming.slice(0,12));if(rows('alerts').some(a=>!a.resolved))html+='<h2>Servicing alerts</h2><div class="grid">'+rows('alerts').filter(a=>!a.resolved).slice(0,30).map(a=>`<div class="card"><strong>${esc(a.policyId.replace('LIC-',''))}</strong><p>${esc(a.kind)} · ${esc(displayDate(a.due))}</p>${button('Open policy','policy',a.policyId)}</div>`).join('')+'</div>';
  }
  if(tab==='Policies'){
-  html=searchBar()+'<div class="toolbar">'+[['agency','Agency',rows('agencies').map(a=>[a.code,a.code])],['classification','Portfolio',['Primary','Secondary']],['status','Status',[...new Set(policies.map(p=>p.fields.status).filter(Boolean))]],['mode','Mode',['MLY','QLY','HLY','YLY']],['neft','NEFT',['Yes','No','Unknown']],['dab','DAB',['Yes','No','Unknown']],['mobile','Mobile',['Yes','No']],['assigned','Assigned',memberOptions().slice(1)]].map(([key,label,opts])=>`<label>${label}<select data-filter="${key}"><option value="">All</option>${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option ${filters[key]===v?'selected':''} value="${esc(v)}">${esc(l)}</option>`;}).join('')}</select></label>`).join('')+`<label>FUP<input type="month" data-filter="fup" value="${esc(filters.fup)}"></label></div>`;
+  html=searchBar()+'<details class="summary"><summary>Filter policies</summary><div class="toolbar">'+[['agency','Agency',rows('agencies').map(a=>[a.code,a.code])],['classification','Portfolio',['Primary','Secondary']],['status','Status',[...new Set(policies.map(p=>p.fields.status).filter(Boolean))]],['mode','Mode',['MLY','QLY','HLY','YLY']],['neft','NEFT',['Yes','No','Unknown']],['dab','DAB',['Yes','No','Unknown']],['mobile','Mobile',['Yes','No']],['assigned','Assigned',memberOptions().slice(1)]].map(([key,label,opts])=>`<label>${label}<select data-filter="${key}"><option value="">All</option>${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option ${filters[key]===v?'selected':''} value="${esc(v)}">${esc(l)}</option>`;}).join('')}</select></label>`).join('')+`<label>FUP<input type="month" data-filter="fup" value="${esc(filters.fup)}"></label></div></details>`;
   html+='<div class="table-wrap"><table><thead><tr><th>Policy / customer</th><th>Premium</th><th>FUP / final due</th><th>Agency</th><th>Status</th><th>Data quality</th><th>Action</th></tr></thead><tbody>'+policies.filter(policyMatches).map(p=>{const f=p.fields,c=customer(p),complete=[!!(c?.phone||f.mobile),f.neft==='Yes',!!f.nominee,!!(f.doc&&f.mode&&f.lastDue&&f.fup)].filter(Boolean).length;return `<tr><td>${button(f.policyNo,'policy',p.id)}<small>${esc(c?.name||f.name)}</small></td><td>${money(f.premium)}<small>${esc(f.mode)}</small></td><td>${esc(f.fup||'Unknown')}<small>Last Due ${esc(f.lastDue||'Unknown')}</small></td><td>${esc(p.originalAgencyCode||'Unknown')}<small>${primary(p)?'Primary':'Secondary / unclassified'}</small></td><td>${esc(f.status)}<small>NEFT ${esc(f.neft||'Unknown')} · DAB ${esc(f.dab||'Unknown')}</small></td><td>${complete}/4 complete<small>Last LIC report ${esc(p.lastReportDate||'Unknown')}</small></td><td>${button('Edit policy','editPolicy',p.id,!edit())}</td></tr>`;}).join('')+'</tbody></table></div>';
  }
  if(tab==='Customers')html=searchBar()+`<div class="toolbar">${button('Prepare selected WhatsApp reminders','bulkMessages','',!edit())}<span class="muted">Prepare individually; each send stays manual.</span></div>`+'<div class="grid">'+customers.filter(c=>[c.name,c.phone,...c.aliases||[]].join(' ').toLowerCase().includes(query.toLowerCase())).map(c=>`<article class="card"><label><span><input type="checkbox" data-bulk="${esc(c.id)}" style="width:auto"> Select</span></label><h2>${esc(c.name)}</h2><span class="muted">${esc(c.phone||'No mobile')} · ${policies.filter(p=>p.customerId===c.id).length} policies</span><p>${esc(c.notes||'')}</p><div class="actions">${button('Details','customerDetail',c.id)}${button('Edit','customer',c.id,!edit())}${button('WhatsApp','message',c.id,!edit())}</div></article>`).join('')+'</div>';
@@ -61,8 +148,9 @@ function render(){
  if(tab==='Agencies')html=`<div class="toolbar">${button('Add agency portfolio','agency','',!owner())}</div><div class="grid">`+rows('agencies').map(a=>`<article class="card"><h2>${esc(a.name||a.code)}</h2><span class="pill">${esc(a.code)}</span><p>${esc(a.phone)} · ${esc(a.branch)} · ${esc(a.division)}</p><p>${policies.filter(p=>p.originalAgencyCode===a.code).length} policies · ${a.active?'Active':'Inactive'}</p>${button('Edit portfolio / brand','agency',a.id,!owner())}</article>`).join('')+'</div>';
  if(tab==='Studio')html=studioHtml();
  if(tab==='Imports')html='<p class="muted">Original reports and field history stay private in this workspace. Rollback preserves later field edits and customer links.</p><div class="grid">'+rows('imports').sort((a,b)=>b.at.localeCompare(a.at)).map(i=>`<article class="card"><h2>${esc(i.at?.slice(0,16))}</h2><p>${i.count} reports · ${esc(i.parserVersion)}</p>${button('Reverse import fields','rollback',i.id,!owner())}</article>`).join('')+'</div>';
- if(tab==='Settings')html=`<h2>${esc(data.workspace.name)}</h2><p class="muted">${esc(role())} · ${data.workspace.shared?'Shared workspace':'Private personal workspace'}</p><div class="actions">${button('Invite collaborator','invite','',!owner()||!data.workspace.shared)}${button('Due view settings','settings','',!owner())}${button('Export JSON','export','',!owner())}${button('Delete workspace','delete','',!owner())}</div><h2>Members</h2>`+Object.entries(data.workspace.members).map(([uid,r])=>`<div class="toolbar"><span>${esc(uid===user.uid?'Me':data.workspace.memberProfiles?.[uid]?.name||uid)} · ${esc(r)}</span>${data.workspace.shared?colourControl(uid):''}${r!=='owner'?button('Remove access','removeMember',uid,!owner()):''}</div>`).join('')+'<p class="muted">Invitations are available inside Invincible after normal sign-in with the verified invited email. They expire after seven days. No invitation email is sent.</p>';
+ if(tab==='Settings')html=`<h2>${esc(data.workspace.name)}</h2><p class="muted">${esc(role())} · ${data.workspace.shared?'Shared workspace':'Private personal workspace'}</p><div class="actions">${(owner()?button('Rename workspace','rename')+button('Share workspace','share'):'')}${button('Due view settings','settings','',!owner())}${button('Export JSON','export','',!owner())}</div><h2>Members</h2>`+Object.entries(data.workspace.members).map(([uid,r])=>`<div class="toolbar"><span>${esc(uid===user.uid?'Me':data.workspace.memberProfiles?.[uid]?.name||uid)} · ${esc(r)}</span>${data.workspace.shared?colourControl(uid):''}${r!=='owner'?button('Remove access','removeMember',uid,!owner()):''}</div>`).join('')+'<p class="muted">Invitations are available inside Invincible after normal sign-in with the verified invited email. They expire after seven days. No invitation email is sent.</p>';
  $('content').innerHTML=html||empty;
+ if(tab==='Settings'&&owner()&&data.workspace.shared){const host=document.createElement('section');$('content').append(host);showPending(host);}
  if(tab==='Studio')drawPoster();
 }
 function premiumTable(events){return events.length?'<div class="table-wrap"><table><thead><tr><th>Policy / customer</th><th>Projected due</th><th>Amount</th><th>Payment evidence</th><th>Action</th></tr></thead><tbody>'+events.map(e=>`<tr><td>${button(e.policy.fields.policyNo,'policy',e.policy.id)}<small>${esc(customer(e.policy)?.name||e.policy.fields.name)}</small></td><td>${esc(e.due)}</td><td>${money(e.amount)}</td><td>${esc(e.status)}<small>${esc(e.evidence?.evidence||'No payment evidence recorded')}</small></td><td><button data-action="verify" data-id="${esc(e.policy.id)}" data-due="${esc(e.due)}" ${!edit()?'disabled':''}>Verify payment</button></td></tr>`).join('')+'</tbody></table></div>':empty;}
@@ -158,6 +246,22 @@ function salesEditor(f={},isLead=true){
  });
 }
 async function action(name,id,element){
+ if(name==='cancelInvite'&&owner()){
+  const expiresAt=element.dataset.expiry;
+  return modal('Cancel invitation?', '<p class="wide">'+esc(id)+' will no longer be able to accept this invitation.</p>',()=>api('cancelInvitation',{email:id,expiresAt,operationId}),'Cancel invitation');
+ }
+ if(name==='rename'&&owner())return modal('Rename workspace',field('name','Workspace name',data.workspace.name),async v=>{
+   if(spaces.some(w=>w.id!==space&&w.name.toLowerCase()===v.name.trim().toLowerCase()))throw Error('Choose a different workspace name.');
+   await api('renameWorkspace',{name:v.name,operationId});await listSpaces();savedMessage='Workspace renamed.';
+ },'Save name');
+ if(name==='start')return createSpace();
+ if(name==='share')return shareWorkspace();
+ if(name==='shareNew'){close();return createSpace(true);}
+ if(name==='shareExisting'){
+   close();$('workspace').value=id;await $('workspace').onchange();
+   if(space===id&&owner()&&data.workspace.shared)return action('invite');
+   return;
+ }
  if(name==='lead'||name==='quickTask')return salesEditor({},name==='lead');
  if(name==='followup'){
   const task=rows('followups').find(f=>f.id===id);
@@ -173,7 +277,13 @@ async function action(name,id,element){
  if(name==='timeline'){const result=await api('customerTimeline',{id});return modal('Customer activity timeline',`<pre class="wide">${esc(JSON.stringify(result.rows,null,2))}</pre>`,null);}
  if(name==='taskHistory'){const result=await api('followupHistory',{id});return modal('Follow-up history',`<pre class="wide">${esc(JSON.stringify(result.rows,null,2))}</pre>`,null);}
  if(name==='verify')return modal('Confirm an installment payment',field('due','Scheduled installment',element.dataset.due,'date')+field('evidence','Evidence / receipt reference (avoid bank or identity numbers)','','textarea'),v=>api('verifyPayment',{policyId:id,...v,operationId}));
- if(name==='invite')return modal('Invite collaborator',field('email','Google-linked email','','email')+field('role','Access role','editor','text',['editor','viewer']),v=>api('invite',{...v,operationId}));
+ if(name==='invite'&&owner()&&data.workspace.shared)return modal('Share '+data.workspace.name,
+ field('email','Google account email','','email')+field('role','Access','editor','text',[['editor','Editor · view and update'],['viewer','Viewer · read only']])+
+ '<p class="wide muted">This gives access to all records in this workspace. The invitation appears in LIC Agent for 7 days. No email is sent.</p>',async v=>{
+  if(v.email.trim().toLowerCase()===user.email?.toLowerCase())throw Error('You already own this workspace.');
+  await api('invite',{...v,operationId});
+  tab='Settings';savedMessage='Invitation saved for '+v.email+'. Ask them to open LIC Agent with that Google account and tap Accept invitation.';
+ },'Save invitation');
  if(name==='memberColour')return chooseColour(id);
  if(name==='settings')return modal('Due view settings',field('offsets','Days relative to due date (comma separated)',data.workspace.reminderDays.join(', '))+'<p class="wide muted">Premiums appear one calendar month before due. Negative offsets can extend that window. Zero = on due. Positive = payment verification after due. Due alerts are calculated when you open or return to this page. Nothing runs while the app is closed.</p>',v=>api('settings',{operationId,reminderDays:v.offsets.split(',').map(s=>Number(s.trim()))}));
  if(name==='removeMember')return modal('Revoke workspace access',`<p class="wide">Remove access for ${esc(id)}?</p>`,()=>api('removeMember',{uid:id,operationId}),'Remove access');
@@ -181,20 +291,31 @@ async function action(name,id,element){
  if(name==='history'){const result=await api('history',{policyId:id});return modal('Policy history',`<div class="wide">${result.rows.map(h=>`<details><summary>${esc(h.at)} · ${esc(h.source||'LIC report')} ${h.rolledBack?'· reversed':''}</summary><pre>${esc(JSON.stringify(h.changes,null,2))}</pre>${h.importId?`<button data-action="source" data-id="${esc(h.importId)}" data-hash="${esc(h.sourceHash)}">Original report</button>`:''}</details>`).join('')||'No events.'}</div>`,null);}
  if(name==='source'){const result=await api('source',{importId:id,sourceHash:element.dataset.hash});return modal('Original LIC report',`<pre class="wide">${esc(result?.raw||'Source unavailable.')}</pre>`,null);}
  if(name==='export'){const result=await api('export');return download(JSON.stringify(result,null,2),'lic-crm-export.json','application/json');}
- if(name==='delete')return modal('Delete this workspace permanently',field('confirmation','Type DELETE to confirm')+'<p class="wide warning">Deletes this agent workspace and its reports, policies and history. Existing legacy CRM and staff follow-up records remain in their current paths.</p>',async v=>{if(v.confirmation!=='DELETE')throw Error('Type DELETE to confirm.');await api('deleteWorkspace');space='';data=null;await listSpaces();},'Delete permanently');
+ if(name==='delete'&&owner()){
+  const current=space;
+  return modal('Delete workspace?', '<p class="wide warning">Permanently delete <strong>'+esc(spaceName(data.workspace))+'</strong> for all members? This includes '+rows('customers').length+' customers, '+rows('policies').length+' policies and '+rows('followups').length+' tasks and leads. Other workspaces are unaffected.</p>'+field('confirmation','Type DELETE to confirm'),async v=>{
+   if(v.confirmation!=='DELETE'||space!==current)throw Error('Type DELETE to confirm.');
+   ++refreshId;stopWorkspace();watchedSpace='';
+   try{await api('deleteWorkspace');}catch(error){if(space===current)await refresh();throw error;}
+   space='';data=null;tab='Overview';query='';filters={};bulkQueue=[];
+   try{localStorage.removeItem(preference())}catch{}
+   render();await listSpaces();savedMessage='Workspace deleted.';
+  },'Delete permanently');
+ }
  if(name==='saveTemplate'){const get=n=>document.querySelector(`[name="${n}"]`)?.value||'',record={message:get('posterText'),category:get('posterCategory'),color:get('posterColor'),format:get('posterFormat'),language:get('posterLanguage')};return modal('Save poster template',field('name','Template name'),v=>api('savePosterTemplate',{id:uuid(),revision:0,operationId,record:{...record,name:v.name}}));}
  if(name==='posterExport'||name==='posterShare'){
   const canvas=$('poster');const token=generation,blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(token!==generation||!blob)return;
   if(name==='posterShare'&&navigator.canShare?.({files:[new File([blob],'lic-poster.png',{type:'image/png'})]}))await navigator.share({files:[new File([blob],'lic-poster.png',{type:'image/png'})]});else await download(blob,'lic-poster.png','image/png');
  }
 }
-$('form').onsubmit=async e=>{e.preventDefault();if(saving||!onSubmit)return;const token=generation,handler=onSubmit,values=Object.fromEntries(new FormData(e.target));const signature=JSON.stringify(values);if(submittedSignature!==null&&submittedSignature!==signature)operationId=uuid();submittedSignature=signature;saving=true;document.querySelectorAll('#fields input,#fields textarea,#fields select').forEach(el=>el.disabled=true);$('submit').disabled=true;$('close').disabled=true;$('cancel').disabled=true;$('error').textContent='';try{const result=await handler(values);if(token!==generation)return;if(result!==false){await refresh();saving=false;close();notice('Saved to your workspace.');}}catch(error){if(token===generation)$('error').textContent=storageError(error);}finally{if(token===generation){saving=false;document.querySelectorAll('#fields input,#fields textarea,#fields select').forEach(el=>el.disabled=false);$('submit').disabled=false;$('close').disabled=false;$('cancel').disabled=false;}}};
+$('form').onsubmit=async e=>{e.preventDefault();if(saving||!onSubmit)return;const token=generation,handler=onSubmit,values=Object.fromEntries(new FormData(e.target));const signature=JSON.stringify(values);if(submittedSignature!==null&&submittedSignature!==signature)operationId=uuid();submittedSignature=signature;saving=true;document.querySelectorAll('#fields input,#fields textarea,#fields select').forEach(el=>el.disabled=true);$('submit').disabled=true;$('close').disabled=true;$('cancel').disabled=true;$('error').textContent='';try{const result=await handler(values);if(token!==generation)return;if(result!==false){await refresh();saving=false;close();notice(savedMessage||'Saved to your workspace.');}}catch(error){if(token===generation)$('error').textContent=storageError(error);}finally{if(token===generation){saving=false;document.querySelectorAll('#fields input,#fields textarea,#fields select').forEach(el=>el.disabled=false);$('submit').disabled=false;$('close').disabled=false;$('cancel').disabled=false;}}};
 $('close').onclick=$('cancel').onclick=close;$('dialog').addEventListener('cancel',e=>{e.preventDefault();close();});
-$('newWorkspace').onclick=()=>modal('Create workspace',field('name','Workspace name','My agency workspace')+`<label>Visibility<select name="kind"><option value="personal">Private personal workspace</option><option value="shared" ${sharingAvailable?'':'disabled'}>Shared workspace${sharingAvailable?'':' · setup pending'}</option></select></label>${sharingAvailable?'':'<p class="wide muted">Personal CRM is ready. Shared workspaces need a one-time access setup by the app owner.</p>'}`,async v=>{const result=await api('create',{name:v.name,shared:v.kind==='shared',operationId});space=result.id;await listSpaces();});
-$('workspace').onchange=async()=>{generation++;stopWorkspace();watchedSpace='';saving=false;close();space=$('workspace').value;bulkQueue=[];data=null;query='';filters={};render();try{await refresh();}catch(e){notice(storageError(e),true);}};
+$('newWorkspace').onclick=()=>createSpace();
+$('workspace').onchange=async()=>{generation++;stopWorkspace();watchedSpace='';saving=false;close();space=$('workspace').value;tab='Overview';bulkQueue=[];data=null;query='';filters={};render();try{await refresh();}catch(e){notice(storageError(e),true);}};
 $('paste').onclick=importModal;
-$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;query='';filters={};render();}};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-action], [data-accept]');if(!b||b.disabled)return;try{if(b.dataset.accept){await api('accept',{invitationId:b.dataset.accept});await listSpaces();}else await action(b.dataset.action,b.dataset.id,b);}catch(error){notice(storageError(error),true);}});
+document.addEventListener('click',e=>{const b=e.target.closest('main [data-tab]');if(b)switchTab(b.dataset.tab)});
+document.addEventListener('change',e=>{if(e.target.id==='sectionChoice')switchTab(e.target.value)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-action], [data-accept]');if(!b||b.disabled)return;try{if(b.dataset.accept){const accepted=await api('accept',{invitationId:b.dataset.accept});stopWorkspace();watchedSpace='';space=accepted.workspaceId;data=null;tab='Overview';render();await listSpaces();}else await action(b.dataset.action,b.dataset.id,b);}catch(error){notice(storageError(error),true);}});
 document.addEventListener('input',e=>{
  if(e.target.id==='query'){query=e.target.value;const start=e.target.selectionStart;render();$('query')?.focus();$('query')?.setSelectionRange(start,start);}
  if(tab==='Studio'&&e.target.closest('#content'))drawPoster();
@@ -206,17 +327,20 @@ document.addEventListener('change',async e=>{
  if(e.target.name==='category'||e.target.name==='language'||e.target.name==='policyId'){const c=rows('customers').find(c=>c.id===$('fields').dataset.customerId);if(c&&$('messageText'))$('messageText').value=messageFor(c,rows('policies').find(p=>p.id===$('form').elements.policyId.value),$('form').elements.language.value,$('form').elements.category.value);}
  if(tab==='Studio'&&e.target.closest('#content')){const get=n=>document.querySelector(`[name="${n}"]`),c=rows('customers').find(c=>c.id===get('posterCustomer')?.value),a=rows('agencies').find(a=>a.id===get('posterAgency')?.value);if(e.target.name==='posterSaved'){const t=rows('posterTemplates').find(t=>t.id===e.target.value);if(t)for(const [key,value]of Object.entries({posterText:t.message,posterCategory:t.category,posterColor:t.color,posterFormat:t.format,posterLanguage:t.language}))get(key).value=value;}if(e.target.name==='posterAgency'&&a)get('posterColor').value=a.brand?.color||'#d6b66c';if(['posterCustomer','posterLanguage','posterCategory'].includes(e.target.name)&&c)get('posterText').value=messageFor(c,rows('policies').find(p=>p.customerId===c.id),get('posterLanguage').value,({'Birthday':'birthday','Policy anniversary':'anniversary','Premium reminder':'premium'})[get('posterCategory').value]||'general');drawPoster();}
 });
-observeAuth(async current=>{generation++;stopWorkspace();watchedSpace='';saving=false;close();user=current;bulkQueue=[];space='';data=null;query='';filters={};$('invitations').replaceChildren();$('workspace').innerHTML='<option value="">Choose workspace</option>';render();if(!current){notice('Open Dashboard and use your existing Google sign-in to access CRM.');return;}try{
+observeAuth(async current=>{generation++;stopWorkspace();watchedSpace='';saving=false;close();user=current;spaces=[];tab='Overview';bulkQueue=[];space='';data=null;query='';filters={};$('invitations').replaceChildren();$('workspace').innerHTML='<option value="">Choose workspace</option>';render();if(!current){notice('Open Dashboard and use your existing Google sign-in to access CRM.');return;}try{
+ const previous=restore();space=previous.space||'';tab=tabs.includes(previous.tab)?previous.tab:'Overview';
  const requested=destination.get('space');
- if(requested)space=requested;
+ if(requested){space=requested;tab='Overview';history.replaceState(null,'',location.pathname+location.hash);}
  if(destination.has('leads'))tab='Leads';
  if(destination.has('tasks'))tab='Follow-ups';
+ const adding=destination.has('add'),taskId=destination.get('task');
+ for(const key of ['add','task','tasks','leads','space'])destination.delete(key);
  await listSpaces();
  if(space===requested&&edit()){
-  const target=destination.get('task');
+  const target=taskId;
   if(target&&rows('followups').some(f=>f.id===target))await action('followup',target);
-  else if(destination.has('add'))salesEditor({},destination.has('leads'));
+  else if(adding)salesEditor({},tab==='Leads');
  }
  }catch(e){notice(storageError(e),true);}}).catch(e=>notice(storageError(e),true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&space)refresh().catch(e=>notice(storageError(e),true));});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&!saving&&!$('dialog').open)listSpaces().catch(e=>notice(storageError(e),true));});
 render();

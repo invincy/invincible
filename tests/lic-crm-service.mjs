@@ -118,3 +118,40 @@ test('shared task colours follow the member and respect account boundaries',asyn
  assert.equal(workspace.memberProfiles.editor.colour,'#50d5ae');
  assert.equal(workspace.memberProfiles.editor.email,'editor@example.com');
 });
+
+test('private deletion skips invitation access and accepted invitations select the correct team',async()=>{
+ const {service,id,run,db}=await fixture();
+ const privateId=(await service(auth('owner'),{action:'create',shared:false,name:'Private',operationId:'private'})).id;
+ await run('invite',{email:'editor@example.com',role:'editor',operationId:'send'});
+ const invitationId=(await service(auth('editor'),{action:'list'})).invitations[0].id;
+ const accepted=await service(auth('editor'),{action:'accept',invitationId});
+ assert.equal(accepted.workspaceId,id);
+ await assert.rejects(run('deleteWorkspace',{},'editor'));
+ const collection=db.collection.bind(db);
+ db.collection=name=>{assert.notEqual(name,'licCrmInvitations');return collection(name)};
+ await service(auth('owner'),{action:'deleteWorkspace',workspaceId:privateId});
+ db.collection=collection;
+ assert.deepEqual((await service(auth('owner'),{action:'list'})).workspaces.map(w=>w.id),[id]);
+});
+
+test('only the owner can see and cancel an outstanding invitation',async()=>{
+ const {service,run}=await fixture();
+ const email='guest@example.com';
+ await run('invite',{email,role:'editor',operationId:'inv'});
+ const [item]=await run('pendingInvitations');
+ assert.equal(item.email,email);
+ await assert.rejects(run('pendingInvitations',{},'guest'));
+ await assert.rejects(run('cancelInvitation',{...item,operationId:'cancel'},'guest'));
+ await run('cancelInvitation',{...item,operationId:'cancel'});
+ assert.equal((await run('pendingInvitations')).length,0);
+ assert.equal((await service(auth('guest'),{action:'list'})).invitations.length,0);
+});
+
+test('rename keeps workspace identity and requires owner access',async()=>{
+ const {run,id}=await fixture();
+ await assert.rejects(run('renameWorkspace',{operationId:'fail',name:'Bad'},'guest'));
+ await run('renameWorkspace',{operationId:'rename',name:'Sales'});
+ const {workspace}=await run('load');
+ assert.equal(workspace.id,id);
+ assert.equal(workspace.name,'Sales');
+});
