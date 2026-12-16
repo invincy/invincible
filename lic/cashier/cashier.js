@@ -191,24 +191,14 @@ function render() {
     units.some((n) => draft.returned.counts[n] > Math.max(0, available.counts[n])) ||
     draft.returned.loose > Math.max(0, available.loose);
   const card = $('change');
-  const label = !due
-    ? 'Add a premium'
-    : diff < 0
-      ? 'Short by'
-      : mismatch
-        ? 'Change mismatch'
-        : diff
-          ? 'Return change'
-          : 'Exact amount';
-  card.style.setProperty(
-    '--tone',
-    !due ? 'var(--muted)' : mismatch ? 'var(--error)' : diff ? 'var(--yellow)' : 'var(--success)',
-  );
+  card.hidden = !due;
+  const label = diff < 0 ? 'Short by' : mismatch ? 'Change mismatch' : diff ? 'Return change' : 'Exact amount';
+  card.style.setProperty('--tone', mismatch ? 'var(--error)' : diff ? 'var(--yellow)' : 'var(--success)');
   const pills = units
     .filter((n) => draft.returned.counts[n])
     .map((n) => `<i style="background:${colors[units.indexOf(n)]}">₹${n} × ${draft.returned.counts[n]}</i>`);
   if (draft.returned.loose) pills.push('Misc ' + ru(draft.returned.loose));
-  card.innerHTML = `<div>${label}<b>${due ? ru(Math.abs(diff)) : ''}</b></div><span>${diff < 0 || !due ? '' : mismatch ? 'Entered ' + ru(sum(draft.returned)) + ' · Edit' : diff ? pills.slice(0, 2).join('') + (pills.length > 2 ? ' +' + (pills.length - 2) : '') + ' ›' : '₹0 change'}${warn ? '<br>Not in tracked stock' : ''}</span>`;
+  card.innerHTML = !due ? '' : `<div>${label}<b>${ru(Math.abs(diff))}</b></div><span>${diff < 0 ? '' : mismatch ? 'Entered ' + ru(sum(draft.returned)) + ' · Edit' : diff ? pills.slice(0, 2).join('') + (pills.length > 2 ? ' +' + (pills.length - 2) : '') + ' ›' : '₹0 change'}${warn ? '<br>Not in tracked stock' : ''}</span>`;
   card.disabled = !due || diff < 0 || (!diff && !mismatch);
   $('nextTransaction').textContent = draft.target ? 'Save correction' : 'Save & Next →';
   $('nextTransaction').disabled = !due || mismatch || locked || !!draft.typing;
@@ -320,9 +310,13 @@ function premium() {
     'premium',
   );
 }
-$('add').onclick = premium;
-$('chips').onclick = (e) => {
-  if (e.target.hasAttribute('data-remove')) change(() => draft.amounts.splice(+e.target.dataset.remove, 1));
+$('premium').onclick = (event) => {
+  const chip = event.target.closest('[data-remove]');
+  if (chip) {
+    change(() => draft.amounts.splice(Number(chip.dataset.remove), 1));
+    return;
+  }
+  if (!pad.open) premium();
 };
 $('undo').onclick = () => {
   if (undo.length) {

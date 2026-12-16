@@ -64,6 +64,16 @@ const server = http.createServer((req, res) => {
     page.waitForFunction(() => !document.querySelector('#status').textContent.includes('Syncing'));
   try {
     await page.goto('http://127.0.0.1:' + server.address().port + '/invincible/lic/cashier/');
+    await page.waitForSelector('#premium');
+    assert(await page.isHidden('#change'));
+    await tap('#total');
+    assert(await page.isVisible('#pad'));
+    await key('25');
+    await tap('#done');
+    assert(await page.isVisible('#change'));
+    await tap('#chips button');
+    assert(await page.isHidden('#pad'));
+    assert(await page.isHidden('#change'));
     await tap('#add');
     await key('1250');
     await tap('#again');
@@ -172,7 +182,8 @@ const server = http.createServer((req, res) => {
     await tap('#local');
     await page.waitForSelector('#work');
     assert.match(await content('#status'), /Guest/);
-    await tap('#add');
+    assert(await page.isHidden('#change'));
+    await tap('#heading');
     await key('1850');
     await page.reload();
     await page.waitForSelector('#pad');

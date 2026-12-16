@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#071820" />
     <script src="theme.js"></script>
     <link rel="icon" href="../../favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="cashier.css?v=fast4" />
+    <link rel="stylesheet" href="cashier.css?v=premium7" />
   </head>
   <body class="cashier-page">
     <main>
@@ -27,7 +27,7 @@
         <div id="premium">
           <div class="line">
             <div><small id="heading">Total to collect</small><strong id="total"></strong></div>
-            <button id="add">＋ Add premium</button>
+            <button id="add" aria-haspopup="dialog" aria-controls="pad">＋ Add premium</button>
           </div>
           <div id="chips"></div>
         </div>
@@ -39,7 +39,7 @@
           ><button id="misc">Misc ₹0</button>
         </div>
         <div class="line"><small id="pieces"></small><b id="received"></b></div>
-        <button id="change" class="line"></button>
+        <button id="change" class="line" hidden></button>
         <footer>
           <button id="clear">Clear</button><button id="nextTransaction" class="primary">Save &amp; Next →</button>
         </footer>
@@ -48,6 +48,6 @@
     </main>
     <dialog id="sheet"></dialog>
     <dialog id="pad"></dialog>
-    <script type="module" src="cashier.js?v=guest6"></script>
+    <script type="module" src="cashier.js?v=premium7"></script>
   </body>
 </html>

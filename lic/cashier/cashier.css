@@ -166,6 +166,8 @@ details {
   border-radius: 16px;
 }
 #premium {
+  cursor: pointer;
+  touch-action: manipulation;
   transition:
     padding 150ms,
     border-color 150ms,
