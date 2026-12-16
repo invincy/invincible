@@ -27,10 +27,10 @@ export default function DashboardRegion({uid, data, plan, timer, desktop, onInsp
       <div className="v2-guide-atmosphere" aria-hidden="true"/>
       <div className="v2-forest-portal" aria-hidden="true"><span/><span/><span/><i/></div>
       <div className="v2-guide-orb-anchor" ref={orbAnchor}><div className="v2-orb-grab" aria-hidden="true"/><svg className="v2-theme-two-emblem" viewBox="0 0 48 48" aria-hidden="true"><path d="M39 6C23 7 10 13 9 25c-.5 6 3 10 8 11 11 2 20-12 22-30ZM8 42c5-12 13-20 25-29"/></svg><svg className="v2-theme-three-emblem" viewBox="0 0 24 32" aria-hidden="true"><path d="M14 1 4 18h7l-1 13 10-18h-7z"/></svg><button className="v2-orb-plan" type="button" aria-label="Open today's plan" onClick={onPlan}><span>Today’s plan</span><span className="v2-orb-plan-preview">{plan.active?.step?.title||plan.active?.step?.text||focus?.title||'Choose your next task'}</span></button></div>
-      <ConstellationNav task={focus} onInspect={onInspect} onTravel={onTravel}/>
+      <ConstellationNav task={desktop?focus:null} onInspect={onInspect} onTravel={onTravel}/>
       </div>
 
-      <div className="v2-guide-left">
+      {desktop&&<div className="v2-guide-left">
       <div className="v2-guide-mission">
         <span className="v2-guide-kicker">IN FOCUS</span>
         {focus ? <h2 title={focus.title}>{focus.title}</h2> : <p className="v2-guide-empty">No task selected</p>}
@@ -43,7 +43,7 @@ export default function DashboardRegion({uid, data, plan, timer, desktop, onInsp
       </div>
 
       <DashboardReminders uid={uid} priority={plan.active} showPriority={false} onOpen={()=>onTravel({href:"/invincible/reminders/",label:"Reminders"})}/>
-      </div>
+      </div>}
 
       <div className="v2-guide-session-panel">
       <div className={'v2-guide-timer'+(timer.running?' is-running':'')+(timer.seconds===0?' is-complete':'')} aria-label="Focus session">
@@ -62,13 +62,13 @@ export default function DashboardRegion({uid, data, plan, timer, desktop, onInsp
         </div>
       </div>
 
-      <div className="v2-guide-work">
+      {desktop&&<div className="v2-guide-work">
         <span className="v2-guide-kicker">WORKSPACE</span>
         <div className="v2-guide-statuses" aria-label="Task counts by status">{stages.map(([status, label]) =>
           <span key={status} data-status={status}><b>{data.tasks.filter(task => (task.status || 'Backlog') === status).length}</b> {label}</span>
         )}</div>
         <button className="v2-guide-work-link" onClick={onOpenWorkspace}>Open workspace <span aria-hidden="true">→</span></button>
-      </div>
+      </div>}
       </div>
     </section>
   </div>;

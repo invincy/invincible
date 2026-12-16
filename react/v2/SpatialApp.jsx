@@ -270,7 +270,7 @@ function SignedInWorkspace({user, logout}) {
       <details ref={controls} className="v2-controls">
         <summary aria-label="Workspace controls" title="Workspace controls"><span aria-hidden="true">⚙</span></summary>
         <div className="v2-controls-panel">
-          <div className="v2-theme-picker" role="group" aria-label="Dashboard theme">{Object.entries(themeNames).map(([id,label])=><button key={id} type="button" className="v2-theme-option" data-theme={id} aria-label={label} title={label} aria-pressed={visualTheme===id} onClick={()=>{chooseVisualTheme(id);closeControls();}}><span className="v2-theme-preview" aria-hidden="true"/></button>)}</div>{visualTheme==='three'&&<label className="v2-motion-setting">Motion<select aria-label="Animation intensity" value={animationIntensity} onChange={event=>{setMotionIntensity(event.target.value);closeControls();}}><option value="off">Off</option><option value="subtle">Subtle</option><option value="full">Full</option></select></label>}
+          <div className="v2-theme-picker" role="group" aria-label="Dashboard theme">{Object.entries(themeNames).map(([id,label])=><button key={id} type="button" className="v2-theme-option" data-theme={id} aria-label={label} title={label} aria-pressed={visualTheme===id} onClick={()=>{chooseVisualTheme(id);closeControls();}}><span className="v2-theme-preview" aria-hidden="true"/>{!desktop&&<span>{label}</span>}</button>)}</div>{visualTheme==='three'&&<label className="v2-motion-setting">Motion<select aria-label="Animation intensity" value={animationIntensity} onChange={event=>{setMotionIntensity(event.target.value);closeControls();}}><option value="off">Off</option><option value="subtle">Subtle</option><option value="full">Full</option></select></label>}
           <div className="v2-account"><Suspense fallback={null}><DashboardTools onComplete={closeControls}/></Suspense><button type="button" className="v2-saved-ideas" aria-label="Saved ideas" title="Saved ideas" onClick={()=>{closeControls();setIdeaPanel({});}}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></button></div>
         </div>
       </details>
@@ -285,9 +285,9 @@ function SignedInWorkspace({user, logout}) {
           <Workspace desktop={desktop} data={data} plan={plan} timer={timer} onInspect={inspect} uid={user.uid} onCreate={() => setSelected({id: newId('t'), create: true})} onPaste={() => setImportPlan({targetId: ''})}/>}
       </Region>)}
     </main>
-    <div className={'v2-orb v2-orb-'+(!desktop?'golden':visualTheme)+(orbBox.compact ? ' is-compact' : travelPage && active === 'dashboard' ? ' is-approaching' : '')} style={{left: orbBox.left, top: orbBox.top, width: orbBox.width, height: orbBox.height}}
+    <div className={'v2-orb v2-orb-'+visualTheme+(orbBox.compact ? ' is-compact' : travelPage && active === 'dashboard' ? ' is-approaching' : '')} style={{left: orbBox.left, top: orbBox.top, width: orbBox.width, height: orbBox.height}}
       onWheel={event => {const distance = event.deltaX + (event.shiftKey ? event.deltaY : 0); if (distance && viewport.current) {event.preventDefault(); viewport.current.scrollLeft += distance;}}}>
-      {(!desktop||visualTheme==='one')&&<FocusOrb theme={orbTheme} spin={false} richParticles dashboardMotion interactionSurface={viewport}/>}
+      {visualTheme==='one'&&<FocusOrb theme={orbTheme} spin={false} richParticles dashboardMotion interactionSurface={viewport}/>}
     </div>
     {desktop?<ArcNavigation regions={regions} activeIndex={activeIndex} onNavigate={navigate}/>:<MobileNavigation regions={regions} activeIndex={activeIndex} onNavigate={navigate}/>}
     {travelPage && <div className="v2-travel" role="status" aria-live="polite"><span>ENTERING</span><strong>{travelPage.label}</strong><i aria-hidden="true"/></div>}
