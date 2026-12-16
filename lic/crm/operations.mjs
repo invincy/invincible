@@ -40,7 +40,8 @@ export function createCrmRepository(db) {
   // Every action below authorizes inside its transaction, including reads.
   if(action==='load') {
    await db.runTransaction(tx=>access(tx,ref,auth));
-   const result={};for(const c of ['agencies','customers','policies','households','followups','communications','imports','posterTemplates'])result[c]=await listing(ref.collection(c));
+   const collections=['agencies','customers','policies','households','followups','communications','imports','posterTemplates'];
+   const result=Object.fromEntries(await Promise.all(collections.map(async c=>[c,await listing(ref.collection(c))])));
    // Recheck after reads so an in-flight member removal cannot return a snapshot.
    const w=await db.runTransaction(tx=>access(tx,ref,auth));return {...result,workspace:{id:ref.id,...w}};
   }
@@ -174,6 +175,8 @@ export function createCrmRepository(db) {
       draft.status=closed(draft.lead.stage)?'Completed':'Pending';
       if(!draft.assignedUid || !draft.nextAction)throw Error('Choose a member and a next action.');
      }
+     draft.dueTime=r.dueTime==null?(current?.dueTime||''):String(r.dueTime);
+     if(draft.dueTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.dueTime))throw Error('Choose a valid follow-up time.');
      if(!D.validDate(draft.due)||!['Pending','Completed','Snoozed'].includes(draft.status))throw Error('Valid due date and task status required.');
      if(draft.customerId&&!data(await tx.get(ref.collection('customers').doc(draft.customerId))))throw Error('Customer not found.');if(draft.policyId&&!data(await tx.get(ref.collection('policies').doc(draft.policyId))))throw Error('Policy not found.');
     }

@@ -1,7 +1,7 @@
 import {assignee,stages,closed,colours} from './lead.mjs?v=2';
 const destination=new URLSearchParams(location.search);
 import {observeAuth,storageError} from '../../shared/firebase-client.js';
-import {executeCrm,watchWorkspace} from './client.js?v=5';
+import {executeCrm,watchWorkspace} from './client.js?v=6';
 import {premiumSchedule,indiaToday,messageFor,policyKey,parseReports} from './domain.mjs';
 import {dueAlerts} from './due-alerts.mjs';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,13 +13,14 @@ const tabs=['Overview','Leads','Policies','Customers','Premiums','Follow-ups','F
 const rows=c=>data?.[c]?.rows||[],role=()=>data?.workspace?.members?.[user?.uid],edit=()=>['owner','editor'].includes(role()),owner=()=>role()==='owner';
 function notice(s,error=false){$('status').textContent=s;$('status').className=error?'error':'';}
 async function api(action,payload={}){const token=generation,account=user?.uid,workspaceId=space;if(!account)throw Error('Open Dashboard to restore your Invincible session.');const result=await executeCrm({action,workspaceId,...payload},()=>token===generation&&account===user?.uid&&workspaceId===space);if(token!==generation||account!==user?.uid||workspaceId!==space)throw Error('Account or workspace changed; result discarded.');return result;}
-async function refresh(){if(!space)return;const id=++refreshId;const fresh=await api('load');if(id!==refreshId)return;data=fresh;if(watchedSpace!==space){stopWorkspace();watchedSpace=space;const token=generation,watching=space;stopWorkspace=watchWorkspace(space,w=>{if(token!==generation||watching!==space||watchedSpace!==watching)return;if(!w&&data?.workspace?.deleting){stopWorkspace();watchedSpace='';return;}if(!w?.members?.[user.uid]){stopWorkspace();generation++;saving=false;close();data=null;render();notice('Workspace access was removed.',true);}else if(data){
+async function refresh(){if(!space)return;const id=++refreshId;const fresh=await api('load');if(id!==refreshId)return;data=fresh;cacheSummary();if(watchedSpace!==space){stopWorkspace();watchedSpace=space;const token=generation,watching=space;stopWorkspace=watchWorkspace(space,w=>{if(token!==generation||watching!==space||watchedSpace!==watching)return;if(!w&&data?.workspace?.deleting){stopWorkspace();watchedSpace='';return;}if(!w?.members?.[user.uid]){stopWorkspace();generation++;saving=false;close();clearPreview();data=null;render();notice('Workspace access was removed.',true);}else if(data){
+ if(w.writeRevision!=null&&w.writeRevision<=data.workspace.writeRevision)return;
  const changed=w.writeRevision>data.workspace.writeRevision;
- data.workspace=w;const current=spaces.find(s=>s.id===watching);if(current&&current.name!==w.name){current.name=w.name;$('workspace').selectedOptions[0].textContent=spaceName(current)+' · '+(w.shared?'Shared':'Private');}render();
+ data.workspace={...w,id:watching};const current=spaces.find(s=>s.id===watching);if(current&&current.name!==w.name){current.name=w.name;$('workspace').selectedOptions[0].textContent=spaceName(current)+' · '+(w.shared?'Shared':'Private');}render();
  if(changed&&!saving)refresh().catch(e=>{if(token===generation)notice(storageError(e),true);});
- }},error=>{if(token!==generation||watching!==space||watchedSpace!==watching)return;stopWorkspace();generation++;saving=false;close();data=null;render();notice(storageError(error),true);});}render();notice(`Synced · ${role()}${Object.values(data).some(v=>v?.truncated)?' · Lists show the first 1,000 records. Owner export contains all records.':''}`);}
+ }},error=>{if(token!==generation||watching!==space||watchedSpace!==watching)return;stopWorkspace();generation++;saving=false;close();clearPreview();data=null;render();notice(storageError(error),true);});}render();notice(`Synced · ${role()}${Object.values(data).some(v=>v?.truncated)?' · Lists show the first 1,000 records. Owner export contains all records.':''}`);}
 function spaceName(w){return spaces.filter(s=>s.name===w.name&&s.shared===w.shared).length>1?w.name+' · '+w.id.slice(-6):w.name;}
-async function listSpaces(){const result=await api('list');spaces=result.workspaces;sharingAvailable=result.sharedAvailable===true;$('workspace').innerHTML='<option value="">Choose workspace</option>'+result.workspaces.map(w=>`<option value="${esc(w.id)}">${esc(spaceName(w))} · ${w.shared?"Shared":"Private"}</option>`).join('');if(!spaces.some(w=>w.id===space)){stopWorkspace();watchedSpace='';data=null;space=spaces[0]?.id||'';tab='Overview';render();}$('workspace').value=space;$('invitations').innerHTML=result.invitations.map(i=>`<div class="card">Invitation: ${esc(i.name)} · ${esc(i.role)} <button data-accept="${esc(i.id)}">Accept invitation</button></div>`).join('');if(space)await refresh();else{data=null;render();notice('Create your personal workspace or a shared workspace to begin.');}}
+async function listSpaces(){const result=await api('list');spaces=result.workspaces;sharingAvailable=result.sharedAvailable===true;$('workspace').innerHTML='<option value="">Choose workspace</option>'+result.workspaces.map(w=>`<option value="${esc(w.id)}">${esc(spaceName(w))} · ${w.shared?"Shared":"Private"}</option>`).join('');if(!spaces.some(w=>w.id===space)){clearPreview();stopWorkspace();watchedSpace='';data=null;space=spaces[0]?.id||'';tab='Overview';render();}$('workspace').value=space;$('invitations').innerHTML=result.invitations.map(i=>`<div class="card">Invitation: ${esc(i.name)} · ${esc(i.role)} <button data-accept="${esc(i.id)}">Accept invitation</button></div>`).join('');if(space)await refresh();else{data=null;render();notice('Create your personal workspace or a shared workspace to begin.');}}
 function button(label,action,id='',disabled=false){return `<button data-action="${esc(action)}" data-id="${esc(id)}" ${disabled?'disabled':''}>${esc(label)}</button>`;}
 // History holds only navigation metadata. Form values stay in this tab's DOM.
 let activeSpace='',routeKey='',returnY=0,parents=[],popping=false;
@@ -52,7 +53,7 @@ function modal(title,html,handler,label='Save'){
  savedMessage='';operationId=uuid();submittedSignature=null;onSubmit=handler;
  $('submit').disabled=false;$('close').disabled=false;
  $('dialogTitle').textContent=title;$('fields').innerHTML=html;$('error').textContent='';
- setSubmit(label,!!handler);
+ if($('customNeed'))$('customNeed').hidden=$('form').elements.need.value!=='Other';setSubmit(label,!!handler);
  if(!dlg.open)dlg.showModal();
  dlg.scrollTop=0;$('close').focus({preventScroll:true});
 }
@@ -88,7 +89,7 @@ const customerOptions=()=>[['','Unlinked'],...rows('customers').filter(c=>!c.mer
 const policyOptions=()=>[['','None'],...rows('policies').map(p=>[p.id,p.fields.policyNo])];
 const memberOptions=()=>[['','Unassigned'],...Object.entries(data.workspace.members).map(([uid,r])=>[uid,`${uid===user.uid?'Me':data.workspace.memberProfiles?.[uid]?.name||uid} · ${r}`])];
 const customer=p=>rows('customers').find(c=>c.id===p?.customerId);
-function schedule(){const today=indiaToday(),from=new Date(Date.parse(today+'T12:00:00Z')-366*86400000).toISOString().slice(0,10),to=new Date(Date.parse(today+'T12:00:00Z')+366*86400000).toISOString().slice(0,10);return rows('policies').flatMap(p=>premiumSchedule(p,from,to,p.payments).map(e=>({...e,policy:p}))).sort((a,b)=>a.due.localeCompare(b.due));}
+function schedule(){const today=indiaToday(),from=new Date(Date.parse(today+'T12:00:00Z')-366*86400000).toISOString().slice(0,10),to=new Date(Date.parse(today+'T12:00:00Z')+366*86400000).toISOString().slice(0,10);return rows('policies').flatMap(p=>premiumSchedule(p,from,to,p.payments).map(e=>({...e,policy:p}))).sort(byDue);}
 function primary(p){return rows('agencies').some(a=>a.code===p.originalAgencyCode);}
 function policyMatches(p){const f=p.fields,c=customer(p),family=rows('households').find(h=>h.id===c?.householdId);return [f.policyNo,f.name,f.plan,f.mobile,f.agencyCode,c?.name,c?.phone,...(c?.aliases||[]),family?.name].join(' ').toLowerCase().includes(query.toLowerCase())&&(!filters.agency||p.originalAgencyCode===filters.agency)&&(!filters.classification||(primary(p)?'Primary':'Secondary')===filters.classification)&&(!filters.status||f.status===filters.status)&&(!filters.mode||f.mode===filters.mode)&&(!filters.neft||f.neft===filters.neft)&&(!filters.dab||f.dab===filters.dab)&&(!filters.mobile||(!!(c?.phone||f.mobile)?'Yes':'No')===filters.mobile)&&(!filters.assigned||p.assignedUid===filters.assigned)&&(!filters.fup||f.fup===filters.fup);}
 function metric(n,label){return `<div class="metric"><strong>${n}</strong><span>${label}</span></div>`;}
@@ -143,16 +144,39 @@ function panel(){
  $('paste').disabled=!edit();$('newWorkspace').disabled=!user;
  if(w)remember();
 }
-function overview(customers,policies,upcoming,events){
- const tasks=rows('followups'),pending=tasks.filter(f=>f.status!=='Completed').sort((a,b)=>a.due.localeCompare(b.due));
- const counts={Leads:tasks.filter(f=>f.lead&&f.status!=='Completed').length,Customers:customers.length,Policies:policies.length,'Follow-ups':pending.length,Premiums:upcoming.length,Families:rows('households').length};
+function summaryCards(counts){
  const names={Leads:'Open leads',Premiums:'Upcoming dues'};
  const cards=Object.entries(counts).map(([key,count])=>'<button class="module" data-tab="'+key+'"><span>'+icon(key)+'</span><strong>'+count+'</strong><b>'+(names[key]||key)+'</b></button>').join('');
- const links=['Agencies','Studio','Imports','Settings'].map(key=>'<button data-tab="'+key+'">'+icon(key)+key+'</button>').join('');
+
+ return cards;
+}
+const previewKey=()=>preference()+'.summary';
+function clearPreview(){try{localStorage.removeItem(previewKey());}catch{}}
+function cacheSummary(){
+ if(!data||!space||data.workspace.deleting)return;
+ const tasks=rows('followups'),pending=tasks.filter(f=>f.status!=='Completed').sort(byDue);
+ const counts={Leads:pending.filter(f=>f.lead).length,Customers:rows('customers').filter(c=>!c.mergedInto).length,Policies:rows('policies').length,'Follow-ups':pending.length,Families:rows('households').length};
+ const schedule=pending.slice(0,3).map(f=>({kind:actionKind(f.nextAction),due:f.due,time:f.dueTime||''}));
+ try{localStorage.setItem(previewKey(),JSON.stringify({space,counts,schedule,at:Date.now()}));}catch{}
+}
+function preview(){
+ try{
+  const s=JSON.parse(localStorage.getItem(previewKey()));
+  if(!s||s.space!==space||Date.now()-s.at>86400000)return;
+  const counts=Object.fromEntries(['Leads','Customers','Policies','Follow-ups','Premiums','Families'].map(k=>[k,Number.isInteger(s.counts[k])?s.counts[k]:'–']));
+  const items=s.schedule.map(r=>'<div class="previewRow">'+esc(r.kind)+' · '+esc(r.due)+' '+esc(r.time)+'</div>').join('');
+  $('content').innerHTML='<div inert><h2>'+esc(tab==='Overview'?'Last workspace':tab)+'</h2><div class="modules">'+summaryCards(counts)+'</div>'+items+'</div>';
+  notice('Saved summary · Syncing…');
+ }catch{}
+}
+function overview(customers,policies,upcoming,events){
+ const tasks=rows('followups'),pending=tasks.filter(f=>f.status!=='Completed').sort(byDue);
+ const counts={Leads:tasks.filter(f=>f.lead&&f.status!=='Completed').length,Customers:customers.length,Policies:policies.length,'Follow-ups':pending.length,Premiums:upcoming.length,Families:rows('households').length};
+ const cards=summaryCards(counts); const links=['Agencies','Studio','Imports','Settings'].map(key=>'<button data-tab="'+key+'">'+icon(key)+key+'</button>').join('');
  const due=pending.filter(f=>f.due<=indiaToday());
  return '<div class="modules">'+cards+'</div><div class="quick">'+(edit()?button('+ Lead','lead')+button('+ Customer','customer')+button('+ Policy','newPolicy')+button('+ Task','quickTask'):'')+'</div>'+
  '<div class="moreLinks">'+links+'</div>'+
- (pending.length?'<div class="sectionTitle"><h2>'+(due.length?'Due today or overdue':'Next follow-ups')+'</h2><button data-tab="Follow-ups">View all →</button></div><div class="grid">'+(due.length?due:pending).slice(0,3).map(taskCell).join('')+'</div>':'')+
+ (pending.length?'<div class="sectionTitle"><h2>'+(due.length?'Due today or overdue':'Next follow-ups')+'</h2><button data-tab="Follow-ups">View all →</button></div><div class="grid">'+(due.length?due:pending).slice(0,3).map(followRow).join('')+'</div>':'')+
  (policies.length||customers.length?'<details class="summary"><summary>Portfolio details</summary><div class="metrics">'+[[policies.filter(p=>['IF','IN-FORCE','INFORCE','ACTIVE'].includes(p.fields.status)).length,'Active policies'],[policies.filter(primary).length,'Primary policies'],[policies.filter(p=>!primary(p)).length,'Secondary / unclassified'],[events.filter(e=>e.due<=indiaToday()&&e.status!=='Confirmed paid').length,'Payment verification'],[customers.filter(c=>!c.phone).length,'Missing mobile'],[policies.filter(p=>p.fields.neft==='No').length,'NEFT confirmed missing']].map(([n,l])=>metric(n,l)).join('')+'</div></details>':'');
 }
 function switchTab(next){
@@ -208,7 +232,7 @@ function render(){
  if(tab==='Customers')html=searchBar()+`<div class="toolbar" id="bulkTools" hidden>${button('Prepare WhatsApp reminders','bulkMessages','',!edit())}<span class="muted">Each send stays manual.</span></div>`+'<div class="grid">'+customers.filter(c=>[c.name,c.phone,...c.aliases||[]].join(' ').toLowerCase().includes(query.toLowerCase())).map(c=>`<article class="card" style="border-inline-start:3px solid ${person(c.createdByUid).color}">${edit()?'<label class="selectRecord"><input type="checkbox" aria-label="Select '+esc(c.name)+' for reminders" data-bulk="'+esc(c.id)+'"></label>':''}<h2>${esc(c.name)}</h2><span class="muted">${esc(c.phone||'No mobile')} · ${policies.filter(p=>p.customerId===c.id).length} policies</span><div>${authors(c)}</div>${response(c)}<div class="actions">${button('Log contact','customerContact',c.id,!edit())}${button('Activity','timeline',c.id)}${button('Details','customerDetail',c.id)}${button('WhatsApp','message',c.id,!edit())}</div></article>`).join('')+'</div>';
  if(tab==='Premiums')html='<p class="muted">Scheduled installments and payment verification · past year / next year. FUP advancement never marks installments paid.</p>'+premiumTable(events.filter(e=>policyMatches(e.policy)));
  if(tab==='Leads'){
-  const leads=rows('followups').filter(f=>f.lead).sort((a,b)=>Number(closed(a.lead.stage))-Number(closed(b.lead.stage))||a.due.localeCompare(b.due));
+  const leads=rows('followups').filter(f=>f.lead).sort((a,b)=>Number(closed(a.lead.stage))-Number(closed(b.lead.stage))||byDue(a,b));
   const due=leads.filter(f=>!closed(f.lead.stage)&&f.due<=indiaToday()).length;
   html='<div class="toolbar">'+button('+ Lead','lead','',!edit())+button('+ Task','quickTask','',!edit())+
     '<span>'+due+' due · '+leads.filter(f=>f.lead.stage==='Converted').length+' converted</span></div><div class="grid">'+
@@ -225,7 +249,7 @@ function render(){
  if(tab==='Studio')drawPoster();
 }
 function premiumTable(events){return events.length?'<div class="table-wrap"><table><thead><tr><th>Policy / customer</th><th>Projected due</th><th>Amount</th><th>Payment evidence</th><th>Action</th></tr></thead><tbody>'+events.map(e=>`<tr><td>${button(e.policy.fields.policyNo,'policy',e.policy.id)}<small>${esc(customer(e.policy)?.name||e.policy.fields.name)}</small></td><td>${esc(e.due)}</td><td>${money(e.amount)}</td><td>${esc(e.status)}<small>${esc(e.evidence?.evidence||'No payment evidence recorded')}</small></td><td><button data-action="verify" data-id="${esc(e.policy.id)}" data-due="${esc(e.due)}" ${!edit()?'disabled':''}>Verify payment</button></td></tr>`).join('')+'</tbody></table></div>':empty;}
-function followupCards(view){const today=indiaToday();return rows('followups').filter(f=>view==='completed'?f.status==='Completed':f.status!=='Completed'&&(view==='all'||view==='today'&&f.due<=today||view==='upcoming'&&f.due>today)).sort((a,b)=>a.due.localeCompare(b.due)).map(taskCell).join('')||empty;}
+function followupCards(view){const today=indiaToday();return rows('followups').filter(f=>view==='completed'?f.status==='Completed':f.status!=='Completed'&&(view==='all'||view==='today'&&f.due<=today||view==='upcoming'&&f.due>today)).sort(byDue).map(followRow).join('')||empty;}
 function editCustomer(id=''){
  const c=rows('customers').find(x=>x.id===id)||{},recordId=id||uuid();
  modal(c.id?'Edit customer':'Add customer',field('name','Full name',c.name)+field('phone','Mobile',c.phone,'tel')+field('whatsapp','WhatsApp',c.whatsapp,'tel')+field('email','Email',c.email,'email')+field('birthday','Date of birth',c.birthday,'date')+field('aliases','Alternative names (comma separated)',(c.aliases||[]).join(', '))+field('address','Address',c.address,'textarea')+field('language','Preferred language',c.language,'text',['gu','hi','en'])+field('consent','Communication consent',c.consent||'Unknown','text',['Unknown','Yes','No'])+field('assignedUid','Responsible member',c.assignedUid,'text',memberOptions())+field('householdId','Family',c.householdId,'text',[['','None'],...rows('households').map(h=>[h.id,h.name])])+field('relationship','Relationship in family',c.relationship)+field('tags','Tags (comma separated)',(c.tags||[]).join(', '))+field('notes','Notes',c.notes,'textarea'),async values=>{
@@ -251,7 +275,7 @@ function editAgency(id=''){const a=rows('agencies').find(a=>a.id===id)||{};
  modal('Agency portfolio',field('code','Agency code (leading zeros retained)',a.code)+field('name','Agent name',a.name)+field('phone','Contact number',a.phone)+field('branch','Branch',a.branch)+field('division','Division',a.division)+field('active','Active',a.active===false?'No':'Yes','text',['Yes','No'])+field('displayName','Brand display name',a.brand?.displayName)+field('color','Brand color',a.brand?.color||'#d6b66c','color')+field('signature','Signature',a.brand?.signature)+field('notes','Notes',a.notes,'textarea'),async v=>api('saveAgency',{id:id||v.code,revision:a.revision||0,operationId,record:{...v,active:v.active==='Yes',brand:{displayName:v.displayName,color:v.color,signature:v.signature}}}));
 }
 function followupEditor(id=''){const f=rows('followups').find(f=>f.id===id)||{},recordId=id||uuid();
- modal('Follow-up',field('category','Category',f.category,'text',['Premium due','Payment verification','NEFT registration','Missing mobile','Document collection','Policy servicing','Revival','Customer meeting','Birthday','Policy anniversary','General follow-up'])+field('customerId','Customer',f.customerId,'text',customerOptions())+field('policyId','Policy',f.policyId,'text',policyOptions())+field('due','Due date / reschedule',f.due||indiaToday(),'date')+field('priority','Priority',f.priority||'Normal','text',['Normal','High','Low'])+field('status','Status',f.status||'Pending','text',['Pending','Snoozed','Completed'])+field('assignedUid','Responsible member',f.assignedUid||user.uid,'text',memberOptions())+field('notes','Notes / last interaction',f.notes,'textarea')+field('nextAction','Next action',f.nextAction),async v=>api('saveFollowup',{id:recordId,revision:f.revision||0,operationId,record:v}));
+ modal('Follow-up',field('category','Category',f.category,'text',['Premium due','Payment verification','NEFT registration','Missing mobile','Document collection','Policy servicing','Revival','Customer meeting','Birthday','Policy anniversary','General follow-up'])+field('customerId','Customer',f.customerId,'text',customerOptions())+field('policyId','Policy',f.policyId,'text',policyOptions())+field('due','Due date / reschedule',f.due||indiaToday(),'date')+timeField(f)+field('priority','Priority',f.priority||'Normal','text',['Normal','High','Low'])+field('status','Status',f.status||'Pending','text',['Pending','Snoozed','Completed'])+field('assignedUid','Responsible member',f.assignedUid||user.uid,'text',memberOptions())+field('notes','Notes / last interaction',f.notes,'textarea')+actionFields(f),async v=>api('saveFollowup',{id:recordId,revision:f.revision||0,operationId,record:v}));
 }
 function importModal(){modal('Paste LIC status reports',`<label class="wide">Original report text<textarea name="source" id="source" rows="16" spellcheck="false" placeholder="Paste one or hundreds of complete LIC reports"></textarea></label><label class="wide">Or load a plain-text file<input id="textFile" type="file" accept="text/plain,.txt"></label><p class="wide muted">Preview first. Names never trigger automatic customer merging. Save in resumable batches of 50 reports.</p>`,async v=>{
  const parsed=parseReports(v.source);const preview=await api('preview',{text:v.source});
@@ -314,7 +338,7 @@ function timeline(events){
    if(v.lead?.stage&&old?.lead?.stage!==v.lead.stage)details.push([old?.lead?.stage,v.lead.stage].filter(Boolean).join(' → '));
    if(v.status!==old?.status)details.push(v.status);
    if(v.assignedUid!==old?.assignedUid)details.push(v.assignedUid?'Assigned to '+person(v.assignedUid).name:'Unassigned');
-   if(v.nextAction!==old?.nextAction||v.due!==old?.due)details.push([v.nextAction,v.due].filter(Boolean).join(' · '));
+   if(v.nextAction!==old?.nextAction||v.due!==old?.due||v.dueTime!==old?.dueTime)details.push([v.nextAction,v.due,v.dueTime].filter(Boolean).join(' · '));
    if(e.method||v.notes!==old?.notes)note=v.notes|| (old?.notes?'Note cleared':'');
   }else if(e.action==='saveCustomer'){
    title=e.created?'Added customer':'Updated customer';
@@ -329,12 +353,49 @@ function logContact(id,lead){
  const f=lead&&rows('followups').find(r=>r.id===id);
  if(lead&&!f)throw Error('Lead unavailable.');
  modal('Log contact',field('method','Contact via','Call','text',['Call','WhatsApp','Meeting','Email','Other'])+
- field('note','What did they say?','','textarea')+(f?field('nextAction','Next action',f.nextAction)+field('due','Next follow-up',f.due,'date'):''),v=>{
+ field('note','What did they say?','','textarea')+(f?actionFields(f)+field('due','Next follow-up',f.due,'date')+timeField(f):''),v=>{
   if(!v.note.trim())throw Error('Enter a response or outcome.');
   if(!f)return api('logContact',{operationId,customerId:id,method:v.method,note:v.note});
   if(!v.nextAction.trim())throw Error('Enter a next action.');
-  return api('saveFollowup',{id,operationId,revision:f.revision,method:v.method,record:{...f,notes:v.note,nextAction:v.nextAction,due:v.due}});
+  return api('saveFollowup',{id,operationId,revision:f.revision,method:v.method,record:{...f,notes:v.note,nextAction:v.nextAction,due:v.due,dueTime:v.dueTime}});
  },'Save contact');
+}
+const needs=['Family protection','Child education','Child marriage','Pension','Guaranteed income','Tax planning','Future corpus','Savings discipline','Other'];
+const actions=['Call','WhatsApp','Meeting','Send quote','Collect documents','Email'];
+function actionFields(f){
+ return field('nextAction','Next action',f.nextAction||'Call','text',[...actions,['__custom','Other…']])+
+ '<label hidden id="customAction">Specify next action<input name="customAction" maxlength="1000"></label>';
+}
+function timeField(f){return field('dueTime','Time (IST, optional)',f.dueTime||'','time');}
+function byDue(a,b){return a.due.localeCompare(b.due)||(a.dueTime||'24:00').localeCompare(b.dueTime||'24:00');}
+function actionKind(value){
+ const s=(value||'').toLowerCase();
+ return /whatsapp|message/.test(s)?'WhatsApp':/call|phone/.test(s)?'Call':/meet|visit/.test(s)?'Meeting':/quote|quotation/.test(s)?'Quote':/mail/.test(s)?'Email':/document/.test(s)?'Documents':'Task';
+}
+const actionPaths={
+ Call:'M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4q0 2-3 2A18 18 0 0 1 3 6q0-3 2-3Z',
+ WhatsApp:'M21 11a9 9 0 0 1-13 8l-5 2 1-5a9 9 0 1 1 17-5ZM8 10h8m-8 4h5',
+ Meeting:'M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4',
+ Email:'M3 5h18v14H3ZM3 6l9 7 9-7',
+ Quote:'M5 3h10l4 4v14H5ZM9 10h6m-6 4h6m-6 4h3',
+ Documents:'M2 5h8l2 3h10v12H2Z',
+ Task:'M4 4h16v16H4Zm4 8 3 3 5-6'
+};
+function followRow(f){
+ const c=rows('customers').find(r=>r.id===f.customerId),l=f.lead;
+ const name=l?.name||c?.name||f.nextAction||f.category,action=f.nextAction||f.category;
+ const who=assignee(data.workspace,f.assignedUid,user.uid),kind=actionKind(action);
+ const phone=String(l?.phone||c?.phone||'').replace(/[^+0-9]/g,'');
+ const svg='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+actionPaths[kind]+'"/></svg>';
+ const direct=kind==='Call'&&/^[+]?[0-9]{7,15}$/.test(phone)&&f.status!=='Completed';
+ const today=indiaToday(),late=f.due<today&&f.status!=='Completed';
+ const day=f.due===today?'Today':displayDate(f.due);
+ const when=(late?'Overdue · ':'')+day+(f.dueTime?' · '+f.dueTime:'');
+ const detail=[action!==name?action:'',l?.need||(!l&&f.category!=='Team task'&&action!==f.category?f.category:'')].filter(Boolean).join(' · ');
+ return '<article class="followRow" style="--person:'+who.color+'">'+
+ (direct?'<a class="actIcon" aria-label="Call '+esc(name)+'" href="tel:'+phone+'">'+svg+'</a>':'<span class="actIcon">'+svg+'</span>')+
+ '<button class="followBody" data-action="'+(edit()?'followup':'taskHistory')+'" data-id="'+esc(f.id)+'"><b>'+esc(name)+'</b><span>'+esc(detail)+'</span><small class="'+(late?'late':'')+'">'+esc(when)+'</small></button>'+
+ '<div class="followTools"><small>'+esc(who.name)+'</small>'+(l&&edit()?button('Log','leadContact',f.id):'')+button('History','taskHistory',f.id)+'</div></article>';
 }
 function taskCell(f){
  const linked=rows('customers').find(c=>c.id===f.customerId)?.name;
@@ -342,18 +403,18 @@ function taskCell(f){
  return '<article class="card" style="border-inline-start:3px solid '+accent.color+';background:linear-gradient('+accent.color+'10,'+accent.color+'10),#0b1b2c;overflow-wrap:anywhere">'+
  (f.assignedUid?byline('Assigned to',f.assignedUid):'Unassigned')+' · '+esc(l?.stage||f.status)+
  '<h3>'+esc(l?.name||f.nextAction||f.category)+'</h3><p>'+esc([l?.phone,l?.need,l?.plan,linked!==l?.name?linked:''].filter(Boolean).join(' · '))+'</p>'+
- authors(f)+response(f)+'<strong>'+esc(f.status==='Completed'?'Completed':f.due+' · '+(l?f.nextAction:f.category))+'</strong>'+
+ authors(f)+response(f)+'<strong>'+esc(f.status==='Completed'?'Completed':f.due+(f.dueTime?' '+f.dueTime:'')+' · '+(l?f.nextAction:f.category))+'</strong>'+
  '<div class="actions">'+(l?button('Log contact','leadContact',f.id,!edit()):'')+button(l?'Update lead':'Edit task','followup',f.id,!edit())+button('History','taskHistory',f.id)+'</div></article>';
 }
 function salesEditor(f={},isLead=true){
  const l=f.lead||{},id=f.id||uuid();
  const details=isLead?field('customerId','Link to customer',f.customerId,'text',customerOptions())+field('name','Name',l.name)+field('phone','Mobile',l.phone,'tel')+
- field('need','Requirement',l.need)+field('budget','Budget (₹ / period)',l.budget)+field('plan','Plan',l.plan)+
+ field('need','Requirement',l.need,'text',[['','Choose…'],...needs])+'<label hidden id="customNeed">Other requirement<input name="customNeed" maxlength="500"></label>'+field('budget','Budget (₹ / period)',l.budget)+field('plan','Plan',l.plan)+
  field('premium','Expected premium (₹ / period)',l.premium)+field('stage','Stage',l.stage||'New','text',stages):
  field('status','Status',f.status||'Pending','text',['Pending','Completed']);
  modal(isLead?(f.id?'Update lead':'New lead'):'Team task',details+
- field('nextAction',isLead?'Next action':'Task',f.nextAction||(isLead?'Call':''))+
- field('due',isLead?'Next follow-up':'Due',f.due||indiaToday(),'date')+
+ (isLead?actionFields(f):field('nextAction','Task',f.nextAction))+
+ field('due',isLead?'Next follow-up':'Due',f.due||indiaToday(),'date')+timeField(f)+
  field('assignedUid','Assigned to',f.assignedUid||user.uid,'text',memberOptions().slice(1))+
  field('notes',isLead?'Latest response':'Notes',f.notes,'textarea'),v=>{
    if(!v.nextAction.trim()||!v.assignedUid)throw Error('Enter a task and choose a member.');
@@ -417,7 +478,7 @@ async function action(name,id,element){
    ++refreshId;stopWorkspace();watchedSpace='';
    try{await api('deleteWorkspace');}catch(error){if(space===current)await refresh();throw error;}
    space='';data=null;tab='Overview';query='';filters={};bulkQueue=[];
-   try{localStorage.removeItem(preference())}catch{}
+   clearPreview();try{localStorage.removeItem(preference())}catch{}
    render();await listSpaces();savedMessage='Workspace deleted.';
   },'Delete permanently');
  }
@@ -427,7 +488,13 @@ async function action(name,id,element){
   if(name==='posterShare'&&navigator.canShare?.({files:[new File([blob],'lic-poster.png',{type:'image/png'})]}))await navigator.share({files:[new File([blob],'lic-poster.png',{type:'image/png'})]});else await download(blob,'lic-poster.png','image/png');
  }
 }
-$('form').onsubmit=async e=>{e.preventDefault();if(saving||!onSubmit)return;const token=generation,handler=onSubmit,values=Object.fromEntries(new FormData(e.target));const signature=JSON.stringify(values);if(submittedSignature!==null&&submittedSignature!==signature)operationId=uuid();submittedSignature=signature;saving=true;document.querySelectorAll('#fields input,#fields textarea,#fields select').forEach(el=>el.disabled=true);$('submit').disabled=true;$('close').disabled=true;$('error').textContent='';try{const result=await handler(values);if(token!==generation)return;if(result!==false){await refresh();saving=false;close();notice(savedMessage||'Saved to your workspace.');}}catch(error){if(token===generation){$('error').textContent=storageError(error);$('dialog').scrollTop=0;}}finally{if(token===generation){saving=false;document.querySelectorAll('#fields input,#fields textarea,#fields select').forEach(el=>el.disabled=false);$('submit').disabled=false;$('close').disabled=false;}}};
+$('form').onsubmit=async e=>{e.preventDefault();if(saving||!onSubmit)return;const token=generation,handler=onSubmit,values=Object.fromEntries(new FormData(e.target));if(values.need==='Other')values.need=values.customNeed?.trim()||'Other';
+ if(values.nextAction==='__custom'){
+  values.nextAction=values.customAction?.trim();
+  if(!values.nextAction){$('error').textContent='Enter the next action.';e.target.elements.customAction.focus();return;}
+ }
+ delete values.customAction;delete values.customNeed;
+ const signature=JSON.stringify(values);if(submittedSignature!==null&&submittedSignature!==signature)operationId=uuid();submittedSignature=signature;saving=true;document.querySelectorAll('#fields input,#fields textarea,#fields select').forEach(el=>el.disabled=true);$('submit').disabled=true;$('close').disabled=true;$('error').textContent='';try{const result=await handler(values);if(token!==generation)return;if(result!==false){await refresh();saving=false;close();notice(savedMessage||'Saved to your workspace.');}}catch(error){if(token===generation){$('error').textContent=storageError(error);$('dialog').scrollTop=0;}}finally{if(token===generation){saving=false;document.querySelectorAll('#fields input,#fields textarea,#fields select').forEach(el=>el.disabled=false);$('submit').disabled=false;$('close').disabled=false;}}};
 $('close').onclick=goBack;$('dialog').addEventListener('cancel',e=>{e.preventDefault();goBack();});
 $('newWorkspace').onclick=()=>createSpace();
 $('workspace').onchange=async()=>{generation++;stopWorkspace();watchedSpace='';saving=false;close();space=$('workspace').value;tab='Overview';bulkQueue=[];data=null;query='';filters={};render();try{await refresh();}catch(e){notice(storageError(e),true);}};
@@ -444,6 +511,8 @@ document.addEventListener('input',e=>{
  if(tab==='Studio'&&e.target.closest('#content'))drawPoster();
 });
 document.addEventListener('change',async e=>{
+ if(e.target.name==='need'&&$('customNeed'))$('customNeed').hidden=e.target.value!=='Other';
+ if(e.target.name==='nextAction'&&$('customAction'))$('customAction').hidden=e.target.value!=='__custom';
  if(e.target.matches('[data-bulk]'))$('bulkTools').hidden=!document.querySelector('[data-bulk]:checked');
  if(e.target.dataset.filter){filters[e.target.dataset.filter]=e.target.value;render();}
  if(e.target.id==='taskView')$('taskRows').innerHTML=followupCards(e.target.value);
@@ -451,7 +520,8 @@ document.addEventListener('change',async e=>{
  if(e.target.name==='category'||e.target.name==='language'||e.target.name==='policyId'){const c=rows('customers').find(c=>c.id===$('fields').dataset.customerId);if(c&&$('messageText'))$('messageText').value=messageFor(c,rows('policies').find(p=>p.id===$('form').elements.policyId.value),$('form').elements.language.value,$('form').elements.category.value);}
  if(tab==='Studio'&&e.target.closest('#content')){const get=n=>document.querySelector(`[name="${n}"]`),c=rows('customers').find(c=>c.id===get('posterCustomer')?.value),a=rows('agencies').find(a=>a.id===get('posterAgency')?.value);if(e.target.name==='posterSaved'){const t=rows('posterTemplates').find(t=>t.id===e.target.value);if(t)for(const [key,value]of Object.entries({posterText:t.message,posterCategory:t.category,posterColor:t.color,posterFormat:t.format,posterLanguage:t.language}))get(key).value=value;}if(e.target.name==='posterAgency'&&a)get('posterColor').value=a.brand?.color||'#d6b66c';if(['posterCustomer','posterLanguage','posterCategory'].includes(e.target.name)&&c)get('posterText').value=messageFor(c,rows('policies').find(p=>p.customerId===c.id),get('posterLanguage').value,({'Birthday':'birthday','Policy anniversary':'anniversary','Premium reminder':'premium'})[get('posterCategory').value]||'general');drawPoster();}
 });
-observeAuth(async current=>{generation++;stopWorkspace();watchedSpace='';saving=false;dismiss();activeSpace='';routeKey='';user=current;spaces=[];tab='Overview';bulkQueue=[];space='';data=null;query='';filters={};$('invitations').replaceChildren();$('workspace').innerHTML='<option value="">Choose workspace</option>';render();if(!current){notice('Open Dashboard and use your existing Google sign-in to access CRM.');return;}try{
+render();
+observeAuth(async current=>{if(user&&current?.uid!==user.uid)clearPreview();generation++;stopWorkspace();watchedSpace='';saving=false;dismiss();activeSpace='';routeKey='';user=current;spaces=[];tab='Overview';bulkQueue=[];space='';data=null;query='';filters={};$('invitations').replaceChildren();$('workspace').innerHTML='<option value="">Choose workspace</option>';render();if(!current){notice('Open Dashboard and use your existing Google sign-in to access CRM.');return;}try{
  const previous=restore();space=previous.space||'';tab=tabs.includes(previous.tab)?previous.tab:'Overview';
  const requested=destination.get('space');
  if(requested){space=requested;tab='Overview';history.replaceState(null,'',location.pathname+location.hash);}
@@ -459,6 +529,7 @@ observeAuth(async current=>{generation++;stopWorkspace();watchedSpace='';saving=
  if(destination.has('tasks'))tab='Follow-ups';
  const adding=destination.has('add'),taskId=destination.get('task');
  for(const key of ['add','task','tasks','leads','space'])destination.delete(key);
+ if(space)preview();
  await listSpaces();
  if(space===requested&&edit()){
   const target=taskId;
@@ -466,5 +537,4 @@ observeAuth(async current=>{generation++;stopWorkspace();watchedSpace='';saving=
   else if(adding)salesEditor({},tab==='Leads');
  }
  }catch(e){notice(storageError(e),true);}}).catch(e=>notice(storageError(e),true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&!saving&&!$('dialog').open)listSpaces().catch(e=>notice(storageError(e),true));});
-render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&data&&!saving&&!$('dialog').open)listSpaces().catch(e=>notice(storageError(e),true));});

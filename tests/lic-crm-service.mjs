@@ -179,3 +179,15 @@ test('separate creator, assignee and contact authors across accounts',async()=>{
   assert.equal(rows.find(e=>e.created).uid,'editor');
  }
 });
+
+test('follow-up time survives older clients, validates clock values and can be cleared',async()=>{
+ const {run}=await fixture();
+ const record={category:'Lead',lead:{name:'Example',need:'Pension',stage:'New'},assignedUid:'owner',nextAction:'Call',due:'2027-01-04'};
+ const save=(revision,extra)=>run('saveFollowup',{id:'timed',record:{...record,...extra},revision,operationId:'timed-'+revision});
+ await save(0,{dueTime:'11:30'});
+ await save(1,{nextAction:'Meeting'});
+ assert.equal((await run('load')).followups.rows[0].dueTime,'11:30');
+ await assert.rejects(save(2,{dueTime:'25:00'}),/valid follow-up time/);
+ await save(2,{dueTime:''});
+ assert.equal((await run('load')).followups.rows[0].dueTime,'');
+});
