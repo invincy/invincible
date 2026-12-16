@@ -1,9 +1,9 @@
-import {mountWindWatch} from './wind-sequence.js?v=2026121622';
+import {mountWindWatch} from './wind-sequence.js?v=2026121623';
 import {mountWeather} from './weather.js?v=2026121504';
 import {direct} from './direction.js?v=2026121504';
-import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121622';
+import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121623';
 import {mountRainScene} from './rain-scene.js?v=2026121504';
-import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121622';
+import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121623';
 import {createPresentationAudio} from '../../creator/presentation/audio.js?v=2026121203';
 import {createPresentationController} from '../../creator/presentation/controller.js?v=2026121203';
 
@@ -48,6 +48,40 @@ export function openMonsoon(){
  function stopExplore(){cancelAnimationFrame(frame);frame=0;last=0;}
  function animate(now){if(closed||mode!=='explore'||document.hidden||reduced.matches)return;if(last&&now-last<30){frame=requestAnimationFrame(animate);return;}if(last)clock+=Math.min(.12,(now-last)/1000);last=now;if(state)draw({...state,time:clock,...(chapter().id==='coriolis'?{progress:(clock%12)/12}:{})});frame=requestAnimationFrame(animate);}
  function startExplore(){stopExplore();if(!document.hidden&&!reduced.matches)frame=requestAnimationFrame(animate);}
+
+ const dock=host.querySelector('.learning-dock');
+ const scrub=document.createElement('div');
+ scrub.className='watch-seek';
+ scrub.innerHTML='<select aria-label="Jump to scene"></select><time></time><input type="range" aria-label="Seek through narration" min="0" step="0.05" value="0"><time></time>';
+ dock.append(scrub);
+ const [jump,elapsed,slider,total]=scrub.children;
+ const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ let dragging=false,stops=[];
+ function displayTime(t){
+  slider.value=t;elapsed.textContent=stamp(t);
+  slider.style.setProperty('--played',100*t/timeline.duration+'%');
+  jump.selectedIndex=Math.max(0,stops.findLastIndex(b=>b.start<=t+.001));
+  slider.setAttribute('aria-valuetext',stamp(t)+' / '+total.textContent);
+ }
+ function initSeek(){
+  dragging=false;
+  const names=['Why wind blows','Land heats up','Ocean heating','Sea breeze','Sinking air','Return flow','Monsoon'];
+  stops=timeline.beats.map((b,i)=>({start:b.startSeconds,title:chapterIndex?(b.title||b.id):names[i]}));
+  if(!chapterIndex)stops.splice(2,0,{start:28.30,title:'Pressure aloft'});
+  jump.replaceChildren(...stops.map(b=>new Option(b.title,String(b.start))));
+  slider.max=timeline.duration;total.textContent=stamp(timeline.duration);
+  displayTime(0);
+ }
+ function seekTo(t){
+  if(!controller||mode!=='watch')return;
+  const resume=controller.state.playing;
+  clearTimeout(advanceTimer);advanceTimer=0;dragging=false;displayTime(t);
+  run(()=>controller.seek(t,{resume}));
+ }
+ jump.onchange=()=>seekTo(Number(jump.value));
+ slider.oninput=()=>{dragging=true;displayTime(Number(slider.value))};
+ slider.onchange=()=>seekTo(Number(slider.value));
+ slider.onpointercancel=()=>{dragging=false;displayTime(controller.state.time)};
  function setMode(next){if(next===mode)return;controller?.pause();clearTimeout(advanceTimer);stopExplore();mode=next;host.dataset.mode=mode;$('watchMode').setAttribute('aria-pressed',String(mode==='watch'));$('exploreMode').setAttribute('aria-pressed',String(mode==='explore'));status('');if(mode==='explore'){
    if(state){state={...state,focus:null};if(!chapterIndex){state={...circulationState({heating:state.heating||.65,showPressureLabels:labels}),stage:5,time:state.time};draw(state);}}
    clock=state?.time||0;if(chapterIndex&&typeof state?.toggle==='boolean')labels=state.toggle;if(chapter().id==='coriolis'&&state){labels=state.rotating;heading=state.heading;}if(state?.month)month=state.month;if(state&&chapterIndex)draw(state);startExplore();}}
@@ -59,7 +93,7 @@ export function openMonsoon(){
   $('stageMenu').querySelector('.stage-long').textContent=`Stage ${chapterIndex+1} · ${c.title}`;$('stageMenu').querySelector('.stage-short').textContent=`${chapterIndex+1} · ${c.short}`;
   const input=$('heating');input.min=c.min;input.max=c.max;input.step=c.step||1;input.value=c.value;input.setAttribute('aria-label',c.control);document.querySelector('.heat-control label').textContent=c.control;document.querySelector('.pressure-control span').textContent=c.toggle;$('pressureLabels').checked=labels;$('pressureLabels').setAttribute('aria-label',chapterIndex===0?'Show pressure':c.toggle);
   if(updateUrl){const url=new URL(location.href);url.searchParams.set('stage',chapterIndex+1);url.searchParams.delete('autoplay');history.replaceState(null,'',url);}
-  mode=play?'watch':'explore';$('watchMode').setAttribute('aria-pressed',String(play));$('exploreMode').setAttribute('aria-pressed',String(!play));
+  mode=play?'watch':'explore';host.dataset.mode=mode;$('watchMode').setAttribute('aria-pressed',String(play));$('exploreMode').setAttribute('aria-pressed',String(!play));
   if(weather)weather.canvas.hidden=true;
   if(chapterIndex&&!weather){weather=mountWeather($('monsoonStage'));weather.canvas.hidden=true;}
   if(chapterIndex){await weather.ready;if(closed||token!==loadToken)return;}
@@ -67,11 +101,13 @@ export function openMonsoon(){
   if(!chapterIndex)await wind.ready;
   const rows=await chapterRecordings(c);if(closed||token!==loadToken)return;
   timeline=lessonTimeline(rows.map(r=>({...r,url:new URL((chapterIndex?'./'+c.id+'/audio/':'./audio/')+r.file,import.meta.url).href})));
+  initSeek();
   const renderer={draw(time){if(mode!=='watch'||closed||token!==loadToken)return;const next=chapterIndex===0?watchState(timeline,time,labels):chapterWatchState(c,timeline,time,labels);if(chapterIndex===0){const beat=timeline.beats[next.stage];next.fraction=clamp((time-beat.startSeconds)/beat.durationSeconds);draw(next);}else draw(direct(next,chapterIndex,timeline,time));},isReady:()=>true,destroy(){}};
   const audio=createPresentationAudio(timeline,clip=>clip.url);
   controller=createPresentationController({renderer,audio,duration:timeline.duration,onState(playback){
    if(closed||token!==loadToken)return;const playing=mode==='watch'&&playback.playing;if(!playing)sound?.pause();host.dataset.playing=String(playing);host.dataset.playhead=String(playback.time);host.dataset.duration=String(timeline.duration);
    $('watchIcon').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'m8 5 11 7-11 7z');$('watchMode').setAttribute('aria-label',playing?'Pause narration':'Watch with narration');
+   if(!dragging)displayTime(playback.time);
    const progress=document.querySelector('.dock-progress'),fraction=playback.time/timeline.duration;progress.setAttribute('aria-valuenow',Math.round(fraction*100));progress.firstElementChild.style.transform='scaleX('+fraction+')';
    if(playback.error&&mode==='watch')status('Tap Watch to retry the narration.');
    const ended=playback.time>=timeline.duration-.05;$('sceneNext').hidden=!ended;$('sceneNext').textContent=chapterIndex<chapters.length-1?'Next · '+chapters[chapterIndex+1].short+' →':'Explore the complete system ↻';

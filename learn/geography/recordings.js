@@ -10,10 +10,10 @@ export const recordings = [
   {
     "id": "rise",
     "title": "Rise",
-    "file": "final-rise.mp3",
-    "durationSeconds": 13.26,
-    "sha256": "876bcfe51ebd757b9af8c85d6b3d5d0e10ce6b8cfeab7a7fe80883967e78f503",
-    "bytes": 213549
+    "file": "compare-rise.mp3",
+    "durationSeconds": 29.193708,
+    "sha256": "718ea7a586f46551172671c33526614a48e12adc5341976fff9851ea35362512",
+    "bytes": 468525
   },
   {
     "id": "sea",
@@ -42,10 +42,10 @@ export const recordings = [
   {
     "id": "loop",
     "title": "Loop",
-    "file": "final-loop.mp3",
-    "durationSeconds": 15.07,
-    "sha256": "642a0bc558229242d157ab8ac1160910149f5eefebc0d63a18df6fa163c76535",
-    "bytes": 242349
+    "file": "compare-loop.mp3",
+    "durationSeconds": 7.465,
+    "sha256": "c10feb444369ccb774a69821cdccec22d4889bf71c53c79a4b244b335ea8bb71",
+    "bytes": 121005
   },
   {
     "id": "earth",

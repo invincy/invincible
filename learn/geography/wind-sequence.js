@@ -1,4 +1,4 @@
-import {circulationState} from './model.js?v=2026121622';
+import {circulationState} from './model.js?v=2026121623';
 // One deterministic coastal scene for Watch, Explore, and both film aspect ratios.
 const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>(x=sat(x),x*x*(3-2*x)),lerp=(a,b,t)=>a+(b-a)*t;
 const {sin,cos,PI,sqrt}=Math, tau=PI*2,rand=i=>((sin(i*412.72+72)*4213.7)%1+1)%1;
@@ -16,6 +16,10 @@ export function windState(id,u,short=false){
 }
 export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  const P=H>W,S=Math.min(W,H),X=v=>v*W,Y=v=>v*H, ramp=(a,b)=>ease((u-a)/(b-a));
+ const phase=u;
+ const aloft=id==='rise'?ease((phase-.463)/.09):0;
+ if(id==='rise')u=sat(phase*29.193708/13.26);
+ if(id==='loop')u=.505+.495*u;
  const s=windState(id,u,short),t=explore?time*(.22+.92*explore.heating):time;
  if(explore){const h=explore.heating;for(const k of ['heat','expand','rise','surface','returnFlow','sink','out'])s[k]=h;
  for(const k of ['upper','seaLow','lowerH','lowerL'])s[k]=explore.showPressureLabels&&h>.003?1:0;}
@@ -32,7 +36,7 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  }
  function grad(y,h,stops){let g=c.createLinearGradient(0,y,0,y+h);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g}
  function badge(x,y,name,a,full=false){
-  if(a<.01)return;let col=name==='H'?ice:'#ff9676',r=S*(P?.043:.039)*(.7+.3*a);
+  if(a<.01)return;let col=name==='H'?'#69bdff':'#ffdb53',r=S*(P?.043:.039)*(.7+.3*a);
   disk(x,y,r+S*.003,col,a);disk(x,y,r,'#07223b',a);words(name,x,y,.047,a,col);
   if(full)words(name==='H'?'High pressure':'Low pressure',x,y+S*.102,P?.033:.037,a);
  }
@@ -210,18 +214,37 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
  if(false){
   const a=ramp(.37,.66);parcel(L,top+.065*H*(1-a),W*(.08+.083*a),H*.082,amber,.72*(1-a));parcel(L,top,W*.15,H*.083,ice,.7*a);
  }
- if(id==='rise'){s.upper=s.seaLow=s.lowerL=0}
+ if(id==='rise'){s.upper=s.seaLow=aloft;s.lowerL=0}
+ if(aloft){
+ for(let j=0;j<2;j++)for(let i=0;i<(j?28:62);i++){
+ const px=(j?R:L)+W*.23*(rand(i+38)-.5),py=top*(.13+.76*rand(i+60))+.005*H*sin(t+i);
+ disk(px,py,S*.0025,'#d7edff',aloft*.69)
+ }}
  const pressure=explore?explore.derivedPressure:circulationState({heating:1,redistribution:1}).derivedPressure;
  const compare=id==='loop'?s.lowerL:id==='breeze'?ramp(.24,.4):id==='rise'?s.lowerL:id==='sea'?0:id==='upper'?1-ramp(.1,.34):1;
  const upperCompare=id==='rise'?s.upper:id==='upper'?0:id==='loop'?s.upper:id==='earth'||explore?1:0;
+ function paintLevel(y,a,upper){
+ if(a<.001)return;
+ for(let side=0;side<2;side++){
+  const high=upper?!side:side,x=side?R:L,col=high?'#228aff':'#ffce24';
+  haze(x,y,W*.245,H*.119,col,.56*a);
+  for(let j=1;j<4;j++){
+   c.save();c.beginPath();c.ellipse(x,y,W*(.087+j*.036),H*(.028+j*.017),0,0,tau);
+   c.strokeStyle=col;c.lineWidth=S*.0016;c.globalAlpha=a*(.42-.065*j);c.stroke();c.restore()
+  }
+ }
+}
  function level(y,a,caption){
   if(a<.01)return;
   for(let j=0;j<20;j++)shape([[lerp(L,R,j/20),y],[lerp(L,R,(j+.54)/20),y]],light,.36*a,S*.0015);
-  words(caption,W*.51,y-S*(P?.174:.106),.032,a,'#b8d4e6')
+  words(caption,W*.5,y-S*(y===bottom?(P?.105:.067):(P?.178:.148)),.032,a,'#b8d4e6')
  }
  if(id==='upper'){s.lowerL=s.lowerH=compare}
  const showLower=explore?(explore.showPressureLabels?1:0):compare,showUpper=explore?(explore.showPressureLabels?1:0):upperCompare;
- level(bottom,showLower,'Surface · same height');level(top,showUpper,'1,500 m · same height');
+ const activeTop=showUpper||((sea||id==='breeze'||id==='upper')?.2*(1-cut):0);
+ const activeBase=showLower||((id==='upper'||id==='loop')?.2:0);
+ paintLevel(top,activeTop,true);paintLevel(bottom,activeBase,false);
+ level(bottom,activeBase,'Surface · same height');level(top,activeTop,'1,500 m · same height');
  function marker(x,y,name,a,value,show){
   const equal=explore&&h<.003;
   if(equal&&show){words(Math.round(value)+' hPa',x,y-S*.073,.038,show);return}
@@ -238,6 +261,8 @@ export function drawWind(c,W,H,A,id,u,time,short=false,explore=null){
   words(h>.003?'Cooler sea':'Sea',R,H*.805,.039,1,light);
   if(h<.003)words('Equal temperatures',W*.5,H*.46,.043);
  }
+ if(activeTop&&!showUpper){badge(L,top,'H',.48*(1-cut));badge(R,top,'L',.48*(1-cut))}
+ if(activeBase&&!showLower){badge(L,bottom,'L',.45);badge(R,bottom,'H',.45)}
  if(id==='upper'||id==='breeze'||id==='rise'){
  let focus=id==='upper'?ramp(.04,.3)*(1-ramp(.87,1)):id==='breeze'?1-ramp(.89,1):ramp(.52,.66);
  let mask=c.createLinearGradient(0,0,id==='upper'?W*.71:0,id==='upper'?0:H*.55);
