@@ -175,3 +175,18 @@ html:has(#dialog[open]){overflow:hidden}
  .card:has([data-action=customerContact]) .actions button{font-size:12px;padding:6px 5px}
  .customerSearch button{padding:6px 8px;font-size:12px}
 }
+
+.followRow{--person:#79bcff;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;background:#0c1d30;border:1px solid var(--line);border-left:3px solid var(--person);border-radius:15px}
+.followRow .actIcon{display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--person) 13%,transparent);color:var(--person);height:40px}
+.actIcon svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.followRow button{background:none;border:none;padding:0}
+.followBody{text-align:left;display:grid;gap:4px;overflow-wrap:anywhere}
+.followBody b{font-size:15px}
+.followBody span,.previewRow{font-size:13px;color:#b6cedf;font-weight:400}
+.followBody small{color:#89d6ff;font-weight:600}
+.followBody .late{color:#ffaf9e}
+.followTools{display:grid;justify-items:end;max-width:86px}
+.followTools small{color:var(--person);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.followTools button{min-height:32px;font-size:12px;color:#a1d5fa;min-width:44px}
+.previewRow{padding:12px;border-bottom:1px solid var(--line)}
+@media(max-width:720px){#fields>label:has([name=dueTime]){grid-column:auto}}
