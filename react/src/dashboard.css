@@ -310,7 +310,21 @@ body.home-page{margin:0;min-height:100dvh;background:radial-gradient(circle at 2
   .v2-connected #v2-region-dashboard .v2-guide-statuses span { padding:0; font-size:14px; }
   .v2-connected #v2-region-dashboard .v2-guide-work-link { min-height:48px; margin-top:12px; }
   .v2-connected #v2-region-dashboard .v2-guide-globe-panel { position:relative; display:grid; grid-template-columns:minmax(0,1fr); width:100%; height:auto; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard :is(.v2-orb-grab,.v2-theme-two-emblem,.v2-theme-three-emblem,.v2-forest-portal,.v2-orb-task) { display:none!important; }
+  .v2-connected:not(.v2-theme-one) #v2-region-dashboard :is(.v2-orb-grab,.v2-orb-task) { display:none!important; }
+  body.spatial-page:has(#v2-region-dashboard:not([inert])) > .dashboard-backdrop .electric-backdrop-art {
+    transform:translate(calc(var(--mobile-ring-x,50%) - 50%),calc(var(--mobile-ring-y,50%) - 50%));
+  }
+  .v2-mobile-theme-two #v2-region-dashboard .v2-forest-portal {
+    display:block; width:min(80%,510px); height:auto; aspect-ratio:1; top:50%; left:50%;
+    transform:translate(-50%,-50%); background:radial-gradient(circle,#02180ed9,#09271988 65%,transparent);
+  }
+  .v2-mobile-theme-two #v2-region-dashboard .v2-theme-two-emblem,
+  .v2-mobile-theme-three #v2-region-dashboard .v2-theme-three-emblem {
+    display:block!important; position:absolute; left:50%; top:32%; transform:translateX(-50%);
+    width:8%; height:8%; fill:currentColor; color:#00dfff; filter:drop-shadow(0 0 7px currentColor);
+  }
+  .v2-mobile-theme-two #v2-region-dashboard .v2-theme-two-emblem { color:#a8ff82; stroke:currentColor }
+  .v2-connected #v2-region-dashboard .v2-page-name { text-shadow:0 1px 3px #000,0 1px 7px #000 }
   .v2-connected.v2-theme-three #v2-region-dashboard .v2-guide-primary { background:linear-gradient(120deg,#18cfee,#1686b8); border-color:#00c9eb; color:#03121a; box-shadow:none; }
 }
 

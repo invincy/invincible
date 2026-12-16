@@ -125,6 +125,13 @@ function SignedInWorkspace({user, logout}) {
       && Math.abs(canvas.scrollLeft/canvas.clientWidth-regions.findIndex(region=>region.id==='dashboard')) < .35;
     const box = prominent ? {left: rect.left, top: rect.top, width: rect.width, height: rect.height, compact: false}
       : {left: innerWidth-66, top: 12, width: 48, height: 48, compact: true};
+    if (!desktop && rect && canvas) {
+      const backdrop = document.querySelector('body > .dashboard-backdrop');
+      if (backdrop) {
+        backdrop.style.setProperty('--mobile-ring-y', (rect.top + rect.height / 2) + 'px');
+        backdrop.style.setProperty('--mobile-ring-x', (rect.left + rect.width / 2) + 'px');
+      }
+    }
     setOrbBox(previous => Object.keys(box).every(key => box[key] === previous[key]) ? previous : box);
   }, [desktop]);
   const mountOrbAnchor = useCallback(node => {orbAnchor.current = node; if (node) requestAnimationFrame(moveOrb);}, [moveOrb]);
