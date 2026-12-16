@@ -310,6 +310,7 @@ function premium() {
     'premium',
   );
 }
+$('add').onclick = premium;
 $('premium').onclick = (event) => {
   const chip = event.target.closest('[data-remove]');
   if (chip) {

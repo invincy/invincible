@@ -183,6 +183,26 @@ details {
   display: block;
   letter-spacing: -0.03em;
 }
+#amountSummary {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+#work > footer {
+  display: grid;
+  grid-template-columns: 0.65fr 1.28fr 1.37fr;
+}
+#work > footer button {
+  padding-inline: 3px;
+  font-size: clamp(13px, 3.75vw, 16px);
+  height: 100%;
+}
+#premium.ready ~ footer #add {
+  background: #ffd338;
+  color: #121923;
+  border-color: transparent;
+}
 #add {
   color: var(--yellow);
   border-color: currentColor;

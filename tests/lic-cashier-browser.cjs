@@ -74,7 +74,9 @@ const server = http.createServer((req, res) => {
     await tap('#chips button');
     assert(await page.isHidden('#pad'));
     assert(await page.isHidden('#change'));
+    assert.equal(await page.locator('#work > footer #add').count(), 1);
     await tap('#add');
+    assert(await page.isVisible('#pad'));
     await key('1250');
     await tap('#again');
     await key('600');
@@ -183,7 +185,7 @@ const server = http.createServer((req, res) => {
     await page.waitForSelector('#work');
     assert.match(await content('#status'), /Guest/);
     assert(await page.isHidden('#change'));
-    await tap('#heading');
+    await tap('#work > footer #add');
     await key('1850');
     await page.reload();
     await page.waitForSelector('#pad');

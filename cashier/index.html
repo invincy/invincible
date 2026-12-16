@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#071820" />
     <script src="../lic/cashier/theme.js"></script>
     <link rel="icon" href="../favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=premium7" />
+    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=bottom8" />
   </head>
   <body class="cashier-page" data-public>
     <main>
@@ -24,10 +24,9 @@
       </section>
       <section id="work" hidden>
         <div id="premium">
-          <div class="line">
-            <div><small id="heading">Total to collect</small><strong id="total"></strong></div>
-            <button id="add" aria-haspopup="dialog" aria-controls="pad">＋ Add premium</button>
-          </div>
+          <button id="amountSummary" class="line" aria-haspopup="dialog" aria-controls="pad">
+            <small id="heading">Total to collect</small><strong id="total"></strong>
+          </button>
           <div id="chips"></div>
         </div>
         <div class="line"><b>Cash received</b><button id="undo">↶ Undo</button></div>
@@ -40,13 +39,15 @@
         <div class="line"><small id="pieces"></small><b id="received"></b></div>
         <button id="change" class="line" hidden></button>
         <footer>
-          <button id="clear">Clear</button><button id="nextTransaction" class="primary">Save &amp; Next →</button>
+          <button id="clear">Clear</button>
+          <button id="add" aria-haspopup="dialog" aria-controls="pad">＋ Add premium</button>
+          <button id="nextTransaction" class="primary">Save &amp; Next →</button>
         </footer>
       </section>
       <section id="closed" hidden></section>
     </main>
     <dialog id="sheet"></dialog>
     <dialog id="pad"></dialog>
-    <script type="module" src="../lic/cashier/cashier.js?v=premium7"></script>
+    <script type="module" src="../lic/cashier/cashier.js?v=bottom8"></script>
   </body>
 </html>
