@@ -1,274 +1,874 @@
 import { observeAuth, storageError } from '../../shared/firebase-client.js';
-import { DENOMINATIONS, blankCash, money, cashTotal, transactionDetails } from './model.mjs';
-import { watchActive, watchCounters, watchTransactions, startCounter, saveEntry } from './storage.js';
 
-const $ = id => document.getElementById(id);
-const format = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value / 100);
-const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-const fresh = () => ({ id: crypto.randomUUID(), atMs: Date.now(), amounts: [{ amount: '', label: '' }], received: blankCash(), returned: blankCash() });
-let uid = null, generation = 0, stops = [], stopLog = () => {}, counters = [], active = null, selected = null, initialized = false;
-let logEntries = [];
-let openingId = crypto.randomUUID(), draft = fresh(), mode = 'received', busy = false;
-const currentCounter = () => selected ? (active?.id === selected ? active : counters.find(item => item.id === selected)) : null;
-const starting = () => !currentCounter();
-const editable = () => starting() || currentCounter()?.status === 'open';
-const cash = () => draft[mode];
-const key = () => uid && selected ? `invincible.cashier.draft.${uid}.${selected}` : null;
-function fail(error) { $('error').textContent = error?.code ? storageError(error) : error.message; }
-function saveDraft() {
-  try { if (key()) localStorage.setItem(key(), JSON.stringify(draft)); }
-  catch { $('error').textContent = 'Draft recovery is unavailable on this device. Keep this page open until your entry is saved.'; }
+const $ = (id) => document.getElementById(id);
+const esc = (value) =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
+  );
+import {
+  DENOMINATIONS as units,
+  blankCash,
+  money,
+  cashTotal as sum,
+  move,
+  deficit,
+  suggest,
+  post,
+} from './model.mjs';
+import {
+  watchActive,
+  watchCounters,
+  watchTransactions,
+  startCounter,
+  saveEntry,
+  closeCounter,
+} from './storage.js?v=fast4';
+const fmt = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+const ru = (p) => fmt.format(p / 100);
+const colors = ['#505f60', '#94501e', '#755482', '#096976', '#646c13', '#764738', '#415971', '#415971', '#415971'];
+const parts = (c) =>
+  units
+    .filter((n) => c.counts[n])
+    .map((n) => `₹${n} × ${c.counts[n]}`)
+    .concat(c.loose ? [`Misc ${ru(c.loose)}`] : []);
+const fresh = () => ({ id: crypto.randomUUID(), amounts: [], received: blankCash(), returned: blankCash() });
+let lastStored = null,
+  stale = false;
+let user,
+  session,
+  active,
+  counters = [],
+  entries = [],
+  stops = [],
+  stopLog = () => {},
+  epoch = 0;
+let draft = fresh(),
+  queue = [],
+  undo = [],
+  syncing = false,
+  problem = '',
+  locked = false,
+  storageIssue = false;
+const key = () => `invincible.cashier.draft.${user}.${session.id}`;
+const open = () => session?.status === 'open';
+const dirty = () =>
+  draft.target || draft.amounts.length || sum(draft.received) || sum(draft.returned) || draft.typing;
+const total = () => draft.amounts.reduce((s, a) => s + money(a.amount), 0);
+const stock = () => {
+  let balance = session.balance;
+  for (const item of queue)
+    if (!entries.some((e) => e.id === item.id)) balance = move(balance, item.received, item.returned);
+  if (draft.original) balance = move(balance, draft.original.returnedCash, draft.original.receivedCash);
+  return move(balance, draft.received);
+};
+function status() {
+  if (stale) return;
+  $('status').textContent = storageIssue
+    ? 'Device storage full or unavailable. Save paused.'
+    : problem ||
+      (queue.length
+        ? `${queue.length} saved on device · ${navigator.onLine ? 'Syncing…' : 'Offline'}`
+        : navigator.onLine
+          ? `${session.transactionCount} entries · ${open() ? 'Counter open' : 'Closed'}`
+          : 'Offline · Drafts on device');
+  $('retry').hidden = !(problem || storageIssue);
 }
-function restoreDraft() {
-  draft = fresh();
+function conflict() {
+  stale = true;
+  locked = true;
+  pad.onclose = null;
+  pad.close();
+  sheet.close();
+  $('work').hidden = true;
+  $('status').textContent = 'This counter changed in another tab. Reload to resume the latest draft.';
+  $('retry').hidden = false;
+  $('retry').textContent = 'Reload';
+}
+window.addEventListener('storage', (e) => {
+  if (open() && (e.key === key() || e.key === null) && localStorage.getItem(key()) !== lastStored) conflict();
+});
+function persist(next = draft, pending = queue) {
   try {
-    const stored = key() ? JSON.parse(localStorage.getItem(key()) || 'null') : null;
-    if (stored && Array.isArray(stored.amounts) && stored.received && stored.returned && typeof stored.id === 'string') {
-      draft = stored;
+    if (stale || localStorage.getItem(key()) !== lastStored) {
+      conflict();
+      return false;
     }
-  } catch { $('error').textContent = 'Could not restore the previous draft. Saved transaction logs are unaffected.'; }
-}
-function clearDraft() { try { localStorage.removeItem(key()); } catch {} }
-function setBusy(value) {
-  busy = value;
-  $('nextTransaction').textContent = value ? 'Saving…' : 'Next Transaction';
-  $('confirmClose').textContent = value ? 'Closing…' : 'Close Counter';
-  for (const id of ['nextTransaction', 'closeCounter', 'retryCounter', 'confirmClose', 'cancelClose', 'counterPicker', 'addAmount', 'addAmountLine', 'doneAmounts', 'openCoins', 'openMenu', 'openLog']) $(id).disabled = value;
-  $('entriesButton').disabled = value || !uid || !logEntries.length;
-  $('amountInput').disabled = value;
-  for (const id of ['amounts', 'coinDenominations']) $(id).querySelectorAll('input,button').forEach(el => { el.disabled = value; });
-  if (draft.amounts.length === 1) $('amounts').querySelector('[data-remove]')?.setAttribute('disabled', '');
-  $('cashPanel').querySelectorAll('input,button').forEach(el => { el.disabled = value; });
-}
-function renderPicker() {
-  const items = [...counters];
-  if (active && !items.some(item => item.id === active.id)) items.unshift(active);
-  $('counterPicker').innerHTML = `<option value="" ${active?.status === 'open' ? 'disabled' : ''}>New counter</option>` + items.map(item => `<option value="${esc(item.id)}">${esc(new Date(item.createdAtMs).toLocaleString('en-IN'))} · ${item.status === 'open' ? 'Open' : 'Closed'}</option>`).join('');
-  $('counterPicker').value = selected || '';
-}
-function renderAmounts() {
-  $('amounts').innerHTML = draft.amounts.map((item, i) => `<div class="amount-row"><label>Amount ${i + 1} (₹)<input class="line-amount" data-index="${i}" data-field="amount" inputmode="decimal" enterkeyhint="next" type="text" value="${esc(item.amount)}" autocomplete="off"></label><button class="remove-amount" data-remove="${i}" aria-label="Remove amount ${i + 1}" ${draft.amounts.length === 1 ? 'disabled' : ''}>×</button><details class="reference-field" ${item.label ? 'open' : ''}><summary>Reference</summary><label>Reference (optional)<input data-index="${i}" data-field="label" maxlength="120" value="${esc(item.label)}" autocomplete="off"></label></details></div>`).join('');
-}
-function renderPrimary() {
-  const single = draft.amounts.length === 1;
-  $('amountInput').readOnly = !single;
-  if (single) $('amountInput').value = draft.amounts[0].amount;
-  else {
-    try { $('amountInput').value = String(draft.amounts.reduce((sum, item) => sum + money(item.amount), 0) / 100); }
-    catch { $('amountInput').value = ''; }
-  }
-  $('addAmount').textContent = single ? '+' : `${draft.amounts.length}×`;
-}
-function renderCash() {
-  $('receivedMode').setAttribute('aria-pressed', String(mode === 'received'));
-  $('returnedMode').setAttribute('aria-pressed', String(mode === 'returned'));
-  const row = n => `<div class="denomination"><span class="value">₹${n}</span><div class="row-increments" role="group" aria-label="Add ₹${n} notes or coins">${[1, 5, 10, 50, 100].map(count => `<button type="button" data-note="${n}" data-add="${count}" aria-label="Add ${count} of ₹${n}">+${count}</button>`).join('')}</div><div class="count-row"><input type="number" inputmode="numeric" min="0" max="1000000" step="1" enterkeyhint="done" data-count="${n}" aria-label="₹${n} count" value="${esc(cash().counts[n])}"></div><strong class="row-total" data-subtotal="${n}" aria-label="₹${n} row total">${format(n * 100 * cash().counts[n])}</strong></div>`;
-  $('denominations').innerHTML = DENOMINATIONS.filter(n => n >= 10).map(row).join('');
-  $('coinDenominations').innerHTML = DENOMINATIONS.filter(n => n < 10).map(row).join('');
-  $('loose').value = String(cash().loose / 100);
-  updateSummary();
-}
-function updateSummary() {
-  let received = 0, returned = 0;
-  try {
-    cash().loose = money($('loose').value);
-    received = cashTotal(draft.received); returned = cashTotal(draft.returned);
-    $('cashTotal').textContent = format(cashTotal(cash()));
-    $('coinTotal').textContent = format([5, 2, 1].reduce((sum, n) => sum + n * 100 * cash().counts[n], 0));
-    const details = transactionDetails(draft);
-    $('due').textContent = format(details.due);
-    const diff = details.difference;
-    $('saveState').textContent = diff === 0 ? 'Balanced' : `${diff < 0 ? 'Short' : 'Change to give'} ${format(Math.abs(diff))}`;
-    $('saveState').dataset.balanced = String(diff === 0);
+    const value = JSON.stringify({ ...next, pending });
+    localStorage.setItem(key(), value);
+    lastStored = value;
+    storageIssue = false;
+    return true;
   } catch {
-    $('due').textContent = '₹0';
-    $('saveState').textContent = hasEntry() ? 'Check entry' : '—';
-    $('saveState').dataset.balanced = 'false';
+    storageIssue = true;
+    status();
+    return false;
   }
-  $('runningSummary').innerHTML = `<span>Received <strong>${format(received)}</strong></span><span>Change <strong>${format(returned)}</strong></span>`;
-  saveDraft();
 }
-function cashTable(value) {
-  const rows = DENOMINATIONS.filter(n => value.counts[n] > 0).map(n => `<tr data-denomination="${n}"><td>₹${n}</td><td>${value.counts[n]}</td><td>${format(n * 100 * value.counts[n])}</td></tr>`).join('');
-  const loose = value.loose > 0 ? `<tr data-loose><td>Misc. / loose change</td><td>—</td><td>${format(value.loose)}</td></tr>` : '';
-  return `<table class="cash-table"><thead><tr><th>Denomination</th><th>Count</th><th>Amount</th></tr></thead><tbody>${rows}${loose}${rows || loose ? '' : '<tr><td colspan="3">No cash</td></tr>'}<tr><th>Total cash</th><td></td><th>${format(cashTotal(value))}</th></tr></tbody></table>`;
+function change(fn, reset = true) {
+  undo.push(structuredClone(draft));
+  if (undo.length > 40) undo.shift();
+  fn();
+  if (reset) draft.manual = false;
+  render();
+  persist();
 }
-function renderClosed(counter) {
-  $('closingSummary').innerHTML = `<div class="closing-heading"><h2>Closing cash</h2><span>${counter.transactionCount} entries</span></div><div class="closing-totals"><div>Opening<strong>${format(cashTotal(counter.opening))}</strong></div><div>Collections<strong>${format(counter.collected)}</strong></div><div>Received<strong>${format(counter.cashIn)}</strong></div><div>Change<strong>${format(counter.cashOut)}</strong></div></div>${cashTable(counter.balance)}<div class="action-buttons"><button id="printSummary">Print</button><button id="newCounter" class="primary">New Counter</button></div>`;
-  $('printSummary').onclick = () => window.print();
-  $('newCounter').onclick = () => choose(active?.status === 'open' ? active.id : null);
+function row(n) {
+  return `<div class="step" style="--t:${colors[units.indexOf(n)]}" data-note="${n}"><b>₹${n}</b>${[-1, 0, 1, 5, 10].map((x) => `<button data-by="${x}" aria-label="₹${n} ${x || 'count'}" class="${x ? '' : 'count'}">${x < 0 ? '−' : x === 1 ? '+' : x ? '+' + x : 0}</button>`).join('')}<span></span></div>`;
+}
+$('notes').innerHTML = units.slice(0, 6).map(row).join('');
+function paint(root, cash) {
+  for (const el of root.querySelectorAll('[data-note]')) {
+    const n = +el.dataset.note,
+      v = cash.counts[n];
+    el.querySelector('.count').textContent = v;
+    const label = el.querySelector('span');
+    label.textContent = ru(n * v * 100);
+    label.style.fontSize = label.textContent.length > 7 ? '.73em' : '';
+  }
 }
 function render() {
-  if (!uid || !initialized) return;
-  const counter = currentCounter(), open = counter?.status === 'open';
-  $('workspace').hidden = false;
-  $('closingSummary').hidden = !counter || open;
-  for (const id of ['entryPanel', 'cashPanel', 'runningSummary', 'footerActions']) $(id).hidden = !open;
-  $('counterLabel').textContent = counter ? `${open ? 'Open' : 'Closed'} · ${counter.transactionCount} entries` : 'Loading…';
-  renderPicker();
-  if (open) { renderPrimary(); renderAmounts(); renderCash(); }
-  else if (counter) renderClosed(counter);
-  setBusy(busy);
-}
-function renderLog({ collapse = false } = {}) {
-  const expanded = collapse ? new Set() : new Set([...$('log').querySelectorAll('details[open]')].map(item => item.dataset.entryId));
-  $('entriesButton').disabled = busy || !uid || !logEntries.length;
-  $('logCount').textContent = `${logEntries.length} ${logEntries.length === 1 ? 'entry' : 'entries'}`;
-  $('logStatus').textContent = logEntries.length ? '' : 'No entries.';
-  $('log').innerHTML = logEntries.map(entry => `<details class="log-entry" data-entry-id="${esc(entry.id)}" ${expanded.has(entry.id) ? 'open' : ''}><summary><span>Entry #${entry.sequence}</span><strong>${format(entry.due)}</strong></summary><div class="entry-detail"><p class="entry-time">${esc(new Date(entry.atMs).toLocaleString('en-IN'))}</p>${entry.amounts.length > 1 || entry.amounts.some(item => item.label) ? `<p>${entry.amounts.map(item => `${esc(item.label || 'Amount')}: ${format(item.amount)}`).join('<br>')}</p>` : ''}<section class="received-detail"><h3>Cash received</h3>${cashTable(entry.receivedCash)}</section>${cashTotal(entry.returnedCash) > 0 ? `<section class="returned-detail"><h3>Change given</h3>${cashTable(entry.returnedCash)}</section>` : ''}</div></details>`).join('');
-}
-function choose(id) {
-  if (busy) return;
-  if (id) $('retryCounter').hidden = true;
-  for (const name of ['amountDialog', 'coinDialog', 'logDialog']) $(name).close();
-  logEntries = []; $('entriesButton').disabled = true;
-  selected = id; mode = 'received'; $('error').textContent = ''; restoreDraft();
-  stopLog(); $('log').replaceChildren(); $('logCount').textContent = ''; $('logStatus').textContent = id ? 'Loading saved entries…' : '';
-  if (id) {
-    const token = generation, wanted = id;
-    stopLog = watchTransactions(uid, id, entries => {
-      if (token !== generation || wanted !== selected) return;
-      logEntries = [...entries].sort((a, b) => (b.sequence || 0) - (a.sequence || 0) || b.atMs - a.atMs);
-      renderLog();
-    }, error => { if (token === generation) { $('logStatus').textContent = 'Could not load transaction log.'; fail(error); } });
-  }
-  render();
-  if (!id) { openingId = crypto.randomUUID(); void openZeroCounter(); }
-}
-function hasEntry() {
-  return draft.amounts.some(item => item.amount.trim() || item.label.trim()) || cashTotal(draft.received) !== 0 || cashTotal(draft.returned) !== 0;
-}
-async function commit(close = false) {
-  if (busy || !uid) return;
-  const owner = uid, token = generation, counter = currentCounter();
-  if (!counter || counter.status !== 'open') {
-    if (close) $('closeDialog').close();
+  if (!session || stale) return;
+  status();
+  $('work').hidden = !open();
+  $('closed').hidden = open();
+  if (!open()) {
+    $('closed').innerHTML =
+      '<h2>Counter closed</h2><b>' +
+      ru(session.collected) +
+      ' collected</b><button id="report">Day-end report</button><button class="primary" id="new">New counter</button>';
+    $('report').onclick = () => report(session.actual);
+    $('new').onclick = () => (active?.status === 'open' ? choose(active) : start());
     return;
   }
-  $('error').textContent = ''; $('closeError').textContent = '';
-  try {
-    // Explicitly reject incomplete cash inputs; never save a previously valid loose value.
-    cash().loose = money($('loose').value);
-    const entry = hasEntry() ? draft : null;
-    if (!entry && !close) throw new Error('Enter a transaction amount first.');
-    if (entry && transactionDetails(entry).difference !== 0) throw new Error('Balance the cash and change before saving.');
-    setBusy(true);
-    await saveEntry(owner, counter.id, entry, close, () => uid === owner && generation === token);
-    if (uid !== owner || generation !== token) return;
-    clearDraft(); draft = fresh(); mode = 'received';
-    if (close) $('closeDialog').close();
-    $('status').textContent = '';
-    render(); if (!close) document.querySelector('.amount-input')?.focus();
-  } catch (error) {
-    if (token === generation) { fail(error); if (close) $('closeError').textContent = $('error').textContent; }
-  } finally { if (token === generation) { setBusy(false); } }
+  const due = total(),
+    paid = sum(draft.received),
+    diff = paid - due;
+  $('premium').classList.toggle('ready', !due);
+  $('heading').textContent = draft.target ? 'Editing #' + draft.serial : 'Total to collect';
+  $('total').textContent = ru(due);
+  $('chips').innerHTML = draft.amounts
+    .map(
+      (a, i) =>
+        `<button data-remove="${i}" aria-label="Remove premium ${esc(a.amount)}">${ru(money(a.amount))} ×</button>`,
+    )
+    .join('');
+  $('chips').scrollLeft = $('chips').scrollWidth;
+  $('undo').disabled = !undo.length;
+  $('clear').textContent = draft.target ? 'Cancel edit' : 'Clear';
+  paint($('notes'), draft.received);
+  step($('notes'), draft.received, change);
+  $('coin').textContent = 'Coins ' + ru([1, 2, 5].reduce((s, n) => s + 100 * n * draft.received.counts[n], 0));
+  $('misc').textContent = 'Misc ' + ru(draft.received.loose);
+  $('pieces').textContent = units.slice(0, 6).reduce((s, n) => s + draft.received.counts[n], 0) + ' notes';
+  $('received').textContent = 'Received ' + ru(paid);
+  const available = stock();
+  if (!draft.manual) draft.returned = due && diff > 0 ? suggest(diff, available) : blankCash();
+  const mismatch = sum(draft.returned) !== diff;
+  const warn =
+    units.some((n) => draft.returned.counts[n] > Math.max(0, available.counts[n])) ||
+    draft.returned.loose > Math.max(0, available.loose);
+  const card = $('change');
+  const label = !due
+    ? 'Add a premium'
+    : diff < 0
+      ? 'Short by'
+      : mismatch
+        ? 'Change mismatch'
+        : diff
+          ? 'Return change'
+          : 'Exact amount';
+  card.style.setProperty(
+    '--tone',
+    !due ? 'var(--muted)' : mismatch ? 'var(--error)' : diff ? 'var(--yellow)' : 'var(--success)',
+  );
+  const pills = units
+    .filter((n) => draft.returned.counts[n])
+    .map((n) => `<i style="background:${colors[units.indexOf(n)]}">₹${n} × ${draft.returned.counts[n]}</i>`);
+  if (draft.returned.loose) pills.push('Misc ' + ru(draft.returned.loose));
+  card.innerHTML = `<div>${label}<b>${due ? ru(Math.abs(diff)) : ''}</b></div><span>${diff < 0 || !due ? '' : mismatch ? 'Entered ' + ru(sum(draft.returned)) + ' · Edit' : diff ? pills.slice(0, 2).join('') + (pills.length > 2 ? ' +' + (pills.length - 2) : '') + ' ›' : '₹0 change'}${warn ? '<br>Not in tracked stock' : ''}</span>`;
+  card.disabled = !due || diff < 0 || (!diff && !mismatch);
+  $('nextTransaction').textContent = draft.target ? 'Save correction' : 'Save & Next →';
+  $('nextTransaction').disabled = !due || mismatch || locked || !!draft.typing;
 }
-$('amounts').addEventListener('input', event => {
-  const { index, field } = event.target.dataset;
-  if (index === undefined || !field || busy) return;
-  draft.amounts[index][field] = event.target.value; $('amountError').textContent = ''; renderPrimary(); updateSummary();
-});
-$('amounts').addEventListener('click', event => {
-  const button = event.target.closest('[data-remove]');
-  if (!button || busy || draft.amounts.length <= 1) return;
-  draft.amounts.splice(Number(button.dataset.remove), 1); renderAmounts(); renderPrimary(); updateSummary();
-});
-$('addAmountLine').onclick = () => {
-  if (busy || draft.amounts.length >= 100) return;
-  draft.amounts.push({ amount: '', label: '' }); renderAmounts(); renderPrimary(); updateSummary();
-  $('amounts').querySelectorAll('.line-amount')[draft.amounts.length - 1]?.focus();
-};
-for (const container of ['denominations', 'coinDenominations']) {
-  $(container).addEventListener('click', event => {
-    if (busy || !editable()) return;
-    const add = event.target.closest('[data-note]');
-    if (!add) return;
-    document.activeElement?.blur(); // Dismiss the mobile keyboard before note counting.
-    const n = Number(add.dataset.note);
-    cash().counts[n] = Math.max(0, Math.min(1_000_000, (cash().counts[n] || 0) + Number(add.dataset.add)));
-    document.querySelector(`[data-count="${n}"]`).value = cash().counts[n];
-    document.querySelector(`[data-subtotal="${n}"]`).textContent = format(n * 100 * cash().counts[n]);
-    updateSummary();
-  });
-  $(container).addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.matches('[data-count]')) { event.preventDefault(); event.target.blur(); } });
-  $(container).addEventListener('input', event => {
-    const n = Number(event.target.dataset.count);
-    if (!n || busy) return;
-    cash().counts[n] = event.target.value === '' ? NaN : Number(event.target.value);
-    document.querySelector(`[data-subtotal="${n}"]`).textContent = Number.isSafeInteger(cash().counts[n]) ? format(n * 100 * cash().counts[n]) : '—';
-    updateSummary();
-  });
+function dialog(el, title, body) {
+  el.innerHTML = `<header><h2>${title}</h2><button aria-label="Dismiss">×</button></header>${body}<small class="bad" role="alert"></small>`;
+  el.querySelector('header button').onclick = () => el.close();
+  if (!el.open) el.showModal();
+  el.scrollTop = 0;
 }
-for (const target of ['received', 'returned']) $(target + 'Mode').onclick = () => {
-  if (busy) return;
-  try { cash().loose = money($('loose').value); mode = target; renderCash(); } catch (error) { fail(error); }
-};
-$('loose').oninput = updateSummary;
-$('counterPicker').onchange = () => { $('menuDialog').close(); choose($('counterPicker').value || null); };
-$('amountInput').oninput = () => { if (!busy && draft.amounts.length === 1) { draft.amounts[0].amount = $('amountInput').value; updateSummary(); } };
-$('amountInput').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); $('amountInput').blur(); } };
-$('loose').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); $('loose').blur(); } });
-$('openMenu').onclick = () => $('menuDialog').showModal();
-function openEntries() {
-  if (busy || !uid) return;
-  renderLog({ collapse: true }); $('menuDialog').close(); $('logDialog').showModal(); $('logDialog').scrollTop = 0;
-}
-$('openLog').onclick = openEntries;
-$('entriesButton').onclick = openEntries;
-$('openCoins').onclick = () => $('coinDialog').showModal();
-$('addAmount').onclick = () => { $('amountError').textContent = ''; renderAmounts(); $('amountDialog').showModal(); };
-$('doneAmounts').onclick = () => {
-  try { transactionDetails({ ...draft, received: blankCash(), returned: blankCash() }); renderPrimary(); updateSummary(); $('amountDialog').close(); }
-  catch (error) { $('amountError').textContent = error.message; }
-};
-for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => { $(button.dataset.close).close(); document.activeElement?.blur(); };
-$('nextTransaction').onclick = () => commit(false);
-const confirmCounterClose = () => { if (!busy) { $('closeError').textContent = ''; $('closeDialog').showModal(); } };
-$('closeCounter').onclick = confirmCounterClose;
-$('cancelClose').onclick = () => { if (!busy) $('closeDialog').close(); };
-$('closeDialog').addEventListener('cancel', event => { if (busy) event.preventDefault(); });
-$('confirmClose').onclick = () => commit(true);
-async function openZeroCounter() {
-  if (busy || !uid || !starting()) return;
-  const owner = uid, token = generation;
-  try {
-    setBusy(true); $('error').textContent = ''; $('retryCounter').hidden = true;
-    $('status').textContent = 'Loading…';
-    const id = await startCounter(owner, openingId, blankCash(), () => uid === owner && generation === token);
-    if (uid !== owner || token !== generation) return;
-    if (active?.id !== id) active = { id, status: 'open', opening: blankCash(), balance: blankCash(), transactionCount: 0, collected: 0, cashIn: 0, cashOut: 0, createdAtMs: Date.now() };
-    setBusy(false); choose(id);
-    $('status').textContent = '';
-  } catch (error) {
-    if (token === generation) {
-      if (active?.status === 'open') { setBusy(false); choose(active.id); $('status').textContent = ''; }
-      else { fail(error); $('status').textContent = 'Counter unavailable. Retry.'; $('retryCounter').hidden = false; }
+const sheet = $('sheet'),
+  pad = $('pad');
+function keypad(title, initial, accept, mode = 'money') {
+  const premium = mode === 'premium',
+    count = mode === 'count';
+  let str = String(initial || ''),
+    replace = !premium;
+  dialog(
+    pad,
+    title,
+    `<output></output>${count ? '<div class="keys"><button>+20</button><button>+50</button><button>+100</button></div>' : ''}<div class="grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, count ? '00' : '.', 0, '⌫'].map((k) => '<button>' + k + '</button>').join('')}</div><footer>${premium ? '<button id="again">Add</button>' : ''}<button class="primary" id="done">${premium ? 'Add & Done' : 'Done'}</button></footer>`,
+  );
+  if (premium) {
+    pad
+      .querySelector('output')
+      .insertAdjacentHTML(
+        'beforebegin',
+        '<details><summary>Reference (optional)</summary><input id="reference" maxlength="120" aria-label="Reference"></details>',
+      );
+    $('reference').value = draft.reference || '';
+    $('reference').oninput = () => {
+      draft.reference = $('reference').value;
+      persist();
+    };
+  }
+  const show = () => {
+    pad.querySelector('output').textContent = (count ? '' : '₹') + (str || '0');
+    if (premium) {
+      draft.typing = str;
+      persist();
+      $('done').textContent = !str && draft.amounts.length ? 'Done' : 'Add & Done';
+    }
+  };
+  function type(k) {
+    if (k.startsWith('+')) str = String(Number(str) + Number(k));
+    else if (k === '⌫') str = str.slice(0, -1);
+    else {
+      const value = (replace ? '' : str) + k;
+      if (!(count ? /^\d{1,7}$/ : /^\d{0,10}(\.\d{0,2})?$/).test(value)) return;
+      str = value.startsWith('.') ? '0' + value : value;
+    }
+    replace = false;
+    show();
+  }
+  pad.querySelectorAll('.grid button,.keys button').forEach((b) => (b.onclick = () => type(b.textContent)));
+  function finish(again) {
+    try {
+      if (!str && premium && !again && draft.amounts.length) {
+        pad.close();
+        return;
+      }
+      const v = count ? Number(str) : money(str || 0);
+      if (count && v > 1000000) throw Error('Maximum 10,00,000');
+      accept(v);
+      if (!again) pad.close();
+      else {
+        str = '';
+        show();
+        pad.querySelector('.bad').textContent = '';
+      }
+    } catch (e) {
+      pad.querySelector('.bad').textContent = e.message;
     }
   }
-  finally { if (token === generation) setBusy(false); }
+  $('done').onclick = () => finish(false);
+  if (premium) $('again').onclick = () => finish(true);
+  pad.onkeydown = (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'Enter' || (e.key === '+' && premium)) {
+      e.preventDefault();
+      finish(e.key === '+');
+    } else if (/^[0-9.]$/.test(e.key) || e.key === 'Backspace') {
+      e.preventDefault();
+      type(e.key === 'Backspace' ? '⌫' : e.key);
+    }
+  };
+  pad.onclose = () => {
+    if (premium && draft.typing && open()) {
+      draft.typing = '';
+      persist();
+      render();
+    }
+  };
+  show();
 }
-$('retryCounter').onclick = openZeroCounter;
-observeAuth(user => {
-  generation++; const token = generation;
-  stops.forEach(stop => stop()); stops = []; stopLog(); stopLog = () => {};
-  uid = user?.uid || null; counters = []; active = null; selected = null; initialized = false; busy = false;
-  logEntries = []; $('entriesButton').disabled = true;
-  draft = fresh(); $('workspace').hidden = true; $('retryCounter').hidden = true; $('amounts').replaceChildren(); $('denominations').replaceChildren(); $('coinDenominations').replaceChildren(); $('amountError').textContent = ''; $('log').replaceChildren(); $('closingSummary').replaceChildren(); $('amountInput').value = ''; for (const dialog of document.querySelectorAll('dialog')) dialog.close(); $('error').textContent = '';
-  $('counterPicker').innerHTML = '<option value="">New counter</option>'; $('counterPicker').disabled = !uid; $('openLog').disabled = !uid; $('counterLabel').textContent = ''; $('logCount').textContent = ''; $('logStatus').textContent = ''; $('runningSummary').replaceChildren(); $('loose').value = '0'; $('coinTotal').textContent = '₹0';
-  $('status').textContent = uid ? 'Loading…' : 'Sign in from Dashboard.';
-  if (!uid) return;
-  stops.push(watchCounters(uid, (items, cached) => {
-    if (token !== generation) return;
-    counters = items;
-    if (initialized) { renderPicker(); if (currentCounter()?.status === 'closed') render(); }
-    if (cached) $('status').textContent = 'Offline · saving unavailable.';
-  }, error => { if (token === generation) fail(error); }));
-  stops.push(watchActive(uid, item => {
-    if (token !== generation) return;
-    active = item;
-    if (!initialized) { initialized = true; choose(item?.status === 'open' ? item.id : null); if (item?.status === 'open') $('status').textContent = ''; }
-    else if (!busy && starting() && item?.status === 'open') { choose(item.id); $('status').textContent = ''; }
-    else if (!busy && item?.id === selected && item.status === 'closed') { render(); }
-    else if (!busy) { renderPicker(); $('counterLabel').textContent = currentCounter() ? `${currentCounter().status === 'open' ? 'Open' : 'Closed'} · ${currentCounter().transactionCount} entries` : 'New counter'; }
-  }, error => { if (token === generation) fail(error); }));
+function premium() {
+  keypad(
+    'Add premium',
+    draft.typing,
+    (v) => {
+      if (!v || draft.amounts.length >= 100 || total() + v > 1e11)
+        throw Error('Enter a positive premium within the limit.');
+      draft.typing = '';
+      const label = draft.reference || '';
+      draft.reference = '';
+      $('reference').value = '';
+      change(() => draft.amounts.push({ amount: String(v / 100), label }));
+    },
+    'premium',
+  );
+}
+$('add').onclick = premium;
+$('chips').onclick = (e) => {
+  if (e.target.hasAttribute('data-remove')) change(() => draft.amounts.splice(+e.target.dataset.remove, 1));
+};
+$('undo').onclick = () => {
+  if (undo.length) {
+    draft = undo.pop();
+    render();
+    persist();
+  }
+};
+$('clear').onclick = () => {
+  if (draft.target) {
+    draft = fresh();
+    undo = [];
+    render();
+    persist();
+  } else change(() => (draft = fresh()));
+};
+function step(root, cash, update) {
+  root.onclick = (e) => {
+    const b = e.target.closest('[data-by]');
+    if (!b) return;
+    const n = +b.closest('[data-note]').dataset.note,
+      by = +b.dataset.by;
+    const set = (v) => update(() => (cash.counts[n] = Math.max(0, Math.min(v, 1000000))));
+    if (by) set(cash.counts[n] + by);
+    else keypad('₹' + n + ' · Count', cash.counts[n], set, 'count');
+  };
+}
+function adjust(title, cash, coins = false) {
+  dialog(
+    sheet,
+    title,
+    `<div id="adjust">${units
+      .slice(coins ? 6 : 0)
+      .map(row)
+      .join(
+        '',
+      )}</div>${coins ? '' : '<button id="loose"></button><button id="auto">Use suggestion</button>'}<b id="adjusted"></b><button id="accept" class="primary">Done</button>`,
+  );
+  const refresh = () => {
+    paint($('adjust'), cash);
+    $('adjusted').textContent = coins
+      ? 'Coins ' + $('coin').textContent.slice(6)
+      : ru(sum(cash)) + ' of ' + ru(sum(draft.received) - total());
+    if (!coins) $('loose').textContent = 'Misc ' + ru(cash.loose);
+  };
+  step($('adjust'), cash, (fn) => {
+    change(() => {
+      fn();
+      if (!coins) draft.manual = true;
+      else draft.coins = [];
+    }, coins);
+    refresh();
+  });
+  if (!coins) {
+    $('loose').onclick = () =>
+      keypad('Misc change', cash.loose / 100, (v) => {
+        change(() => {
+          cash.loose = v;
+          draft.manual = true;
+        }, false);
+        refresh();
+      });
+    $('auto').onclick = () => {
+      change(() => (draft.manual = false));
+      sheet.close();
+    };
+  }
+  $('accept').onclick = () => sheet.close();
+  refresh();
+}
+$('coin').onclick = () => adjust('Coins', draft.received, true);
+$('change').onclick = () => adjust('Return change', draft.returned);
+$('misc').onclick = () =>
+  keypad('Misc received', draft.received.loose / 100, (v) => change(() => (draft.received.loose = v)));
+document.querySelectorAll('[data-coin]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      const n = +b.dataset.coin;
+      if (n < 0) {
+        const last =
+          draft.coins?.filter((v) => draft.received.counts[v]).at(-1) ||
+          [1, 2, 5].find((v) => draft.received.counts[v]);
+        if (last)
+          change(() => {
+            draft.received.counts[last]--;
+            if (draft.coins?.includes(last)) draft.coins.splice(draft.coins.lastIndexOf(last), 1);
+          });
+      } else
+        change(() => {
+          const unit = n === 10 ? 5 : n;
+          for (let i = 0; i < n / unit; i++) {
+            draft.received.counts[unit]++;
+            (draft.coins ??= []).push(unit);
+          }
+        });
+    }),
+);
+function message(e) {
+  return e.code ? storageError(e) : e.message;
+}
+async function flush() {
+  if (stale || syncing || !queue.length || !navigator.onLine) return;
+  const token = epoch,
+    id = session.id;
+  syncing = true;
+  problem = '';
+  status();
+  try {
+    while (queue.length && token === epoch) {
+      await saveEntry(user, id, queue[0], () => token === epoch);
+      if (token !== epoch) return;
+      if (!persist(draft, queue.slice(1))) break;
+      if (queue.length === 1 && pad.open && $('done')) {
+        const badge = pad.querySelector('.bad');
+        badge.textContent = '✓ Saved';
+        badge.style.color = 'var(--success)';
+        setTimeout(() => {
+          if (badge.textContent === '✓ Saved') badge.textContent = '';
+          badge.style.color = '';
+        }, 1100);
+      }
+      queue.shift();
+      status();
+    }
+  } catch (e) {
+    if (token === epoch) {
+      problem = 'Pending sync · ' + message(e);
+      status();
+    }
+  } finally {
+    if (token === epoch) syncing = false;
+  }
+}
+window.addEventListener('online', () => {
+  if (session) {
+    status();
+    flush();
+  }
+});
+window.addEventListener('offline', () => {
+  if (session) status();
+});
+$('nextTransaction').onclick = () => {
+  if (locked || !open()) return;
+  const record = { ...draft, atMs: Date.now() };
+  delete record.original;
+  delete record.coins;
+  try {
+    post(session, record, record.target ? entries.find((e) => e.id === record.target) : null);
+    const next = fresh(),
+      pending = [...queue, record];
+    if (!persist(next, pending)) return;
+    draft = next;
+    queue = pending;
+    undo = [];
+    render();
+    premium();
+    flush();
+  } catch (e) {
+    $('status').textContent = e.message;
+  }
+};
+const fail = (e) => {
+  $('status').textContent = message(e);
+  $('retry').hidden = false;
+};
+$('retry').onclick = () => {
+  if (!session || stale) return location.reload();
+  if (storageIssue && !persist()) return;
+  problem = '';
+  status();
+  flush();
+};
+function choose(c) {
+  ++epoch;
+  stopLog();
+  pad.onclose = null;
+  sheet.close();
+  pad.close();
+  session = c;
+  entries = [];
+  undo = [];
+  queue = [];
+  draft = fresh();
+  syncing = false;
+  problem = '';
+  locked = false;
+  const token = epoch;
+  try {
+    stale = false;
+    storageIssue = false;
+    $('retry').textContent = 'Retry';
+    lastStored = localStorage.getItem(key());
+    const saved = JSON.parse(lastStored);
+    if (saved) {
+      const { pending = [], ...rest } = saved;
+      queue = pending;
+      draft = rest;
+      draft.amounts = draft.amounts.filter((a) => a.amount !== '');
+      draft.manual ??= !!sum(draft.returned);
+    }
+    render();
+    if (open() && draft.typing) premium();
+  } catch (e) {
+    $('work').hidden = true;
+    fail(Error('Cannot read local draft. Check device storage.'));
+    return;
+  }
+  stopLog = watchTransactions(
+    user,
+    c.id,
+    (items) => {
+      if (epoch === token) entries = items.sort((a, b) => b.sequence - a.sequence);
+    },
+    (e) => {
+      if (epoch === token) fail(e);
+    },
+  );
+  flush();
+}
+async function start() {
+  if (locked || !user) return;
+  const token = epoch;
+  locked = true;
+  try {
+    const id = await startCounter(user, crypto.randomUUID(), blankCash(), () => epoch === token);
+    if (token === epoch)
+      choose(
+        active?.id === id
+          ? active
+          : {
+              id,
+              status: 'open',
+              balance: blankCash(),
+              opening: blankCash(),
+              collected: 0,
+              cashIn: 0,
+              cashOut: 0,
+              transactionCount: 0,
+            },
+      );
+  } catch (e) {
+    if (token === epoch) fail(e);
+  } finally {
+    if (token === epoch) locked = false;
+  }
+}
+observeAuth((account) => {
+  stops.forEach((stop) => stop());
+  stopLog();
+  stops = [];
+  stale = false;
+  ++epoch;
+  const owner = (user = account?.uid);
+  session = active = null;
+  counters = [];
+  entries = [];
+  draft = fresh();
+  queue = [];
+  undo = [];
+  locked = syncing = storageIssue = false;
+  pad.onclose = null;
+  for (const d of [pad, sheet]) {
+    d.close();
+    d.replaceChildren();
+  }
+  $('work').hidden = $('closed').hidden = $('retry').hidden = true;
+  $('status').textContent = owner ? 'Loading…' : 'Sign in from Dashboard.';
+  if (!owner) return;
+  const valid = () => user === owner && stops === listeners;
+  const listeners = stops;
+  const error = (e) => {
+    if (valid()) fail(e);
+  };
+  stops.push(
+    watchCounters(
+      owner,
+      (items) => {
+        if (!valid()) return;
+        counters = items;
+        const current = items.find((c) => c.id === session?.id);
+        if (current && current.id !== active?.id) {
+          session = current;
+          render();
+        }
+      },
+      error,
+    ),
+  );
+  stops.push(
+    watchActive(
+      owner,
+      (c) => {
+        if (!valid()) return;
+        active = c;
+        if (!session) {
+          if (c?.status === 'open') choose(c);
+          else start();
+        } else if (c?.id === session.id) {
+          session = c;
+          if (!open()) {
+            pad.onclose = null;
+            pad.close();
+            sheet.close();
+          }
+          render();
+        }
+      },
+      error,
+    ),
+  );
 }).catch(fail);
+
+const when = (t) =>
+  new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const breakdown = (e) =>
+  `${e.amounts.map((a) => ru(a.amount) + ' ' + esc(a.label)).join(' + ')}<p>In · ${parts(e.receivedCash).join(', ') || '—'}</p><p>Out · ${parts(e.returnedCash).join(', ') || '—'}</p>`;
+$('entriesButton').onclick = () => {
+  if (!session || stale) return;
+  const rows = entries.map(
+    (
+      e,
+      i,
+    ) => `<details><summary>#${e.sequence} · ${when(e.atMs)} · ${e.voided ? 'Void' : e.kind || 'Premium'} ${ru(e.due || e.received || e.returned)}</summary>
+    ${breakdown(e)}${(e.history || []).map((h) => `<details><summary>${esc(h.reason)} · ${when(h.atMs)}</summary>${breakdown(h)}</details>`).join('')}
+    ${open() && !queue.length && !dirty() && !e.voided && e.due ? `<div class="line"><button data-edit="${i}">Edit</button><button data-void="${i}">Void</button></div>` : ''}</details>`,
+  );
+  dialog(
+    sheet,
+    'Cash entries',
+    queue.map((e) => '<b>Pending · ' + (e.kind || ru(sum(e.received) - sum(e.returned))) + '</b>').join('') +
+      (dirty() ? '<small>Finish or clear this draft to edit past entries.</small>' : '') +
+      (rows.join('') || 'No synced entries'),
+  );
+  sheet.querySelectorAll('[data-edit],[data-void]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const e = entriesAtOpen[b.dataset.edit ?? b.dataset.void];
+        const target = { target: e.id, serial: e.sequence, version: e.version || 0 };
+        if (b.dataset.edit !== undefined) {
+          draft = {
+            ...fresh(),
+            ...target,
+            original: { receivedCash: e.receivedCash, returnedCash: e.returnedCash },
+            amounts: e.amounts.map((a) => ({ ...a, amount: String(a.amount / 100) })),
+            received: structuredClone(e.receivedCash),
+            returned: structuredClone(e.returnedCash),
+            manual: true,
+          };
+          undo = [];
+          sheet.close();
+          render();
+          persist();
+        } else {
+          dialog(
+            sheet,
+            'Void #' + e.sequence + '?',
+            '<p>Reverse the recorded cash movement.</p><button>Wrong amount</button><button>Cancelled</button>',
+          );
+          sheet
+            .querySelectorAll(':scope > button')
+            .forEach(
+              (reason) =>
+                (reason.onclick = () => enqueue({ ...target, kind: 'Void', reason: reason.textContent })),
+            );
+        }
+      }),
+  );
+  const entriesAtOpen = entries;
+};
+function enqueue(data) {
+  const entry = { ...fresh(), ...data, atMs: Date.now() };
+  try {
+    post(session, entry, entry.target ? entries.find((e) => e.id === entry.target) : null);
+    if (!persist(draft, [...queue, entry])) throw Error('Device storage unavailable');
+    queue.push(entry);
+    sheet.close();
+    render();
+    flush();
+  } catch (e) {
+    sheet.querySelector('.bad').textContent = e.message;
+  }
+}
+function grid(labels, initial, refresh) {
+  const values = labels.map(() => blankCash());
+  const keys = [...units, 'loose'];
+  const html = keys
+    .map(
+      (n) =>
+        `<div class="line"><b>${n === 'loose' ? 'Misc ₹' : '₹' + n}</b>${initial ? '<span>' + (n === 'loose' ? ru(initial.loose) : initial.counts[n]) + '</span>' : ''}${labels.map((l, i) => `<input aria-label="${l} ${n}" data-col="${i}" data-n="${n}" inputmode="${n === 'loose' ? 'decimal' : 'numeric'}" placeholder="0">`).join('')}<small></small></div>`,
+    )
+    .join('');
+  sheet.insertAdjacentHTML('afterbegin', '<div id="matrix">' + html + '</div>');
+  sheet.querySelector('header').after($('matrix'));
+  $('matrix').insertAdjacentHTML('beforebegin', '<b>' + labels.join(' / ') + '</b>');
+  const update = () => {
+    let valid = true;
+    $('matrix')
+      .querySelectorAll('input')
+      .forEach((el) => {
+        const n = el.dataset.n,
+          c = values[el.dataset.col];
+        try {
+          const v = money(el.value || 0);
+          if (n === 'loose') c.loose = v;
+          else if (v % 100 || v > 1e8) throw Error();
+          else c.counts[n] = v / 100;
+          if (initial)
+            el.nextElementSibling.textContent = ru(
+              n === 'loose' ? v - initial.loose : (v / 100 - initial.counts[n]) * n * 100,
+            );
+        } catch {
+          valid = false;
+        }
+      });
+    $('go').disabled = !valid;
+    $('balance').textContent = valid ? refresh(...values) : 'Check count values';
+  };
+  $('matrix').oninput = update;
+  update();
+  return values;
+}
+function movement(kind) {
+  dialog(sheet, kind, '<b id="balance"></b><button class="primary" id="go">Record movement</button>');
+  const [a, b] = grid(
+    kind === 'Exchange' ? ['In', 'Out'] : [kind],
+    null,
+    (x, y) => ru(sum(x)) + (y ? ' in · ' + ru(sum(y)) + ' out' : ''),
+  );
+  $('go').onclick = () =>
+    enqueue({
+      kind,
+      received: kind === 'Drawer out' ? blankCash() : a,
+      returned: kind === 'Drawer out' ? a : b || blankCash(),
+    });
+}
+function summary(c, actual) {
+  const valid = c.transactionCount - (c.voidCount || 0) - (c.movements || 0);
+  return [
+    'Cashier · ' + when(c.createdAtMs || Date.now()),
+    'Opening ' + ru(sum(c.opening)),
+    'Collected ' + ru(c.collected) + ' · ' + valid + ' valid · ' + (c.voidCount || 0) + ' void',
+    'Drawer adjustments (net) ' + ru(sum(c.balance) - sum(c.opening) - c.collected),
+    'Expected ' + ru(sum(c.balance)),
+    ...units.map(
+      (n) =>
+        '₹' +
+        n +
+        ' × ' +
+        c.balance.counts[n] +
+        (actual
+          ? ' / ' + actual.counts[n] + '   Δ ' + ru((actual.counts[n] - c.balance.counts[n]) * n * 100)
+          : ''),
+    ),
+    'Misc ' + ru(c.balance.loose) + (actual ? ' / ' + ru(actual.loose) : ''),
+    deficit(c.balance) ? 'Untracked stock used · verify float' : '',
+    actual ? 'Actual ' + ru(sum(actual)) + ' · Variance ' + ru(sum(actual) - sum(c.balance)) : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+function report(actual) {
+  const text = summary(session, actual);
+  dialog(
+    sheet,
+    actual ? 'Expected / Actual' : 'Live drawer',
+    '<pre>' +
+      esc(text) +
+      '</pre><button id="print">Print / Save PDF</button><button id="share">Share summary</button>',
+  );
+  $('print').onclick = () => window.print();
+  $('share').onclick = async () => {
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        $('share').textContent = 'Copied';
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') sheet.querySelector('.bad').textContent = e.message;
+    }
+  };
+}
+function settle() {
+  const c = session,
+    token = epoch;
+  dialog(
+    sheet,
+    'Close counter',
+    '<b id="balance"></b><button id="preview">Preview report</button><button id="go" class="primary">Review & close</button>',
+  );
+  pad.onkeydown = null;
+  pad.onclose = null;
+  const [actual] = grid(
+    ['Expected → actual · blank = zero'],
+    c.balance,
+    (x) => 'Actual ' + ru(sum(x)) + ' · Variance ' + ru(sum(x) - sum(c.balance)),
+  );
+  $('preview').onclick = () => {
+    const text = summary(c, actual);
+    dialog(pad, 'Day-end report', '<pre>' + esc(text) + '</pre><button id="pdf">Print / Save PDF</button>');
+    $('pdf').onclick = () => window.print();
+  };
+  $('go').onclick = () => {
+    dialog(
+      pad,
+      'Archive counter?',
+      '<pre>' + esc(summary(c, actual)) + '</pre><button class="primary" id="confirm">Close counter</button>',
+    );
+    $('confirm').onclick = async () => {
+      $('confirm').disabled = true;
+      try {
+        await closeCounter(user, c.id, c, actual, () => epoch === token);
+        if (token === epoch) {
+          pad.close();
+          sheet.close();
+        }
+      } catch (e) {
+        if (token === epoch) {
+          pad.close();
+          sheet.querySelector('.bad').textContent = message(e);
+        }
+      }
+    };
+  };
+}
+$('openMenu').onclick = () => {
+  if (stale) return;
+  const options = [
+    ['Live drawer', () => report(session.actual)],
+    ...(!session?.revision && !session?.transactionCount ? ['Opening'] : [])
+      .concat('Drawer in', 'Drawer out', 'Exchange')
+      .map((k) => [k, () => movement(k)]),
+    ['Close counter', settle],
+  ];
+  const all = [...counters];
+  if (active && !all.some((c) => c.id === active.id)) all.unshift(active);
+  dialog(
+    sheet,
+    'Counter',
+    (session
+      ? options
+          .map(
+            ([label], i) =>
+              `<button data-action="${i}" ${queue.length || (i && (!open() || dirty())) ? 'disabled' : ''}>${label}</button>`,
+          )
+          .join('') +
+        (queue.length
+          ? 'Sync pending entries first.'
+          : dirty()
+            ? 'Finish or clear the current entry first.'
+            : '') +
+        `<select id="picker" aria-label="Counter history" ${queue.length ? 'disabled' : ''}>${all.map((c, i) => `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status}</option>`).join('')}</select>`
+      : '') +
+      '<div class="line"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div><a href="../../">Dashboard</a>',
+  );
+  if ($('picker')) $('picker').onchange = (e) => choose(all[e.target.value]);
+  sheet.querySelectorAll('[data-action]').forEach((b) => (b.onclick = options[b.dataset.action][1]));
+  sheet.querySelectorAll('[data-theme]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        document.documentElement.dataset.cashierTheme = b.dataset.theme;
+        localStorage.setItem('invincible.cashier.theme.v1', b.dataset.theme);
+      }),
+  );
+};

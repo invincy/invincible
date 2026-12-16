@@ -299,19 +299,13 @@ workspace/invitation rules in `firestore.rules` once to enable shared workspaces
 shared creation stays disabled until those permissions are available. Existing records are preserved. See
 [architecture, validation and limits](docs/lic-agent-crm.md).
 
-## LIC cash counter — November 3, 2026
+## LIC cash counter
 
-LIC → **Cashier** opens `lic/cashier/`. New counters open automatically at ₹0, directly at transaction entry; an existing open counter resumes with its saved cash. Enter one or several amounts per cash exchange. Each denomination has its own +1 / +5 / +10 / +50 / +100 buttons, exact count field for corrections and a row total. Notes appear in rows (₹500, ₹200, ₹100, ₹50, ₹20, ₹10), with expandable ₹5 / ₹2 / ₹1 coin rows and a miscellaneous/loose-change amount. Cash received and change given have separate counts. Shortages, unreturned overpayments and unavailable change block saving. **Next Transaction** saves and immediately resets the entry without a confirmation. **Close Counter** asks for confirmation, atomically saves the balanced final entry (if present), and shows collections and remaining note/coin counts. A blank final entry closes without creating a log entry.
+LIC → Cashier opens `lic/cashier/`. Add premiums on the keypad, tap a count for bundles or use the inline buttons. Tap Return change to enter the actual mix. Short payments and change mismatches block Save & Next. Stock warnings allow saving and retain negative expected counts until reconciled. ₹10 in the Coins shortcut adds two ₹5 coins.
 
-The existing Google session owns counter records and immutable-by-UI transaction logs. Drafts recover per account and counter on the same device. Stable operation IDs prevent duplicate entries after uncertain acknowledgements; Firestore transactions serialize cash updates and reject closed counters. The last 30 counters are available in history; an older active counter is watched independently. Print summary uses the browser print dialog. No currency conversion, AI call, payment processing, bank connection or Firebase configuration/rule change is involved. Physical cash should be checked against the expected closing counts.
+Save & Next writes the next draft and pending entries together to device storage, scoped to account and counter. Signed-in Firestore sync runs in order using stable IDs. Keep pending entries on the original device and retry before closing. Starting a counter and final settlement need connectivity. Only use one device per drawer. A changed local draft in another tab requires reload. Entries supports corrections and voids with prior values retained. Drawer movements and exchanges affect expected cash separately from collections. Enter actual counts at close, review discrepancies, then print or share the report.
 
-Focused verification: `node --test tests/lic-cashier.mjs` and `node tests/lic-cashier-browser.cjs`. Production Firebase permissions require a real signed-in check.
-
-The Cashier working screen shows the amount, all six note rows, cash direction, coins/miscellaneous, live totals and Next Transaction / Close Counter together. There is no progression step or Count Cash button. The page uses the available viewport height; global app navigation, history, theme choices and logs do not occupy the working screen. History, Light/Dark and logs are reachable through the menu; component amounts/references and detailed coin counts use dialogs. Only these secondary dialogs may scroll for long records. Typing an amount leaves the notes immediately usable, and tapping a note dismisses the mobile keyboard. The page theme follows the device until explicitly chosen in its menu.
-
-Cashier uses short labels without instructional paragraphs. The explicit +1 button shares each row with the larger increments: 501 notes can be entered with five +100 taps followed by +1. The receipt summary shows received cash and change, while the action bar shows the balance.
-
-**Entries** opens the selected counter's saved records as collapsed rows showing Entry # and amount. Expand a row to see its date, component amounts/references and cash breakdown. Only nonzero denominations and miscellaneous amounts appear; an unused change section is omitted. Review is read-only and preserves the current draft. The working layout uses the full viewport height, with more breathing room around the amount, compact rounded note buttons, and cash-direction tabs sized to their labels.
+Focused verification uses `node --test tests/lic-cashier.mjs` and `node tests/lic-cashier-browser.cjs` with controlled Firestore fixtures. These do not verify production permissions.
 
 ## Map Editor production standard — every video
 
@@ -348,3 +342,4 @@ See [workflow, compatibility and actual export evidence](docs/unified-studio-com
 ## Jeevan Lakshya Plan 733
 
 LIC → Plans retains the existing `lic/agent/` route and opens either Jeevan Lakshya or Bima Platinum presentations/calculators. Plan 733 uses the shared, brochure-verified `lic/jeevan-lakshya/benefits.mjs` model. Exact ₹2 lakh annual brochure samples are retained; other base premiums use a candidate rate matrix and are indicative until confirmed with LIC. Three anomalous cells require an LIC quotation. Future bonus assumptions default to zero and remain separate from contractual benefits. See [verification and scope](docs/lic-jeevan-lakshya.md).
+
