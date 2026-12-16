@@ -19,6 +19,13 @@ const {context,clear,setRules,legacyRules,fullRules}=require('./lic-crm-emulator
  await run(viewer,'load');
  // Bypass the repository entirely: UI permissions are not the authority.
  await denied(()=>viewer.sdk.setDoc(viewer.sdk.doc(viewer.db,`licCrmWorkspaces/${w}/customers/hacked`),{name:'Injected'}));
+ await run(editor,'memberColour',{uid:'editor',colour:'#50d5ae',operationId:'self-colour'});
+ assert.equal((await run(owner,'load')).workspace.memberProfiles.editor.colour,'#50d5ae');
+ const spaceRef=editor.sdk.doc(editor.db,`licCrmWorkspaces/${w}`);
+ const rev=(await editor.sdk.getDoc(spaceRef)).data().writeRevision;
+ for(const field of ['memberProfiles.owner.colour','memberProfiles.editor.email']){
+  await denied(()=>editor.sdk.updateDoc(spaceRef,{[field]:'#53aaff',writtenBy:'editor',writtenAt:editor.sdk.serverTimestamp(),writeRevision:rev+1}));
+ }
  await denied(()=>editor.sdk.updateDoc(editor.sdk.doc(editor.db,`licCrmWorkspaces/${w}`),{'members.editor':'owner',writtenBy:'editor',writtenAt:editor.sdk.serverTimestamp(),writeRevision:99}));
  await denied(()=>outsider.sdk.getDocs(outsider.sdk.collection(outsider.db,`licCrmWorkspaces/${w}/customers`)));
  await run(owner,'invite',{email:'unverified@example.com',role:'editor',operationId:'unverified'});await denied(()=>unverified.execute({action:'accept',invitationId:w+':unverified@example.com'}));

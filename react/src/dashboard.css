@@ -310,19 +310,25 @@ body.home-page{margin:0;min-height:100dvh;background:radial-gradient(circle at 2
   .v2-connected #v2-region-dashboard .v2-guide-statuses span { padding:0; font-size:14px; }
   .v2-connected #v2-region-dashboard .v2-guide-work-link { min-height:48px; margin-top:12px; }
   .v2-connected #v2-region-dashboard .v2-guide-globe-panel { position:relative; display:grid; grid-template-columns:minmax(0,1fr); width:100%; height:auto; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-guide-atmosphere { display:none; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-guide-orb-anchor { position:relative; inset:auto; grid-row:auto; grid-column:1; width:100%; height:44px; aspect-ratio:auto; transform:none; margin:0 0 8px; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-orb-plan { position:static; translate:none; display:flex; flex-direction:row; justify-content:space-between; align-items:center; width:100%; max-width:none; height:100%; min-height:48px; padding:12px 16px; transform:none; scale:1; border:1px solid var(--ui-border); border-radius:14px; background:var(--app-surface); color:var(--ui-text); font-size:18px; letter-spacing:0; text-transform:none; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-orb-plan-preview { display:none; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard :is(.v2-orb-grab,.v2-theme-two-emblem,.v2-theme-three-emblem,.v2-forest-portal,.v2-orb-task) { display:none!important; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-constellation { position:static; grid-row:auto; grid-column:1; width:100%; height:auto; aspect-ratio:auto; transform:none; margin:0; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-orb-plan { padding:0 4px; border:0; border-radius:0; background:transparent; color:var(--ui-accent); text-shadow:none; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-orb-plan::after { content:'→'; font-size:24px; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-orb-pages { position:static; inset:auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:100%; height:auto; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-page-point { position:static; inset:auto; transform:none; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; width:100%; max-width:none; height:auto; min-height:84px; aspect-ratio:1.15; padding:8px 4px; border-radius:16px; background:var(--app-surface); }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-page-glow { position:relative; width:34px; height:34px; border:0; background:none; box-shadow:none; filter:none; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-page-glow::before { display:none; }
+  .v2-connected:not(.v2-theme-one) #v2-region-dashboard :is(.v2-orb-grab,.v2-orb-task) { display:none!important; }
+  body.spatial-page:has(#v2-region-dashboard:not([inert])) > .dashboard-backdrop .electric-backdrop-art {
+    transform:translate(calc(var(--mobile-ring-x,50%) - 50%),calc(var(--mobile-ring-y,50%) - 50%));
+  }
+  .v2-mobile-theme-two #v2-region-dashboard .v2-forest-portal {
+    display:block; width:min(80%,510px); height:auto; aspect-ratio:1; top:50%; left:50%;
+    transform:translate(-50%,-50%); background:radial-gradient(circle,#02180ed9,#09271988 65%,transparent);
+  }
+  .v2-mobile-theme-two #v2-region-dashboard .v2-theme-two-emblem,
+  .v2-mobile-theme-three #v2-region-dashboard .v2-theme-three-emblem {
+    display:block!important; position:absolute; left:50%; top:32%; transform:translateX(-50%);
+    width:8%; height:8%; fill:currentColor; color:#00dfff; filter:drop-shadow(0 0 7px currentColor);
+  }
+  .v2-mobile-theme-two #v2-region-dashboard .v2-theme-two-emblem { color:#a8ff82; stroke:currentColor }
+  .v2-connected #v2-region-dashboard .v2-page-name { text-shadow:0 1px 3px #000,0 1px 7px #000 }
   .v2-connected.v2-theme-three #v2-region-dashboard .v2-guide-primary { background:linear-gradient(120deg,#18cfee,#1686b8); border-color:#00c9eb; color:#03121a; box-shadow:none; }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-page-glow svg { width:30px; height:30px; color:var(--ui-accent); }
-  .v2-connected:not(.v2-theme-one) #v2-region-dashboard .v2-page-name { position:static; inset:auto; display:block; width:auto; max-width:100%; white-space:normal; text-align:center; transform:none; font-size:12px; line-height:1.35; opacity:1; color:#d6e8f1; }
+}
+
+@media(max-width:900px){
+ .v2-connected #v2-region-dashboard .v2-guide-left .v2-guide-todos {grid-row:1;max-height:none}
+ .v2-connected #v2-region-dashboard .v2-guide-left .v2-guide-mission {grid-row:2}
 }

@@ -1,3 +1,4 @@
+import {leadDraft,closed,validColour} from './lead.mjs?v=2';
 // Browser-side CRM operations. Firestore Security Rules are the authority.
 const hash = async text => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),byte=>byte.toString(16).padStart(2,'0')).join('');
 const core = import('./domain.mjs');
@@ -116,6 +117,11 @@ export function createCrmRepository(db) {
    } else if(action==='removeMember') {
     const target=id(d.uid);if(target===w.ownerUid)throw Error('Cannot remove the owner.');const members={...w.members};delete members[target];const memberProfiles={...(w.memberProfiles||{})};delete memberProfiles[target];tx.update(ref,{members,memberProfiles,memberUids:Object.keys(members)});
     // Accepted invitations cannot be reused after removal.
+   } else if(action==='memberColour') {
+    const target=id(d.uid);
+    if(!w.shared || !Object.hasOwn(w.members,target) || (uid!==target && uid!==w.ownerUid))throw Error('Only the owner can change another member’s colour.');
+    if(!validColour(d.colour))throw Error('Choose a task colour.');
+    tx.update(ref,{memberProfiles:{...w.memberProfiles,[target]:{...w.memberProfiles[target],colour:d.colour}}});
    } else if(action==='settings') {
     const days=d.reminderDays;if(!Array.isArray(days)||!days.length||days.length>10||days.some(n=>!Number.isInteger(n)||n< -60||n>365))throw Error('Use up to ten reminder offsets between -60 and 365 days.');tx.update(ref,{reminderDays:[...new Set(days)]});
    } else if(action==='saveCustomer'||action==='saveAgency'||action==='saveHousehold'||action==='saveFollowup'||action==='savePosterTemplate') {
@@ -127,6 +133,12 @@ export function createCrmRepository(db) {
     if(action==='saveHousehold'){draft={name:text(d.record.name,150),notes:text(d.record.notes,2000),sharedPhone:text(d.record.sharedPhone,30)};if(!draft.name)throw Error('Household name required.');}
     if(action==='saveFollowup'){
      const r=d.record;draft={customerId:r.customerId?id(r.customerId):null,policyId:r.policyId?id(r.policyId):null,category:text(r.category,60),due:text(r.due,10),priority:text(r.priority,20),status:text(r.status,30),notes:text(r.notes,4000),assignedUid:text(r.assignedUid,100),nextAction:text(r.nextAction,1000)};
+     if(r.lead || current?.lead){
+      draft.lead=leadDraft(r.lead||current.lead);
+      draft.category='Lead';
+      draft.status=closed(draft.lead.stage)?'Completed':'Pending';
+      if(!draft.assignedUid || !draft.nextAction)throw Error('Choose a member and a next action.');
+     }
      if(!D.validDate(draft.due)||!['Pending','Completed','Snoozed'].includes(draft.status))throw Error('Valid due date and task status required.');
      if(draft.customerId&&!data(await tx.get(ref.collection('customers').doc(draft.customerId))))throw Error('Customer not found.');if(draft.policyId&&!data(await tx.get(ref.collection('policies').doc(draft.policyId))))throw Error('Policy not found.');
     }

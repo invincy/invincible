@@ -205,6 +205,15 @@ service cloud.firestore {
         && next.lastInvitationId == w + ':' + signedInEmail()
         && after.accepted == true && after.acceptedBy == request.auth.uid;
     }
+    function crmOwnColour() {
+      let uid = request.auth.uid;
+      let next = request.resource.data;
+      let old = resource.data;
+      return next.diff(old).affectedKeys().hasOnly(['memberProfiles','writeRevision','writtenBy','writtenAt'])
+        && next.memberProfiles.diff(old.memberProfiles).affectedKeys().hasOnly([uid])
+        && next.memberProfiles[uid].diff(old.memberProfiles[uid]).affectedKeys().hasOnly(['colour'])
+        && next.memberProfiles[uid].colour in ['#f779b1','#53aaff','#50d5ae','#b59bff','#ffbf55','#ff887a'];
+    }
     match /licCrmWorkspaces/{w} {
       allow get: if signedIn() && (!exists(crmPath(w)) || crmReader(w) || crmPending(w));
       allow list: if signedIn() && request.auth.uid in resource.data.memberUids;
@@ -218,7 +227,7 @@ service cloud.firestore {
         && request.resource.data.writeRevision == resource.data.get('writeRevision',0) + 1
         && crmStamp(request.resource.data)
         && (crmOwner(w) || crmAccept(w) || (crmEditor(w)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['writeRevision','writtenBy','writtenAt'])));
+          && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['writeRevision','writtenBy','writtenAt']) || crmOwnColour())));
       allow delete: if crmOwner(w) && resource.data.get('deleting',false);
 
       function writeData() { return crmEditor(w) && crmAdvance(w) && crmStamp(request.resource.data); }

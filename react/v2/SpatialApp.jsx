@@ -125,6 +125,13 @@ function SignedInWorkspace({user, logout}) {
       && Math.abs(canvas.scrollLeft/canvas.clientWidth-regions.findIndex(region=>region.id==='dashboard')) < .35;
     const box = prominent ? {left: rect.left, top: rect.top, width: rect.width, height: rect.height, compact: false}
       : {left: innerWidth-66, top: 12, width: 48, height: 48, compact: true};
+    if (!desktop && rect && canvas) {
+      const backdrop = document.querySelector('body > .dashboard-backdrop');
+      if (backdrop) {
+        backdrop.style.setProperty('--mobile-ring-y', (rect.top + rect.height / 2) + 'px');
+        backdrop.style.setProperty('--mobile-ring-x', (rect.left + rect.width / 2) + 'px');
+      }
+    }
     setOrbBox(previous => Object.keys(box).every(key => box[key] === previous[key]) ? previous : box);
   }, [desktop]);
   const mountOrbAnchor = useCallback(node => {orbAnchor.current = node; if (node) requestAnimationFrame(moveOrb);}, [moveOrb]);
@@ -280,7 +287,7 @@ function SignedInWorkspace({user, logout}) {
     </main>
     <div className={'v2-orb v2-orb-'+(!desktop?'golden':visualTheme)+(orbBox.compact ? ' is-compact' : travelPage && active === 'dashboard' ? ' is-approaching' : '')} style={{left: orbBox.left, top: orbBox.top, width: orbBox.width, height: orbBox.height}}
       onWheel={event => {const distance = event.deltaX + (event.shiftKey ? event.deltaY : 0); if (distance && viewport.current) {event.preventDefault(); viewport.current.scrollLeft += distance;}}}>
-      {visualTheme==='one'&&<FocusOrb theme={orbTheme} spin={false} richParticles dashboardMotion interactionSurface={viewport}/>}
+      {(!desktop||visualTheme==='one')&&<FocusOrb theme={orbTheme} spin={false} richParticles dashboardMotion interactionSurface={viewport}/>}
     </div>
     {desktop?<ArcNavigation regions={regions} activeIndex={activeIndex} onNavigate={navigate}/>:<MobileNavigation regions={regions} activeIndex={activeIndex} onNavigate={navigate}/>}
     {travelPage && <div className="v2-travel" role="status" aria-live="polite"><span>ENTERING</span><strong>{travelPage.label}</strong><i aria-hidden="true"/></div>}
