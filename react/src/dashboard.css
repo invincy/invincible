@@ -328,7 +328,34 @@ body.home-page{margin:0;min-height:100dvh;background:radial-gradient(circle at 2
   .v2-connected.v2-theme-three #v2-region-dashboard .v2-guide-primary { background:linear-gradient(120deg,#18cfee,#1686b8); border-color:#00c9eb; color:#03121a; box-shadow:none; }
 }
 
-@media(max-width:900px){
- .v2-connected #v2-region-dashboard .v2-guide-left .v2-guide-todos {grid-row:1;max-height:none}
- .v2-connected #v2-region-dashboard .v2-guide-left .v2-guide-mission {grid-row:2}
+@media(max-width:900px) {
+  .v2-connected #v2-region-dashboard .v2-guide-scene {
+    min-height:calc(100dvh - 144px - env(safe-area-inset-bottom)); justify-content:center; align-items:center; gap:12px;
+    padding:0; --orb-size:min(100%, 62dvh, 560px);
+  }
+  .v2-connected #v2-region-dashboard .v2-guide-globe-panel { padding:0; margin-block:auto; }
+  .v2-connected #v2-region-dashboard .v2-guide-session-panel { display:flex; justify-content:center; }
+  .v2-connected #v2-region-dashboard .v2-guide-session-panel .v2-guide-timer {
+    width:auto; display:flex; gap:14px; align-items:center; padding:0; background:transparent!important;
+    border:0; justify-content:center; aspect-ratio:auto;
+  }
+  .v2-connected #v2-region-dashboard .v2-guide-timer .v2-guide-kicker {display:none}
+  .v2-connected #v2-region-dashboard .v2-guide-timer output {color:var(--ui-accent); font-size:22px; font-variant-numeric:tabular-nums}
+  .v2-connected #v2-region-dashboard .v2-guide-timer-controls {margin:0}
+  .v2-connected #v2-region-dashboard .v2-guide-timer-controls button {
+    min-height:44px; padding:0 12px; color:var(--ui-accent); font-size:14px;
+    border-radius:22px; background:color-mix(in srgb,var(--ui-accent) 8%,transparent);
+    border:1px solid color-mix(in srgb,var(--ui-accent) 28%,transparent);
+  }
+  .v2-connected .v2-theme-picker .v2-theme-option {
+    width:auto; flex:1; display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:6px; font-size:12px; line-height:1.2; color:inherit; padding:8px 4px;
+  }
+  .v2-mobile-theme-three #v2-region-dashboard .v2-guide-orb-anchor {
+    background:radial-gradient(circle,#05365080,transparent 54%);
+  }
+  .v2-mobile-theme-two #v2-region-dashboard .v2-forest-portal {width:min(80%, 49.6dvh, 448px)}
+  .v2-connected #v2-region-dashboard .v2-guide-orb-anchor .v2-orb-plan-preview {max-width:100%}
+  .v2-connected .v2-orb:is(.v2-orb-two,.v2-orb-three) {display:none}
+  @media(max-height:530px){.v2-connected #v2-region-dashboard .v2-guide-scene {--orb-size:min(100%,350px)}}
 }
