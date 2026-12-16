@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud chat access · Invincible</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061322;color:#edf8ff;font:16px/1.5 system-ui;color-scheme:dark}
+main{max-width:560px;margin:6vh auto;padding:24px}a{color:#78ddff}h1{font-size:28px;margin:26px 0 8px}
+p{overflow-wrap:anywhere;color:#bdd1e1}section{margin-top:24px;border-top:1px solid #29455e;padding-top:12px}
+h2{font-size:19px}input,select,button{border:1px solid #385674;border-radius:12px;background:#0e2238;padding:12px;color:inherit;font:inherit;min-height:46px}
+input,select,label{display:block;width:100%;margin:6px 0 14px}button{background:#84dcff;color:#062036;font-weight:650;cursor:pointer}
+button:disabled{opacity:.6}[hidden]{display:none!important}#feedback{color:#ffda95}meter{width:100%;height:14px}
+</style></head>
+<body><main>
+<a href="../">← Invincible AI</a>
+<h1>Cloud chat access</h1>
+<p id="account">Checking Google sign-in…</p>
+<button id="login" hidden>Continue with Google</button>
+<div id="identity" hidden><label>Your Firebase UID<input id="uid" readonly></label></div>
+<div id="quota" hidden><strong id="usage"></strong><meter id="meter" min="0" max="100"></meter>
+<p id="total"></p><p>Resets at midnight IST. Accepted messages count even if the AI response fails.</p></div>
+<p id="feedback" role="status"></p>
+<section id="admin" hidden><h2>Manage a member</h2>
+<form id="lookup"><label>Google account email<input type="email" name="email" required maxlength="254"></label><button>Check access</button></form>
+<form id="edit" hidden><p id="member"></p>
+<label>Cloud chat<select name="role"><option value="regular">Regular · Off</option><option value="trusted">Trusted · On</option></select></label>
+<label id="amount">Messages per day<input type="number" name="limit" required min="1" max="100" value="10"></label>
+<button>Save access</button></form>
+</section></main><script type="module" src="access.js"></script></body></html>
