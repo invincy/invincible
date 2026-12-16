@@ -7,7 +7,21 @@ const {createAiProvider}=require('./ai/openai-provider');
 const {InvincibleRepository}=require('./data/invincible-repository');
 const {definitions,executeInvincibleTool}=require('./tools/invincible-tools');
 
+const {getAuth}=require('firebase-admin/auth');
+const {usage,manage,AccessError}=require('./ai/quota');
+const ownerUid=defineString('INVINCIBLE_AI_OWNER_UID',{default:''});
 initializeApp();
+function accessFailure(error){
+ if(error instanceof AccessError)throw new HttpsError(error.code,error.message);
+ if(error?.code==='auth/user-not-found'||error?.code==='auth/invalid-email')
+  throw new HttpsError('not-found','Ask this person to sign in once, then check their email.');
+ if(error instanceof HttpsError)throw error;
+ throw new HttpsError('internal','Cloud access check unavailable.');
+}
+exports.invincibleAiAccess=onCall({region:'asia-south1'},async request=>{
+ try{return await manage(db,request.auth,ownerUid.value(),request.data,email=>getAuth().getUserByEmail(email));}
+ catch(error){accessFailure(error);}
+});
 const db=getFirestore(),openAiApiKey=defineSecret('OPENAI_API_KEY'),aiModel=defineString('OPENAI_MODEL',{default:'gpt-5.6'}),aiProvider=defineString('AI_PROVIDER',{default:'openai'});
 const conversationPattern=/^[a-zA-Z0-9_-]{8,80}$/;
 
@@ -28,6 +42,8 @@ exports.invincibleAiChat=onCall({region:'asia-south1',secrets:[openAiApiKey],tim
  if(!conversationPattern.test(conversationId))throw new HttpsError('invalid-argument','Invalid conversation ID.');
  const uid=request.auth.uid,email=request.auth.token.email||'',repository=new InvincibleRepository(db,uid,email);
  try{
+  // Charge an accepted chat once, before any provider or tool work, even if it later fails.
+  try{await usage(db,request.auth,ownerUid.value(),true);}catch(error){accessFailure(error);}
   const [history,context]=await Promise.all([recentMessages(uid,conversationId),repository.contextSnapshot()]);
   await saveMessage(uid,conversationId,'user',message);
   const provider=createAiProvider({provider:aiProvider.value(),apiKey:openAiApiKey.value(),model:aiModel.value()});
@@ -35,8 +51,8 @@ exports.invincibleAiChat=onCall({region:'asia-south1',secrets:[openAiApiKey],tim
   await saveMessage(uid,conversationId,'assistant',output.text,{actions:output.actions});
   return output;
  }catch(error){
-  logger.error('Invincible AI request failed',{uid,error:error?.stack||String(error)});
   if(error instanceof HttpsError)throw error;
+  logger.error('Invincible AI request failed',{uid,code:error?.code||'unknown'});
   throw new HttpsError('internal','Invincible AI could not complete that request. No unconfirmed change should be assumed.');
  }
 });

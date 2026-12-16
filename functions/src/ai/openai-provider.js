@@ -15,7 +15,7 @@ Keep the final response concise and explicitly state what changed and the next c
 
 Relevant app snapshot (not full Firestore):
 ${JSON.stringify(context)}`;
-  const input=messages.map(message=>({role:message.role,content:message.content}));let response=await this.client.responses.create({model:this.model,instructions,input,tools,parallel_tool_calls:false,store:false}),actions=[];
+  const input=messages.map(message=>({role:message.role,content:message.content}));let response=await this.client.responses.create({model:this.model,instructions,input,tools,parallel_tool_calls:false,max_output_tokens:2048,store:false}),actions=[];
   for(let turn=0;turn<6;turn+=1){
    const calls=response.output.filter(item=>item.type==='function_call');if(!calls.length)return{text:response.output_text||'Done.',actions};
    input.push(...toResponseInputItems(response.output));
@@ -23,7 +23,7 @@ ${JSON.stringify(context)}`;
     try{const executed=await executeTool(call.name,JSON.parse(call.arguments||'{}'));actions.push(executed.action);input.push({type:'function_call_output',call_id:call.call_id,output:JSON.stringify({ok:true,data:executed.result})});}
     catch(error){actions.push({tool:call.name,status:'failed',summary:error.message});input.push({type:'function_call_output',call_id:call.call_id,output:JSON.stringify({ok:false,error:error.message})});}
    }
-   response=await this.client.responses.create({model:this.model,instructions,input,tools,parallel_tool_calls:false,store:false});
+   response=await this.client.responses.create({model:this.model,instructions,input,tools,parallel_tool_calls:false,max_output_tokens:2048,store:false});
   }
   throw Error('The AI requested too many consecutive actions.');
  }
