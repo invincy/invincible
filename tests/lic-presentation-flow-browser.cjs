@@ -24,7 +24,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#scenarioChoice').isVisible(),true);assert.equal(await page.locator('#policyExampleAge').count(),0);
   if(width===390)await page.screenshot({path:out+'/bima-choose.png'});
   await page.click('#anniversaryScenario');await page.locator('#policyExampleAge').waitFor();
-  await page.selectOption('#policyExampleAge','35');await page.selectOption('#policyExamplePpt','12');await page.selectOption('#policyExampleTerm','25');await page.fill('#policyExampleBsa','1000000');await page.selectOption('#policyExampleMode','monthly');await page.selectOption('#policyExampleChannel','online');await page.check('#policyExampleExisting');
+  await page.fill('#policyExampleAge','35');await page.selectOption('#policyExamplePpt','12');await page.selectOption('#policyExampleTerm','25');await page.fill('#policyExampleBsa','1000000');await page.selectOption('#policyExampleMode','monthly');await page.locator('.lic-setup-advanced').evaluate(e=>e.open=true);await page.selectOption('#policyExampleChannel','online');await page.check('#policyExampleExisting');
   const anniversary=await page.locator('#startPresentation').getAttribute('href');await page.click('[data-share-action="copy"]');assert.equal(await page.evaluate(()=>window.copiedPresentation),anniversary);
   await page.goBack();await page.locator('#scenarioChoice').waitFor({state:'visible'});assert.equal(await page.locator('#policyExampleAge').isVisible(),false);
   await page.goForward();await page.locator('#scenarioSetup').waitFor({state:'visible'});assert.equal(await page.locator('#policyExampleAge').inputValue(),'35');

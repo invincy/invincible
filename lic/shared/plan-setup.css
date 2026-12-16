@@ -1,0 +1,52 @@
+/* Common setup surface, independent of presentation artwork/theme. */
+.lic-plan-setup{color:#173452;font:16px/1.5 system-ui,sans-serif;border:0;padding:0;margin:0;min-width:0;text-align:left}
+.lic-plan-setup *{box-sizing:border-box}.lic-plan-setup [hidden]{display:none!important}
+.lic-setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.lic-setup-field{display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;min-width:0;color:#3c536b!important;font:500 14px/1.4 system-ui!important}
+.lic-plan-setup .lic-setup-field input,.lic-plan-setup .lic-setup-field select{display:block;width:100%;min-width:0;min-height:48px;height:48px;margin:0;padding:10px 12px;border:1px solid #cbd6e4;border-radius:10px;background:#fff;color:#173452;font:400 16px/1.4 system-ui;box-shadow:none}
+.lic-plan-setup input:focus-visible,.lic-plan-setup select:focus-visible,.lic-plan-setup button:focus-visible{outline:3px solid #6ba5f5;outline-offset:2px}
+.lic-setup-age{margin-bottom:16px}.lic-setup-age>.lic-setup-field{max-width:100%}.lic-age-tabs{display:flex;gap:4px;margin-bottom:12px;background:#e9eff8;border-radius:12px;padding:4px}
+.lic-plan-setup .lic-age-tabs button{flex:1;min-height:44px;padding:8px;border:0;border-radius:9px;font:600 14px system-ui;color:#526981;background:transparent;cursor:pointer}
+.lic-plan-setup .lic-age-tabs button[aria-pressed=true]{background:#fff;color:#1d4e9e;box-shadow:0 2px 6px #1d4e9e10}
+.lic-setup-hint{font:400 12px/1.5 system-ui;color:#60768c;margin:7px 0 0}.lic-setup-error{font:500 14px/1.5 system-ui;color:#a32635;margin:12px 0 0}.lic-setup-error:empty{display:none}
+.lic-setup-shell{background:#f7f9fd!important;color:#173452!important;overflow:auto!important;padding:20px max(18px,calc((100% - 580px)/2)) 28px!important;text-align:left!important;font-family:system-ui,sans-serif!important}
+.lic-setup-shell h1,.lic-setup-shell h2{font:700 28px/1.2 system-ui!important;letter-spacing:-.7px;color:#173452!important;margin:20px 0!important}
+.lic-setup-shell p{line-height:1.5}.lic-setup-shell .lic-setup-launch{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin:18px 0 0;padding:12px;border:0;border-radius:12px;background:#1d4e9e!important;color:white!important;font:600 16px system-ui!important;cursor:pointer}
+.lic-setup-shell button:disabled{opacity:.45;cursor:default}.lic-setup-shell .setup-heading>span{color:#1d4e9e;font:600 14px system-ui}
+.lic-setup-open .choice-stage,.lic-setup-open .stage{background:#f7f9fd!important}
+.lic-setup-open #choiceSetup,.lic-setup-open #goalsSetup{flex:1;min-height:0;overflow:auto;display:block}
+.lic-setup-open .choice-stage{height:100dvh;max-height:none}.lic-setup-open #choiceSetup{padding:14px 0!important;background:transparent!important}
+.lic-setup-open #choiceSetup h1{font:700 28px/1.2 system-ui;letter-spacing:-.7px;margin:18px 0;color:#173452}.lic-setup-open #choiceSetup p{color:#60768c;font-size:14px}
+.lic-setup-open #setupForm{display:block!important}.lic-setup-open #startChoice{width:100%;margin-top:18px;min-height:50px;background:#1d4e9e;color:#fff;border:0;border-radius:12px;font:600 16px system-ui}
+.lic-setup-open #configurationPanel{position:fixed;inset:0;z-index:200;height:100dvh;overflow:auto;display:block!important}
+.lic-setup-open #configurationPanel .customizer-box{max-width:none!important;width:100%!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+.lic-setup-open #configurationPanel .setup-quote{position:static!important;margin:16px 0;padding:12px 0;color:#1d4e9e!important;background:none!important;border:0!important;display:grid;gap:4px}
+.lic-setup-open #configurationPanel .setup-quote strong{color:#1d4e9e!important}.lic-setup-open #configurationPanel .setup-quote small{color:#60768c!important}
+.lic-setup-back{display:inline-flex;align-items:center;min-height:44px;color:#1d4e9e;text-decoration:none;font:500 14px system-ui}
+@media(max-width:360px){.lic-setup-grid{gap:12px}.lic-setup-field{font-size:13px!important}}
+
+.lic-plan-setup .lic-setup-field input[type=checkbox]{width:24px;height:24px;min-height:24px;accent-color:#1d4e9e;margin:10px 0}
+
+.lic-setup-advanced{margin-top:14px}.lic-setup-advanced summary{min-height:44px;padding:10px 0;color:#1d4e9e;cursor:pointer;font:600 14px/1.5 system-ui}.lic-setup-advanced[open]>.lic-setup-grid{margin-top:8px}
+.scenario-picker:has(#scenarioSetup:not([hidden])) h1{font-size:28px;letter-spacing:-.7px;margin:18px 0}
+.scenario-picker #scenarioSetup .policy-example-selection{background:none;box-shadow:none;padding:0;border-radius:0}
+.scenario-picker #scenarioSetup .scenario-setup-heading h2{font-size:14px}.scenario-picker #scenarioSetup #policyExistingPreview{display:none}
+
+
+.lic-setup-shell,.lic-plan-setup{color-scheme:light}
+.lic-setup-open #configurationPanel .lic-plan-setup :is(input,select){background:#fff!important;color:#173452!important;border:1px solid #cbd6e4!important;color-scheme:light!important}
+.lic-setup-open #configurationPanel .lic-plan-setup .lic-setup-field>span{color:#3c536b!important}
+.lic-setup-open #configurationPanel .setup-quote>span{color:#60768c;font:400 14px system-ui}
+.lic-setup-open #configurationPanel .setup-error{color:#a32635}.lic-setup-open #configurationPanel .lic-setup-error{display:none}
+.lic-setup-open #layerNav .lic-share-trigger{visibility:hidden}
+.lic-setup-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.lic-setup-bar .lic-share-trigger{background:white;color:#1d4e9e;border-color:#cbd6e4;position:static;min-height:44px}
+.lic-setup-open #configurationPanel .customizer-box{animation:none!important;display:block!important}
+
+.lic-setup-open #goalsSetup{position:fixed;inset:0;z-index:200;width:100%;height:100dvh;max-height:none;margin:0}
+.lic-setup-product{color:#1d4e9e;font:600 14px system-ui}
+body.lic-setup-open #configurationPanel #scene5{display:block!important;gap:0!important}
+.lic-setup-open #configurationPanel .setup-heading h2{margin:14px 0 20px!important}
+
+.lic-setup-bar .lic-setup-share{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #cbd6e4;border-radius:12px;background:white;color:#1d4e9e;font:600 14px system-ui;cursor:pointer}
+.lic-setup-edit{min-width:44px;min-height:44px;border:1px solid #819ac46b;border-radius:12px;background:#102b43;color:#ffe3a1;cursor:pointer}.lic-setup-open .lic-setup-edit{display:none}

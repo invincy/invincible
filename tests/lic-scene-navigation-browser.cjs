@@ -64,10 +64,11 @@ const server=http.createServer((req,res)=>{
   ['Regular Income','/lic/jeevan-utsav/income-choice.html?view=shared&age=35&ppt=10&bsa=1000000&strategy=regular&lang=hi',5],
   ['Reserve','/lic/jeevan-utsav/income-choice.html?view=shared&age=35&ppt=10&bsa=1000000&strategy=reserve&build=3&draw=100000&lump=200000&lang=hi',6],
   ['Regular Goals','/lic/jeevan-utsav/index.html?view=shared&age=35&ppt=10&bsa=1000000&mode=regular&lang=gu',5],
-  ['Author Lakshya','/lic/jeevan-lakshya/index.html',10],
-  ['Author Goals','/lic/jeevan-utsav/index.html?lang=hi',6]
+  ['Author Lakshya','/lic/jeevan-lakshya/index.html',9],
+  ['Author Goals','/lic/jeevan-utsav/index.html?lang=hi',5]
  ]){
   const page=await browser.newPage({viewport:{width:320,height:480},reducedMotion:'reduce'});await page.goto(base+url);
+  if(name==='Author Lakshya')await page.locator('#openPreviewBtn').click();if(name==='Author Goals')await page.locator('#startGoals').click();
   const strip=page.locator('.lic-scene-navigation:visible');await strip.waitFor();assert.equal(await strip.locator('button').count(),count);
   for(const at of [count-1,0]){await strip.locator('button').nth(at).click();const current=page.locator('.lic-scene-navigation:visible [aria-current="step"]');assert.equal(await current.innerText(),String(at+1));const b=await current.boundingBox();assert.ok(b.x>=0&&b.x+b.width<=321&&b.y+b.height<=481,JSON.stringify({name,b}));}
   console.log('PASS '+name+': correct route, last/first jump and active button bounds');await page.close();

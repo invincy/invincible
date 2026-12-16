@@ -1,3 +1,4 @@
+import {mountUtsavSetup} from './setup.mjs?v=1';
 import {mountFamilyProtection} from './family-protection.mjs?v=2';
 import {protectionAudio} from './audio/family-value-v2.mjs';
 import {pitchAudio} from './audio/direct-v7.mjs';
@@ -179,11 +180,9 @@ $('notesContent').innerHTML=gu?'<p>આ શૈક્ષણિક annual-anniversa
 const official=document.createElement('a');official.href='https://licindia.in/en/web/guest/lic-s-jeevan-utsav2';official.target='_blank';official.rel='noopener';official.textContent='Official LIC Plan 771 documents';$('notesContent').append(official);
 let shareNoticeTimer=0;
 function shareNotice(text){clearTimeout(shareNoticeTimer);$('choiceShareNotice').textContent=text;$('choiceShareNotice').hidden=false;shareNoticeTimer=setTimeout(()=>{$('choiceShareNotice').hidden=true;},2400);}
-function setupProfile(){
- const form=$('setupForm'),next={...profile};for(const key of ['age','ppt','bsa'])next[key]=Number(form.elements[key].value);
- if(profile.draw===profile.bsa/10)next.draw=next.bsa/10;if(profile.lump===profile.bsa/5)next.lump=next.bsa/5;
- return validateChoice(next);
-}
+let setupController=null;
+function setupProfile(){const p=setupController?.getResult();if(!p)throw Error(setupController?.getError()||'Check the plan inputs.');return p;}
+
 async function share(){
  let selected=profile;
  if(!started){if(!$('setupForm').reportValidity())return;try{selected=setupProfile();$('setupError').textContent='';}catch(error){$('setupError').textContent=error.message;return;}}
@@ -200,16 +199,11 @@ window.addEventListener('pagehide',()=>{version++;stopClock();audio.pause();});
 // Presentation inspection and clock-consistent seek for composition/QA.
 window.LICIncomeChoice={getProfile:()=>({...profile}),getScenario:()=>choiceScenario(profile),getSummaryTiming:()=>protectionAudio[language][profile.strategy==='regular'?'regular':'flexi'],getMotionTiming:()=>index===3||index===4&&profile.strategy!=='regular'?motionTiming():null,seek:f=>{const at=clamp(f);auto=false;stopClock();audio.pause();if(audio.duration>0)audio.currentTime=at*audio.duration;updateMotion(at);}};
 function showSetup(){
+ document.body.classList.add('lic-setup-open');
  $('choiceSetup').hidden=false;$('choiceProgress').hidden=true;scene.hidden=true;document.querySelector('.choice-footer').hidden=true;$('editProfile').hidden=true;
- $('setupTitle').textContent=gu?'તમારું ઉદાહરણ બનાવો.':'आपका उदाहरण बनाएं.';
- $('setupPrompt').textContent=gu?'Age, Premium Term અને Sum Assured પસંદ કરો.':'Age, Premium Term और Sum Assured चुनें.';
- $('startChoice').textContent=gu?'Presentation શરૂ કરો':'Presentation शुरू करें';
- const form=$('setupForm');form.elements.age.value=profile.age;form.elements.bsa.value=profile.bsa;
- function terms(){const allowed=validPpts(Number(form.elements.age.value)),selected=Number(form.elements.ppt.value)||profile.ppt;form.elements.ppt.innerHTML=allowed.map(p=>'<option value="'+p+'">'+p+' '+C.years+'</option>').join('');form.elements.ppt.value=allowed.includes(selected)?selected:(allowed.at(-1)??'');}
- terms();form.elements.age.oninput=terms;
- form.onsubmit=e=>{
-  e.preventDefault();
-  try{profile=setupProfile();started=true;index=0;auto=true;paused=false;$('choiceSetup').hidden=true;$('choiceProgress').hidden=false;scene.hidden=false;document.querySelector('.choice-footer').hidden=false;$('editProfile').hidden=shared;render();loadAudio(true);}catch(error){$('setupError').textContent=error.message;}
- };
+ $('setupTitle').textContent='Plan details';$('setupPrompt').textContent='Enter the details, then Present or Share.';$('startChoice').textContent='Present →';
+ setupController=mountUtsavSetup($('choiceSetupFields'),{profile,choice:true,onChange:value=>{$('startChoice').disabled=!value;}});
+ $('setupForm').onsubmit=e=>{e.preventDefault();try{profile=setupProfile();started=true;index=0;auto=true;paused=false;document.body.classList.remove('lic-setup-open');$('choiceSetup').hidden=true;$('choiceProgress').hidden=false;scene.hidden=false;document.querySelector('.choice-footer').hidden=false;$('editProfile').hidden=shared;render();loadAudio(true);}catch(error){$('setupError').textContent=error.message;}};
 }
+
 if(shared){render();loadAudio(true);}else showSetup();

@@ -16,6 +16,9 @@
   <!-- Resolve the story before stylesheets, images or the controller can delay paint. -->
   <script id="bimaScenarioBootstrap">
     (() => {
+      const launchParams=new URLSearchParams(location.search);
+      const internal=launchParams.get('render')==='video'&&window.parent!==window&&(()=>{try{return window.parent.location.origin===location.origin;}catch{return false;}})();
+      if(launchParams.get('view')!=='shared'&&!internal){const setup=new URL('presentations.html',location.href);setup.search=location.search;if(!setup.searchParams.has('scenario'))setup.searchParams.set('scenario','business');location.replace(setup.href);return;}
       const anniversary = new URLSearchParams(location.search).get('scenario') === 'anniversary';
       document.documentElement.dataset.bimaScenario = anniversary ? 'anniversary' : 'business';
       const preload = document.createElement('link');

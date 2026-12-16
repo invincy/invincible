@@ -26,12 +26,12 @@ const server=http.createServer((req,res)=>{
   await page.goto(base+'/lic/jeevan-lakshya/');
   await page.waitForSelector('#configurationPanel');assert.equal(await page.locator('#stageContainer').getAttribute('data-flow-step'),'configure');
   assert.equal(await page.locator('#storyNarration').evaluate(a=>a.paused),true,'No narration before Start');
-  assert.equal(await page.locator('#setupPremium').innerText(),'₹9,222');assert.equal(await page.locator('#profileAge option').count(),33);
-  await page.getByLabel('Parent age',{exact:true}).selectOption('30');await page.getByLabel('Policy term',{exact:true}).selectOption('21');await page.getByLabel('Cover amount · ₹',{exact:true}).fill('500000');
+  assert.equal(await page.locator('#setupPremium').innerText(),'₹9,222');assert.equal(await page.locator('#profileAge').getAttribute('type'),'number');
+  await page.getByLabel('Entry age',{exact:true}).fill('30');await page.getByLabel('Policy term',{exact:true}).selectOption('21');await page.getByLabel('Sum Assured (₹)',{exact:true}).fill('500000');
   assert.equal(await page.locator('#setupPremium').innerText(),'₹26,003');assert.match(await page.locator('#setupTerm').innerText(),/Pay 18 years.*21-year.*5,00,000/);
-  await page.fill('#profileCover','190000');assert.equal(await page.locator('#openPreviewBtn').isDisabled(),true);assert.match(await page.locator('#setupError').innerText(),/at least/);await page.fill('#profileCover','500000');
-  await page.selectOption('#profileAge','20');await page.selectOption('#profileTerm','17');assert.equal(await page.locator('#openPreviewBtn').isDisabled(),true);assert.match(await page.locator('#setupError').innerText(),/unavailable/);
-  await page.selectOption('#profileAge','30');await page.selectOption('#profileTerm','21');
+  await page.fill('#profileCover','190000');assert.equal(await page.locator('#openPreviewBtn').isDisabled(),true);assert.match(await page.locator('#setupError').innerText(),/Check Sum Assured/);await page.fill('#profileCover','500000');
+  await page.fill('#profileAge','20');await page.selectOption('#profileTerm','17');assert.equal(await page.locator('#openPreviewBtn').isDisabled(),true);assert.match(await page.locator('#setupError').innerText(),/unavailable/);
+  await page.fill('#profileAge','30');await page.selectOption('#profileTerm','21');
   await page.locator('.lic-share-trigger:visible').click();assert.equal(await page.locator('#planShare-age').inputValue(),'30');assert.equal(await page.locator('#planShare-term').inputValue(),'21');assert.equal(await page.locator('#planShare-sa').inputValue(),'500000');assert.match(await page.locator('.lic-share-preview').innerText(),/26,003/);await page.locator('.lic-share-close').click();
   if([390,1440].includes(width))await page.locator('#configurationPanel').screenshot({path:`${out}/${width}-setup.png`});
   const geometry=await page.locator('#configurationPanel').evaluate(e=>({width:e.scrollWidth,client:e.clientWidth}));assert.ok(geometry.width<=geometry.client+1,'Setup has no horizontal overflow');
@@ -81,7 +81,7 @@ const server=http.createServer((req,res)=>{
    await fallback.clock.fastForward(2800);assert.equal(await fallback.locator('#stageContainer').getAttribute('data-flow-step'),'preview','Unavailable audio continues without a goal gate');
    await fallback.locator('[data-scene-id="intro"]').click();await fallback.getByRole('button',{name:'Skip introduction'}).click();
    assert.equal(await fallback.locator('#stageContainer').getAttribute('data-flow-step'),'preview','Skip goes directly to premium');
-   await fallback.locator('[data-scene-id="configure"]').click();await fallback.clock.fastForward(30000);
+   await fallback.locator('#editPlanDetails').click();await fallback.clock.fastForward(30000);
    assert.equal(await fallback.locator('#stageContainer').getAttribute('data-flow-step'),'configure','Navigation cancels pending opening and premium callbacks');await fallback.close();
 
   }

@@ -30,7 +30,7 @@ if(params.get('view')==='shared'){
  function showSetup(name,{push=false,focus=false}={}){
   scenario=name;
   if(push){const url=new URL(location.href);url.searchParams.set('scenario',name);history.pushState({bimaSetup:true},'',url.href);}
-  choice.hidden=true;setup.hidden=false;document.getElementById('scenarioTitle').textContent=names[name];
+  choice.hidden=true;setup.hidden=false;document.getElementById('scenarioTitle').textContent='Plan details';document.getElementById('setupHeading').textContent=names[name];
   back.href='presentations.html';back.setAttribute('aria-label','Choose presentation');
   if(!profileMounted){
    profileMounted=true;
