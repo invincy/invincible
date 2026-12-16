@@ -1,9 +1,9 @@
-import {mountWindWatch} from './wind-sequence.js?v=2026121623';
+import {mountWindWatch} from './wind-sequence.js?v=2026121625';
 import {mountWeather} from './weather.js?v=2026121504';
 import {direct} from './direction.js?v=2026121504';
-import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121623';
+import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121625';
 import {mountRainScene} from './rain-scene.js?v=2026121504';
-import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121623';
+import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121625';
 import {createPresentationAudio} from '../../creator/presentation/audio.js?v=2026121203';
 import {createPresentationController} from '../../creator/presentation/controller.js?v=2026121203';
 
@@ -31,20 +31,32 @@ export function openMonsoon(){
  let lastFocus='';
  const chapter=()=>chapters[chapterIndex];
  const status=(message='')=>{$('sceneStatus').textContent=message;clearTimeout(toastTimer);if(message)toastTimer=setTimeout(()=>{if(!closed)$('sceneStatus').textContent='';},6000);};
+ const sunCanvas=document.createElement('canvas');
+ sunCanvas.style.cssText='display:none;position:absolute;inset:0;width:100%;height:100%';
+ $('coastalHost').append(sunCanvas);
+ let sunDraw;
  function draw(next){
+  const solar=chapter().id==='heating';
+  sunCanvas.style.display=solar?'block':'none';
   state=next;
   const film=!!(chapterIndex&&mode==='watch'&&next.focus&&!(next.chapter==='rain'&&next.phase===0&&next.fraction<.79));
   if(weather)weather.canvas.hidden=!film;
   const windWatch=chapterIndex===0&&mode==='watch'&&!!next.beatId;
   wind.canvas.style.display=chapterIndex===0?'block':'none';wind.canvas.hidden=chapterIndex!==0;
-  focus.hidden=film||windWatch;
+  focus.hidden=solar||film||windWatch;
   if(next.focus){
    if(next.focus!==lastFocus){
     focus.textContent=lastFocus=next.focus;
     if(mode==='watch'&&host.dataset.playing==='true'&&!document.hidden)playCue(next);
    }
    focus.style.opacity=next.fade;focus.style.transform='translateY('+((1-next.fade)*9)+'px)';
-  }if(chapterIndex===0){if(windWatch)wind.draw(next.beatId,next.fraction,reduced.matches?0:next.time);else wind.draw('explore',1,reduced.matches?0:next.time,state);}else if(film){$('earthHost').hidden=$('rainHost').hidden=true;weather.draw(next);}else{const lifting=chapter().id==='rain'&&state.phase===0&&!state.toggle;$('earthHost').hidden=lifting;$('rainHost').hidden=!lifting;if(lifting){rain??=mountRainScene($('rainHost'));rain.draw({...state,reduced:reduced.matches});}else earth?.draw({...state,reduced:reduced.matches,guided:mode==='watch'});}const c=chapter();$('seasonControl').hidden=c.id!=='jets'||state.phase!==1;if(c.id==='jets'){$('seasonControl').textContent=state.month===7?'July · Summer':'January · Winter';const toggleLabel=state.phase===0?'Bay flow':'Surface';document.querySelector('.pressure-control span').textContent=toggleLabel;$('pressureLabels').setAttribute('aria-label',toggleLabel);}if(c.id==='rain'){const toggleLabel=state.phase===1?'Break':state.phase===0?'Globe':'Clouds';document.querySelector('.pressure-control span').textContent=toggleLabel;$('pressureLabels').setAttribute('aria-label',toggleLabel);}if(c.id!=='coast'&&c.id!=='coriolis')$('pressureLabels').checked=!!state.toggle;const value=chapterIndex===0?Math.round(state.heating*100):c.id==='coriolis'?state.latitude:c.id==='belts'?state.latitude:c.id==='seasons'?state.month:c.id==='india'?state.phase+1:c.id==='jets'||c.id==='rain'?state.phase:state.factor;if(Number($('heating').value)!==value)$('heating').value=value;const formatted=c.id==='variability'&&state.phase===1?(value<0?'Negative':value>0?'Positive':'Neutral'):formatControl(c,value);if($('heatValue').value!==formatted)$('heatValue').value=formatted;$('heating').setAttribute('aria-valuetext',formatted);if(c.id==='coriolis'){$('pressureLabels').checked=state.rotating;$('headingControl').textContent='Heading · '+['North ↑','East →','South ↓','West ←'][Math.round(state.heading/90)%4];$('headingControl').setAttribute('aria-label','Initial heading '+['North','East','South','West'][Math.round(state.heading/90)%4]+'. Change direction');}host.dataset.mode=mode;host.dataset.chapter=c.id;host.dataset.phase=String(state.phase??state.stage);}
+  }if(chapterIndex===0){if(windWatch)wind.draw(next.beatId,next.fraction,reduced.matches?0:next.time);else wind.draw('explore',1,reduced.matches?0:next.time,state);}else if(solar){
+    const rect=$('coastalHost').getBoundingClientRect(),limit=dock.getBoundingClientRect().top;
+    const height=Math.max(1,Math.min(rect.height,limit-rect.top-4)),scale=Math.min(1.6,devicePixelRatio||1);
+    const w=Math.max(1,Math.round(rect.width*scale)),h=Math.round(height*scale);
+    if(sunCanvas.width!==w||sunCanvas.height!==h){sunCanvas.width=w;sunCanvas.height=h;sunCanvas.style.height=height+'px'}
+    sunDraw?.(next.time,mode==='watch'?null:next.latitude,next.toggle);
+   }else if(film){$('earthHost').hidden=$('rainHost').hidden=true;weather.draw(next);}else{const lifting=chapter().id==='rain'&&state.phase===0&&!state.toggle;$('earthHost').hidden=lifting;$('rainHost').hidden=!lifting;if(lifting){rain??=mountRainScene($('rainHost'));rain.draw({...state,reduced:reduced.matches});}else earth?.draw({...state,reduced:reduced.matches,guided:mode==='watch'});}const c=chapter();$('seasonControl').hidden=c.id!=='jets'||state.phase!==1;if(c.id==='jets'){$('seasonControl').textContent=state.month===7?'July · Summer':'January · Winter';const toggleLabel=state.phase===0?'Bay flow':'Surface';document.querySelector('.pressure-control span').textContent=toggleLabel;$('pressureLabels').setAttribute('aria-label',toggleLabel);}if(c.id==='rain'){const toggleLabel=state.phase===1?'Break':state.phase===0?'Globe':'Clouds';document.querySelector('.pressure-control span').textContent=toggleLabel;$('pressureLabels').setAttribute('aria-label',toggleLabel);}if(c.id!=='coast'&&c.id!=='coriolis')$('pressureLabels').checked=!!state.toggle;const value=chapterIndex===0?Math.round(state.heating*100):c.id==='coriolis'?state.latitude:c.id==='belts'?state.latitude:c.id==='seasons'?state.month:c.id==='india'?state.phase+1:c.id==='jets'||c.id==='rain'?state.phase:state.factor;if(Number($('heating').value)!==value)$('heating').value=value;const formatted=c.id==='variability'&&state.phase===1?(value<0?'Negative':value>0?'Positive':'Neutral'):formatControl(c,value);if($('heatValue').value!==formatted)$('heatValue').value=formatted;$('heating').setAttribute('aria-valuetext',formatted);if(c.id==='coriolis'){$('pressureLabels').checked=state.rotating;$('headingControl').textContent='Heading · '+['North ↑','East →','South ↓','West ←'][Math.round(state.heading/90)%4];$('headingControl').setAttribute('aria-label','Initial heading '+['North','East','South','West'][Math.round(state.heading/90)%4]+'. Change direction');}host.dataset.mode=mode;host.dataset.chapter=c.id;host.dataset.phase=String(state.phase??state.stage);}
  function stopExplore(){cancelAnimationFrame(frame);frame=0;last=0;}
  function animate(now){if(closed||mode!=='explore'||document.hidden||reduced.matches)return;if(last&&now-last<30){frame=requestAnimationFrame(animate);return;}if(last)clock+=Math.min(.12,(now-last)/1000);last=now;if(state)draw({...state,time:clock,...(chapter().id==='coriolis'?{progress:(clock%12)/12}:{})});frame=requestAnimationFrame(animate);}
  function startExplore(){stopExplore();if(!document.hidden&&!reduced.matches)frame=requestAnimationFrame(animate);}
@@ -88,21 +100,22 @@ export function openMonsoon(){
  function run(task){Promise.resolve().then(task).catch(error=>{if(!closed&&error.name!=='AbortError'){host.dataset.loading='false';$('geoReplay').disabled=false;status(chapterIndex?'Could not load this chapter. Try Replay or choose another stage.':'Tap Watch to play the narration.');}});}
  async function loadChapter(index,{play=false,updateUrl=true}={}){
   sound?.pause();lastFocus='';focus.textContent='';const token=++loadToken;host.dataset.loading='true';$('watchMode').disabled=true;$('geoReplay').disabled=true;clearTimeout(advanceTimer);stopExplore();const previous=controller;controller=null;if(previous)await previous.destroy();if(closed||token!==loadToken)return;
-  chapterIndex=Math.round(clamp(index,0,chapters.length-1));const c=chapter();labels=c.checked;heading=0;month=7;clock=0;state=null;host.dataset.chapter=c.id;document.querySelectorAll('[data-chapter]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.chapter)===chapterIndex?'step':'false'));
-  $('coastalHost').hidden=chapterIndex!==0;$('earthHost').hidden=chapterIndex===0;$('rainHost').hidden=true;$('headingControl').hidden=c.id!=='coriolis';$('seasonControl').hidden=c.id!=='jets';$('sceneNext').hidden=true;
+  chapterIndex=Math.round(clamp(index,0,chapters.length-1));const c=chapter();labels=c.checked;heading=0;month=7;clock=0;state=null;host.dataset.chapter=c.id;document.querySelectorAll('button[data-chapter]').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.chapter)===chapterIndex?'step':'false'));
+  $('coastalHost').hidden=chapterIndex>1;$('earthHost').hidden=chapterIndex<2;$('rainHost').hidden=true;$('headingControl').hidden=c.id!=='coriolis';$('seasonControl').hidden=c.id!=='jets';$('sceneNext').hidden=true;
   $('stageMenu').querySelector('.stage-long').textContent=`Stage ${chapterIndex+1} · ${c.title}`;$('stageMenu').querySelector('.stage-short').textContent=`${chapterIndex+1} · ${c.short}`;
   const input=$('heating');input.min=c.min;input.max=c.max;input.step=c.step||1;input.value=c.value;input.setAttribute('aria-label',c.control);document.querySelector('.heat-control label').textContent=c.control;document.querySelector('.pressure-control span').textContent=c.toggle;$('pressureLabels').checked=labels;$('pressureLabels').setAttribute('aria-label',chapterIndex===0?'Show pressure':c.toggle);
   if(updateUrl){const url=new URL(location.href);url.searchParams.set('stage',chapterIndex+1);url.searchParams.delete('autoplay');history.replaceState(null,'',url);}
   mode=play?'watch':'explore';host.dataset.mode=mode;$('watchMode').setAttribute('aria-pressed',String(play));$('exploreMode').setAttribute('aria-pressed',String(!play));
   if(weather)weather.canvas.hidden=true;
-  if(chapterIndex&&!weather){weather=mountWeather($('monsoonStage'));weather.canvas.hidden=true;}
-  if(chapterIndex){await weather.ready;if(closed||token!==loadToken)return;}
-  if(chapterIndex&&!earth){status('Loading Earth…');const {mountEarthScene}=await import('./earth.mjs?v=2026121504');if(closed||token!==loadToken)return;earth=mountEarthScene($('earthHost'),{onGesture:()=>setMode('explore')});}
+  if(chapterIndex===1&&!sunDraw){const {solarScene}=await import('./heating/solar.js?v=2026121625');sunDraw=await solarScene(sunCanvas);if(closed||token!==loadToken)return;}
+  if(chapterIndex>1&&!weather){weather=mountWeather($('monsoonStage'));weather.canvas.hidden=true;}
+  if(chapterIndex>1){await weather.ready;if(closed||token!==loadToken)return;}
+  if(chapterIndex>1&&!earth){status('Loading Earth…');const {mountEarthScene}=await import('./earth.mjs?v=2026121504');if(closed||token!==loadToken)return;earth=mountEarthScene($('earthHost'),{onGesture:()=>setMode('explore')});}
   if(!chapterIndex)await wind.ready;
   const rows=await chapterRecordings(c);if(closed||token!==loadToken)return;
   timeline=lessonTimeline(rows.map(r=>({...r,url:new URL((chapterIndex?'./'+c.id+'/audio/':'./audio/')+r.file,import.meta.url).href})));
   initSeek();
-  const renderer={draw(time){if(mode!=='watch'||closed||token!==loadToken)return;const next=chapterIndex===0?watchState(timeline,time,labels):chapterWatchState(c,timeline,time,labels);if(chapterIndex===0){const beat=timeline.beats[next.stage];next.fraction=clamp((time-beat.startSeconds)/beat.durationSeconds);draw(next);}else draw(direct(next,chapterIndex,timeline,time));},isReady:()=>true,destroy(){}};
+  const renderer={draw(time){if(mode!=='watch'||closed||token!==loadToken)return;const next=chapterIndex===0?watchState(timeline,time,labels):chapterWatchState(c,timeline,time,labels);if(chapterIndex===0){const beat=timeline.beats[next.stage];next.fraction=clamp((time-beat.startSeconds)/beat.durationSeconds);draw(next);}else if(chapterIndex===1)draw(chapterState(c,{value:Number($('heating').value),toggle:labels,time}));else draw(direct(next,chapterIndex-1,timeline,time));},isReady:()=>true,destroy(){}};
   const audio=createPresentationAudio(timeline,clip=>clip.url);
   controller=createPresentationController({renderer,audio,duration:timeline.duration,onState(playback){
    if(closed||token!==loadToken)return;const playing=mode==='watch'&&playback.playing;if(!playing)sound?.pause();host.dataset.playing=String(playing);host.dataset.playhead=String(playback.time);host.dataset.duration=String(timeline.duration);
@@ -126,13 +139,14 @@ export function openMonsoon(){
  $('stageMenu').onclick=()=>{$('lessonDialog').showModal();controller?.pause();clearTimeout(advanceTimer);advanceTimer=0;stopExplore();};
  $('geoFullscreen').hidden=!document.documentElement.requestFullscreen;$('geoFullscreen').onclick=()=>{$('lessonDialog').close();const task=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();Promise.resolve(task).catch(()=>status('Full screen is unavailable in this browser.'));};
  $('closeDialog').onclick=()=>{$('lessonDialog').close();};$('lessonDialog').addEventListener('close',()=>{if(mode==='explore')startExplore();});
- document.querySelectorAll('[data-chapter]').forEach(button=>button.onclick=()=>{$('lessonDialog').close();run(()=>loadChapter(Number(button.dataset.chapter),{play:true}));});
+ document.querySelectorAll('button[data-chapter]').forEach(button=>button.onclick=()=>{$('lessonDialog').close();run(()=>loadChapter(Number(button.dataset.chapter),{play:true}));});
  $('sceneNext').onclick=()=>{if(chapterIndex<chapters.length-1)run(()=>loadChapter(chapterIndex+1,{play:mode==='watch'}));else{setMode('explore');$('sceneNext').hidden=true;}};
  document.addEventListener('visibilitychange',()=>{if(document.hidden){controller?.pause();clearTimeout(advanceTimer);advanceTimer=0;stopExplore();}else if(mode==='explore'&&!$('lessonDialog').open)startExplore();});
  reduced.addEventListener('change',()=>{if(state)draw(state);if(mode==='explore')startExplore();});
  window.addEventListener('pagehide',event=>{controller?.pause();clearTimeout(advanceTimer);stopExplore();if(!event.persisted){closed=true;void controller?.destroy();wind.destroy();rain?.destroy();earth?.destroy();}});
  window.addEventListener('pageshow',event=>{if(event.persisted&&mode==='explore')startExplore();});
  document.addEventListener('keydown',event=>{if(event.code==='Space'&&!/INPUT|BUTTON|A|SUMMARY|TEXTAREA|SELECT/.test(event.target.tagName)){event.preventDefault();$('watchMode').click();}});
+ new ResizeObserver(()=>{if(!closed&&state&&chapterIndex===1&&sunDraw)draw(state)}).observe($('coastalHost'));
  const params=new URL(location.href).searchParams;run(()=>loadChapter((Number(params.get('stage'))||1)-1,{play:params.get('autoplay')==='1',updateUrl:false}));
  return{get controller(){return controller;},scene:wind,get state(){return state;},destroy(){closed=true;clearTimeout(toastTimer);clearTimeout(advanceTimer);stopExplore();wind.destroy();rain?.destroy();earth?.destroy();return controller?.destroy();}};
 }

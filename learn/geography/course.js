@@ -1,7 +1,8 @@
-import {clamp,beatAt} from './model.js?v=2026121623';
+import {clamp,beatAt} from './model.js?v=2026121625';
 import {coriolisWatchState,coriolisState} from './coriolis/model.js';
 export const chapters=[
  {id:'coast',title:'Why does wind blow?',short:'Wind & sea breeze',control:'Ground Heating',min:0,max:100,value:65,toggle:'Pressure',checked:false,cues:[]},
+ {id:'heating',title:'Unequal heating of Earth',short:'Unequal heating',control:'Latitude',min:0,max:70,step:1,value:60,toggle:'Atmosphere',checked:true,cues:[]},
  {id:'coriolis',title:'Earth’s rotation',short:'Earth’s rotation',control:'Latitude',min:-60,max:60,value:30,toggle:'Rotation',checked:true,cues:['Rotation off · straight motion','Northern Hemisphere · travel-right','Southbound · still travel-right','Southern Hemisphere · travel-left','Equator · horizontal effect is zero','Try a different heading']},
  {id:'belts',title:'Pressure belts & cells',short:'Pressure belts',control:'Latitude',min:-90,max:90,step:30,value:30,toggle:'Pressure',checked:false,cues:['Equatorial low · rising air','Hadley cell · sinking near 30°','Hadley · Ferrel · Polar','Surface winds · named by origin']},
  {id:'seasons',title:'Seasons & ITCZ',short:'Seasons & ITCZ',control:'Month',min:1,max:12,value:7,toggle:'ITCZ',checked:true,cues:['Tilt shifts seasonal heating','Trade winds converge','South Asia · summer shift']},
@@ -23,11 +24,11 @@ export function chapterWatchState(chapter,timeline,time,toggle=false){
 }
 export function formatControl(chapter,value){
  if(chapter.id==='coast')return value+'%';
- if(['coriolis','belts'].includes(chapter.id))return Math.abs(value)+'°'+(value>0?'N':value<0?'S':'');
+ if(['heating','coriolis','belts'].includes(chapter.id))return Math.abs(value)+'°'+(value>0?'N':value<0?'S':'');
  if(chapter.id==='seasons')return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][value-1];
  if(chapter.id==='india')return ['Pressure','Crossing','Branches'][value-1];
  if(chapter.id==='jets')return ['Somali','Westerly','Easterly'][value];
  if(chapter.id==='rain')return ['Lift','Trough','Retreat'][value];
  return value<0?'Cool phase':value>0?'Warm phase':'Neutral';
 }
-export async function chapterRecordings(chapter){return chapter.id==='coast'?(await import('./recordings.js?v=2026121623')).recordings:(await import(`./${chapter.id}/recordings.js?v=2026121504`)).recordings;}
+export async function chapterRecordings(chapter){return chapter.id==='coast'?(await import('./recordings.js?v=2026121625')).recordings:(await import(`./${chapter.id}/recordings.js?v=2026121504`)).recordings;}
