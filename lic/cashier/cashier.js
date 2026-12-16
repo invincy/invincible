@@ -195,10 +195,20 @@ function render() {
   $('entry').hidden = !entering;
   $('counting').hidden = entering;
   $('work').classList.toggle('entering', entering);
-  if (entering) updateEntry();
+  $('premium').hidden = !entering;
   syncPad();
   $('heading').textContent = draft.target ? 'Editing #' + draft.serial : 'Total to collect';
   $('total').textContent = ru(due);
+  if (entering) updateEntry();
+  $('collectLabel').textContent = draft.target ? 'Edit #' + draft.serial : 'To collect';
+  $('dueAmount').textContent = due ? ru(due) : 'Add premium';
+  $('premiumList').textContent =
+    draft.amounts.length > 1
+      ? draft.amounts
+          .slice(0, 4)
+          .map((a) => ru(money(a.amount)))
+          .join(' + ') + (draft.amounts.length > 4 ? ' + ' + (draft.amounts.length - 4) + ' more' : '')
+      : '';
   $('chips').innerHTML = draft.amounts
     .map(
       (a, i) =>
@@ -222,29 +232,21 @@ function render() {
     draft.returned.loose > Math.max(0, available.loose);
   const card = $('change');
   card.hidden = !due;
-  $('cashHint').hidden = !!due || !!selected;
+  $('cashHint').hidden = !!due;
   const label = diff < 0 ? 'Short by' : mismatch ? 'Change mismatch' : diff ? 'Return change' : 'Exact amount';
-  card.style.setProperty('--tone', mismatch ? 'var(--error)' : 'var(--success)');
+  card.style.setProperty('--tone', diff < 0 ? 'var(--amber)' : mismatch ? 'var(--error)' : 'var(--success)');
   const pills = units
     .filter((n) => draft.returned.counts[n])
     .map((n) => `<i style="background:${colors[units.indexOf(n)]}">₹${n} × ${draft.returned.counts[n]}</i>`);
   if (draft.returned.loose) pills.push('Misc ' + ru(draft.returned.loose));
-  const breakdown =
-    pills.slice(0, 2).join('') +
-    (pills.length > 2
-      ? '<em> +' + (pills.length - 2) + '</em><span class="rest">' + pills.slice(2).join('') + '</span>'
-      : '');
+  const mix = pills.slice(0, 2).join('') + (pills.length > 2 ? ' +' + (pills.length - 2) : '');
   const detail =
-    diff < 0
-      ? ''
-      : mismatch
-        ? 'Entered ' + ru(sum(draft.returned)) + ' · Edit'
-        : diff
-          ? breakdown + '<span class="editMix">Edit change ›</span>'
-          : 'No change due';
+    diff < 0 ? '' : mismatch ? 'Entered ' + ru(sum(draft.returned)) + ' · Edit' : diff ? mix : 'No change due';
   card.innerHTML = !due
     ? ''
-    : `<div>${label}<b>${ru(Math.abs(diff))}</b></div><span>${detail}${warn ? '<small>Not in tracked stock</small>' : ''}</span>`;
+    : `<span>${label}${diff > 0 ? ' ›' : ''}</span><b>${ru(Math.abs(diff))}</b><span class="mix">${detail}</span>${warn ? '<small>Not in tracked stock</small>' : ''}`;
+  card.classList.toggle('large', ru(Math.abs(diff)).length > 9);
+  $('received').classList.toggle('large', ru(paid).length > 9);
   card.disabled = !due || diff < 0 || (!diff && !mismatch);
   $('nextTransaction').textContent = draft.target ? 'Save correction' : 'Save & Next →';
   $('nextTransaction').disabled = !due || mismatch || locked || !!draft.typing;
@@ -393,7 +395,7 @@ function syncPad() {
   $('numberPad').hidden = !selected;
   $('finishCount').hidden = !selected;
   $('unit').textContent = '₹' + selected;
-  $('cashHint').hidden = !!total() || !!selected;
+
   $('dock').classList.toggle('typing', !!selected);
   for (const row of $('notes').children) row.classList.toggle('active', Number(row.dataset.note) === selected);
 }
@@ -450,7 +452,6 @@ $('premium').onclick = (event) => {
     change(() => draft.amounts.splice(Number(chip.dataset.remove), 1));
     return;
   }
-  if (!entering) premium();
 };
 $('undo').onclick = () => {
   finishCount();

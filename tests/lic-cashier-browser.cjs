@@ -77,7 +77,7 @@ const server = http.createServer((req, res) => {
     await key('600');
     if (process.env.SHOTS) await page.screenshot({ path: '/tmp/premium.png' });
     await tap('#done');
-    assert.equal(await content('#total'), '₹1,850');
+    assert.equal(await content('#dueAmount'), '₹1,850');
     const note = (n, x) => tap('#notes [data-note="' + n + '"] [data-by="' + x + '"]');
     const field = page.locator('#notes [data-note="500"] .count');
     const restingY = (await field.boundingBox()).y;
@@ -135,6 +135,11 @@ const server = http.createServer((req, res) => {
     await note(200, 1);
     await note(200, 1);
     await note(100, 1);
+    assert.match(await content('#change'), /150/);
+    assert((await page.locator('#change').boundingBox()).y < (await y()));
+    await tap('#add');
+    await tap('#done');
+    assert.equal(await content('#dueAmount'), '₹1,850');
     assert.match(await content('#change'), /150/);
     for (const [width, height] of [
       [354, 680],

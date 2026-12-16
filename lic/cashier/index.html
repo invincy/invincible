@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <title>Cashier · Invincible LIC</title>
     <meta name="theme-color" content="#ffffff" />
-    <script src="theme.js?v=counter10"></script>
+    <script src="theme.js?v=balance11"></script>
     <link rel="icon" href="../../favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="cashier.css?v=counter10" />
+    <link rel="stylesheet" href="cashier.css?v=balance11" />
   </head>
   <body class="cashier-page">
     <main>
@@ -45,24 +45,31 @@
           </div>
         </section>
         <section id="counting">
+          <div id="balanceBar">
+            <div id="inTotal">
+              <small>Cash received</small><strong id="received"></strong><small id="pieces"></small>
+            </div>
+            <button id="change" aria-live="polite" hidden></button>
+            <div id="cashHint" hidden>Enter a premium to calculate change</div>
+          </div>
           <div id="cashCard">
-            <div class="line"><b>Cash received</b><strong id="received"></strong></div>
             <div id="notes"></div>
             <div id="coins"><button id="coin">Coins</button><button id="misc">Misc ₹0</button></div>
           </div>
           <div class="line" id="tools">
-            <small id="pieces"></small><button id="undo">↶ Undo</button><button id="clear">Clear</button>
+            <button id="undo">↶ Undo</button><button id="clear">Clear</button
+            ><button id="finishCount">Done</button>
           </div>
           <section id="dock">
-            <div id="cashHint" hidden>Count cash, then add the premium to calculate change.</div>
-            <button id="change" class="line" hidden></button>
             <div id="numberPad" hidden>
               <div id="bundles"><strong id="unit"></strong></div>
               <div class="grid" id="digits"></div>
             </div>
             <footer>
-              <button id="add">＋ Add premium</button>
-              <button id="finishCount">Done</button>
+              <button id="add">
+                <span id="collectLabel">To collect</span><strong id="dueAmount"></strong
+                ><span id="premiumList"></span>
+              </button>
               <button id="nextTransaction" class="primary">Save &amp; Next →</button>
             </footer>
           </section>
@@ -72,6 +79,6 @@
     </main>
     <dialog id="sheet"></dialog>
     <dialog id="pad"></dialog>
-    <script type="module" src="cashier.js?v=counter10"></script>
+    <script type="module" src="cashier.js?v=balance11"></script>
   </body>
 </html>
