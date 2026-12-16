@@ -22,10 +22,12 @@ function Workspace({space,uid}){
   </header>
   {error?<p role="alert">Unable to load team tasks.</p>:tasks.map(task=>{
     const who=assignee(space,task.assignedUid,uid);
+    const creator=task.createdByUid?assignee(space,task.createdByUid,uid):null;
     return <a className="team-cell" key={task.id} style={{'--person':who.color}}
       href={url+(task.lead?'&leads':'&tasks')+'&task='+encodeURIComponent(task.id)}>
       <span>{task.lead?.name&&<b>{task.lead.name} · </b>}{task.nextAction||task.category}</span>
-      <small>{who.name} · {task.due}</small>
+      <small>Assigned to {who.name} · {task.due}</small>
+      {creator&&<small style={{color:creator.color}}>Created by {creator.name}</small>}
     </a>
   })}
  </section>

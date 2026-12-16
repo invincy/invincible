@@ -1,7 +1,7 @@
 import {db,auth} from '../../shared/firebase-client.js';
 import * as firestore from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {createFirestoreDriver,crmWorkspacePath} from './firestore-driver.mjs';
-import {createCrmRepository} from './operations.mjs?v=4';
+import {createCrmRepository} from './operations.mjs?v=5';
 export async function executeCrm(payload,isCurrent) {
   const user=auth.currentUser;if(!user)throw Error('Open Dashboard to restore your Invincible session.');
   const valid=()=>isCurrent()&&auth.currentUser?.uid===user.uid;

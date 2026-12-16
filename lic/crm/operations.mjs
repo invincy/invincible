@@ -81,7 +81,17 @@ export function createCrmRepository(db) {
   if(action==='customerTimeline') {
    await db.runTransaction(tx=>access(tx,ref,auth));const customerId=id(d.id),events=[];
    const ps=await ref.collection('policies').where('customerId','==',customerId).limit(100).get();for(const p of ps.docs){const hs=await listing(p.ref.collection('history'));for(const h of hs.rows)events.push({...h,kind:'Policy history',policyId:p.id});}
-   for(const [coll,kind]of [['communications','Communication'],['followups','Follow-up']]){const records=await ref.collection(coll).where('customerId','==',customerId).limit(200).get();for(const r of records.docs)events.push({...r.data(),id:r.id,kind,at:r.data().at||r.data().updatedAt});}
+   for(const [coll,kind] of [['communications','Communication'],['audit','Customer']]){
+    const records=await ref.collection(coll).where('customerId','==',customerId).limit(500).get();
+    for(const r of records.docs)events.push({...r.data(),id:r.id,kind});
+   }
+   const tasks=await ref.collection('followups').where('customerId','==',customerId).limit(200).get();
+   for(const task of tasks.docs){
+    const history=await listing(task.ref.collection('history'));
+    for(const entry of history.rows)if(entry.value?.customerId===customerId)
+      events.push({...entry,kind:'Follow-up',taskId:task.id});
+    if(!history.rows.length)events.push({kind:'Follow-up',at:task.data().updatedAt,uid:task.data().writtenBy,value:task.data(),legacy:true});
+   }
    await db.runTransaction(tx=>access(tx,ref,auth));return {rows:events.sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,500),limit:500};
   }
   if(action==='followupHistory') {
@@ -118,8 +128,13 @@ export function createCrmRepository(db) {
   const op=id(d.operationId),audit=ref.collection('audit').doc(op);
   return db.runTransaction(async tx=>{
    const w=await access(tx,ref,auth,['invite','renameWorkspace','cancelInvitation','removeMember','settings','saveAgency'].includes(action)?'members':'write'),prior=data(await tx.get(audit));if(prior)return prior.result||{ok:true};
-   let result={ok:true};
-   if(action==='invite') {
+   let result={ok:true},activity={};
+   if(action==='logContact'){
+    const customerId=id(d.customerId),method=text(d.method,24),note=text(d.note,2000);
+    if(!['Call','WhatsApp','Meeting','Email','Other'].includes(method)||!note)throw Error('Choose how you contacted them and enter a response.');
+    if(!data(await tx.get(ref.collection('customers').doc(customerId))))throw Error('Customer not found.');
+    activity={customerId,method,note};
+   } else if(action==='invite') {
     if(!w.shared)throw Error('Personal workspaces cannot be shared.');const target=text(d.email).toLowerCase();if(!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(target)||!['editor','viewer'].includes(d.role))throw Error('Valid email and collaborator role required.');
     tx.set(db.collection('licCrmInvitations').doc(ref.id+':'+target),{workspaceId:ref.id,name:w.name,email:target,role:d.role,accepted:false,createdBy:uid,expiresAt:new Date(Date.now()+7*86400000).toISOString(),expiresAtMs:Date.now()+7*86400000});
    } else if(action==='renameWorkspace'){
@@ -162,7 +177,21 @@ export function createCrmRepository(db) {
      if(!D.validDate(draft.due)||!['Pending','Completed','Snoozed'].includes(draft.status))throw Error('Valid due date and task status required.');
      if(draft.customerId&&!data(await tx.get(ref.collection('customers').doc(draft.customerId))))throw Error('Customer not found.');if(draft.policyId&&!data(await tx.get(ref.collection('policies').doc(draft.policyId))))throw Error('Policy not found.');
     }
-    if(draft.assignedUid&&!w.members[draft.assignedUid])throw Error('Assigned user must be a current member.');tx.set(record,{...current,...draft,revision:(current?.revision||0)+1,updatedAt:now,createdAt:current?.createdAt||now});if(action==='saveFollowup')tx.create(record.collection('history').doc(op),{uid,at:now,previous:current||null,value:draft});result={id:record.id};
+    if(draft.assignedUid&&!w.members[draft.assignedUid])throw Error('Assigned user must be a current member.');const tracked=action==='saveCustomer'||action==='saveFollowup';
+    const contact=action==='saveFollowup'?text(d.method,24):'';
+    if(contact&&(!['Call','WhatsApp','Meeting','Email','Other'].includes(contact)||!draft.notes))throw Error('Enter a contact response.');
+    const author=tracked?{
+     createdByUid:current?current.createdByUid||null:uid,
+     updatedByUid:uid,
+     notesByUid:contact||draft.notes!==current?.notes?uid:current?.notesByUid||null
+    }:{};
+    tx.set(record,{...current,...draft,...author,revision:(current?.revision||0)+1,updatedAt:now,createdAt:current?.createdAt||now});
+    if(action==='saveCustomer'){
+     const changed=Object.keys(draft).filter(k=>JSON.stringify(current?.[k])!==JSON.stringify(draft[k]));
+     activity={customerId:record.id,created:!current,changed,note:changed.includes('notes')?draft.notes:'',assignedUid:draft.assignedUid||''};
+    }
+    if(action==='saveFollowup')tx.create(record.collection('history').doc(op),{uid,at:now,previous:current||null,value:draft,method:contact});
+    result={id:record.id};
    } else if(action==='linkPolicy') {
     const pRef=ref.collection('policies').doc(id(d.policyId)),p=data(await tx.get(pRef));if(!p)throw Error('Policy not found.');expect(p,d.revision);const target=d.customerId?id(d.customerId):null;if(target&&!data(await tx.get(ref.collection('customers').doc(target))))throw Error('Customer not found.');tx.update(pRef,{customerId:target,revision:p.revision+1,updatedAt:now});tx.create(pRef.collection('history').doc(op),{uid,at:now,source:'Customer reassignment',changes:[{field:'customerId',old:p.customerId||null,value:target}]});result={previousCustomerId:p.customerId||null,customerId:target,policyId:pRef.id};
    } else if(action==='mergeCustomers') {
@@ -201,7 +230,7 @@ export function createCrmRepository(db) {
     if(record.state!=='Prepared'){const guard=ref.collection('communicationGuards').doc(await hash([d.customerId,d.policyId||'',record.category,record.installment||'',record.state].join(':'))),previous=data(await tx.get(guard));if(previous&&Date.parse(now)-Date.parse(previous.at)<86400000)throw Error('This reminder action was already recorded within the past 24 hours. Check communication history.');tx.set(guard,{at:now,uid});}
     tx.set(ref.collection('communications').doc(op),record);
    } else throw Error('Unknown CRM action.');
-   tx.create(audit,{action,uid,at:now,result});return result;
+   tx.create(audit,{action,uid,at:now,result,...activity});return result;
   });
  };
 }

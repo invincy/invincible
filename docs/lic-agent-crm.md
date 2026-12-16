@@ -132,3 +132,7 @@ Mobile Home keeps Today’s Plan, theme navigation and a compact timer. Use Remi
 The owner can share or delete the selected workspace from the header. Members includes rename, task colours, pending invitations and cancellation. Invitations appear in-app for verified Google emails. Existing private data stays in the personal account. Share from a private workspace offers a team selector or a new, empty shared workspace. Deleting a private workspace skips shared invitation queries. Last opened workspace and section are local preferences scoped to the signed-in UID. No permission rules changed.
 
 Verified with an in-memory CRM repository in Chromium at 320, 390, 768 and 1440 px. Production two-account access and the Firestore emulator were not verified.
+
+### Shared activity
+
+Leads and customers show their creator. Tasks use the assigned member's colour. Use Log contact to record an outcome manually. History shows the author and time in IST. Link a lead to a customer to include its linked activity under Customers → Activity. Member colours reflect current workspace choices. Older records without authors stay unattributed. No automatic call or WhatsApp tracking.
