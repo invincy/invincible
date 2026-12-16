@@ -35,7 +35,12 @@ export async function solarScene(canvas){
  label(t<10.5?'Direct light':'Same light, larger area',W*.5,H*.14,.052);if(t>14)label('Less energy per unit area',W*.5,H*.86,.038,gold);return
  }
  const intro=!lab&&t<5.8,finish=!lab&&t>=46.3;
- const r=S*(P?.372:.35)*(intro?1.12:finish?1+.04*sin(t):1),cx=W*(P?.576:.643),cy=H*.5;
+ const close=lab?0:ramp(37.3,39.8)*(1-ramp(44.7,46.3));
+ const end=lab?0:ramp(55,56.5);
+ const base=S*(P?.372:.35)*(intro?1.12:finish?1+.04*sin(t):1);
+ const r=base*(1+close*(P?3.55:4.6));
+ const cx=W*(P?.576:.643)*(1-close)+close*W*.5+(r-base+base*close)*.621-end*W*(P?.076:.025);
+ const cy=H*.5+(r-base+base*close)*.866+close*S*.028;
  let shift=Math.round(2048*((t*1.45+42)/360))&2047;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
  const k=j*N+i,m=4*k;if(!out[m+3])continue;const p=4*(rows[j]+((cols[k]+shift)&2047)),l=light[k],a=rim[k];
@@ -45,6 +50,11 @@ export async function solarScene(canvas){
  function arc(rad,col,w,a){c.globalAlpha=a;c.beginPath();c.arc(cx,cy,rad,0,2*pi);c.strokeStyle=col;c.lineWidth=S*w;c.stroke();c.globalAlpha=1}
  arc(r,'#98eaff',.003,.85);
  let sx=-S*.032;glow(sx,cy,S*.4,'#ff9829',.55);glow(sx,cy,S*.205,'#ffe988');ellipse(sx,cy,S*.102,S*.102,'#fff6c4');
+ if(end>0){
+ if(P){label('NEXT  /  CHAPTER 3',W*.5,H*.182,.038,blue);label('Coriolis Effect',W*.5,H*.244,.071)}
+ else{label('NEXT  /  CHAPTER 3',W*.23,H*.41,.031,blue);label('Coriolis Effect',W*.23,H*.50,.067)}
+ return
+ }
  if(intro||finish){
  for(let i=-8;i<=8;i++){let y=i/9;line([[cx-r*sqrt(1-y*y),cy+r*y],[cx+r*sqrt(1-y*y),cy+r*y]],Math.abs(i)<3?gold:blue,1.5,.23)}
  for(let i=-1;i<=1;i++){let y=cy+i*r*.86,w=r*(i?.51:.99);glow(cx,y,w*.66,i?'#61cfff':'#fb862d',.32);line([[cx-w,y],[cx+w,y]],i?blue:gold,2.5,.94)}
@@ -56,7 +66,7 @@ export async function solarScene(canvas){
  const lat=lab?latitude:60,showAir=lab?air:t>37.2,high=lab||t>=31.65,low=lab||t<37.3;
  if(showAir){arc(1.07*r,blue,.14*r/S,.17);arc(1.14*r,blue,.0016,.6)}
  function ray(y,xend,alpha){
- let x0=S*.058;line([[x0,y],[xend,y]],gold,2.2,alpha*.81);
+ let x0=S*.058*(1-close);line([[x0,y],[xend,y]],gold,2.2,alpha*.81);
  for(let i=0;i<4;i++){let q=(i*.25+t*.23)%1,x=x0+q*(xend-x0);line([[Math.max(x0,x-S*.035),y],[x,y]],'#fff7ca',3,alpha)}
  }
  if(t<25.5&&!lab){for(let j=-5;j<=5;j++){let b=j*.17;ray(cy+r*b,cx-r*sqrt(1-b*b),ramp(21,23))}}
@@ -68,10 +78,27 @@ export async function solarScene(canvas){
  if(showAir&&j===0){let left=cx-r*sqrt(1.14**2-h*h);line([[left,y],[x,y]],blue,8,1);
  for(let n=0;n<8;n++){let f=(t*.59+n/8)%1;ellipse(left+(x-left)*f,y+sin(n*7)*f*S*.045,S*.0028,S*.0028,white,1-f)}}}
  line(pts,'#ffac26',19,opacity*.58);line(pts,'#fff9b3',8,opacity);let p=pts[6];glow(...p,S*.068,'#ffb334',opacity*.8);
- if(a===0||v>.27)label(a===0?'Equator':Math.round(a)+'° N',p[0]+S*.105,p[1],.033,white);
+ if(close<.01&&(a===0||v>.27))label(a===0?'Equator':Math.round(a)+'° N',p[0]+S*.105,p[1],.033,white);
  if(lat===0)break;
  }
- label(lab?'Solar angle':t<25.5?'Parallel sunlight':t<31.65?'Direct sunlight':t<37.2?'Oblique sunlight':'Longer path through air',W*.5,H*(P?.15:.065),.048);
+ if(close>.25){
+ const yy=cy-r*sin(pi/3),left=cx-r*sqrt(1.14**2-.75),right=cx-r*.5;
+ const f=clamp((close-.25)/.75);
+ line([[left,yy],[right,yy]],'#55e5ff',14,f*.55);
+ for(let x of [left,right])line([[x,yy-.018*S],[x,yy+.018*S]],white,3,f);
+ if(close>.93){
+ label('Atmosphere',(left+right)/2,yy-.177*S,.038,blue);
+ label('Surface',right+.057*S,yy+.105*S,.032,white);
+ const q=ramp(41.6,42.1);
+ for(let i=0;i<11;i++){
+ let x=left+(right-left)*(.15+.7*(i%5)/5),v=(t*.7+i*.31)%1;
+ let dx=S*v*(.045+.08*sin(i*5)),dy=S*v*(i%2?-.24:.26);
+ line([[x,yy],[x+dx,yy+dy]],gold,1.8,q*(1-v));ellipse(x+dx,yy+dy,S*.004,S*.004,gold,q*(1-v));
+ }
+ if(t>43.6)for(let i=0;i<4;i++)glow(left+(right-left)*(.22+i*.17),yy,.048*S,'#ff954a',.5+.4*sin(t*6+i));
+ }
+ }
+ if(lab||close<.014||close>.87)label(lab?'Solar angle':t<25.5?'Parallel sunlight':t<31.65?'Direct sunlight':t<37.2?'Oblique sunlight':t<41.7?'Longer path through air':t<43.7?'Scattering':'Absorption',W*.5,H*(P?.15:.065),.048);
  if(lab){
  label('Equinox noon · '+Math.round(100*cos(lat*pi/180))+'% of equatorial intensity',W*.5,H*(P?.85:.94),.032,gold);
  label('Angle alone · before atmospheric losses',W*.5,H*(P?.89:.982),.026,white)

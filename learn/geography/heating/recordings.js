@@ -57,10 +57,10 @@ export const recordings = [
   },
   {
     "id": "sun7",
-    "title": "Coriolis preview",
-    "file": "sun7.mp3",
-    "durationSeconds": 5.156375,
-    "bytes": 83757,
-    "sha256": "ce0da28ae0b627e94a88c5618057f190524d2ac14f90575f0565146620477ce0"
+    "title": "Next \u00b7 Coriolis Effect",
+    "file": "next3.mp3",
+    "durationSeconds": 8.349583,
+    "bytes": 168524,
+    "sha256": "491dcc2e44478e1254c171e0aec0dd7d8e8fe63b12bfa968df7b300484e1f6b8"
   }
 ];

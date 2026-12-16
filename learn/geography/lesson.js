@@ -1,9 +1,9 @@
-import {mountWindWatch} from './wind-sequence.js?v=2026121625';
+import {mountWindWatch} from './wind-sequence.js?v=2026121626';
 import {mountWeather} from './weather.js?v=2026121504';
 import {direct} from './direction.js?v=2026121504';
-import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121625';
+import {circulationState,lessonTimeline,watchState,clamp} from './model.js?v=2026121626';
 import {mountRainScene} from './rain-scene.js?v=2026121504';
-import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121625';
+import {chapters,chapterState,chapterWatchState,chapterRecordings,formatControl} from './course.js?v=2026121626';
 import {createPresentationAudio} from '../../creator/presentation/audio.js?v=2026121203';
 import {createPresentationController} from '../../creator/presentation/controller.js?v=2026121203';
 
@@ -107,7 +107,7 @@ export function openMonsoon(){
   if(updateUrl){const url=new URL(location.href);url.searchParams.set('stage',chapterIndex+1);url.searchParams.delete('autoplay');history.replaceState(null,'',url);}
   mode=play?'watch':'explore';host.dataset.mode=mode;$('watchMode').setAttribute('aria-pressed',String(play));$('exploreMode').setAttribute('aria-pressed',String(!play));
   if(weather)weather.canvas.hidden=true;
-  if(chapterIndex===1&&!sunDraw){const {solarScene}=await import('./heating/solar.js?v=2026121625');sunDraw=await solarScene(sunCanvas);if(closed||token!==loadToken)return;}
+  if(chapterIndex===1&&!sunDraw){const {solarScene}=await import('./heating/solar.js?v=2026121626');sunDraw=await solarScene(sunCanvas);if(closed||token!==loadToken)return;}
   if(chapterIndex>1&&!weather){weather=mountWeather($('monsoonStage'));weather.canvas.hidden=true;}
   if(chapterIndex>1){await weather.ready;if(closed||token!==loadToken)return;}
   if(chapterIndex>1&&!earth){status('Loading Earth…');const {mountEarthScene}=await import('./earth.mjs?v=2026121504');if(closed||token!==loadToken)return;earth=mountEarthScene($('earthHost'),{onGesture:()=>setMode('explore')});}
