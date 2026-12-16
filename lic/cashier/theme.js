@@ -1,29 +1,36 @@
-// Apply before styles load; this page preference is independent of account data.
 (() => {
   const key = 'invincible.cashier.theme.v1';
-  const system = matchMedia('(prefers-color-scheme: dark)');
-  let preference;
-  try { preference = localStorage.getItem(key); } catch {}
-  if (!['light', 'dark'].includes(preference)) preference = null;
+  let theme = 'light';
+  try {
+    if (localStorage.getItem(key) === 'dark') theme = 'dark';
+  } catch {}
   function apply() {
-    const theme = preference || (system.matches ? 'dark' : 'light');
     document.documentElement.dataset.cashierTheme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#071820' : '#f2f8fa');
-    document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme)));
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0c1421' : '#ffffff';
+    const button = document.getElementById('toggleTheme');
+    if (button) {
+      button.textContent = theme === 'dark' ? '☀︎' : '☾';
+      button.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme');
+    }
+    document
+      .querySelectorAll('[data-theme]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(theme === b.dataset.theme)));
   }
   apply();
-  system.addEventListener('change', () => { if (!preference) apply(); });
-  window.addEventListener('storage', event => {
-    if (event.key !== key && event.key !== null) return;
-    preference = ['light', 'dark'].includes(event.newValue) ? event.newValue : null;
+  document.addEventListener('DOMContentLoaded', apply);
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('#toggleTheme,[data-theme]');
+    if (!b) return;
+    theme = b.dataset.theme || (theme === 'dark' ? 'light' : 'dark');
     apply();
+    try {
+      localStorage.setItem(key, theme);
+    } catch {}
   });
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
-      preference = button.dataset.themeChoice;
-      try { localStorage.setItem(key, preference); } catch {}
+  window.addEventListener('storage', (e) => {
+    if (e.key === key || e.key === null) {
+      theme = e.newValue === 'dark' ? 'dark' : 'light';
       apply();
-    }));
-    apply();
+    }
   });
 })();

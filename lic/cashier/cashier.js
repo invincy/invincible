@@ -1,4 +1,3 @@
-
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
   String(value ?? '').replace(
@@ -19,27 +18,41 @@ const standalone = document.body.hasAttribute('data-public');
 const guest = standalone && new URLSearchParams(location.search).get('mode') !== 'google';
 const localURL = standalone ? './' : '../../cashier/';
 $('local').onclick = () => location.assign(localURL);
-const connection = guest ? import('./guest.js?v=guest6') : Promise.all([
-  import('../../shared/firebase-client.js'), import('./storage.js?v=guest6')
-]).then(([client, ledger]) => ({...client,...ledger}));
-const api = await connection.catch(error => {
+const connection = guest
+  ? import('./guest.js?v=guest6')
+  : Promise.all([import('../../shared/firebase-client.js'), import('./storage.js?v=guest6')]).then(
+      ([client, ledger]) => ({ ...client, ...ledger }),
+    );
+const api = await connection.catch((error) => {
   $('status').textContent = 'Unable to connect. Try guest mode or reload.';
   $('access').hidden = false;
   $('login').hidden = true;
   throw error;
 });
-const {observeAuth,storageError,watchActive,watchCounters,watchTransactions,startCounter,saveEntry,closeCounter} = api;
+const {
+  observeAuth,
+  storageError,
+  watchActive,
+  watchCounters,
+  watchTransactions,
+  startCounter,
+  saveEntry,
+  closeCounter,
+} = api;
 let loginSDK;
 $('login').onclick = async () => {
   try {
     $('login').disabled = true;
-    const {GoogleAuthProvider,signInWithPopup} = await (loginSDK || import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'));
+    const { GoogleAuthProvider, signInWithPopup } = await (loginSDK ||
+      import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'));
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({prompt:'select_account'});
-    await signInWithPopup(api.auth,provider);
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await signInWithPopup(api.auth, provider);
   } catch (e) {
     $('status').textContent = 'Google sign-in incomplete. Retry or use guest mode.';
-  } finally { $('login').disabled = false; }
+  } finally {
+    $('login').disabled = false;
+  }
 };
 const fmt = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -89,11 +102,13 @@ function status() {
   $('status').textContent = storageIssue
     ? 'Device storage full or unavailable. Save paused.'
     : problem ||
-      (guest ? `Guest · ${session.transactionCount} ${session.transactionCount===1?'entry':'entries'} · Saved on device` : queue.length
-        ? `${queue.length} saved on device · ${navigator.onLine ? 'Syncing…' : 'Offline'}`
-        : navigator.onLine
-          ? `${session.transactionCount} entries · ${open() ? 'Counter open' : 'Closed'}`
-          : 'Offline · Drafts on device');
+      (guest
+        ? `Guest · ${session.transactionCount} ${session.transactionCount === 1 ? 'entry' : 'entries'} · Saved on device`
+        : queue.length
+          ? `${queue.length} saved on device · ${navigator.onLine ? 'Syncing…' : 'Offline'}`
+          : navigator.onLine
+            ? `${session.transactionCount} entries · ${open() ? 'Counter open' : 'Closed'}`
+            : 'Offline · Drafts on device');
   $('retry').hidden = !(problem || storageIssue);
 }
 function conflict() {
@@ -136,16 +151,18 @@ function change(fn, reset = true, continued = false) {
   persist();
 }
 function row(n) {
-  const button = x => `<button data-by="${x}" aria-label="₹${n} ${x < 0 ? 'minus one' : 'plus ' + x}">${x < 0 ? '−' : x === 1 ? '+' : '+' + x}</button>`;
+  const button = (x) =>
+    `<button data-by="${x}" aria-label="₹${n} ${x < 0 ? 'minus one' : 'plus ' + x}">${x < 0 ? '−' : x === 1 ? '+' : '+' + x}</button>`;
   return `<div class="step" style="--t:${colors[units.indexOf(n)]}" data-note="${n}">
-    <div class="noteValue"><b>₹${n}</b><span></span></div>
+    <b>₹${n}</b>
     ${button(-1)}
     <input class="count" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"
       aria-label="₹${n} count" placeholder="0" value="0">
-    ${[1, 5, 10, 50, 100].map(button).join('')}
+    ${button(1)}<span></span>
   </div>`;
 }
 $('notes').innerHTML = units.slice(0, 6).map(row).join('');
+for (const field of $('notes').querySelectorAll('.count')) field.inputMode = 'none';
 function paint(root, cash) {
   for (const el of root.querySelectorAll('[data-note]')) {
     const n = +el.dataset.note,
@@ -175,7 +192,11 @@ function render() {
   const due = total(),
     paid = sum(draft.received),
     diff = paid - due;
-  $('premium').classList.toggle('ready', !due);
+  $('entry').hidden = !entering;
+  $('counting').hidden = entering;
+  $('work').classList.toggle('entering', entering);
+  if (entering) updateEntry();
+  syncPad();
   $('heading').textContent = draft.target ? 'Editing #' + draft.serial : 'Total to collect';
   $('total').textContent = ru(due);
   $('chips').innerHTML = draft.amounts
@@ -192,7 +213,7 @@ function render() {
   $('coin').textContent = 'Coins ' + ru([1, 2, 5].reduce((s, n) => s + 100 * n * draft.received.counts[n], 0));
   $('misc').textContent = 'Misc ' + ru(draft.received.loose);
   $('pieces').textContent = units.slice(0, 6).reduce((s, n) => s + draft.received.counts[n], 0) + ' notes';
-  $('received').textContent = 'Received ' + ru(paid);
+  $('received').textContent = ru(paid);
   const available = stock();
   if (!draft.manual) draft.returned = due && diff > 0 ? suggest(diff, available) : blankCash();
   const mismatch = sum(draft.returned) !== diff;
@@ -201,13 +222,29 @@ function render() {
     draft.returned.loose > Math.max(0, available.loose);
   const card = $('change');
   card.hidden = !due;
+  $('cashHint').hidden = !!due || !!selected;
   const label = diff < 0 ? 'Short by' : mismatch ? 'Change mismatch' : diff ? 'Return change' : 'Exact amount';
-  card.style.setProperty('--tone', mismatch ? 'var(--error)' : diff ? 'var(--yellow)' : 'var(--success)');
+  card.style.setProperty('--tone', mismatch ? 'var(--error)' : 'var(--success)');
   const pills = units
     .filter((n) => draft.returned.counts[n])
     .map((n) => `<i style="background:${colors[units.indexOf(n)]}">₹${n} × ${draft.returned.counts[n]}</i>`);
   if (draft.returned.loose) pills.push('Misc ' + ru(draft.returned.loose));
-  card.innerHTML = !due ? '' : `<div>${label}<b>${ru(Math.abs(diff))}</b></div><span>${diff < 0 ? '' : mismatch ? 'Entered ' + ru(sum(draft.returned)) + ' · Edit' : diff ? pills.slice(0, 2).join('') + (pills.length > 2 ? ' +' + (pills.length - 2) : '') + ' ›' : '₹0 change'}${warn ? '<br>Not in tracked stock' : ''}</span>`;
+  const breakdown =
+    pills.slice(0, 2).join('') +
+    (pills.length > 2
+      ? '<em> +' + (pills.length - 2) + '</em><span class="rest">' + pills.slice(2).join('') + '</span>'
+      : '');
+  const detail =
+    diff < 0
+      ? ''
+      : mismatch
+        ? 'Entered ' + ru(sum(draft.returned)) + ' · Edit'
+        : diff
+          ? breakdown + '<span class="editMix">Edit change ›</span>'
+          : 'No change due';
+  card.innerHTML = !due
+    ? ''
+    : `<div>${label}<b>${ru(Math.abs(diff))}</b></div><span>${detail}${warn ? '<small>Not in tracked stock</small>' : ''}</span>`;
   card.disabled = !due || diff < 0 || (!diff && !mismatch);
   $('nextTransaction').textContent = draft.target ? 'Save correction' : 'Save & Next →';
   $('nextTransaction').disabled = !due || mismatch || locked || !!draft.typing;
@@ -220,101 +257,191 @@ function dialog(el, title, body) {
 }
 const sheet = $('sheet'),
   pad = $('pad');
-function keypad(title, initial, accept, mode = 'money') {
-  const premium = mode === 'premium';
+function keypad(title, initial, accept) {
+  finishCount();
   let str = String(initial || ''),
-    replace = !premium;
+    replace = true;
   dialog(
     pad,
     title,
-    `<output></output><div class="grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0, '⌫'].map((k) => '<button>' + k + '</button>').join('')}</div><footer>${premium ? '<button id="again">Add</button>' : ''}<button class="primary" id="done">${premium ? 'Add & Done' : 'Done'}</button></footer>`,
+    '<output></output><div class="grid" id="miscKeys"></div><button class="primary" id="confirmMisc">Done</button>',
   );
-  if (premium) {
-    pad
-      .querySelector('output')
-      .insertAdjacentHTML(
-        'beforebegin',
-        '<details><summary>Reference (optional)</summary><input id="reference" maxlength="120" aria-label="Reference"></details>',
-      );
-    $('reference').value = draft.reference || '';
-    $('reference').oninput = () => {
-      draft.reference = $('reference').value;
-      persist();
-    };
-  }
-  const show = () => {
-    pad.querySelector('output').textContent = '₹' + (str || '0');
-    if (premium) {
-      draft.typing = str;
-      persist();
-      $('done').textContent = !str && draft.amounts.length ? 'Done' : 'Add & Done';
-    }
-  };
+  const show = () => (pad.querySelector('output').textContent = '₹' + (str || 0));
   function type(k) {
-    if (k === '⌫') str = str.slice(0, -1);
-    else {
-      const value = (replace ? '' : str) + k;
-      if (!(/^\d{0,10}(\.\d{0,2})?$/).test(value)) return;
-      str = value.startsWith('.') ? '0' + value : value;
-    }
+    let value = k === '⌫' ? str.slice(0, -1) : (replace ? '' : str) + k;
+    if (!/^\d{0,10}(\.\d{0,2})?$/.test(value)) return;
     replace = false;
+    str = value.startsWith('.') ? '0' + value : value;
     show();
   }
-  pad.querySelectorAll('.grid button').forEach((b) => (b.onclick = () => type(b.textContent)));
-  function finish(again) {
+  buildKeys('miscKeys', true, type);
+  $('confirmMisc').onclick = () => {
     try {
-      if (!str && premium && !again && draft.amounts.length) {
-        pad.close();
-        return;
-      }
-      const v = money(str || 0);
-      accept(v);
-      if (!again) pad.close();
-      else {
-        str = '';
-        show();
-        pad.querySelector('.bad').textContent = '';
-      }
+      accept(money(str || 0));
+      pad.close();
     } catch (e) {
       pad.querySelector('.bad').textContent = e.message;
     }
-  }
-  $('done').onclick = () => finish(false);
-  if (premium) $('again').onclick = () => finish(true);
+  };
   pad.onkeydown = (e) => {
-    if (e.target.tagName === 'INPUT') return;
-    if (e.key === 'Enter' || (e.key === '+' && premium)) {
+    if (e.key === 'Enter') {
       e.preventDefault();
-      finish(e.key === '+');
+      $('confirmMisc').click();
     } else if (/^[0-9.]$/.test(e.key) || e.key === 'Backspace') {
       e.preventDefault();
       type(e.key === 'Backspace' ? '⌫' : e.key);
     }
   };
-  pad.onclose = () => {
-    if (premium && draft.typing && open()) {
-      draft.typing = '';
-      persist();
-      render();
-    }
-  };
   show();
 }
+let entering = true,
+  selected = 0;
+function buildKeys(id, decimal, handler) {
+  for (const key of ['1', '2', '3', '4', '5', '6', '7', '8', '9', decimal ? '.' : '00', '0', '⌫']) {
+    const button = document.createElement('button');
+    button.textContent = key;
+    if (key === '⌫') button.setAttribute('aria-label', 'Backspace');
+    button.onclick = () => handler(key);
+    $(id).append(button);
+  }
+}
+function updateEntry() {
+  const s = draft.typing || '';
+  $('amount').textContent = '₹' + (s || '0');
+  const preview = Number(s);
+  $('total').textContent = ru(total() + Math.round(preview * 100));
+  $('reference').value = draft.reference || '';
+  $('again').disabled = !s;
+  $('done').disabled = !s && !draft.amounts.length;
+  $('done').textContent = s ? 'Add & count →' : 'Count cash →';
+  $('cashFirst').textContent = sum(draft.received) ? 'Back to cash →' : 'Count cash first →';
+  $('cashFirst').hidden = !!s || !!draft.amounts.length;
+}
+function premiumDigit(k) {
+  const previous = draft.typing || '';
+  let value = k === '⌫' ? previous.slice(0, -1) : previous + k;
+  if (!/^\d{0,10}(\.\d{0,2})?$/.test(value)) return;
+  draft.typing = value.startsWith('.') ? '0' + value : value;
+  $('issue').textContent = '';
+  updateEntry();
+  persist();
+}
 function premium() {
-  keypad(
-    'Add premium',
-    draft.typing,
-    (v) => {
-      if (!v || draft.amounts.length >= 100 || total() + v > 1e11)
-        throw Error('Enter a positive premium within the limit.');
-      draft.typing = '';
-      const label = draft.reference || '';
-      draft.reference = '';
-      $('reference').value = '';
-      change(() => draft.amounts.push({ amount: String(v / 100), label }));
-    },
-    'premium',
-  );
+  entering = true;
+  selected = 0;
+  $('issue').textContent = '';
+  $('memo').open = !!draft.reference;
+  render();
+}
+function countCash() {
+  if (draft.typing) return;
+  entering = false;
+  selected = 0;
+  render();
+}
+function addAmount(again) {
+  try {
+    if (!draft.typing && !again && draft.amounts.length) return countCash();
+    const v = money(draft.typing || 0);
+    if (!v || draft.amounts.length >= 100 || total() + v > 1e11)
+      throw Error('Enter a positive premium within the limit.');
+    const label = draft.reference || '';
+    draft.reference = '';
+    draft.typing = '';
+    $('memo').open = false;
+    $('issue').textContent = '';
+    entering = again;
+    change(() => draft.amounts.push({ amount: String(v / 100), label }));
+  } catch (e) {
+    $('issue').textContent = e.message;
+  }
+}
+$('reference').oninput = (e) => {
+  draft.reference = e.target.value;
+  persist();
+};
+$('again').onclick = () => addAmount(true);
+$('done').onclick = () => addAmount(false);
+$('cashFirst').onclick = countCash;
+buildKeys('premiumKeys', true, premiumDigit);
+document.addEventListener('keydown', (e) => {
+  if (
+    !entering ||
+    $('work').hidden ||
+    sheet.open ||
+    pad.open ||
+    e.target.tagName === 'INPUT' ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey
+  )
+    return;
+  if (
+    e.key === 'Enter' &&
+    e.target.tagName === 'BUTTON' &&
+    e.target.matches(':focus-visible') &&
+    !e.target.closest('#premiumKeys')
+  )
+    return;
+  if (e.key === 'Enter' || e.key === '+') addAmount(e.key === '+');
+  else if (/^[0-9.]$/.test(e.key) || e.key === 'Backspace') premiumDigit(e.key === 'Backspace' ? '⌫' : e.key);
+  else return;
+  e.preventDefault();
+});
+const selectedField = () => $('notes').querySelector('[data-note="' + selected + '"] .count');
+function syncPad() {
+  $('numberPad').hidden = !selected;
+  $('finishCount').hidden = !selected;
+  $('unit').textContent = '₹' + selected;
+  $('cashHint').hidden = !!total() || !!selected;
+  $('dock').classList.toggle('typing', !!selected);
+  for (const row of $('notes').children) row.classList.toggle('active', Number(row.dataset.note) === selected);
+}
+function finishCount() {
+  selectedField()?.blur();
+  selected = 0;
+  syncPad();
+}
+$('finishCount').onclick = finishCount;
+function focusCount(n) {
+  selected = n;
+  syncPad();
+  const field = selectedField();
+  if (document.activeElement !== field) field.focus({ preventScroll: true });
+}
+$('numberPad').onpointerdown = (e) => {
+  if (e.target.closest('button')) e.preventDefault();
+};
+buildKeys('digits', false, (k) => {
+  const field = selectedField();
+  if (!field) return;
+  const replace = !!field.dataset.replace;
+  const from = replace && k !== '⌫' ? 0 : field.selectionStart;
+  const to = replace && k !== '⌫' ? field.value.length : field.selectionEnd;
+  const start = k === '⌫' && from === to ? Math.max(0, from - 1) : from;
+  const value = field.value.slice(0, start) + (k === '⌫' ? '' : k) + field.value.slice(to);
+  if (Number(value) > 1000000) return;
+  field.value = value.replace(/^0+(?=\d)/, '');
+  field.dataset.replace = '';
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  const caret = start + (k === '⌫' ? 0 : k.length) - (value.length - field.value.length);
+  field.setSelectionRange(Math.max(0, caret), Math.max(0, caret));
+});
+for (const n of [1, 5, 10, 50, 100]) {
+  const b = document.createElement('button');
+  b.textContent = '+' + n;
+  b.dataset.bundle = n;
+  b.onclick = () => {
+    if (!selected || draft.received.counts[selected] + n > 1000000) return;
+    change(() => {
+      draft.received.counts[selected] += n;
+    });
+    const field = selectedField();
+    field.dataset.changed = '';
+    field.dataset.replace = 'yes';
+    field.setSelectionRange(field.value.length, field.value.length);
+  };
+  $('bundles').append(b);
 }
 $('add').onclick = premium;
 $('premium').onclick = (event) => {
@@ -323,9 +450,10 @@ $('premium').onclick = (event) => {
     change(() => draft.amounts.splice(Number(chip.dataset.remove), 1));
     return;
   }
-  if (!pad.open) premium();
+  if (!entering) premium();
 };
 $('undo').onclick = () => {
+  finishCount();
   if (undo.length) {
     draft = undo.pop();
     render();
@@ -333,6 +461,7 @@ $('undo').onclick = () => {
   }
 };
 $('clear').onclick = () => {
+  finishCount();
   if (draft.target) {
     draft = fresh();
     undo = [];
@@ -341,54 +470,86 @@ $('clear').onclick = () => {
   } else change(() => (draft = fresh()));
 };
 function step(root, cash, update) {
-  const note = el => Number(el.closest('[data-note]').dataset.note);
-  root.onclick = e => {
-    const b = e.target.closest('[data-by]');
-    if (!b) return;
-    const n = note(b);
-    update(() => { cash.counts[n] = Math.max(0, Math.min(1000000, cash.counts[n] + Number(b.dataset.by))); });
+  const note = (el) => Number(el.closest('[data-note]').dataset.note);
+  root.onpointerdown = (e) => {
+    if (selected && root === $('notes') && e.target.closest('[data-by]')) e.preventDefault();
   };
-  const focusCount = ({target:field}) => {
+  root.onclick = (e) => {
+    const b = e.target.closest('[data-by]');
+    if (!b) {
+      const row = e.target.closest('[data-note]');
+      if (row && root === $('notes')) focusCount(Number(row.dataset.note));
+      return;
+    }
+    const n = note(b);
+    if (root === $('notes') && selected) focusCount(n);
+    if (selected && root === $('notes')) {
+      selectedField().dataset.changed = '';
+      selectedField().dataset.replace = 'yes';
+    }
+    update(() => {
+      cash.counts[n] = Math.max(0, Math.min(1000000, cash.counts[n] + Number(b.dataset.by)));
+    });
+  };
+  const onFieldFocus = ({ target: field }) => {
     if (!field.matches('.count')) return;
+    if (root === $('notes')) {
+      selected = note(field);
+      syncPad();
+    }
     if (field.value === '0') field.value = '';
     field.setSelectionRange(field.value.length, field.value.length);
     field.dataset.replace = 'yes';
     field.dataset.changed = '';
   };
-  root.onbeforeinput = e => {
+  root.onbeforeinput = (e) => {
     const field = e.target;
     if (!field.matches('.count')) return;
     if (field.dataset.replace && e.inputType?.startsWith('insert')) field.select();
     field.dataset.replace = '';
   };
-  root.oninput = ({target:field}) => {
+  root.oninput = ({ target: field }) => {
     if (!field.matches('.count')) return;
-    const n = note(field), value = Number(field.value);
+    const n = note(field),
+      value = Number(field.value);
     if (!/^\d*$/.test(field.value) || value > 1000000) {
       field.value = String(cash.counts[n]);
       return;
     }
     if (value === cash.counts[n]) return;
     // One undo step for a whole typed count, even though every digit is persisted.
-    update(() => { cash.counts[n] = value; }, true, !!field.dataset.changed);
+    update(
+      () => {
+        cash.counts[n] = value;
+      },
+      true,
+      !!field.dataset.changed,
+    );
     field.dataset.changed = 'yes';
   };
-  root.onkeydown = e => {
+  root.onkeydown = (e) => {
     if (!e.target.matches('.count')) return;
-    if (e.key === 'Enter') e.target.blur();
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
+      if (root === $('notes')) finishCount();
+      else e.target.blur();
+    }
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) e.target.dataset.replace = '';
   };
-  const blurCount = ({target:field}) => {
+  const blurCount = ({ target: field }) => {
     if (!field.matches('.count')) return;
     field.value = String(cash.counts[note(field)]);
   };
   for (const field of root.querySelectorAll('.count')) {
-    field.onfocus = focusCount;
+    field.onfocus = onFieldFocus;
     field.onblur = blurCount;
-    field.onpointerdown = () => { field.dataset.replace = ''; };
+    field.onpointerdown = () => {
+      field.dataset.replace = '';
+    };
   }
 }
 function adjust(title, cash, coins = false) {
+  finishCount();
   dialog(
     sheet,
     title,
@@ -407,11 +568,15 @@ function adjust(title, cash, coins = false) {
     if (!coins) $('loose').textContent = 'Misc ' + ru(cash.loose);
   };
   step($('adjust'), cash, (fn, reset, continued) => {
-    change(() => {
-      fn();
-      if (!coins) draft.manual = true;
-      else draft.coins = [];
-    }, coins, continued);
+    change(
+      () => {
+        fn();
+        if (!coins) draft.manual = true;
+        else draft.coins = [];
+      },
+      coins,
+      continued,
+    );
     refresh();
   });
   if (!coins) {
@@ -435,29 +600,6 @@ $('coin').onclick = () => adjust('Coins', draft.received, true);
 $('change').onclick = () => adjust('Return change', draft.returned);
 $('misc').onclick = () =>
   keypad('Misc received', draft.received.loose / 100, (v) => change(() => (draft.received.loose = v)));
-document.querySelectorAll('[data-coin]').forEach(
-  (b) =>
-    (b.onclick = () => {
-      const n = +b.dataset.coin;
-      if (n < 0) {
-        const last =
-          draft.coins?.filter((v) => draft.received.counts[v]).at(-1) ||
-          [1, 2, 5].find((v) => draft.received.counts[v]);
-        if (last)
-          change(() => {
-            draft.received.counts[last]--;
-            if (draft.coins?.includes(last)) draft.coins.splice(draft.coins.lastIndexOf(last), 1);
-          });
-      } else
-        change(() => {
-          const unit = n === 10 ? 5 : n;
-          for (let i = 0; i < n / unit; i++) {
-            draft.received.counts[unit]++;
-            (draft.coins ??= []).push(unit);
-          }
-        });
-    }),
-);
 function message(e) {
   return e.code ? storageError(e) : e.message;
 }
@@ -473,15 +615,6 @@ async function flush() {
       await saveEntry(user, id, queue[0], () => token === epoch);
       if (token !== epoch) return;
       if (!persist(draft, queue.slice(1))) break;
-      if (queue.length === 1 && pad.open && $('done')) {
-        const badge = pad.querySelector('.bad');
-        badge.textContent = '✓ Saved';
-        badge.style.color = 'var(--success)';
-        setTimeout(() => {
-          if (badge.textContent === '✓ Saved') badge.textContent = '';
-          badge.style.color = '';
-        }, 1100);
-      }
       queue.shift();
       status();
     }
@@ -504,7 +637,7 @@ window.addEventListener('offline', () => {
   if (session) status();
 });
 $('nextTransaction').onclick = () => {
-  if (locked || !open()) return;
+  if (locked || !open() || entering || draft.typing) return;
   const record = { ...draft, atMs: Date.now() };
   delete record.original;
   delete record.coins;
@@ -516,7 +649,6 @@ $('nextTransaction').onclick = () => {
     draft = next;
     queue = pending;
     undo = [];
-    render();
     premium();
     flush();
   } catch (e) {
@@ -562,8 +694,9 @@ function choose(c) {
       draft.amounts = draft.amounts.filter((a) => a.amount !== '');
       draft.manual ??= !!sum(draft.returned);
     }
+    entering = !!draft.typing || !dirty();
+    selected = 0;
     render();
-    if (open() && draft.typing) premium();
   } catch (e) {
     $('work').hidden = true;
     fail(Error('Cannot read local draft. Check device storage.'));
@@ -632,7 +765,9 @@ observeAuth((account) => {
   $('status').textContent = owner ? 'Loading…' : 'Google keeps your history across devices.';
   if (!owner) {
     loginSDK = import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
-    loginSDK.catch(() => { loginSDK = null; });
+    loginSDK.catch(() => {
+      loginSDK = null;
+    });
     return;
   }
   const valid = () => user === owner && stops === listeners;
@@ -677,8 +812,8 @@ observeAuth((account) => {
       error,
     ),
   );
-}).catch(e => {
-  if(!guest) $('access').hidden=false;
+}).catch((e) => {
+  if (!guest) $('access').hidden = false;
   fail(e);
 });
 
@@ -687,6 +822,7 @@ const when = (t) =>
 const breakdown = (e) =>
   `${e.amounts.map((a) => ru(a.amount) + ' ' + esc(a.label)).join(' + ')}<p>In · ${parts(e.receivedCash).join(', ') || '—'}</p><p>Out · ${parts(e.returnedCash).join(', ') || '—'}</p>`;
 $('entriesButton').onclick = () => {
+  finishCount();
   if (!session || stale) return;
   const rows = entries.map(
     (
@@ -719,6 +855,8 @@ $('entriesButton').onclick = () => {
             manual: true,
           };
           undo = [];
+          entering = false;
+          selected = 0;
           sheet.close();
           render();
           persist();
@@ -897,6 +1035,7 @@ function settle() {
 }
 $('openMenu').onclick = () => {
   if (stale) return;
+  finishCount();
   const options = [
     ['Live drawer', () => report(session.actual)],
     ...(!session?.revision && !session?.transactionCount ? ['Opening'] : [])
@@ -904,7 +1043,7 @@ $('openMenu').onclick = () => {
       .map((k) => [k, () => movement(k)]),
     ['Close counter', settle],
   ];
-  const all = counters.map(c => c.id === active?.id ? active : c);
+  const all = counters.map((c) => (c.id === active?.id ? active : c));
   if (active && !all.some((c) => c.id === active.id)) all.unshift(active);
   dialog(
     sheet,
@@ -924,45 +1063,68 @@ $('openMenu').onclick = () => {
         `<select id="picker" aria-label="Counter history" ${queue.length ? 'disabled' : ''}>${all.map((c, i) => `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status}</option>`).join('')}</select>`
       : '') +
       '<div class="line"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>' +
-      (guest ? '<small>Anyone using this browser can see guest history. Clearing site data removes it.</small><button id="cloud">Google account & backup</button>'
+      (guest
+        ? '<small>Anyone using this browser can see guest history. Clearing site data removes it.</small><button id="cloud">Google account & backup</button>'
         : '<button id="guestMode">Use guest mode</button>' +
           (session ? '<button id="backup">Copy guest history to Google account</button>' : '') +
           (standalone ? '' : '<a href="../../">Dashboard</a>')),
   );
   if ($('cloud')) $('cloud').onclick = () => location.assign('?mode=google');
   if ($('guestMode')) $('guestMode').onclick = () => location.assign(localURL);
-  if ($('backup')) $('backup').onclick = async () => {
-    const token = epoch, owner = user;
-    try {
-      const {archives} = await import('./guest.js?v=guest6');
-      if (token !== epoch || !sheet.open) return;
-      const data = archives();
-      dialog(sheet,'Copy completed sessions',
-        '<small>Only select your own sessions. Copies go to '+esc(api.auth.currentUser?.email || 'your signed-in account')+
-        '. Originals stay on this device.</small>' +
-        (data.length ? data.map(({counter:c},i) =>
-          '<label><input type="checkbox" value="'+i+'"> '+when(c.createdAtMs)+' · '+ru(c.collected)+' · '+c.transactionCount+' entries</label>').join('')+
-          '<button id="copy" class="primary">Copy selected</button>' : '<p>No closed guest sessions on this browser.</p>'));
-      const copy = $('copy');
-      if (!copy) return;
-      copy.onclick = async () => {
-        const selected = Array.from(sheet.querySelectorAll('input:checked'));
-        if (!selected.length) return;
-        copy.disabled=true;
-        try {
-          for (const input of selected) await api.backupGuest(owner,data[+input.value],()=>token===epoch);
-          copy.textContent='Saved in account history';
-        } catch (e) { copy.disabled=false;copy.textContent='Copy failed · Retry'; }
-      };
-    } catch(e) { if(token===epoch) sheet.querySelector('.bad').textContent=message(e); }
-  };
+  if ($('backup'))
+    $('backup').onclick = async () => {
+      const token = epoch,
+        owner = user;
+      try {
+        const { archives } = await import('./guest.js?v=guest6');
+        if (token !== epoch || !sheet.open) return;
+        const data = archives();
+        dialog(
+          sheet,
+          'Copy completed sessions',
+          '<small>Only select your own sessions. Copies go to ' +
+            esc(api.auth.currentUser?.email || 'your signed-in account') +
+            '. Originals stay on this device.</small>' +
+            (data.length
+              ? data
+                  .map(
+                    ({ counter: c }, i) =>
+                      '<label><input type="checkbox" value="' +
+                      i +
+                      '"> ' +
+                      when(c.createdAtMs) +
+                      ' · ' +
+                      ru(c.collected) +
+                      ' · ' +
+                      c.transactionCount +
+                      ' entries</label>',
+                  )
+                  .join('') + '<button id="copy" class="primary">Copy selected</button>'
+              : '<p>No closed guest sessions on this browser.</p>'),
+        );
+        const copy = $('copy');
+        if (!copy) return;
+        copy.onclick = async () => {
+          const selected = Array.from(sheet.querySelectorAll('input:checked'));
+          if (!selected.length) return;
+          copy.disabled = true;
+          try {
+            for (const input of selected) await api.backupGuest(owner, data[+input.value], () => token === epoch);
+            copy.textContent = 'Saved in account history';
+          } catch (e) {
+            copy.disabled = false;
+            copy.textContent = 'Copy failed · Retry';
+          }
+        };
+      } catch (e) {
+        if (token === epoch) sheet.querySelector('.bad').textContent = message(e);
+      }
+    };
   if ($('picker')) $('picker').onchange = (e) => choose(all[e.target.value]);
   sheet.querySelectorAll('[data-action]').forEach((b) => (b.onclick = options[b.dataset.action][1]));
-  sheet.querySelectorAll('[data-theme]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        document.documentElement.dataset.cashierTheme = b.dataset.theme;
-        localStorage.setItem('invincible.cashier.theme.v1', b.dataset.theme);
-      }),
-  );
+  sheet
+    .querySelectorAll('[data-theme]')
+    .forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.theme === document.documentElement.dataset.cashierTheme)),
+    );
 };

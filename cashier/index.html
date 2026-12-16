@@ -4,16 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <title>Cashier · Cash counter</title>
-    <meta name="theme-color" content="#071820" />
-    <script src="../lic/cashier/theme.js"></script>
+    <meta name="theme-color" content="#ffffff" />
+    <script src="../lic/cashier/theme.js?v=counter10"></script>
     <link rel="icon" href="../favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=inline9" />
+    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=counter10" />
   </head>
   <body class="cashier-page" data-public>
     <main>
       <header>
         <h1>Cashier</h1>
-        <button id="entriesButton">Entries</button><button id="openMenu" aria-label="Counter menu">•••</button>
+        <button id="entriesButton">Entries</button><button id="toggleTheme" aria-label="Toggle theme">☾</button
+        ><button id="openMenu" aria-label="Counter menu">•••</button>
       </header>
       <div class="line">
         <small id="status" role="status">Loading…</small><button hidden id="retry">Retry</button>
@@ -23,31 +24,53 @@
         <button id="local">Use guest mode</button>
       </section>
       <section id="work" hidden>
-        <div id="premium">
-          <button id="amountSummary" class="line" aria-haspopup="dialog" aria-controls="pad">
-            <small id="heading">Total to collect</small><strong id="total"></strong>
+        <section id="premium">
+          <button id="amountSummary" class="line">
+            <small id="heading">To collect</small><strong id="total"></strong>
           </button>
           <div id="chips"></div>
-        </div>
-        <div class="line"><b>Cash received</b><button id="undo">↶ Undo</button></div>
-        <div id="notes"></div>
-        <div id="coins">
-          <button id="coin">Coins</button><button data-coin="-1">−</button><button data-coin="1">+1</button
-          ><button data-coin="2">+2</button><button data-coin="5">+5</button><button data-coin="10">+2×5</button
-          ><button id="misc">Misc ₹0</button>
-        </div>
-        <div class="line"><small id="pieces"></small><b id="received"></b></div>
-        <button id="change" class="line" hidden></button>
-        <footer>
-          <button id="clear">Clear</button>
-          <button id="add" aria-haspopup="dialog" aria-controls="pad">＋ Add premium</button>
-          <button id="nextTransaction" class="primary">Save &amp; Next →</button>
-        </footer>
+        </section>
+        <section id="entry" hidden>
+          <div class="line"><b>Premium amount</b><button id="cashFirst">Count cash first →</button></div>
+          <output id="amount"></output>
+          <details id="memo">
+            <summary>Reference (optional)</summary>
+            <input id="reference" maxlength="120" aria-label="Reference" />
+          </details>
+          <small id="issue" class="bad" role="alert"></small>
+          <div class="grid" id="premiumKeys"></div>
+          <div class="line">
+            <button id="again">＋ Add another</button><button id="done" class="primary">Add & count →</button>
+          </div>
+        </section>
+        <section id="counting">
+          <div id="cashCard">
+            <div class="line"><b>Cash received</b><strong id="received"></strong></div>
+            <div id="notes"></div>
+            <div id="coins"><button id="coin">Coins</button><button id="misc">Misc ₹0</button></div>
+          </div>
+          <div class="line" id="tools">
+            <small id="pieces"></small><button id="undo">↶ Undo</button><button id="clear">Clear</button>
+          </div>
+          <section id="dock">
+            <div id="cashHint" hidden>Count cash, then add the premium to calculate change.</div>
+            <button id="change" class="line" hidden></button>
+            <div id="numberPad" hidden>
+              <div id="bundles"><strong id="unit"></strong></div>
+              <div class="grid" id="digits"></div>
+            </div>
+            <footer>
+              <button id="add">＋ Add premium</button>
+              <button id="finishCount">Done</button>
+              <button id="nextTransaction" class="primary">Save &amp; Next →</button>
+            </footer>
+          </section>
+        </section>
       </section>
       <section id="closed" hidden></section>
     </main>
     <dialog id="sheet"></dialog>
     <dialog id="pad"></dialog>
-    <script type="module" src="../lic/cashier/cashier.js?v=inline9"></script>
+    <script type="module" src="../lic/cashier/cashier.js?v=counter10"></script>
   </body>
 </html>

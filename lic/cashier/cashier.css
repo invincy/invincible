@@ -137,7 +137,7 @@ button:disabled {
   transform: none;
 }
 .primary {
-  background: #ffd338;
+  background: var(--action);
   border: none;
   color: #121923;
 }
@@ -148,200 +148,6 @@ small,
 }
 #status {
   overflow-wrap: anywhere;
-}
-#work,
-#notes,
-#closed {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 0.85dvh, 9px);
-  flex: 1;
-}
-#premium,
-#change,
-details {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 16px;
-}
-#premium {
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    padding 150ms,
-    border-color 150ms,
-    box-shadow 150ms;
-}
-#premium.ready {
-  padding-block: 16px;
-  border-color: #419dff;
-  box-shadow: 0 0 16px #087eff35;
-}
-#total {
-  font-size: 1.73em;
-  display: block;
-  letter-spacing: -0.03em;
-}
-#amountSummary {
-  width: 100%;
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-#work > footer {
-  display: grid;
-  grid-template-columns: 0.65fr 1.28fr 1.37fr;
-}
-#work > footer button {
-  padding-inline: 3px;
-  font-size: clamp(13px, 3.75vw, 16px);
-  height: 100%;
-}
-#premium.ready ~ footer #add {
-  background: #ffd338;
-  color: #121923;
-  border-color: transparent;
-}
-#add {
-  color: var(--yellow);
-  border-color: currentColor;
-}
-#chips,
-.keys {
-  justify-content: start;
-  overflow: auto;
-  scrollbar-width: none;
-}
-#chips {
-  margin-top: 6px;
-  max-width: calc(100vw - 48px);
-}
-#chips button,
-.keys button {
-  white-space: nowrap;
-  flex: none;
-  font-size: 0.88em;
-  background: var(--raised);
-  min-height: 34px;
-}
-#undo {
-  min-height: 34px;
-  font-size: 0.9em;
-}
-.step {
-  background: var(--t);
-  border-radius: 13px;
-  flex: 1;
-  min-height: 48px;
-  padding: 4px 8px;
-  display: grid;
-  grid-template-columns: minmax(0,1.75fr) 1fr 1.52fr 1fr 1fr 1.06fr 1.09fr 1.23fr;
-  gap: 3px;
-  align-items: center;
-  padding-inline: 5px;
-  color: white;
-}
-.step button,
-.step input.count {
-  background: #ffffff12;
-  border-color: #ffffff73;
-  padding: 0;
-  min-height: 38px;
-  height: min(100%, 54px);
-  font-size: 1em;
-}
-.step input.count,
-#misc {
-  background: #061827ce;
-  color: white;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.step button {
-  font-size: clamp(12px,3.45vw,16px);
-  border-radius: 9px;
-}
-.step input.count {
-  width: 100%;
-  text-align: center;
-  font-size: 16px;
-  cursor: text;
-  caret-color: #fff;
-  scroll-margin-block: 65px;
-}
-.step input.count:focus {
-  outline: 2px solid #ffdc36;
-  outline-offset: -2px;
-  background: #07151f;
-}
-.step:focus-within {
-  box-shadow: inset 0 0 0 2px #ffdc36;
-}
-.noteValue { min-width: 0; }
-.step b {
-  font-size: 1.08em;
-}
-.step span {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.8em;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-[data-cashier-theme='light'] .step {
-  background: color-mix(in srgb, var(--t) 26%, white);
-  color: #102333;
-}
-[data-cashier-theme='light'] .step button:not(.count) {
-  border-color: #14222f40;
-  background: #ffffff60;
-}
-#coins {
-  gap: 4px;
-}
-#coins button {
-  padding: 0 3px;
-  font-size: 0.85em;
-  flex: 1;
-}
-#coins :is(#coin, #misc) {
-  flex: 2.1;
-  overflow-wrap: anywhere;
-}
-#change {
-  color: var(--tone, var(--ink));
-  background: color-mix(in srgb, currentColor 9%, var(--surface));
-  border-color: color-mix(in srgb, currentColor 42%, transparent);
-  text-align: left;
-  min-height: 64px;
-}
-#change:disabled {
-  opacity: 1;
-}
-#change span:last-child {
-  text-align: right;
-  font-size: 0.85em;
-  max-width: 58%;
-}
-#change b {
-  display: block;
-  font-size: 1.35em;
-}
-#change i {
-  font-style: normal;
-  display: inline-block;
-  color: white;
-  border-radius: 7px;
-  margin: 2px;
-  padding: 5px;
-}
-footer button {
-  min-height: 49px;
-  flex: 1;
-}
-footer .primary {
-  flex: 2.6;
 }
 dialog {
   max-width: 100%;
@@ -411,48 +217,6 @@ pre {
 .bad {
   color: var(--error);
 }
-@media (max-height: 745px), (max-width: 370px) {
-  body.cashier-page {
-    font-size: 14px;
-  }
-  main {
-    padding: 6px;
-    gap: 4px;
-  }
-  #work,
-  #notes {
-    gap: 4px;
-  }
-  #premium,
-  #change {
-    padding: 6px 9px;
-  }
-  #change {
-    min-height: 51px;
-  }
-  .step {
-    padding: 3px 5px;
-    min-height: 43px;
-    gap: 3px;
-  }
-  .step button, .step input.count {
-    min-height: 36px;
-  }
-  #chips {
-    margin-top: 3px;
-  }
-  #chips button,
-  #undo {
-    min-height: 30px;
-  }
-  footer button {
-    min-height: 43px;
-  }
-  #coins button,
-  header button {
-    min-height: 35px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -498,9 +262,17 @@ pre {
   gap: 2px;
 }
 @media (max-width: 370px) {
-  .step, #sheet .step { gap: 2px; padding-inline: 3px; }
-  #sheet:has(#adjust) { padding-inline: 5px; }
-  .step button { font-size: 12px; }
+  .step,
+  #sheet .step {
+    gap: 2px;
+    padding-inline: 3px;
+  }
+  #sheet:has(#adjust) {
+    padding-inline: 5px;
+  }
+  .step button {
+    font-size: 12px;
+  }
 }
 #pad details {
   padding: 4px 8px;
@@ -521,4 +293,644 @@ pre {
   background: var(--surface);
   padding: 4px;
   max-width: 70%;
+}
+
+:root {
+  --accent: #84b9ff;
+  --canvas: #0c1421;
+  --surface: #151f30;
+  --raised: #1c2b42;
+  --ink: #edf4ff;
+  --muted: #99acc6;
+  --line: #29384e;
+  --soft: #1a3456;
+  --action: #2166dc;
+  --yellow: #ffcc73;
+}
+html[data-cashier-theme='light'] {
+  --accent: #155bd4;
+  --canvas: #fff;
+  --surface: white;
+  --raised: #f1f5fa;
+  --line: #e2e9f3;
+  --ink: #10233e;
+  --muted: #526782;
+  --soft: #e9f2ff;
+  --action: #155fe2;
+  --success: #087752;
+  --error: #bc3927;
+}
+main {
+  padding: 12px 16px max(10px, env(safe-area-inset-bottom));
+  gap: 4px;
+}
+h1 {
+  font-size: 1.42em;
+  letter-spacing: -0.04em;
+}
+button {
+  border: 0;
+  background: transparent;
+  padding: 0 0.5em;
+}
+header button {
+  font-size: 0.92em;
+}
+#toggleTheme {
+  font-size: 1.5em;
+  line-height: 1;
+  min-width: 38px;
+  padding: 0;
+}
+#status {
+  font-size: 0.76em;
+}
+#work,
+#entry,
+#counting,
+#cashCard,
+#notes,
+#dock,
+#numberPad {
+  display: flex;
+  flex-direction: column;
+}
+#work,
+#entry,
+#counting,
+#cashCard,
+#notes {
+  flex: 1;
+}
+#work {
+  gap: 6px;
+}
+#premium {
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+#amountSummary {
+  width: 100%;
+  padding: 0;
+  min-height: 35px;
+}
+#total {
+  font-size: 1.35em;
+  letter-spacing: -0.035em;
+}
+#chips {
+  overflow-x: auto;
+  justify-content: start;
+  scrollbar-width: none;
+  padding-bottom: 5px;
+}
+#chips button {
+  background: var(--raised);
+  white-space: nowrap;
+  min-height: 29px;
+  font-size: 0.85em;
+  border-radius: 9px;
+}
+.entering #premium {
+  padding: clamp(12px, 3vh, 32px) 0 14px;
+}
+.entering #amountSummary {
+  display: block;
+  text-align: left;
+  cursor: default;
+}
+.entering #total {
+  display: block;
+  font-size: clamp(32px, 9vw, 48px);
+  margin: 5px 0;
+}
+#entry {
+  padding-top: 12px;
+  gap: 10px;
+}
+#amount {
+  display: flex;
+  align-items: center;
+  min-height: 68px;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 16px;
+  padding: 0 16px;
+  font-weight: 700;
+  font-size: clamp(22px, 6.4vw, 36px);
+  letter-spacing: -0.03em;
+}
+#amount:after {
+  content: '';
+  height: 1em;
+  border-left: 2px solid;
+  margin-left: 3px;
+  animation: blink 1.15s steps(2) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+#memo {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+#memo input {
+  width: 100%;
+  font-size: 16px;
+}
+#issue:empty {
+  display: none;
+}
+#premiumKeys {
+  margin-top: auto;
+  height: clamp(190px, 35dvh, 340px);
+  gap: 8px;
+}
+#entry .line:last-child button {
+  flex: 1;
+  min-height: 52px;
+}
+#cashFirst,
+#again,
+#add,
+#finishCount,
+#undo {
+  color: var(--accent);
+}
+#cashFirst {
+  font-size: 0.88em;
+}
+#again,
+#add,
+#finishCount {
+  background: var(--soft);
+}
+.primary {
+  background: var(--action);
+  color: #fff;
+}
+.primary:disabled {
+  background: var(--raised);
+  color: var(--muted);
+  opacity: 0.85;
+}
+#cashCard {
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  padding: 0 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 18px #142d5510;
+}
+#cashCard > .line {
+  min-height: 40px;
+  padding: 0 5px;
+}
+#received {
+  font-size: 1.15em;
+}
+.step {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.25fr 0.72fr 1fr 0.72fr 1.45fr;
+  padding: 0 5px;
+  min-height: 41px;
+  flex: 1;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+  touch-action: manipulation;
+}
+.step b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.step b:before {
+  content: '';
+  width: 6px;
+  height: 1.4em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--t) 52%, white);
+}
+.step button {
+  font-size: 1.32em;
+  padding: 0;
+  min-height: 36px;
+  height: 100%;
+  font-weight: 500;
+  color: var(--muted);
+}
+.step span {
+  text-align: right;
+  font-weight: 650;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.step input {
+  width: 100%;
+  padding: 0;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  caret-color: var(--accent);
+  font-size: 16px;
+  outline: none;
+  min-height: 36px;
+  font-weight: 700;
+  cursor: text;
+}
+.step.active,
+.step:focus-within {
+  background: var(--soft);
+  border-color: transparent;
+  border-radius: 12px;
+  color: var(--accent);
+}
+.step.active + .step {
+  border-color: transparent;
+}
+#coins {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.88em;
+}
+#coins button {
+  min-height: 36px;
+}
+#tools {
+  font-size: 0.9em;
+  min-height: 36px;
+}
+#tools small {
+  flex: 1;
+  font-size: 0.94em;
+}
+#tools button {
+  min-height: 36px;
+}
+#clear {
+  color: var(--muted);
+}
+#dock {
+  gap: 7px;
+}
+#change {
+  background: color-mix(in srgb, currentColor 7%, var(--surface));
+  color: var(--tone);
+  border-radius: 16px;
+  min-height: clamp(78px, 13dvh, 126px);
+  padding: 8px 13px;
+  text-align: left;
+}
+#change:disabled {
+  opacity: 1;
+}
+#change b {
+  display: block;
+  font-size: 1.85em;
+  letter-spacing: -0.03em;
+}
+#change span {
+  text-align: right;
+  max-width: 55%;
+  font-size: 0.79em;
+}
+#change i {
+  display: inline-block;
+  border-radius: 7px;
+  font-style: normal;
+  color: white;
+  padding: 4px;
+  margin: 1px;
+}
+#dock.typing #change {
+  height: 50px;
+  min-height: 50px;
+  font-size: 0.85em;
+  padding: 3px 9px;
+}
+#dock.typing #change b {
+  font-size: 1.36em;
+}
+#numberPad {
+  gap: 5px;
+}
+#bundles {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(5, 1fr);
+  align-items: center;
+  text-align: center;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 12px;
+}
+#bundles button {
+  min-height: 42px;
+  padding: 0;
+}
+#bundles strong {
+  border-right: 1px solid var(--line);
+}
+#digits {
+  gap: 4px;
+  height: clamp(152px, 21dvh, 226px);
+}
+#digits button,
+#premiumKeys button {
+  min-height: 0;
+  font-size: 1.28em;
+}
+footer button {
+  min-height: 46px;
+  flex: 1;
+}
+footer .primary {
+  flex: 1.35;
+}
+.typing footer #add {
+  display: none;
+}
+#closed:not([hidden]) {
+  align-content: start;
+}
+dialog button {
+  background: var(--raised);
+}
+dialog .step button {
+  background: transparent;
+}
+dialog button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+@media (max-height: 770px) {
+  main {
+    padding: 6px 10px;
+    gap: 2px;
+  }
+  #work,
+  #dock,
+  #numberPad {
+    gap: 4px;
+  }
+  #work:not(.entering) #chips {
+    display: none;
+  }
+  header button,
+  #tools button,
+  #tools,
+  #amountSummary,
+  #coins button,
+  #cashCard > .line {
+    min-height: 32px;
+  }
+  #bundles button {
+    min-height: 36px;
+  }
+  #digits {
+    height: 144px;
+    gap: 3px;
+  }
+  .step {
+    min-height: 37px;
+  }
+  footer button {
+    min-height: 40px;
+  }
+  #entry {
+    gap: 7px;
+  }
+  .entering #premium {
+    padding: 8px 0;
+  }
+  #premiumKeys {
+    height: 32dvh;
+  }
+}
+@media (max-width: 365px) {
+  main {
+    padding-inline: 8px;
+  }
+  .step {
+    padding-inline: 3px;
+  }
+  .step b {
+    gap: 4px;
+  }
+  #cashCard {
+    padding-inline: 5px;
+  }
+}
+/* Reserve the same space for the keypad and settlement view. */
+#dock {
+  --digit-height: clamp(152px, 21dvh, 226px);
+  --pad-height: calc(var(--digit-height) + 104px);
+  min-height: calc(var(--pad-height) + 53px);
+  justify-content: space-between;
+}
+#digits {
+  height: var(--digit-height);
+}
+#dock:not(.typing) #change {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: linear-gradient(120deg, color-mix(in srgb, currentColor 7%, var(--surface)), var(--surface));
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+#dock:not(.typing) #change b {
+  font-size: clamp(32px, 5.5dvh, 52px);
+}
+#dock:not(.typing) #change span {
+  max-width: 100%;
+  text-align: left;
+  font-size: 0.93em;
+}
+#dock:not(.typing) #change span:empty {
+  display: none;
+}
+#dock:not(.typing) #change i {
+  padding: 7px 10px;
+  margin: 0 6px 7px 0;
+}
+#dock.typing #change {
+  flex: none;
+}
+#dock.typing #change i {
+  padding: 2px 4px;
+}
+#dock:has(#change[hidden]) {
+  min-height: calc(var(--pad-height) - 4px);
+}
+#dock:has(#change[hidden]) footer {
+  margin-top: auto;
+}
+#cashCard > .line,
+#coins button,
+#tools button,
+#tools {
+  min-height: 34px;
+}
+#cashCard > .line {
+  height: 37px;
+}
+#tools button {
+  font-size: 0.97em;
+}
+#work:not(.entering) #amountSummary:after {
+  content: '＋';
+  color: var(--accent);
+  font-size: 1.15em;
+  margin-left: 4px;
+}
+#work:not(.entering) #total {
+  margin-left: auto;
+}
+#entry #memo input {
+  cursor: text;
+}
+@media (max-height: 845px) {
+  #work:not(.entering) #chips {
+    display: none;
+  }
+  #dock {
+    --digit-height: clamp(144px, 20dvh, 168px);
+  }
+}
+@media (max-height: 800px) {
+  main {
+    padding-block: 6px;
+    gap: 2px;
+  }
+  #cashCard > .line,
+  #coins button,
+  #tools,
+  #tools button {
+    height: 32px;
+    min-height: 32px;
+  }
+  #work,
+  #dock,
+  #numberPad {
+    gap: 4px;
+  }
+  #dock {
+    --pad-height: calc(var(--digit-height) + 94px);
+    min-height: calc(var(--pad-height) + 44px);
+  }
+  #bundles button {
+    min-height: 36px;
+  }
+  footer button {
+    min-height: 40px;
+  }
+  #dock:has(#change[hidden]) {
+    min-height: calc(var(--pad-height) - 10px);
+  }
+}
+@media (max-height: 705px) {
+  #work:not(.entering) #premium {
+    border: 0;
+  }
+  #dock.typing #change {
+    height: 40px;
+    min-height: 40px;
+  }
+  #dock {
+    --pad-height: calc(var(--digit-height) + 84px);
+  }
+  #dock.typing #change div {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #dock.typing #change span {
+    font-size: 0.9em;
+  }
+  #tools,
+  #tools button,
+  #coins button,
+  #cashCard > .line {
+    height: 28px;
+    min-height: 28px;
+  }
+  #work:not(.entering) #amountSummary {
+    min-height: 30px;
+  }
+}
+#change .editMix,
+#change small {
+  display: block;
+  font-size: 0.92em;
+}
+#change .editMix {
+  margin: 4px 0 2px;
+  color: var(--accent);
+}
+#change small {
+  font-size: 0.88em;
+}
+#change em {
+  display: none;
+  font-style: normal;
+}
+#dock.typing #change :is(.editMix, .rest) {
+  display: none;
+}
+#dock.typing #change em {
+  display: inline;
+}
+#dock:not(.typing) #change > span {
+  overflow: auto;
+}
+#cashHint {
+  margin: auto;
+  color: var(--muted);
+  max-width: 25ch;
+  text-align: center;
+  line-height: 1.5;
+}
+#notes .step:not(.active):focus-within {
+  background: transparent;
+  color: inherit;
+  border-color: var(--line);
+}
+#notes .step input:focus-visible {
+  outline: 1px solid var(--accent);
+}
+#amountSummary:focus-visible,
+#work button:focus-visible {
+  outline-color: var(--accent);
+}
+#access {
+  display: grid;
+  gap: 10px;
+  margin: auto 0;
+}
+@media (max-height: 665px) {
+  #digits {
+    gap: 2px;
+  }
+  #dock {
+    --digit-height: 128px;
+  }
+  #work:not(.entering) #amountSummary {
+    min-height: 28px;
+  }
+  #notes .step,
+  #notes .step input,
+  #notes .step button {
+    min-height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #amount:after {
+    animation: none;
+  }
 }
