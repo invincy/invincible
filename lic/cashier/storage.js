@@ -5,7 +5,6 @@ import {
   onSnapshot,
   query,
   orderBy,
-  limit,
   runTransaction,
   serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -48,7 +47,7 @@ export function watchActive(uid, next, error) {
 }
 export function watchCounters(uid, next, error) {
   return onSnapshot(
-    query(collection(db, 'users', uid, 'licCashCounters'), orderBy('createdAtMs', 'desc'), limit(30)),
+    query(collection(db, 'users', uid, 'licCashCounters'), orderBy('createdAtMs', 'desc')),
     { includeMetadataChanges: true },
     (snapshot) => {
       if (!snapshot.metadata.hasPendingWrites)
@@ -150,5 +149,32 @@ export function closeCounter(uid, id, expected, actual, current) {
     )
       throw Error('Drawer changed. Check the tally again.');
     tx.set(ref, { ...c, actual, status: 'closed', closedAtMs: Date.now(), closedAt: serverTimestamp() });
+  });
+}
+
+// Copy only explicitly selected closed sessions. Keep the live account pointer intact.
+// Partial uploads have no parent document and are invisible in the history query.
+export async function backupGuest(uid, {counter,rows}, current) {
+  if (counter.status !== 'closed' || rows.length !== counter.transactionCount ||
+      !/^[0-9a-f-]{36}$/.test(counter.id)) throw Error('Invalid guest archive.');
+  const id = 'guest-' + counter.id;
+  const ref = counterRef(uid,id);
+  for (let i=0; i<rows.length; i+=100) {
+    guard(uid,current);
+    const exists = await runTransaction(db,async tx=>{
+      if ((await tx.get(ref)).exists()) return true;
+      guard(uid,current);
+      for (const row of rows.slice(i,i+100)) {
+        if (!/^[0-9a-f-]{36}$/.test(row.id)) throw Error('Invalid guest entry.');
+        tx.set(doc(db,'users',uid,'licCashCounters',id,'transactions',row.id),row);
+      }
+      return false;
+    });
+    if (exists) return;
+  }
+  await runTransaction(db, async tx=>{
+    if ((await tx.get(ref)).exists()) return;
+    guard(uid,current);
+    tx.set(ref,{...counter,id,source:'guest',importedAt:serverTimestamp()});
   });
 }

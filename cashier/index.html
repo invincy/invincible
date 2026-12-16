@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <title>Cashier · Cash counter</title>
+    <meta name="theme-color" content="#071820" />
+    <script src="../lic/cashier/theme.js"></script>
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=fast4" />
+  </head>
+  <body class="cashier-page" data-public>
+    <main>
+      <header>
+        <h1>Cashier</h1>
+        <button id="entriesButton">Entries</button><button id="openMenu" aria-label="Counter menu">•••</button>
+      </header>
+      <div class="line">
+        <small id="status" role="status">Loading…</small><button hidden id="retry">Retry</button>
+      </div>
+      <section id="access" hidden>
+        <button id="login" class="primary">Continue with Google</button>
+        <button id="local">Use guest mode</button>
+      </section>
+      <section id="work" hidden>
+        <div id="premium">
+          <div class="line">
+            <div><small id="heading">Total to collect</small><strong id="total"></strong></div>
+            <button id="add">＋ Add premium</button>
+          </div>
+          <div id="chips"></div>
+        </div>
+        <div class="line"><b>Cash received</b><button id="undo">↶ Undo</button></div>
+        <div id="notes"></div>
+        <div id="coins">
+          <button id="coin">Coins</button><button data-coin="-1">−</button><button data-coin="1">+1</button
+          ><button data-coin="2">+2</button><button data-coin="5">+5</button><button data-coin="10">+2×5</button
+          ><button id="misc">Misc ₹0</button>
+        </div>
+        <div class="line"><small id="pieces"></small><b id="received"></b></div>
+        <button id="change" class="line"></button>
+        <footer>
+          <button id="clear">Clear</button><button id="nextTransaction" class="primary">Save &amp; Next →</button>
+        </footer>
+      </section>
+      <section id="closed" hidden></section>
+    </main>
+    <dialog id="sheet"></dialog>
+    <dialog id="pad"></dialog>
+    <script type="module" src="../lic/cashier/cashier.js?v=guest6"></script>
+  </body>
+</html>

@@ -1,4 +1,3 @@
-import { observeAuth, storageError } from '../../shared/firebase-client.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
@@ -16,14 +15,32 @@ import {
   suggest,
   post,
 } from './model.mjs';
-import {
-  watchActive,
-  watchCounters,
-  watchTransactions,
-  startCounter,
-  saveEntry,
-  closeCounter,
-} from './storage.js?v=fast4';
+const standalone = document.body.hasAttribute('data-public');
+const guest = standalone && new URLSearchParams(location.search).get('mode') !== 'google';
+const localURL = standalone ? './' : '../../cashier/';
+$('local').onclick = () => location.assign(localURL);
+const connection = guest ? import('./guest.js?v=guest6') : Promise.all([
+  import('../../shared/firebase-client.js'), import('./storage.js?v=guest6')
+]).then(([client, ledger]) => ({...client,...ledger}));
+const api = await connection.catch(error => {
+  $('status').textContent = 'Unable to connect. Try guest mode or reload.';
+  $('access').hidden = false;
+  $('login').hidden = true;
+  throw error;
+});
+const {observeAuth,storageError,watchActive,watchCounters,watchTransactions,startCounter,saveEntry,closeCounter} = api;
+let loginSDK;
+$('login').onclick = async () => {
+  try {
+    $('login').disabled = true;
+    const {GoogleAuthProvider,signInWithPopup} = await (loginSDK || import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'));
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    await signInWithPopup(api.auth,provider);
+  } catch (e) {
+    $('status').textContent = 'Google sign-in incomplete. Retry or use guest mode.';
+  } finally { $('login').disabled = false; }
+};
 const fmt = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -72,7 +89,7 @@ function status() {
   $('status').textContent = storageIssue
     ? 'Device storage full or unavailable. Save paused.'
     : problem ||
-      (queue.length
+      (guest ? `Guest · ${session.transactionCount} ${session.transactionCount===1?'entry':'entries'} · Saved on device` : queue.length
         ? `${queue.length} saved on device · ${navigator.onLine ? 'Syncing…' : 'Offline'}`
         : navigator.onLine
           ? `${session.transactionCount} entries · ${open() ? 'Counter open' : 'Closed'}`
@@ -407,7 +424,7 @@ function message(e) {
   return e.code ? storageError(e) : e.message;
 }
 async function flush() {
-  if (stale || syncing || !queue.length || !navigator.onLine) return;
+  if (stale || syncing || !queue.length || (!guest && !navigator.onLine)) return;
   const token = epoch,
     id = session.id;
   syncing = true;
@@ -573,8 +590,13 @@ observeAuth((account) => {
     d.replaceChildren();
   }
   $('work').hidden = $('closed').hidden = $('retry').hidden = true;
-  $('status').textContent = owner ? 'Loading…' : 'Sign in from Dashboard.';
-  if (!owner) return;
+  $('access').hidden = !!owner;
+  $('status').textContent = owner ? 'Loading…' : 'Google keeps your history across devices.';
+  if (!owner) {
+    loginSDK = import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+    loginSDK.catch(() => { loginSDK = null; });
+    return;
+  }
   const valid = () => user === owner && stops === listeners;
   const listeners = stops;
   const error = (e) => {
@@ -602,7 +624,7 @@ observeAuth((account) => {
         if (!valid()) return;
         active = c;
         if (!session) {
-          if (c?.status === 'open') choose(c);
+          if (c && (guest || c.status === 'open')) choose(c);
           else start();
         } else if (c?.id === session.id) {
           session = c;
@@ -617,7 +639,10 @@ observeAuth((account) => {
       error,
     ),
   );
-}).catch(fail);
+}).catch(e => {
+  if(!guest) $('access').hidden=false;
+  fail(e);
+});
 
 const when = (t) =>
   new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -841,7 +866,7 @@ $('openMenu').onclick = () => {
       .map((k) => [k, () => movement(k)]),
     ['Close counter', settle],
   ];
-  const all = [...counters];
+  const all = counters.map(c => c.id === active?.id ? active : c);
   if (active && !all.some((c) => c.id === active.id)) all.unshift(active);
   dialog(
     sheet,
@@ -860,8 +885,39 @@ $('openMenu').onclick = () => {
             : '') +
         `<select id="picker" aria-label="Counter history" ${queue.length ? 'disabled' : ''}>${all.map((c, i) => `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status}</option>`).join('')}</select>`
       : '') +
-      '<div class="line"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div><a href="../../">Dashboard</a>',
+      '<div class="line"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>' +
+      (guest ? '<small>Anyone using this browser can see guest history. Clearing site data removes it.</small><button id="cloud">Google account & backup</button>'
+        : '<button id="guestMode">Use guest mode</button>' +
+          (session ? '<button id="backup">Copy guest history to Google account</button>' : '') +
+          (standalone ? '' : '<a href="../../">Dashboard</a>')),
   );
+  if ($('cloud')) $('cloud').onclick = () => location.assign('?mode=google');
+  if ($('guestMode')) $('guestMode').onclick = () => location.assign(localURL);
+  if ($('backup')) $('backup').onclick = async () => {
+    const token = epoch, owner = user;
+    try {
+      const {archives} = await import('./guest.js?v=guest6');
+      if (token !== epoch || !sheet.open) return;
+      const data = archives();
+      dialog(sheet,'Copy completed sessions',
+        '<small>Only select your own sessions. Copies go to '+esc(api.auth.currentUser?.email || 'your signed-in account')+
+        '. Originals stay on this device.</small>' +
+        (data.length ? data.map(({counter:c},i) =>
+          '<label><input type="checkbox" value="'+i+'"> '+when(c.createdAtMs)+' · '+ru(c.collected)+' · '+c.transactionCount+' entries</label>').join('')+
+          '<button id="copy" class="primary">Copy selected</button>' : '<p>No closed guest sessions on this browser.</p>'));
+      const copy = $('copy');
+      if (!copy) return;
+      copy.onclick = async () => {
+        const selected = Array.from(sheet.querySelectorAll('input:checked'));
+        if (!selected.length) return;
+        copy.disabled=true;
+        try {
+          for (const input of selected) await api.backupGuest(owner,data[+input.value],()=>token===epoch);
+          copy.textContent='Saved in account history';
+        } catch (e) { copy.disabled=false;copy.textContent='Copy failed · Retry'; }
+      };
+    } catch(e) { if(token===epoch) sheet.querySelector('.bad').textContent=message(e); }
+  };
   if ($('picker')) $('picker').onchange = (e) => choose(all[e.target.value]);
   sheet.querySelectorAll('[data-action]').forEach((b) => (b.onclick = options[b.dataset.action][1]));
   sheet.querySelectorAll('[data-theme]').forEach(

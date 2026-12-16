@@ -7,13 +7,9 @@
     <meta name="theme-color" content="#071820" />
     <script src="theme.js"></script>
     <link rel="icon" href="../../favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="../../site-nav.css?v=19" />
     <link rel="stylesheet" href="cashier.css?v=fast4" />
   </head>
   <body class="cashier-page">
-    <nav class="global-nav" aria-label="Primary navigation">
-      <a class="nav-brand" href="/invincible/">INVINCIBLE</a>
-    </nav>
     <main>
       <header>
         <a href="../" aria-label="Back to LIC">←</a>
@@ -23,6 +19,10 @@
       <div class="line">
         <small id="status" role="status">Loading…</small><button hidden id="retry">Retry</button>
       </div>
+      <section id="access" hidden>
+        <button id="login" class="primary">Continue with Google</button>
+        <button id="local">Use guest mode</button>
+      </section>
       <section id="work" hidden>
         <div id="premium">
           <div class="line">
@@ -48,7 +48,6 @@
     </main>
     <dialog id="sheet"></dialog>
     <dialog id="pad"></dialog>
-    <script type="module" src="../../site-nav.js?v=7"></script>
-    <script type="module" src="cashier.js?v=fast4"></script>
+    <script type="module" src="cashier.js?v=guest6"></script>
   </body>
 </html>

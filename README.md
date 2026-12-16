@@ -301,9 +301,11 @@ shared creation stays disabled until those permissions are available. Existing r
 
 ## LIC cash counter
 
+Share `cashier/` for standalone guest use. The page skips navigation and Firebase. Guest entries, drafts and closed sessions persist only in this browser profile, subject to site data removal and storage limits. Use one browser profile per cashier on shared devices. The page must first load online. In the menu, Google account & backup opens `cashier/?mode=google` with existing account history. Copy guest history explicitly copies selected completed sessions without changing the active account counter or removing the originals. Account access uses Invincible’s existing Google session.
+
 LIC → Cashier opens `lic/cashier/`. Add premiums on the keypad, tap a count for bundles or use the inline buttons. Tap Return change to enter the actual mix. Short payments and change mismatches block Save & Next. Stock warnings allow saving and retain negative expected counts until reconciled. ₹10 in the Coins shortcut adds two ₹5 coins.
 
-Save & Next writes the next draft and pending entries together to device storage, scoped to account and counter. Signed-in Firestore sync runs in order using stable IDs. Keep pending entries on the original device and retry before closing. Starting a counter and final settlement need connectivity. Only use one device per drawer. A changed local draft in another tab requires reload. Entries supports corrections and voids with prior values retained. Drawer movements and exchanges affect expected cash separately from collections. Enter actual counts at close, review discrepancies, then print or share the report.
+Save & Next writes the next draft and pending entries together to device storage, scoped to account and counter. Signed-in Firestore sync runs in order using stable IDs. Keep pending entries on the original device and retry before closing. In Google mode, starting a counter and final settlement need connectivity. Only use one device per drawer. A changed local draft in another tab requires reload. Entries supports corrections and voids with prior values retained. Drawer movements and exchanges affect expected cash separately from collections. Enter actual counts at close, review discrepancies, then print or share the report.
 
 Focused verification uses `node --test tests/lic-cashier.mjs` and `node tests/lic-cashier-browser.cjs` with controlled Firestore fixtures. These do not verify production permissions.
 

@@ -165,6 +165,28 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => window.testAuth(null));
     assert(!(await page.isVisible('#sheet')));
     assert(!(await page.isVisible('#work')));
+    const external = [];
+    page.on('request', request => {
+      if (/firebase|gstatic|site-nav/.test(request.url())) external.push(request.url());
+    });
+    await tap('#local');
+    await page.waitForSelector('#work');
+    assert.match(await content('#status'), /Guest/);
+    await tap('#add');
+    await key('1850');
+    await page.reload();
+    await page.waitForSelector('#pad');
+    assert.equal(await content('output'), '₹1850');
+    await tap('#done');
+    await context.setOffline(true);
+    for (let i=0; i<4; i++) await note(500,1);
+    await tap('#nextTransaction');
+    await context.setOffline(false);
+    await page.reload();
+    await tap('#entriesButton');
+    assert.equal(await page.locator('#sheet>details').count(),1);
+    assert.match(await content('#sheet'), /1,850/);
+    assert.deepEqual(external, []);
     assert.deepEqual(errors, []);
     console.log('Cashier browser checks passed');
   } catch (e) {
