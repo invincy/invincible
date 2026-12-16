@@ -1,3 +1,4 @@
+import {mountUtsavSetup} from './setup.mjs?v=1';
 import {mountFamilyProtection} from './family-protection.mjs?v=2';
 import {protectionAudio} from './audio/family-value-v2.mjs';
 import {premiumFor} from './premium.mjs?v=2';
@@ -25,7 +26,8 @@ function clearAdvance(){clearTimeout(advanceTimer);advanceTimer=0;}
 function canAdvance(){return narration.enabled && state.scene!==2 && !exploring && state.scene!==6 && !$('next').disabled && !$('voiceSetup').open;}
 function stopConfig(){clearInterval(configTimer);configTimer=0;const e=$('configCountdown');if(e)e.textContent='Ready when you are';}
 function startConfig(){stopConfig();let remaining=15;const e=$('configCountdown');if(!e)return;e.textContent=`Continuing in ${remaining}s`;configTimer=setInterval(()=>{if(state.scene!==2){stopConfig();return;}e.textContent=`Continuing in ${--remaining}s`;if(remaining<=0){stopConfig();if(!$('next').disabled)go(3);}},1000);}
-const route=shareView.result&&!composition?[0,3,4,5,6]:[0,2,3,4,5,6];
+const route=composition?[0,2,3,4,5,6]:[0,3,4,5,6];
+let setupComplete=shareView.shared||composition;
 const sceneLabels={0:'Your future',2:'Plan details',3:'Premium journey',4:'Income choices',5:'Life Reserve',6:'Family protection'};
 const sceneStrip=composition?null:window.createLICSceneNavigation({root:$('progress'),onSelect(scene){if(state.scene===2&&$('next').disabled&&scene>2)return;goalEditor=false;exploring=false;go(scene);if(!narration.enabled)void narration.play();}});
 if(!composition){document.body.classList.add('lic-scene-controls');document.querySelector('.footer').append($('progress'));}
@@ -95,6 +97,9 @@ const goalLabel=id=>GOALS.find(g=>g[0]===id)?.[1]??'Future goal';
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const state={scene:0,age:30,ppt:10,bsa:500000,selected:new Set(),goals:[],mode:'flexi',active:null};
 if(shareView.result)Object.assign(state,{age:shareView.result.age,ppt:shareView.result.ppt,bsa:shareView.result.bsa,mode:shareView.result.mode});
+if(!shareView.shared){const q=new URLSearchParams(location.search),p={age:30,ppt:10,bsa:500000,mode:'flexi'};for(const k of ['age','ppt','bsa'])if(q.has(k))p[k]=Number(q.get(k));if(q.has('mode'))p.mode=q.get('mode');try{planFor(p.age,p.ppt,p.bsa);if(!['flexi','regular'].includes(p.mode))throw Error();Object.assign(state,p);}catch{}}
+let preparedProfile={age:state.age,ppt:state.ppt,bsa:state.bsa,mode:state.mode};
+
 const sharedProfile=()=>({age:state.age,ppt:state.ppt,bsa:state.bsa,mode:state.mode,lang:language});
 globalThis.LICLifeReserveContext={getProfile:sharedProfile};
 const plan=()=>planFor(state.age,state.ppt,state.bsa);
@@ -235,10 +240,20 @@ async function shareSummary(rows,goals,family){
  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Image unavailable');const file=new File([blob],'Life-Reserve-771.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Life Reserve · Jeevan Utsav'});$('shareStatus').textContent='';return;}catch(e){if(e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('shareStatus').textContent='Summary image prepared.';$('share').textContent='Image ready';}catch{$('shareStatus').textContent='Unable to create image. Try again.';$('share').textContent='Retry save';}
 }
-function go(s){clearAdvance();stopOpeningPreview();stopConfig();state.scene=Math.min(6,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();if(state.scene===2)startConfig();}
-function reset(){clearAdvance();stopConfig();goalEditor=false;state.demoInitialized=false;stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:shareView.result?.age??30,ppt:shareView.result?.ppt??10,bsa:shareView.result?.bsa??500000,selected:new Set(),goals:[],mode:shareView.result?.mode??'flexi',active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
+function go(s){if(!setupComplete)return;clearAdvance();stopOpeningPreview();stopConfig();state.scene=Math.min(6,Math.max(0,s));if(state.scene===5&&state.mode==='flexi'&&!state.goals.length&&!goalEditor&&!state.demoInitialized){state.demoInitialized=true;state.selected=new Set(['travel','family','venture']);syncGoals(true);}render();narration.scene(state.scene);if(state.scene===0)beginOpening();}
+function reset(){clearAdvance();stopConfig();goalEditor=false;state.demoInitialized=false;stopOpeningPreview();openingStarted=true;Object.assign(state,{scene:0,age:preparedProfile.age,ppt:preparedProfile.ppt,bsa:preparedProfile.bsa,selected:new Set(),goals:[],mode:preparedProfile.mode,active:null});syncGoals(true);render();narration.stop();narration.scene(0);beginOpening();}
 $('next').onclick=()=>{stopConfig();if(goalEditor){goalEditor=false;go(5);return;}if(state.scene===6){reset();}else go(route[route.indexOf(state.scene)+1]);};$('prev').onclick=()=>{if(goalEditor){goalEditor=false;go(5);return;}go(route[Math.max(0,route.indexOf(state.scene)-1)]);};
- $('voiceSettings').onclick=()=>{clearAdvance();$('voiceSetup').showModal();};$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Existing recordings loaded; revised scenes await new narration.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;}};render();if(!composition){narration.scene(0);beginOpening();}
+ $('voiceSettings').onclick=()=>{clearAdvance();$('voiceSetup').showModal();};$('closeVoiceSetup').onclick=()=>$('voiceSetup').close();$('voicePack').onchange=async e=>{try{await narration.loadPack(e.target.files[0]);$('packStatus').textContent='Existing recordings loaded; revised scenes await new narration.';$('voiceSetup').close();}catch(err){$('packStatus').textContent=err.message;} };
+function showInitialSetup(){
+ setupComplete=false;clearAdvance();stopConfig();stopOpeningPreview();narration.stop();
+ document.body.append($('goalsSetup'));
+ $('goalsSetupShare').onclick=()=>document.querySelector('[data-life-share-header] .lic-share-trigger')?.click();
+ document.body.classList.add('lic-setup-open');$('goalsSetup').hidden=false;$('scene').hidden=true;$('progress').hidden=true;document.querySelector('.footer').hidden=true;
+ const picker=mountUtsavSetup($('goalsSetupFields'),{profile:preparedProfile,onChange:value=>{$('startGoals').disabled=!value;$('goalsSetupShare').disabled=!value;if(value)Object.assign(state,value);}});
+ $('goalsSetupForm').onsubmit=e=>{e.preventDefault();const p=picker.getResult();if(!p)return;Object.assign(state,p);preparedProfile={...p};syncGoals();setupComplete=true;document.body.classList.remove('lic-setup-open');$('goalsSetup').hidden=true;$('scene').hidden=false;$('progress').hidden=false;document.querySelector('.footer').hidden=false;go(0);};
+}
+if(!shareView.shared&&!composition){const edit=document.createElement('button');edit.id='editPlanDetails';edit.className='small-btn';edit.type='button';edit.textContent='✎';edit.setAttribute('aria-label','Edit plan details');edit.onclick=showInitialSetup;stage.querySelector('.top').append(edit);}
+if(setupComplete){render();if(!composition){narration.scene(0);beginOpening();}}else showInitialSetup();
 
 const studioPreview = new URL('../../creator/tts.html',location.href).href;
 if (new URLSearchParams(location.search).has('studio') || document.referrer.split('?')[0] === studioPreview) import('./audio/pack-cache.mjs').then(m=>m.getPack()).then(p=>{if(p)return narration.loadPack(p);}).catch(()=>{});

@@ -18,7 +18,7 @@
 
   <link rel="stylesheet" href="presentation.css?v=29">
   <link rel="stylesheet" href="../../shared/app-theme.css?v=1">
-<link rel="stylesheet" href="../shared/share-dialog.css?v=2"><link rel="stylesheet" href="../shared/sharing.css?v=1"><link rel="stylesheet" href="../shared/scene-navigation.css?v=2"><script src="../shared/scene-navigation.js?v=2"></script></head>
+<link rel="stylesheet" href="../shared/share-dialog.css?v=2"><link rel="stylesheet" href="../shared/sharing.css?v=1"><link rel="stylesheet" href="../shared/scene-navigation.css?v=2"><script src="../shared/scene-navigation.js?v=2"></script><link rel="stylesheet" href="../shared/plan-setup.css?v=1"><script src="../shared/plan-setup.js?v=1"></script></head>
 <body data-lic-plan="733">
 
 <div class="app-viewport-wrapper">
@@ -175,17 +175,15 @@
           </div>
 
 
-<section id="configurationPanel" hidden aria-label="Plan setup before presentation">
-  <div id="scene5" class="customizer-box">
-    <div class="setup-heading"><span>LIC Jeevan Lakshya</span><h2 id="setupTitle" tabindex="-1">Your plan, ready to present</h2></div>
-    <div class="input-row"><label id="profileAgeLabel" for="profileAge">Parent age</label><select id="profileAge"></select></div>
-    <div class="input-row"><label id="profileTermLabel" for="profileTerm">Policy term</label><select id="profileTerm"></select></div>
-    <div class="input-row"><label id="profileCoverLabel" for="profileCover">Cover amount · ₹</label><input id="profileCover" type="number" min="200000" max="1000000000" step="10000" inputmode="numeric" required></div>
+<section id="configurationPanel" class="lic-setup-shell" hidden aria-label="Plan setup before presentation">
+  <div class="lic-setup-bar" data-plan-share-header><a class="lic-setup-back" href="../agent/">← LIC Plans</a></div><div id="scene5" class="customizer-box">
+    <div class="setup-heading"><span>LIC Jeevan Lakshya</span><h2 id="setupTitle" tabindex="-1">Plan details</h2></div>
+    <div id="lakshyaSetupFields"></div>
     <div class="setup-quote" aria-live="polite"><span>Annual base premium</span><strong id="setupPremium"></strong><small id="setupTerm"></small><small id="setupBasis"></small></div>
     <p id="setupError" class="setup-error" role="alert"></p>
-    <div class="rider-scenario"><b>Term Rider scenario</b><small id="riderScenarioAmount"></small><small>Rider premium quoted separately.</small></div>
+    <details class="lic-setup-advanced"><summary>Rider information</summary><div class="rider-scenario"><b>Term Rider scenario</b><small id="riderScenarioAmount"></small><small>Rider premium quoted separately.</small></div></details>
   </div>
-  <button id="openPreviewBtn" class="flow-gold" type="button">Start presentation →</button>
+  <button id="openPreviewBtn" class="lic-setup-launch" type="button">Present →</button>
 </section>
 <section id="previewPanel" class="preview-panel" hidden aria-label="Premium and maturity">
   <span id="paymentMotion" class="money-flow" hidden aria-label="Premium moves from the parent into Plan 733"><svg class="money-route" aria-hidden="true"><path class="flow-line"/><path class="flow-arrow"/></svg><img class="money-packet" src="assets/premium-notes.svg" alt=""></span>
@@ -270,6 +268,6 @@
 </div><!-- /.app-viewport-wrapper -->
 
 <script type="module">if(new URLSearchParams(location.search).get("view")!=="shared")import("../../site-nav.js?v=7");</script>
-<script type="module" src="presentation.js?v=35"></script>
+<script type="module" src="presentation.js?v=36"></script>
 <script src="../shared/sharing.js?v=1"></script><script src="../shared/video-tools.js?v=1"></script><script type="module" src="../shared/share-dialog.mjs?v=11"></script></body>
 </html>

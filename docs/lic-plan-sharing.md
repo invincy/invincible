@@ -135,3 +135,59 @@ financial configuration step. LICPlanContext exposes the same selected profile t
 the existing Share dialog, so it prefills those values before and after Start.
 Recipient links keep their selected profile and goal and open read-only at the
 benefit preview; this author-flow change does not add recipient input prompts.
+
+### One setup before all five presentations — 16 December 2026
+
+Business, Anniversary, Income & Choice, Goals Journey and Jeevan Lakshya now use
+`lic/shared/plan-setup.js` and `.css` for the same Age / Date of birth switch,
+PPT, Sum Assured and plan-specific controls. Presentation choice still comes first
+where there are two stories. Present follows validated input; narration never
+starts while the initial form is open. Legacy unconfigured Bima URLs route to the
+existing chooser/setup. Existing valid recipient links keep direct read-only playback.
+
+DOB accepts DDMMYYYY, separated day/month/year and explicit ISO year-month-day.
+It rejects incomplete, impossible and future dates, calculates completed and
+nearer-birthday ages against today's India calendar date, and displays both.
+Minimum completed-age constraints remain checked. Bima's 30-day minimum is
+checked for DOB entry. Only calculated entry age reaches existing model/sharing
+keys; DOB is not put in URLs, storage, customer records or a backend request.
+An official LIC quotation still determines underwriting eligibility.
+
+Bima retains independent eligible PPT/term, payment mode, purchase channel and
+existing-policyholder incentive; the last two are under More options. Its
+calculator reuses this form. Lakshya exposes PPT and term together and enforces
+PPT = term − 3 in either direction. Its setup surface is outside the transformed
+presentation frame, avoiding clipping/theme overrides; author Edit details remains
+available. Utsav exposes Regular/Flexi before playback; Income & Choice additionally
+shows accumulation years and the relevant annual/one-time withdrawal amount.
+Goals Journey now collects inputs before its introduction and omits the later
+configuration stop/countdown from the interactive route. Replay retains selected
+inputs. Setup is separate from the numbered narration route; author editing and
+existing sharing remain available. No financial model, audio bytes or timing changed.
+
+Validation: three DOB parsing/birthday unit tests and 24 focused setup/financial/
+sharing unit checks pass. Twenty setup-to-start cases across five variants and
+320×568, 390×844, 844×390 and 1440×900 pass: invalid DOB blocks launch, calculated
+age and custom inputs reach the actual presentation, author editing retains values,
+there is no pre-setup playback, no horizontal overflow, and no DOB in the link.
+Legacy Bima entry also passes. Phone setup surfaces were visually reviewed.
+Bima's six-size custom rates/incentives/benefits/calculator regression and Lakshya's
+four-size upfront premium/real-audio progression/recipient/native-frame regression
+pass. Hindi/Gujarati share cancellation/copy/read-only regressions pass.
+
+The root build and site-reference/whitespace checks pass. Initial broad Node run:
+469 passed, two skipped, six failures in untouched Learn/Monsoon and Utsav opening
+expectations. Functions 59 and media 13 pass. Broad browser checks pass through
+Finance before the existing historical FocusOrb fixture fails on its missing
+commit path. This executor required the installed headless-shell path rather than
+the stale default or unsupported full Chrome sandbox. Physical-device keyboards,
+share sheets and iOS autoplay have not been verified. UI screenshots were used
+only to review forms; no production video or browser capture pipeline was added.
+
+The current four-size presentation-choice/Back/Forward/sharing regression also
+passes for both Bima stories and both Utsav presentations. Two additional legacy
+browser suites remain stale beyond this change: lic-choice-sequence still clicks
+hidden Next/Back buttons and expects the superseded lifetime closing; the older
+lic-jeevan-lakshya-browser still expects removed goal-selection controls after
+Skip. Their failures were inspected, not repaired by changing approved presentation
+content. The newer upfront and setup suites cover the current author/recipient flow.

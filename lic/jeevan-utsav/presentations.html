@@ -9,7 +9,7 @@
 </main><script type="module">
  const params=new URLSearchParams(location.search),language=document.getElementById('lifeReserveLang');
  language.value=params.get('lang')==='gu'?'gu':'hi';
- function updateLinks(){for(const id of ['goalsPresentation','incomePresentation']){const link=document.getElementById(id),url=new URL(link.href);for(const key of ['age','ppt','bsa'])if(params.has(key))url.searchParams.set(key,params.get(key));url.searchParams.set('lang',language.value);link.href=url.href;}}
+ function updateLinks(){for(const id of ['goalsPresentation','incomePresentation']){const link=document.getElementById(id),url=new URL(link.href);for(const key of ['age','ppt','bsa','mode','strategy','build','draw','lump'])if(params.has(key))url.searchParams.set(key,params.get(key));url.searchParams.set('lang',language.value);link.href=url.href;}}
  language.addEventListener('change',()=>{updateLinks();const url=new URL(location.href);url.searchParams.set('lang',language.value);history.replaceState(null,'',url);});updateLinks();
  document.querySelector('.back').href='../agent/';
 </script></body></html>

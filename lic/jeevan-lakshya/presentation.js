@@ -6,6 +6,8 @@ const sharing=sharingFor(getPlan('733')),shareView=sharing.read(location.search)
 document.body.dataset.shared=String(shareView.shared);
 if(shareView.shared&&!shareView.result){document.body.replaceChildren(Object.assign(document.createElement('p'),{textContent:'This shared plan link is incomplete or invalid. Ask the sender for a new link.'}));}else{
 const $=id=>document.getElementById(id),stage=$('stageContainer');
+if(!COMPOSITION_EXPORT)document.body.append($('configurationPanel'));
+if(!shareView.shared&&!COMPOSITION_EXPORT){const edit=document.createElement('button');edit.id='editPlanDetails';edit.className='lic-setup-edit';edit.type='button';edit.textContent='✎';edit.setAttribute('aria-label','Edit plan details');edit.onclick=()=>setState('configure',{immediate:true});$('layerNav').append(edit);}
 const money=n=>n===null?'LIC quote required':'₹'+n.toLocaleString('en-IN');
 const shortMoney=n=>'₹'+Number((n/100000).toFixed(2)).toLocaleString('en-IN')+' lakh';
 const panels=['scene1','configurationPanel','previewPanel','whatIfPanel','protectionPanel','closingPanel','detailsPanel'];
@@ -19,6 +21,7 @@ const copy={
  closing:['','The day you <span class="gold">chose</span>','',''],
  details:['Plan 733','Explore the <span class="gold">details</span>','તમારા પરિવાર માટે આયોજન કરો','Review the assumptions and full cash-flow calculation.']
 };
+let setupController=null;
 let state='configure',age=30,term=25,sa=200000,goal='Education';
 if(shareView.result){const r=shareView.result;age=r.age;term=r.term;sa=r.sa;goal=r.goal;}
 if(!shareView.shared){
@@ -31,7 +34,7 @@ globalThis.LICPlanContext={getProfile:()=>({age,term,sa,goal})};
 let compositionTime=0,compositionQueue=[];
 let timers=new Set(),generation=0,ready=true;
 let incomeFrame=0,moneyFlights=[],paused=false,pausedAnimations=[],benefitIndex=-1,transitioning=false,beatMoving=false,exitAnimations=[];
-const sceneRoute=(shareView.shared?[]:[{id:'configure',label:'Plan setup'},{id:'intro',label:'Savings and life cover'}]).concat([{id:'preview',label:'Premium and maturity'},{id:'whatif',label:'Family protection'},...['Rider benefit','Premiums cease','Family income','Family maturity'].map((label,index)=>({id:'benefit'+index,label})),{id:'closing',label:'Your promise'},{id:'details',label:'Plan summary'}]);
+const sceneRoute=(shareView.shared?[]:[{id:'intro',label:'Savings and life cover'}]).concat([{id:'preview',label:'Premium and maturity'},{id:'whatif',label:'Family protection'},...['Rider benefit','Premiums cease','Family income','Family maturity'].map((label,index)=>({id:'benefit'+index,label})),{id:'closing',label:'Your promise'},{id:'details',label:'Plan summary'}]);
 const sceneStrip=COMPOSITION_EXPORT?null:(()=>{const root=document.createElement('nav');document.querySelector('.stage-footer').append(root);return window.createLICSceneNavigation({root,onSelect(id){if(id.startsWith('benefit'))setState('protection',{immediate:true,benefitStart:Number(id.slice(7))});else setState(id,{immediate:true});}});})();
 if(!COMPOSITION_EXPORT)document.body.classList.add('lic-scene-controls');
 const BENEFIT_HOLD=4800;
@@ -107,6 +110,7 @@ function control(){
 }
 function model(){return computePlan({age,term,sumAssured:sa});}
 function quote(){
+ if(setupController&&!setupController.getResult())return null;
  const valid=eligibleTerms(age);
  if(valid.length&&!valid.includes(term))term=valid.at(-1);
  const termInput=$('profileTerm');
@@ -215,6 +219,7 @@ function setState(next,options={}){
  later(180,()=>renderState(next,options));
 }
 function renderState(next,{focus=true,restartOpening=false,benefitStart=0}={}){
+ document.body.classList.toggle('lic-setup-open',next==='configure'&&!COMPOSITION_EXPORT);document.querySelector('.stage-footer').hidden=next==='configure';
  cancelSequence();paused=false;stopVoice();state=next;ready=true;beatMoving=false;
  stage.dataset.flowStep=state;stage.dataset.storyStep=({intro:1,configure:1,preview:2,whatif:3,protection:3,closing:3,details:4})[state];
  stage.classList.remove('pills-out','family-away','child-in','path-restored','goal-restored');benefitIndex=-1;delete stage.dataset.benefitStep;delete stage.dataset.previewBeat;stage.style.setProperty('--journey-progress','0');
@@ -299,9 +304,6 @@ function next(){if(transitioning||beatMoving)return;if(state==='protection'&&!re
 $('openPreviewBtn').addEventListener('click',()=>{if(quote())setState('intro');});
 $('replayBtn').addEventListener('click',()=>setState('intro'));
 $('ctaNextBtn').addEventListener('click',next);$('ctaPrevBtn').addEventListener('click',back);
-$('profileAge').addEventListener('change',()=>{age=Number($('profileAge').value);quote();});
-$('profileTerm').addEventListener('change',()=>{term=Number($('profileTerm').value);quote();});
-$('profileCover').addEventListener('input',()=>{sa=Number($('profileCover').value);quote();});
 $('advisorAudioBtn').addEventListener('click',()=>{
  if(stage.dataset.audioStatus==='blocked'&&state==='intro'&&!ready){
   renderState('intro',{focus:false,restartOpening:true});
@@ -323,7 +325,16 @@ if(COMPOSITION_EXPORT){
   else {renderState('protection',{focus:false,benefitStart:step});if(step===3)startBenefitVisuals(3);}
  },seek(seconds,duration){const target=seconds*1000;let next;while((next=compositionQueue.filter(t=>t.at<=target).sort((a,b)=>a.at-b.at)[0])){compositionQueue=compositionQueue.filter(t=>t!==next);compositionTime=next.at;next.fn();}compositionTime=target;for(const a of stage.getAnimations({subtree:true})){a.pause();a.currentTime=seconds*1000;}if(state==='protection'&&benefitIndex===2)syncIncome(seconds,duration);},stop:cancelSequence};
 }
-$('profileAge').innerHTML=Array.from({length:33},(_,i)=>`<option value="${i+18}">${i+18} years</option>`).join('');$('profileCover').value=String(sa);
+
+setupController=globalThis.LICPlanSetup.mount($('lakshyaSetupFields'),{profile:{age,ppt:term-3,term,bsa:sa},minAge:18,maxAge:50,
+ ids:{age:'profileAge',term:'profileTerm',ppt:'profilePpt',bsa:'profileCover'},
+ fields:p=>[{key:'ppt',label:'Premium Paying Term (PPT)',numeric:true,options:eligibleTerms(p.age).map(t=>t-3)},{key:'bsa',label:'Sum Assured (₹)',min:200000,max:1000000000,step:p.bsa<=400000?10000:50000},{key:'term',label:'Policy term',numeric:true,options:eligibleTerms(p.age)}],
+ normalize(p,key){if(key==='ppt')p.term=p.ppt+3;const valid=eligibleTerms(p.age);if(!valid.includes(p.term))p.term=valid.at(-1);p.ppt=p.term-3;return p;},
+ validate:p=>{const r=computePlan({age:p.age,term:p.term,sumAssured:p.bsa});if(r.annual===null)throw Error('Premium unavailable for this combination.');return r;},
+ onChange(result,p,error){age=p.age;term=p.term;sa=p.bsa;$('openPreviewBtn').disabled=!result;$('setupError').textContent=error;if(result)quote();else{$('setupPremium').textContent='—';$('setupTerm').textContent='';$('setupBasis').textContent='';}}
+});
+
+if(shareView.shared)$('configurationPanel').querySelectorAll('input,select').forEach(input=>input.disabled=true);
 setState(shareView.shared?'preview':'configure',{focus:false});stage.dataset.ready='true';document.fonts?.ready.then(alignMaturity);coin.addEventListener('transitionend',e=>{if(['width','height'].includes(e.propertyName))alignMaturity();});
 
 }
