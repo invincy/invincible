@@ -127,8 +127,8 @@ function persist(next = draft, pending = queue) {
     return false;
   }
 }
-function change(fn, reset = true) {
-  undo.push(structuredClone(draft));
+function change(fn, reset = true, continued = false) {
+  if (!continued) undo.push(structuredClone(draft));
   if (undo.length > 40) undo.shift();
   fn();
   if (reset) draft.manual = false;
@@ -136,14 +136,23 @@ function change(fn, reset = true) {
   persist();
 }
 function row(n) {
-  return `<div class="step" style="--t:${colors[units.indexOf(n)]}" data-note="${n}"><b>₹${n}</b>${[-1, 0, 1, 5, 10].map((x) => `<button data-by="${x}" aria-label="₹${n} ${x || 'count'}" class="${x ? '' : 'count'}">${x < 0 ? '−' : x === 1 ? '+' : x ? '+' + x : 0}</button>`).join('')}<span></span></div>`;
+  const button = x => `<button data-by="${x}" aria-label="₹${n} ${x < 0 ? 'minus one' : 'plus ' + x}">${x < 0 ? '−' : x === 1 ? '+' : '+' + x}</button>`;
+  return `<div class="step" style="--t:${colors[units.indexOf(n)]}" data-note="${n}">
+    <div class="noteValue"><b>₹${n}</b><span></span></div>
+    ${button(-1)}
+    <input class="count" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"
+      aria-label="₹${n} count" placeholder="0" value="0">
+    ${[1, 5, 10, 50, 100].map(button).join('')}
+  </div>`;
 }
 $('notes').innerHTML = units.slice(0, 6).map(row).join('');
 function paint(root, cash) {
   for (const el of root.querySelectorAll('[data-note]')) {
     const n = +el.dataset.note,
       v = cash.counts[n];
-    el.querySelector('.count').textContent = v;
+    const field = el.querySelector('.count');
+    if (document.activeElement !== field || Number(field.value) !== v) field.value = String(v);
+    field.style.fontSize = v > 99999 ? '11px' : v > 9999 ? '13px' : '';
     const label = el.querySelector('span');
     label.textContent = ru(n * v * 100);
     label.style.fontSize = label.textContent.length > 7 ? '.73em' : '';
@@ -212,14 +221,13 @@ function dialog(el, title, body) {
 const sheet = $('sheet'),
   pad = $('pad');
 function keypad(title, initial, accept, mode = 'money') {
-  const premium = mode === 'premium',
-    count = mode === 'count';
+  const premium = mode === 'premium';
   let str = String(initial || ''),
     replace = !premium;
   dialog(
     pad,
     title,
-    `<output></output>${count ? '<div class="keys"><button>+20</button><button>+50</button><button>+100</button></div>' : ''}<div class="grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, count ? '00' : '.', 0, '⌫'].map((k) => '<button>' + k + '</button>').join('')}</div><footer>${premium ? '<button id="again">Add</button>' : ''}<button class="primary" id="done">${premium ? 'Add & Done' : 'Done'}</button></footer>`,
+    `<output></output><div class="grid">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0, '⌫'].map((k) => '<button>' + k + '</button>').join('')}</div><footer>${premium ? '<button id="again">Add</button>' : ''}<button class="primary" id="done">${premium ? 'Add & Done' : 'Done'}</button></footer>`,
   );
   if (premium) {
     pad
@@ -235,7 +243,7 @@ function keypad(title, initial, accept, mode = 'money') {
     };
   }
   const show = () => {
-    pad.querySelector('output').textContent = (count ? '' : '₹') + (str || '0');
+    pad.querySelector('output').textContent = '₹' + (str || '0');
     if (premium) {
       draft.typing = str;
       persist();
@@ -243,25 +251,23 @@ function keypad(title, initial, accept, mode = 'money') {
     }
   };
   function type(k) {
-    if (k.startsWith('+')) str = String(Number(str) + Number(k));
-    else if (k === '⌫') str = str.slice(0, -1);
+    if (k === '⌫') str = str.slice(0, -1);
     else {
       const value = (replace ? '' : str) + k;
-      if (!(count ? /^\d{1,7}$/ : /^\d{0,10}(\.\d{0,2})?$/).test(value)) return;
+      if (!(/^\d{0,10}(\.\d{0,2})?$/).test(value)) return;
       str = value.startsWith('.') ? '0' + value : value;
     }
     replace = false;
     show();
   }
-  pad.querySelectorAll('.grid button,.keys button').forEach((b) => (b.onclick = () => type(b.textContent)));
+  pad.querySelectorAll('.grid button').forEach((b) => (b.onclick = () => type(b.textContent)));
   function finish(again) {
     try {
       if (!str && premium && !again && draft.amounts.length) {
         pad.close();
         return;
       }
-      const v = count ? Number(str) : money(str || 0);
-      if (count && v > 1000000) throw Error('Maximum 10,00,000');
+      const v = money(str || 0);
       accept(v);
       if (!again) pad.close();
       else {
@@ -335,15 +341,52 @@ $('clear').onclick = () => {
   } else change(() => (draft = fresh()));
 };
 function step(root, cash, update) {
-  root.onclick = (e) => {
+  const note = el => Number(el.closest('[data-note]').dataset.note);
+  root.onclick = e => {
     const b = e.target.closest('[data-by]');
     if (!b) return;
-    const n = +b.closest('[data-note]').dataset.note,
-      by = +b.dataset.by;
-    const set = (v) => update(() => (cash.counts[n] = Math.max(0, Math.min(v, 1000000))));
-    if (by) set(cash.counts[n] + by);
-    else keypad('₹' + n + ' · Count', cash.counts[n], set, 'count');
+    const n = note(b);
+    update(() => { cash.counts[n] = Math.max(0, Math.min(1000000, cash.counts[n] + Number(b.dataset.by))); });
   };
+  const focusCount = ({target:field}) => {
+    if (!field.matches('.count')) return;
+    if (field.value === '0') field.value = '';
+    field.setSelectionRange(field.value.length, field.value.length);
+    field.dataset.replace = 'yes';
+    field.dataset.changed = '';
+  };
+  root.onbeforeinput = e => {
+    const field = e.target;
+    if (!field.matches('.count')) return;
+    if (field.dataset.replace && e.inputType?.startsWith('insert')) field.select();
+    field.dataset.replace = '';
+  };
+  root.oninput = ({target:field}) => {
+    if (!field.matches('.count')) return;
+    const n = note(field), value = Number(field.value);
+    if (!/^\d*$/.test(field.value) || value > 1000000) {
+      field.value = String(cash.counts[n]);
+      return;
+    }
+    if (value === cash.counts[n]) return;
+    // One undo step for a whole typed count, even though every digit is persisted.
+    update(() => { cash.counts[n] = value; }, true, !!field.dataset.changed);
+    field.dataset.changed = 'yes';
+  };
+  root.onkeydown = e => {
+    if (!e.target.matches('.count')) return;
+    if (e.key === 'Enter') e.target.blur();
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) e.target.dataset.replace = '';
+  };
+  const blurCount = ({target:field}) => {
+    if (!field.matches('.count')) return;
+    field.value = String(cash.counts[note(field)]);
+  };
+  for (const field of root.querySelectorAll('.count')) {
+    field.onfocus = focusCount;
+    field.onblur = blurCount;
+    field.onpointerdown = () => { field.dataset.replace = ''; };
+  }
 }
 function adjust(title, cash, coins = false) {
   dialog(
@@ -363,12 +406,12 @@ function adjust(title, cash, coins = false) {
       : ru(sum(cash)) + ' of ' + ru(sum(draft.received) - total());
     if (!coins) $('loose').textContent = 'Misc ' + ru(cash.loose);
   };
-  step($('adjust'), cash, (fn) => {
+  step($('adjust'), cash, (fn, reset, continued) => {
     change(() => {
       fn();
       if (!coins) draft.manual = true;
       else draft.coins = [];
-    }, coins);
+    }, coins, continued);
     refresh();
   });
   if (!coins) {
