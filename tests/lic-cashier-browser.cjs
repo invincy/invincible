@@ -72,19 +72,44 @@ const server = http.createServer((req, res) => {
     page.waitForFunction(() => !document.querySelector('#status').textContent.includes('Syncing'));
   try {
     await page.goto('http://127.0.0.1:' + server.address().port + '/invincible/lic/cashier/');
-    await page.waitForSelector('#premium');
+    await page.waitForSelector('#add');
+    assert(await page.isHidden('#premiumEditor'));
     assert(await page.isHidden('#change'));
     assert.equal(await page.getAttribute('html', 'data-cashier-theme'), 'light');
     await tap('#toggleTheme');
     await page.reload();
-    await page.waitForSelector('#entry');
+    await page.waitForSelector('#add');
     assert.equal(await page.getAttribute('html', 'data-cashier-theme'), 'dark');
     await tap('#toggleTheme');
-    await key('1250');
+    await tap('#add');
+    assert(await page.isVisible('#counting'));
+    const gridY = (await page.locator('#notes').boundingBox()).y;
+    await key('12');
+    await tap('#cashFirst');
+    assert(await page.isHidden('#premiumEditor'));
+    assert.match(await content('#add'), /Unadded ₹12/);
+    assert.equal(await page.isDisabled('#nextTransaction'), true);
+    assert.equal((await page.locator('#notes').boundingBox()).y, gridY);
+    await tap('#add');
+    await key('50');
     await tap('#again');
     await key('600');
+    for (const [width, height] of [
+      [320, 640],
+      [354, 680],
+      [390, 844],
+      [430, 932],
+      [1280, 800],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const bounds = await page.locator('#done').boundingBox();
+      assert(bounds.y + bounds.height <= height - 12, 'premium actions too low at ' + width);
+      assert(bounds.x + bounds.width <= width, 'premium actions clipped at ' + width);
+    }
+    await page.setViewportSize({ width: 354, height: 680 });
     if (process.env.SHOTS) await page.screenshot({ path: '/tmp/premium.png' });
     await tap('#done');
+    assert(await page.isHidden('#premiumEditor'));
     assert.equal(await content('#dueAmount'), '₹1,850');
     const note = (n, x) => tap('#notes [data-note="' + n + '"] [data-by="' + x + '"]');
     const field = page.locator('#notes [data-note="500"] .count');
@@ -133,7 +158,7 @@ const server = http.createServer((req, res) => {
       await page.setViewportSize({ width, height });
       const bottom = await page.evaluate(() => document.querySelector('footer').getBoundingClientRect().bottom);
       console.log(width, bottom);
-      assert(bottom <= height, 'footer clipped at ' + width);
+      assert(bottom <= height - 15, 'footer too close to bottom at ' + width);
       if (process.env.SHOTS && width === 390) await page.screenshot({ path: '/tmp/key.png' });
       if (process.env.SHOTS && width === 354) await page.screenshot({ path: '/tmp/small.png' });
     }
@@ -147,6 +172,7 @@ const server = http.createServer((req, res) => {
     assert((await page.locator('#change').boundingBox()).y < (await y()));
     await tap('#add');
     await tap('#done');
+    assert(await page.isHidden('#premiumEditor'));
     assert.equal(await content('#dueAmount'), '₹1,850');
     assert.match(await content('#change'), /150/);
     for (const [width, height] of [
@@ -179,25 +205,25 @@ const server = http.createServer((req, res) => {
       window.failAfterCommit = true;
     });
     await tap('#nextTransaction');
-    assert(await page.isVisible('#entry'));
+    assert(await page.isHidden('#premiumEditor'));
+    await tap('#add');
     await key('500');
     await page.waitForSelector('#retry');
     await page.reload();
-    await page.waitForSelector('#entry');
+    await page.waitForSelector('#add');
+    await tap('#add');
     assert.equal(await content('#amount'), '₹500');
     await tap('#done');
     await idle();
     await note(500, 1);
     assert.match(await content('#change'), /Exact/);
     await tap('#nextTransaction');
-    await tap('#cashFirst');
     await idle();
     await tap('#entriesButton');
     assert.equal(await page.locator('#sheet>details').count(), 2);
     await tap('#sheet summary');
     await tap('[data-edit]');
     await tap('#nextTransaction');
-    await tap('#cashFirst');
     await idle();
     await tap('#entriesButton');
     await tap('#sheet summary');
@@ -222,10 +248,9 @@ const server = http.createServer((req, res) => {
     assert.match(await content('#sheet pre'), /Variance/);
     await tap('#sheet header button');
     await tap('#new');
-    await tap('#cashFirst');
     const second = await page.context().newPage();
     await second.goto(page.url());
-    await second.waitForSelector('#entry');
+    await second.waitForSelector('#add');
     await note(500, 1);
     await second.waitForSelector('#retry', { timeout: 3000 });
     assert.match(await second.innerText('#status'), /another tab/);
@@ -241,10 +266,12 @@ const server = http.createServer((req, res) => {
     await page.waitForSelector('#work');
     assert.match(await content('#status'), /Guest/);
     assert(await page.isHidden('#change'));
-    await page.waitForSelector('#entry');
+    await page.waitForSelector('#add');
+    await tap('#add');
     await key('1850');
     await page.reload();
-    await page.waitForSelector('#entry');
+    await page.waitForSelector('#add');
+    await tap('#add');
     assert.equal(await content('#amount'), '₹1850');
     await tap('#done');
     await context.setOffline(true);
@@ -257,7 +284,9 @@ const server = http.createServer((req, res) => {
     assert.match(await content('#sheet'), /1,850/);
     assert.deepEqual(external, []);
     await tap('#sheet header button');
+    await tap('#add');
     await key('725');
+    await tap('#cashFirst');
     const standalone = page.url().split('?')[0];
     await tap('#account');
     await tap('#login');
@@ -276,8 +305,10 @@ const server = http.createServer((req, res) => {
     assert.match(await content('#sheet'), /a@example.org/);
     page.once('dialog', (d) => d.accept());
     await tap('#signOut');
-    await page.waitForSelector('#entry');
+    await page.waitForSelector('#add');
+    await tap('#add');
     assert.equal(await content('#amount'), '₹725');
+    await tap('#cashFirst');
     await page.goto(standalone);
     await page.waitForSelector('#work');
     assert.equal(await content('#account'), 'Sign in');

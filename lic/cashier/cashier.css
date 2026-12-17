@@ -964,3 +964,65 @@ html[data-cashier-theme='light'] {
     padding-inline: 5px;
   }
 }
+
+/* A single cash-counting screen. Premiums use a compact, dismissible keypad. */
+main {
+  padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 18px));
+}
+#premiumEditor {
+  padding: 12px;
+  margin: auto auto max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  width: min(calc(100% - 20px), 520px);
+  border-radius: 20px;
+  max-height: calc(100dvh - 52px);
+  overflow-y: auto;
+}
+#premiumEditor::backdrop {
+  background: #07111e55;
+}
+#premiumEditor header h2 {
+  font-size: 1.1em;
+}
+#premiumEditor #cashFirst {
+  background: var(--raised);
+  min-height: 36px;
+}
+#premiumEditor #premium {
+  padding: 3px 0 0;
+}
+#premiumEditor #entry {
+  padding-top: 8px;
+  gap: 6px;
+}
+#premiumEditor #amount {
+  min-height: 48px;
+  font-size: clamp(23px, 6vw, 32px);
+}
+#premiumEditor #premiumKeys {
+  height: clamp(148px, 25dvh, 224px);
+  margin-top: 0;
+  gap: 5px;
+}
+#premiumEditor #entry .line:last-child button {
+  min-height: 47px;
+}
+#add.ready {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+@media (max-height: 710px) {
+  #dock {
+    --digits: 120px;
+  }
+  #premiumEditor #premiumKeys {
+    height: 152px;
+  }
+}
+@media (max-height: 660px) {
+  main {
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  #dock {
+    --digits: 108px;
+  }
+}

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <title>Cashier · Invincible LIC</title>
     <meta name="theme-color" content="#ffffff" />
-    <script src="theme.js?v=accounts12"></script>
+    <script src="theme.js?v=onepage13"></script>
     <link rel="icon" href="../../favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="cashier.css?v=accounts12" />
+    <link rel="stylesheet" href="cashier.css?v=onepage13" />
   </head>
   <body class="cashier-page">
     <main>
@@ -25,25 +25,6 @@
         <button id="local">Use guest mode</button>
       </section>
       <section id="work" hidden>
-        <section id="premium">
-          <button id="amountSummary" class="line">
-            <small id="heading">To collect</small><strong id="total"></strong>
-          </button>
-          <div id="chips"></div>
-        </section>
-        <section id="entry" hidden>
-          <div class="line"><b>Premium amount</b><button id="cashFirst">Count cash first →</button></div>
-          <output id="amount"></output>
-          <details id="memo">
-            <summary>Reference (optional)</summary>
-            <input id="reference" maxlength="120" aria-label="Reference" />
-          </details>
-          <small id="issue" class="bad" role="alert"></small>
-          <div class="grid" id="premiumKeys"></div>
-          <div class="line">
-            <button id="again">＋ Add another</button><button id="done" class="primary">Add & count →</button>
-          </div>
-        </section>
         <section id="counting">
           <div id="balanceBar">
             <div id="inTotal">
@@ -77,8 +58,32 @@
       </section>
       <section id="closed" hidden></section>
     </main>
+    <dialog id="premiumEditor" aria-labelledby="premiumTitle">
+      <header>
+        <h2 id="premiumTitle">Premiums</h2>
+        <button id="cashFirst" autofocus>← Back</button>
+      </header>
+      <section id="premium">
+        <div id="amountSummary" class="line">
+          <small id="heading">To collect</small><strong id="total"></strong>
+        </div>
+        <div id="chips"></div>
+      </section>
+      <section id="entry">
+        <output id="amount" aria-label="New premium"></output>
+        <details id="memo">
+          <summary>Reference (optional)</summary>
+          <input id="reference" maxlength="120" aria-label="Reference" />
+        </details>
+        <small id="issue" class="bad" role="alert"></small>
+        <div class="grid" id="premiumKeys"></div>
+        <div class="line">
+          <button id="again">＋ Add another</button><button id="done" class="primary">Add &amp; done</button>
+        </div>
+      </section>
+    </dialog>
     <dialog id="sheet"></dialog>
     <dialog id="pad"></dialog>
-    <script type="module" src="cashier.js?v=accounts12"></script>
+    <script type="module" src="cashier.js?v=onepage13"></script>
   </body>
 </html>

@@ -143,6 +143,7 @@ function conflict() {
   pad.onclose = null;
   pad.close();
   sheet.close();
+  premiumEditor.close();
   $('work').hidden = true;
   $('status').textContent = 'This counter changed in another tab. Reload to resume the latest draft.';
   $('retry').hidden = false;
@@ -207,6 +208,8 @@ function render() {
   $('work').hidden = !open();
   $('closed').hidden = open();
   if (!open()) {
+    entering = false;
+    if (premiumEditor.open) premiumEditor.close();
     $('closed').innerHTML =
       '<h2>Counter closed</h2><b>' +
       ru(session.collected) +
@@ -219,16 +222,16 @@ function render() {
   const due = total(),
     paid = sum(draft.received),
     diff = paid - due;
-  $('entry').hidden = !entering;
-  $('counting').hidden = entering;
-  $('work').classList.toggle('entering', entering);
-  $('premium').hidden = !entering;
+  if (entering && !premiumEditor.open) premiumEditor.showModal();
+  if (!entering && premiumEditor.open) premiumEditor.close();
   syncPad();
   $('heading').textContent = draft.target ? 'Editing #' + draft.serial : 'Total to collect';
   $('total').textContent = ru(due);
   if (entering) updateEntry();
   $('collectLabel').textContent = draft.target ? 'Edit #' + draft.serial : 'To collect';
-  $('dueAmount').textContent = due ? ru(due) : 'Add premium';
+  $('dueAmount').textContent = draft.typing ? 'Resume premium' : due ? ru(due) : 'Add premium';
+  $('add').classList.toggle('ready', !due && !draft.typing);
+  if (draft.typing) $('collectLabel').textContent = 'Unadded ₹' + draft.typing;
   $('premiumList').textContent =
     draft.amounts.length > 1
       ? draft.amounts
@@ -285,7 +288,8 @@ function dialog(el, title, body) {
   el.scrollTop = 0;
 }
 const sheet = $('sheet'),
-  pad = $('pad');
+  pad = $('pad'),
+  premiumEditor = $('premiumEditor');
 function keypad(title, initial, accept) {
   finishCount();
   let str = String(initial || ''),
@@ -323,7 +327,7 @@ function keypad(title, initial, accept) {
   };
   show();
 }
-let entering = true,
+let entering = false,
   selected = 0;
 function buildKeys(id, decimal, handler) {
   for (const key of ['1', '2', '3', '4', '5', '6', '7', '8', '9', decimal ? '.' : '00', '0', '⌫']) {
@@ -341,10 +345,9 @@ function updateEntry() {
   $('total').textContent = ru(total() + Math.round(preview * 100));
   $('reference').value = draft.reference || '';
   $('again').disabled = !s;
-  $('done').disabled = !s && !draft.amounts.length;
-  $('done').textContent = s ? 'Add & count →' : 'Count cash →';
-  $('cashFirst').textContent = sum(draft.received) ? 'Back to cash →' : 'Count cash first →';
-  $('cashFirst').hidden = !!s || !!draft.amounts.length;
+  $('done').disabled = false;
+  $('done').textContent = s ? 'Add & done' : 'Done';
+  $('cashFirst').textContent = '← Back';
 }
 function premiumDigit(k) {
   const previous = draft.typing || '';
@@ -356,6 +359,7 @@ function premiumDigit(k) {
   persist();
 }
 function premium() {
+  finishCount();
   entering = true;
   selected = 0;
   $('issue').textContent = '';
@@ -363,14 +367,13 @@ function premium() {
   render();
 }
 function countCash() {
-  if (draft.typing) return;
   entering = false;
   selected = 0;
   render();
 }
 function addAmount(again) {
   try {
-    if (!draft.typing && !again && draft.amounts.length) return countCash();
+    if (!draft.typing && !again) return countCash();
     const v = money(draft.typing || 0);
     if (!v || draft.amounts.length >= 100 || total() + v > 1e11)
       throw Error('Enter a positive premium within the limit.');
@@ -392,6 +395,10 @@ $('reference').oninput = (e) => {
 $('again').onclick = () => addAmount(true);
 $('done').onclick = () => addAmount(false);
 $('cashFirst').onclick = countCash;
+premiumEditor.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  countCash();
+});
 buildKeys('premiumKeys', true, premiumDigit);
 document.addEventListener('keydown', (e) => {
   if (
@@ -677,7 +684,10 @@ $('nextTransaction').onclick = () => {
     draft = next;
     queue = pending;
     undo = [];
-    premium();
+    entering = false;
+    selected = 0;
+    render();
+    $('add').focus({ preventScroll: true });
     flush();
   } catch (e) {
     $('status').textContent = e.message;
@@ -700,6 +710,7 @@ function choose(c, showEntries = false) {
   pad.onclose = null;
   sheet.close();
   pad.close();
+  premiumEditor.close();
   session = c;
   entries = [];
   undo = [];
@@ -722,7 +733,7 @@ function choose(c, showEntries = false) {
       draft.amounts = draft.amounts.filter((a) => a.amount !== '');
       draft.manual ??= !!sum(draft.returned);
     }
-    entering = !!draft.typing || !dirty();
+    entering = false;
     selected = 0;
     render();
   } catch (e) {
@@ -789,6 +800,8 @@ observeAuth((account) => {
   undo = [];
   locked = syncing = storageIssue = false;
   pad.onclose = null;
+  entering = false;
+  premiumEditor.close();
   for (const d of [pad, sheet]) {
     d.close();
     d.replaceChildren();
