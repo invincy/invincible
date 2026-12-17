@@ -25,7 +25,7 @@ const server = http.createServer((req, res) => {
   if (url === '/test-cashier.mjs') return res.end(fixture);
   if (url === '/invincible/shared/firebase-client.js')
     return res.end(
-      `export const db={};export const auth={currentUser:{uid:'account-a'}};export async function observeAuth(cb){window.testAuth=user=>{auth.currentUser=user;cb(user)};queueMicrotask(()=>cb(auth.currentUser))}export const storageError=e=>e.message||e.code;`,
+      `export const db={};export const auth={currentUser:location.pathname.includes('/lic/')||localStorage.getItem('mockSignedIn')?{uid:'account-a',email:'a@example.org'}:null};export async function observeAuth(cb){window.testAuth=user=>{auth.currentUser=user;cb(user)};queueMicrotask(()=>cb(auth.currentUser))}export const storageError=e=>e.message||e.code;`,
     );
   try {
     if (url.endsWith('/')) url += 'index.html';
@@ -51,7 +51,15 @@ const server = http.createServer((req, res) => {
     hasTouch: true,
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(2500);
+  page.setDefaultTimeout(4000);
+  await context.route('**/firebase-auth.js', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `export class GoogleAuthProvider {setCustomParameters(){}}
+      export async function signInWithPopup(){ localStorage.setItem('mockSignedIn','yes');window.testAuth({uid:'account-a',email:'a@example.org'}) }
+      export async function signOut(){localStorage.removeItem('mockSignedIn');window.testAuth(null)}`,
+    }),
+  );
   const errors = [];
   page.on('pageerror', (e) => {
     errors.push(e.message);
@@ -248,6 +256,31 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('#sheet>details').count(), 1);
     assert.match(await content('#sheet'), /1,850/);
     assert.deepEqual(external, []);
+    await tap('#sheet header button');
+    await key('725');
+    const standalone = page.url().split('?')[0];
+    await tap('#account');
+    await tap('#login');
+    await page.waitForSelector('#work');
+    await page.goto(standalone);
+    await page.waitForSelector('#work');
+    assert.equal(await content('#account'), 'Account');
+    await tap('#entriesButton');
+    assert.equal(await page.locator('#history option').count(), 2);
+    await page.selectOption('#history', { index: 1 });
+    await page.waitForSelector('#sheet>details');
+    assert.equal(await page.locator('#sheet>details').count(), 3);
+    await tap('#sheet header button');
+    await tap('#new');
+    await tap('#account');
+    assert.match(await content('#sheet'), /a@example.org/);
+    page.once('dialog', (d) => d.accept());
+    await tap('#signOut');
+    await page.waitForSelector('#entry');
+    assert.equal(await content('#amount'), '₹725');
+    await page.goto(standalone);
+    await page.waitForSelector('#work');
+    assert.equal(await content('#account'), 'Sign in');
     assert.deepEqual(errors, []);
     console.log('Cashier browser checks passed');
   } catch (e) {

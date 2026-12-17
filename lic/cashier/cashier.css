@@ -938,3 +938,29 @@ html[data-cashier-theme='light'] {
     min-height: 32px;
   }
 }
+
+#account {
+  color: var(--accent);
+  background: var(--soft);
+  white-space: nowrap;
+}
+#access p {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+#history {
+  width: 100%;
+  background: var(--raised);
+}
+.identity {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 375px) {
+  [data-public] main > header {
+    gap: 2px;
+  }
+  [data-public] main > header button {
+    padding-inline: 5px;
+  }
+}

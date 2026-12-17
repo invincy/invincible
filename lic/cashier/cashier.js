@@ -15,9 +15,35 @@ import {
   post,
 } from './model.mjs';
 const standalone = document.body.hasAttribute('data-public');
-const guest = standalone && new URLSearchParams(location.search).get('mode') !== 'google';
+const preference = 'invincible.cashier.mode';
+function remember(mode) {
+  if (!standalone) return;
+  try {
+    localStorage.setItem(preference, mode);
+  } catch {
+    /* URL still selects the mode. */
+  }
+}
+let mode = new URLSearchParams(location.search).get('mode');
+if (standalone && !mode) {
+  try {
+    mode = localStorage.getItem(preference);
+  } catch {
+    /* Default to guest. */
+  }
+}
+const guest = standalone && mode !== 'google';
 const localURL = standalone ? './' : '../../cashier/';
-$('local').onclick = () => location.assign(localURL);
+function useGuest() {
+  remember('guest');
+  location.assign(localURL + '?mode=guest');
+}
+$('local').onclick = useGuest;
+if (standalone) {
+  $('account').hidden = !guest;
+  $('account').onclick = () => (guest ? location.assign('?mode=google') : $('openMenu').click());
+  if (guest) remember('guest');
+}
 const connection = guest
   ? import('./guest.js?v=guest6')
   : Promise.all([import('../../shared/firebase-client.js'), import('./storage.js?v=guest6')]).then(
@@ -185,6 +211,7 @@ function render() {
       '<h2>Counter closed</h2><b>' +
       ru(session.collected) +
       ' collected</b><button id="report">Day-end report</button><button class="primary" id="new">New counter</button>';
+    if (active?.status === 'open') $('new').textContent = 'Back to open counter';
     $('report').onclick = () => report(session.actual);
     $('new').onclick = () => (active?.status === 'open' ? choose(active) : start());
     return;
@@ -667,7 +694,7 @@ $('retry').onclick = () => {
   status();
   flush();
 };
-function choose(c) {
+function choose(c, showEntries = false) {
   ++epoch;
   stopLog();
   pad.onclose = null;
@@ -707,7 +734,12 @@ function choose(c) {
     user,
     c.id,
     (items) => {
-      if (epoch === token) entries = items.sort((a, b) => b.sequence - a.sequence);
+      if (epoch !== token) return;
+      entries = items.sort((a, b) => b.sequence - a.sequence);
+      if (showEntries) {
+        showEntries = false;
+        if (!sheet.open && !pad.open) $('entriesButton').click();
+      }
     },
     (e) => {
       if (epoch === token) fail(e);
@@ -763,6 +795,13 @@ observeAuth((account) => {
   }
   $('work').hidden = $('closed').hidden = $('retry').hidden = true;
   $('access').hidden = !!owner;
+  if (standalone && !guest) {
+    $('account').hidden = !owner;
+    $('account').textContent = 'Account';
+    $('account').title = account?.email || 'Google account';
+    if (owner) remember('google');
+  }
+  $('entriesButton').disabled = !owner;
   $('status').textContent = owner ? 'Loading…' : 'Google keeps your history across devices.';
   if (!owner) {
     loginSDK = import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
@@ -825,6 +864,19 @@ const breakdown = (e) =>
 $('entriesButton').onclick = () => {
   finishCount();
   if (!session || stale) return;
+  const sessions = counters.map((c) => (c.id === active?.id ? active : c));
+  if (!sessions.some((c) => c.id === session.id)) sessions.unshift(session);
+  const history =
+    '<label for="history">Session history</label><select id="history" ' +
+    (queue.length || locked ? 'disabled' : '') +
+    '>' +
+    sessions
+      .map(
+        (c, i) =>
+          `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status === 'open' ? 'Open' : 'Closed'} · ${ru(c.collected)}</option>`,
+      )
+      .join('') +
+    '</select>';
   const rows = entries.map(
     (
       e,
@@ -836,10 +888,12 @@ $('entriesButton').onclick = () => {
   dialog(
     sheet,
     'Cash entries',
-    queue.map((e) => '<b>Pending · ' + (e.kind || ru(sum(e.received) - sum(e.returned))) + '</b>').join('') +
+    history +
+      queue.map((e) => '<b>Pending · ' + (e.kind || ru(sum(e.received) - sum(e.returned))) + '</b>').join('') +
       (dirty() ? '<small>Finish or clear this draft to edit past entries.</small>' : '') +
       (rows.join('') || 'No synced entries'),
   );
+  $('history').onchange = (e) => choose(sessions[e.target.value], true);
   sheet.querySelectorAll('[data-edit],[data-void]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -1049,29 +1103,50 @@ $('openMenu').onclick = () => {
   dialog(
     sheet,
     'Counter',
-    (session
-      ? options
-          .map(
-            ([label], i) =>
-              `<button data-action="${i}" ${queue.length || (i && (!open() || dirty())) ? 'disabled' : ''}>${label}</button>`,
-          )
-          .join('') +
-        (queue.length
-          ? 'Sync pending entries first.'
-          : dirty()
-            ? 'Finish or clear the current entry first.'
-            : '') +
-        `<select id="picker" aria-label="Counter history" ${queue.length ? 'disabled' : ''}>${all.map((c, i) => `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status}</option>`).join('')}</select>`
+    (!guest && user
+      ? '<small class="identity">Google · ' + esc(api.auth.currentUser?.email || 'Signed in') + '</small>'
       : '') +
+      (session
+        ? options
+            .map(
+              ([label], i) =>
+                `<button data-action="${i}" ${queue.length || (i && (!open() || dirty())) ? 'disabled' : ''}>${label}</button>`,
+            )
+            .join('') +
+          (queue.length
+            ? 'Sync pending entries first.'
+            : dirty()
+              ? 'Finish or clear the current entry first.'
+              : '') +
+          `<select id="picker" aria-label="Counter history" ${queue.length ? 'disabled' : ''}>${all.map((c, i) => `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status}</option>`).join('')}</select>`
+        : '') +
       '<div class="line"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>' +
       (guest
         ? '<small>Anyone using this browser can see guest history. Clearing site data removes it.</small><button id="cloud">Google account & backup</button>'
         : '<button id="guestMode">Use guest mode</button>' +
+          (user ? '<button id="signOut">Sign out of Google</button>' : '') +
           (session ? '<button id="backup">Copy guest history to Google account</button>' : '') +
           (standalone ? '' : '<a href="../../">Dashboard</a>')),
   );
   if ($('cloud')) $('cloud').onclick = () => location.assign('?mode=google');
-  if ($('guestMode')) $('guestMode').onclick = () => location.assign(localURL);
+  if ($('guestMode')) $('guestMode').onclick = useGuest;
+  if ($('signOut'))
+    $('signOut').onclick = async () => {
+      if (queue.length || syncing) {
+        sheet.querySelector('[role=alert]').textContent = 'Sync pending entries before signing out.';
+        return;
+      }
+      if (!confirm('Sign out of Cashier and Invincible in this browser? Unfinished drafts stay on this device.'))
+        return;
+      try {
+        const { signOut } = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+        await signOut(api.auth);
+        useGuest();
+      } catch {
+        $('status').textContent = 'Sign-out failed. Please retry.';
+        sheet.close();
+      }
+    };
   if ($('backup'))
     $('backup').onclick = async () => {
       const token = epoch,
