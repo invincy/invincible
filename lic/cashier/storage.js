@@ -8,7 +8,7 @@ import {
   runTransaction,
   serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { post, checkCash } from './model.mjs';
+import { post, checkCash, reconcileDrawer } from './model.mjs?v=tally15';
 const pointer = (uid) => doc(db, 'users', uid, 'licCashier', 'state');
 const counterRef = (uid, id) => doc(db, 'users', uid, 'licCashCounters', id);
 function guard(uid, current) {
@@ -154,27 +154,43 @@ export function closeCounter(uid, id, expected, actual, current) {
 
 // Copy only explicitly selected closed sessions. Keep the live account pointer intact.
 // Partial uploads have no parent document and are invisible in the history query.
-export async function backupGuest(uid, {counter,rows}, current) {
-  if (counter.status !== 'closed' || rows.length !== counter.transactionCount ||
-      !/^[0-9a-f-]{36}$/.test(counter.id)) throw Error('Invalid guest archive.');
+export async function backupGuest(uid, { counter, rows }, current) {
+  if (
+    counter.status !== 'closed' ||
+    rows.length !== counter.transactionCount ||
+    !/^[0-9a-f-]{36}$/.test(counter.id)
+  )
+    throw Error('Invalid guest archive.');
   const id = 'guest-' + counter.id;
-  const ref = counterRef(uid,id);
-  for (let i=0; i<rows.length; i+=100) {
-    guard(uid,current);
-    const exists = await runTransaction(db,async tx=>{
+  const ref = counterRef(uid, id);
+  for (let i = 0; i < rows.length; i += 100) {
+    guard(uid, current);
+    const exists = await runTransaction(db, async (tx) => {
       if ((await tx.get(ref)).exists()) return true;
-      guard(uid,current);
-      for (const row of rows.slice(i,i+100)) {
+      guard(uid, current);
+      for (const row of rows.slice(i, i + 100)) {
         if (!/^[0-9a-f-]{36}$/.test(row.id)) throw Error('Invalid guest entry.');
-        tx.set(doc(db,'users',uid,'licCashCounters',id,'transactions',row.id),row);
+        tx.set(doc(db, 'users', uid, 'licCashCounters', id, 'transactions', row.id), row);
       }
       return false;
     });
     if (exists) return;
   }
-  await runTransaction(db, async tx=>{
+  await runTransaction(db, async (tx) => {
     if ((await tx.get(ref)).exists()) return;
-    guard(uid,current);
-    tx.set(ref,{...counter,id,source:'guest',importedAt:serverTimestamp()});
+    guard(uid, current);
+    tx.set(ref, { ...counter, id, source: 'guest', importedAt: serverTimestamp() });
+  });
+}
+
+export async function tallyDrawer(uid, id, expectedRevision, tally, current) {
+  guard(uid, current);
+  const ref = counterRef(uid, id);
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    guard(uid, current);
+    const next = reconcileDrawer(snap.data(), expectedRevision, tally);
+    tx.set(ref, { ...next, updatedAt: serverTimestamp() });
+    return { ...next, id };
   });
 }

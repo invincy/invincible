@@ -180,3 +180,42 @@ export function post(counter, draft, prior) {
     },
   };
 }
+
+// A total-only tally leaves unallocated cash separate from real note/coin inventory.
+export const drawerTotal = (c) => cashTotal(c.balance) + (c.unallocatedCash || 0);
+export const drawerMovements = (c) =>
+  drawerTotal(c) - cashTotal(c.opening) - c.collected - (c.tallyAdjustment || 0);
+
+export function tallyDetails(c, licCollected, actual) {
+  for (const amount of [licCollected, actual])
+    if (!Number.isSafeInteger(amount) || amount < 0 || amount > 100_000_000_000)
+      throw Error('Enter valid cash totals.');
+  const expected = cashTotal(c.opening) + licCollected + drawerMovements(c);
+  return {
+    licCollected,
+    recorded: c.collected,
+    actual,
+    expected,
+    variance: actual - expected,
+    before: drawerTotal(c),
+    adjustment: actual - drawerTotal(c),
+  };
+}
+
+export function reconcileDrawer(c, expectedRevision, { licCollected, actual, countedCash = null, atMs }) {
+  if (c?.status !== 'open' || (c.revision || 0) !== expectedRevision)
+    throw Error('Drawer changed. Reopen Tally Cash and count again.');
+  const tally = tallyDetails(c, licCollected, actual);
+  if (countedCash && cashTotal(checkCash(countedCash)) !== actual)
+    throw Error('Denomination counts must match the actual cash.');
+  const balance = countedCash ? structuredClone(countedCash) : c.balance;
+  return {
+    ...c,
+    balance,
+    revision: (c.revision || 0) + 1,
+    unallocatedCash: actual - cashTotal(balance),
+    tallyAdjustment: (c.tallyAdjustment || 0) + tally.adjustment,
+    denominationsUnverified: !countedCash,
+    lastTally: { ...tally, atMs, countedDenominations: !!countedCash },
+  };
+}

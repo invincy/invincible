@@ -13,7 +13,10 @@ import {
   deficit,
   suggest,
   post,
-} from './model.mjs';
+  drawerTotal,
+  drawerMovements,
+  tallyDetails,
+} from './model.mjs?v=tally15';
 const standalone = document.body.hasAttribute('data-public');
 const preference = 'invincible.cashier.mode';
 function remember(mode) {
@@ -45,8 +48,8 @@ if (standalone) {
   if (guest) remember('guest');
 }
 const connection = guest
-  ? import('./guest.js?v=guest6')
-  : Promise.all([import('../../shared/firebase-client.js'), import('./storage.js?v=guest6')]).then(
+  ? import('./guest.js?v=tally15')
+  : Promise.all([import('../../shared/firebase-client.js'), import('./storage.js?v=tally15')]).then(
       ([client, ledger]) => ({ ...client, ...ledger }),
     );
 const api = await connection.catch((error) => {
@@ -64,6 +67,7 @@ const {
   startCounter,
   saveEntry,
   closeCounter,
+  tallyDrawer,
 } = api;
 let loginSDK;
 $('login').onclick = async () => {
@@ -133,6 +137,7 @@ const stock = () => {
 };
 function status() {
   if (stale) return;
+  $('tally').disabled = !open() || !!dirty() || !!queue.length || locked || storageIssue;
   $('status').textContent = storageIssue
     ? 'Device storage full or unavailable. Save paused.'
     : problem ||
@@ -283,7 +288,7 @@ function render() {
     diff < 0 ? '' : mismatch ? 'Entered ' + ru(sum(draft.returned)) + ' · Edit' : diff ? mix : 'No change due';
   card.innerHTML = !due
     ? ''
-    : `<span>${label}${diff > 0 ? ' ›' : ''}</span><b>${ru(Math.abs(diff))}</b><span class="mix">${detail}</span>${warn ? '<small>Not in tracked stock</small>' : ''}`;
+    : `<span>${label}${diff > 0 ? ' ›' : ''}</span><b>${ru(Math.abs(diff))}</b><span class="mix">${detail}</span>${warn ? '<small>Not in tracked stock</small>' : session.denominationsUnverified && diff > 0 ? '<small>Drawer mix unverified</small>' : ''}`;
   card.classList.toggle('large', ru(Math.abs(diff)).length > 9);
   $('received').classList.toggle('large', ru(paid).length > 9);
   card.disabled = !due || diff < 0 || (!diff && !mismatch);
@@ -1060,14 +1065,136 @@ function movement(kind) {
       returned: kind === 'Drawer out' ? a : b || blankCash(),
     });
 }
+
+function tally() {
+  if (!open() || dirty() || queue.length || locked || stale) return;
+  finishCount();
+  const c = session,
+    token = epoch,
+    revision = c.revision || 0;
+  const counts = [...units, 'loose']
+    .map(
+      (n) =>
+        `<label><span>${n === 'loose' ? 'Misc ₹' : '₹' + n}</span><input aria-label="Actual ${n}" data-tally-note="${n}" inputmode="${n === 'loose' ? 'decimal' : 'numeric'}" placeholder="0"></label>`,
+    )
+    .join('');
+  dialog(
+    sheet,
+    'Tally cash',
+    `
+    <small>Use LIC's net cash collected for this counter session. Opening cash and drawer movements are included automatically.</small>
+    <label class="tallyField">LIC cash collected <input id="licTotal" inputmode="decimal" placeholder="₹0" autocomplete="off"></label>
+    <label class="tallyField">Current physical cash <input id="physicalTotal" inputmode="decimal" placeholder="₹0" autocomplete="off"></label>
+    <label class="tallyToggle"><input type="checkbox" id="tallyUseNotes"> Count notes / coins instead</label>
+    <div id="tallyNotes" hidden>${counts}</div>
+    <div id="tallyResult" aria-live="polite"></div>
+    <small id="tallyHint">Total only updates drawer cash; denomination stock remains estimated.</small>
+    <button class="primary" id="applyTally" disabled>Apply to drawer</button>
+    <small>Does not add a customer entry.</small>`,
+  );
+  let data = null;
+  const refresh = () => {
+    data = null;
+    const useNotes = $('tallyUseNotes').checked;
+    $('tallyNotes').hidden = !useNotes;
+    $('physicalTotal').readOnly = useNotes;
+    $('tallyHint').textContent = useNotes
+      ? 'Actual note counts will replace tracked stock.'
+      : 'Total only updates drawer cash; denomination stock remains estimated.';
+    try {
+      const lic = money($('licTotal').value);
+      let countedCash = null,
+        actual;
+      if (useNotes) {
+        countedCash = blankCash();
+        for (const el of $('tallyNotes').querySelectorAll('input')) {
+          const n = el.dataset.tallyNote,
+            v = money(el.value || 0);
+          if (n === 'loose') countedCash.loose = v;
+          else {
+            if (v % 100 || v > 1e8) throw Error('Enter whole note counts.');
+            countedCash.counts[n] = v / 100;
+          }
+        }
+        actual = sum(countedCash);
+        $('physicalTotal').value = String(actual / 100);
+      } else actual = money($('physicalTotal').value);
+      const t = tallyDetails(c, lic, actual);
+      const label =
+        t.variance === 0
+          ? '✓ Cash tallies'
+          : t.variance < 0
+            ? 'Short by ' + ru(-t.variance)
+            : 'Excess ' + ru(t.variance);
+      $('tallyResult').innerHTML =
+        `<div class="line"><span>Recorded in Cashier</span><b>${ru(t.recorded)}</b></div>
+        <div class="line"><span>LIC vs recorded</span><b>${ru(t.licCollected - t.recorded)}</b></div>
+        <div class="line"><span>Expected drawer</span><b>${ru(t.expected)}</b></div>
+        <strong class="tallyVariance ${t.variance ? 'bad' : 'good'}">${label}</strong>
+        <div class="line"><span>Drawer adjustment</span><b>${ru(t.adjustment)}</b></div>`;
+      data = { licCollected: lic, actual, countedCash, atMs: Date.now() };
+    } catch {
+      $('tallyResult').textContent = 'Enter both cash amounts to check the difference.';
+    }
+    $('applyTally').disabled = !data;
+  };
+  sheet.querySelectorAll('input').forEach((el) => el.addEventListener('input', refresh));
+  $('tallyUseNotes').onchange = refresh;
+  $('applyTally').onclick = async () => {
+    if (!data || locked || token !== epoch || dirty() || queue.length) return;
+    locked = true;
+    $('applyTally').disabled = true;
+    const inputs = [...sheet.querySelectorAll('input')];
+    inputs.forEach((el) => (el.disabled = true));
+    const snapshot = data;
+    try {
+      const adjusted = await tallyDrawer(user, c.id, revision, snapshot, () => token === epoch && !stale);
+      if (token !== epoch) return;
+      session = adjusted;
+      sheet.close();
+      render();
+      report();
+    } catch (e) {
+      if (token === epoch && sheet.open) {
+        sheet.querySelector('.bad[role=alert]').textContent = message(e);
+        inputs.forEach((el) => (el.disabled = false));
+        $('applyTally').disabled = false;
+      }
+    } finally {
+      if (token === epoch) {
+        locked = false;
+        render();
+      }
+    }
+  };
+  refresh();
+}
+$('tally').onclick = tally;
+
 function summary(c, actual) {
   const valid = c.transactionCount - (c.voidCount || 0) - (c.movements || 0);
   return [
     'Cashier · ' + when(c.createdAtMs || Date.now()),
     'Opening ' + ru(sum(c.opening)),
     'Collected ' + ru(c.collected) + ' · ' + valid + ' valid · ' + (c.voidCount || 0) + ' void',
-    'Drawer adjustments (net) ' + ru(sum(c.balance) - sum(c.opening) - c.collected),
-    'Expected ' + ru(sum(c.balance)),
+    'Drawer adjustments (net) ' + ru(drawerMovements(c)),
+    c.lastTally
+      ? 'LIC cash at last tally ' + ru(c.lastTally.licCollected) + ' · Recorded ' + ru(c.lastTally.recorded)
+      : '',
+    c.lastTally
+      ? 'Last tally (' +
+        when(c.lastTally.atMs) +
+        ') · Expected ' +
+        ru(c.lastTally.expected) +
+        ' · Actual ' +
+        ru(c.lastTally.actual) +
+        ' · LIC variance ' +
+        ru(c.lastTally.variance)
+      : '',
+    c.lastTally ? 'Tally adjustments (net) ' + ru(c.tallyAdjustment || 0) : '',
+    (c.lastTally ? 'Current drawer ' : 'Expected ') + ru(drawerTotal(c)),
+    c.denominationsUnverified ? 'Denomination counts are estimates until physically tallied.' : '',
+    c.unallocatedCash ? 'Unallocated cash ' + ru(c.unallocatedCash) : '',
     ...units.map(
       (n) =>
         '₹' +
@@ -1080,7 +1207,7 @@ function summary(c, actual) {
     ),
     'Misc ' + ru(c.balance.loose) + (actual ? ' / ' + ru(actual.loose) : ''),
     deficit(c.balance) ? 'Untracked stock used · verify float' : '',
-    actual ? 'Actual ' + ru(sum(actual)) + ' · Variance ' + ru(sum(actual) - sum(c.balance)) : '',
+    actual ? 'Actual ' + ru(sum(actual)) + ' · Variance ' + ru(sum(actual) - drawerTotal(c)) : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -1120,7 +1247,7 @@ function settle() {
   const [actual] = grid(
     ['Expected → actual · blank = zero'],
     c.balance,
-    (x) => 'Actual ' + ru(sum(x)) + ' · Variance ' + ru(sum(x) - sum(c.balance)),
+    (x) => 'Actual ' + ru(sum(x)) + ' · Variance ' + ru(sum(x) - drawerTotal(c)),
   );
   $('preview').onclick = () => {
     const text = summary(c, actual);
@@ -1214,7 +1341,7 @@ $('openMenu').onclick = () => {
       const token = epoch,
         owner = user;
       try {
-        const { archives } = await import('./guest.js?v=guest6');
+        const { archives } = await import('./guest.js?v=tally15');
         if (token !== epoch || !sheet.open) return;
         const data = archives();
         dialog(

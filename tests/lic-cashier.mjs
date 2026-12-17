@@ -93,3 +93,37 @@ test('exchange, correction and void preserve collections and serials', () => {
   assert.equal(voided.counter.transactionCount, 2);
   assert.throws(() => post(voided.counter, edit, voided.row));
 });
+
+import { drawerTotal, drawerMovements, tallyDetails, reconcileDrawer } from '../lic/cashier/model.mjs';
+test('tally tracks skipped LIC cash and a shortage without creating or editing an entry', () => {
+  const initial = { ...counter(), opening: cash({ 100: 5 }) };
+  const first = post(initial, entry()).counter;
+  const drift = post(first, { kind: 'Drawer in', received: cash({ 50: 2 }), returned: cash() }).counter;
+  const tally = reconcileDrawer(drift, drift.revision, { licCollected: 500000, actual: 555000, atMs: 1 });
+  assert.equal(tally.lastTally.expected, 560000);
+  assert.equal(tally.lastTally.variance, -5000);
+  assert.equal(drawerTotal(tally), 555000);
+  assert.equal(drawerMovements(tally), 10000);
+  assert.equal(tally.collected, 350000);
+  assert.equal(tally.transactionCount, drift.transactionCount);
+  assert.deepEqual(tally.balance, drift.balance);
+  assert.equal(tally.denominationsUnverified, true);
+  assert.throws(
+    () => reconcileDrawer(tally, drift.revision, { licCollected: 500000, actual: 555000, atMs: 2 }),
+    /changed/,
+  );
+  const next = post(tally, { amounts: [{ amount: '500' }], received: cash({ 500: 1 }), returned: cash() }).counter;
+  assert.equal(drawerTotal(next), 605000);
+  assert.equal(tallyDetails(next, 550000, 605000).variance, -5000);
+  const counted = reconcileDrawer(next, next.revision, {
+    licCollected: 550000,
+    actual: 605000,
+    countedCash: cash({ 500: 12, 50: 1 }),
+    atMs: 3,
+  });
+  assert.equal(counted.unallocatedCash, 0);
+  assert.equal(counted.denominationsUnverified, false);
+  assert.equal(drawerMovements(counted), 10000);
+  assert.equal(counted.lastTally.variance, -5000);
+  assert.equal(counted.transactionCount, next.transactionCount);
+});
