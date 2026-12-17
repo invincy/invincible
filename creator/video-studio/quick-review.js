@@ -32,7 +32,9 @@ export function mountQuickReview(root, {canvas, seek, timeOutput, play, jpg, not
  canvas.setAttribute('aria-label', 'Scene preview');
  seek.setAttribute('aria-label', 'Time in scene');
  seek.step = 'any';
- jpg.textContent = 'Download midpoint JPG';
+ jpg.textContent = 'Save JPG';
+ jpg.title = 'Download midpoint JPG';
+ jpg.setAttribute('aria-label', jpg.title);
  play.textContent = 'Play scene';
  review.querySelector('.vs-review-frame').append(canvas);
  review.querySelector('.vs-review-seek').append(seek, timeOutput);
@@ -56,7 +58,7 @@ export function mountQuickReview(root, {canvas, seek, timeOutput, play, jpg, not
    if (!scene) return;
    pick.value = scene.id;
    const index = pick.selectedIndex;
-   position.textContent = `${index + 1} of ${scenes.length}`;
+   position.textContent = `Scene ${index + 1} of ${scenes.length}`;
    prev.disabled = busy || index <= 0;
    next.disabled = busy || index >= scenes.length - 1;
    const offset = Math.max(0, time - scene.startSeconds);
