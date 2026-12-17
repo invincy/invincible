@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <title>Cashier · Cash counter</title>
     <meta name="theme-color" content="#ffffff" />
-    <script src="../lic/cashier/theme.js?v=onepage13"></script>
+    <script src="../lic/cashier/theme.js?v=return14"></script>
     <link rel="icon" href="../favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=onepage13" />
+    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=return14" />
   </head>
   <body class="cashier-page" data-public>
     <main>
@@ -56,6 +56,10 @@
                 <span id="collectLabel">To collect</span><strong id="dueAmount"></strong
                 ><span id="premiumList"></span>
               </button>
+              <button id="returnCash">
+                <span>Return</span><strong id="returnAmount">₹0</strong>
+                <small id="returnStatus">No change due</small>
+              </button>
               <button id="nextTransaction" class="primary">Save &amp; Next →</button>
             </footer>
           </section>
@@ -89,6 +93,6 @@
     </dialog>
     <dialog id="sheet"></dialog>
     <dialog id="pad"></dialog>
-    <script type="module" src="../lic/cashier/cashier.js?v=onepage13"></script>
+    <script type="module" src="../lic/cashier/cashier.js?v=return14"></script>
   </body>
 </html>

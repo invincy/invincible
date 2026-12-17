@@ -116,6 +116,14 @@ const open = () => session?.status === 'open';
 const dirty = () =>
   draft.target || draft.amounts.length || sum(draft.received) || sum(draft.returned) || draft.typing;
 const total = () => draft.amounts.reduce((s, a) => s + money(a.amount), 0);
+const returnSignature = () =>
+  JSON.stringify([
+    total(),
+    sum(draft.received),
+    ...units.map((n) => draft.returned.counts[n]),
+    draft.returned.loose,
+  ]);
+const returnConfirmed = () => draft.confirmedReturn === returnSignature();
 const stock = () => {
   let balance = session.balance;
   for (const item of queue)
@@ -174,6 +182,7 @@ function change(fn, reset = true, continued = false) {
   if (undo.length > 40) undo.shift();
   fn();
   if (reset) draft.manual = false;
+  delete draft.confirmedReturn;
   render();
   persist();
 }
@@ -278,8 +287,29 @@ function render() {
   card.classList.toggle('large', ru(Math.abs(diff)).length > 9);
   $('received').classList.toggle('large', ru(paid).length > 9);
   card.disabled = !due || diff < 0 || (!diff && !mismatch);
-  $('nextTransaction').textContent = draft.target ? 'Save correction' : 'Save & Next →';
-  $('nextTransaction').disabled = !due || mismatch || locked || !!draft.typing;
+  const pendingReturn = due > 0 && diff > 0 && !returnConfirmed();
+  const returnButton = $('returnCash');
+  returnButton.disabled = card.disabled;
+  returnButton.dataset.state =
+    due && diff > 0 ? (mismatch ? 'mismatch' : pendingReturn ? 'pending' : 'confirmed') : 'idle';
+  $('returnAmount').textContent = ru(due ? Math.max(0, diff) : 0);
+  $('returnStatus').textContent = !due
+    ? 'Add premium first'
+    : diff < 0
+      ? 'Cash still short'
+      : mismatch
+        ? 'Adjust return'
+        : pendingReturn
+          ? 'Tap to confirm'
+          : diff > 0
+            ? '✓ Confirmed'
+            : 'No change due';
+  $('nextTransaction').textContent = pendingReturn
+    ? 'Confirm return first'
+    : draft.target
+      ? 'Save correction'
+      : 'Save & Next →';
+  $('nextTransaction').disabled = !due || mismatch || pendingReturn || locked || !!draft.typing;
 }
 function dialog(el, title, body) {
   el.innerHTML = `<header><h2>${title}</h2><button aria-label="Dismiss">×</button></header>${body}<small class="bad" role="alert"></small>`;
@@ -600,7 +630,12 @@ function adjust(title, cash, coins = false) {
     $('adjusted').textContent = coins
       ? 'Coins ' + $('coin').textContent.slice(6)
       : ru(sum(cash)) + ' of ' + ru(sum(draft.received) - total());
-    if (!coins) $('loose').textContent = 'Misc ' + ru(cash.loose);
+    if (!coins) {
+      $('loose').textContent = 'Misc ' + ru(cash.loose);
+      const required = sum(draft.received) - total();
+      $('accept').textContent = 'Confirm returned ' + ru(Math.max(0, required));
+      $('accept').disabled = sum(cash) !== required || required < 0;
+    }
   };
   step($('adjust'), cash, (fn, reset, continued) => {
     change(
@@ -624,15 +659,27 @@ function adjust(title, cash, coins = false) {
         refresh();
       });
     $('auto').onclick = () => {
-      change(() => (draft.manual = false));
-      sheet.close();
+      change(() => {
+        Object.assign(cash, suggest(Math.max(0, sum(draft.received) - total()), stock()));
+        draft.manual = true;
+      }, false);
+      refresh();
     };
   }
-  $('accept').onclick = () => sheet.close();
+  $('accept').onclick = () => {
+    if (!coins) {
+      if (sum(cash) !== sum(draft.received) - total()) return;
+      draft.manual = true;
+      draft.confirmedReturn = returnSignature();
+      persist();
+      render();
+    }
+    sheet.close();
+  };
   refresh();
 }
 $('coin').onclick = () => adjust('Coins', draft.received, true);
-$('change').onclick = () => adjust('Return change', draft.returned);
+$('change').onclick = $('returnCash').onclick = () => adjust('Return change', draft.returned);
 $('misc').onclick = () =>
   keypad('Misc received', draft.received.loose / 100, (v) => change(() => (draft.received.loose = v)));
 function message(e) {
@@ -672,10 +719,12 @@ window.addEventListener('offline', () => {
   if (session) status();
 });
 $('nextTransaction').onclick = () => {
-  if (locked || !open() || entering || draft.typing) return;
+  if (locked || !open() || entering || draft.typing || (sum(draft.received) > total() && !returnConfirmed()))
+    return;
   const record = { ...draft, atMs: Date.now() };
   delete record.original;
   delete record.coins;
+  delete record.confirmedReturn;
   try {
     post(session, record, record.target ? entries.find((e) => e.id === record.target) : null);
     const next = fresh(),
