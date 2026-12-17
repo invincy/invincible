@@ -1,0 +1,25 @@
+{
+  "name": "LIC Workspace",
+  "short_name": "LIC",
+  "id": "/invincible/lic/",
+  "start_url": "/invincible/lic/",
+  "scope": "/invincible/lic/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#142c48",
+  "description": "Invincible LIC workspaces, plans and customer records",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

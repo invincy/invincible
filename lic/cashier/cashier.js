@@ -116,6 +116,8 @@ let draft = fresh(),
   problem = '',
   locked = false,
   storageIssue = false;
+// User-triggered PWA updates may reload a persisted draft, but never interrupt a write.
+window.cashierCanUpdate = () => !locked && !syncing && !storageIssue && !stale;
 const key = () => `invincible.cashier.draft.${user}.${session.id}`;
 const open = () => session?.status === 'open';
 const dirty = () =>

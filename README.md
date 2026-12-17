@@ -309,6 +309,8 @@ Save & Next writes the next draft and pending entries together to device storage
 
 Tally cash reconciles LIC net collections with the current physical drawer, including skipped transactions. The displayed collection total uses the last LIC tally plus subsequent recorded collection changes; raw entry totals remain available under reconciliation details. It updates the counter balance and stores the latest reconciliation, with variance and cumulative tally adjustments separate from opening cash and actual drawer movements. No customer entry or transaction serial is created. Optional physical denomination counts replace estimated stock; total-only tallies keep any unallocated difference separate from the note counts.
 
+Install Cashier from `cashier/` and LIC Workspace from `lic/` using their separate manifests and Install buttons (or the browser's Add to Home Screen option). Invincible's existing app identity remains unchanged. Cashier precaches its guest shell after an online visit; LIC requires connectivity for account data. The Pages stage fingerprints each app and stamps its service worker on relevant releases. Update prompts activate the waiting worker on request. Changes never clear browser data or other app caches. Signed-in Cashier startup and account sync still require connectivity.
+
 Focused verification uses `node --test tests/lic-cashier.mjs` and `node tests/lic-cashier-browser.cjs` with controlled Firestore fixtures. These do not verify production permissions.
 
 ## Map Editor production standard — every video

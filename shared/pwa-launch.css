@@ -1,0 +1,46 @@
+[data-pwa-controls] {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+[data-pwa-controls] [hidden] {
+  display: none !important;
+}
+.pwa-action {
+  appearance: none;
+  background: color-mix(in srgb, var(--accent, #2e7af2) 13%, transparent);
+  color: var(--accent, #2e7af2);
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font: 650 12px/1.2 system-ui;
+  min-height: 30px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pwa-action[data-update-app] {
+  background: #2166dc;
+  color: #fff;
+}
+[data-pwa-notice] {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 80;
+  max-width: min(270px, 85vw);
+  width: max-content;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--surface, #172a42);
+  color: var(--ink, #edf4ff);
+  border: 1px solid var(--line, #40536c);
+  box-shadow: 0 8px 25px #0003;
+  border-radius: 10px;
+  font: 500 12px/1.45 system-ui;
+}
+#licPwa {
+  margin: 4px 0 12px;
+}
