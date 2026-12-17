@@ -61,6 +61,14 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
  $('[data-vs=save]').before(syncCloud);
  const lastExport=document.createElement('a');lastExport.dataset.vsLastExport='';lastExport.className='secondary';lastExport.textContent='Download last MP4';lastExport.hidden=true;header.querySelector('[data-studio-actions]').append(lastExport);
  const saveLastExport=document.createElement('button');saveLastExport.type='button';saveLastExport.dataset.vs='save-last-export';saveLastExport.textContent='Save MP4 to library';saveLastExport.hidden=true;header.querySelector('[data-studio-actions]').append(saveLastExport);
+ let webSnapshot=null;
+ const webButton=document.createElement('button');
+ webButton.type='button';webButton.dataset.vs='web-export';
+ webButton.textContent='Download last MP4 as webpage';webButton.hidden=true;
+ saveLastExport.after(webButton);
+ const webReport=document.createElement('p');
+ webReport.className='vs-help';webReport.setAttribute('role','status');webReport.hidden=true;
+ header.after(webReport);
  const cloudExport=document.createElement('a');cloudExport.dataset.vsCloudExport='';cloudExport.className='secondary';cloudExport.textContent='Download saved MP4';cloudExport.hidden=true;header.querySelector('[data-studio-actions]').append(cloudExport);
  const remotePanel=document.createElement('section');remotePanel.className='vs-cloud-render';remotePanel.setAttribute('aria-label','Cloud video export');
  $('.vs-layout').append(advanced);advanced.append($('[data-vs-status]'));root.append($('[data-vs-status]'));
@@ -181,7 +189,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   }
   menu('▧ Styles','vs-styles-menu',[styles]);
   menu('⚙ Settings','vs-settings-menu',[advanced]);
-  menu('↓ Export options','vs-export-menu',[remotePanel,selectedVideoButton,pairVideoButton,reviewMinuteButton,libraryExportButton,jpgSceneButton,jpgOffsetLabel,jpgButton,allowPlaceholders,lastExport,saveLastExport,cloudExport]);
+  menu('↓ Export options','vs-export-menu',[remotePanel,selectedVideoButton,pairVideoButton,reviewMinuteButton,libraryExportButton,jpgSceneButton,jpgOffsetLabel,jpgButton,allowPlaceholders,lastExport,saveLastExport,webButton,cloudExport]);
   create.addEventListener('toggle',()=>{
    if(create.open)for(const other of actions.querySelectorAll('.vs-tool-menu'))other.open=false;
   });
@@ -517,7 +525,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
  }
  const run=async fn=>{if(busy||disposed)return;lock(true);stop();try{if(drawing)await drawing.catch(()=>{});await fn();}catch(e){if(!disposed)sync();status(e.name==='AbortError'?'Export cancelled.':e.message);}finally{if(!disposed)lock(false);}};
  async function renderExport({reviewMinute=false,librarySize=false,selectedScene=false,sceneCount=1}={}){
-  stop();controller=new AbortController();$('[data-vs=cancel]').disabled=false;root.dataset.exporting='true';let codec=null;try{await prepare();if(renderer.shortClipWarnings.length)throw Error(renderer.shortClipWarnings[0]);if(!placeholderConsent.checked&&(!audioWarning.hidden||renderer.missingAssets.length))throw Error('Resolve unavailable media or enable Allow placeholders before exporting.');status('Rendering MP4…');const clip=selectedScene?sceneExportWindow(timeline,reviewScene?.id||state.selected||timeline.scenes[0]?.id,audioTracks,sceneCount):{startSeconds:0,timeline:reviewMinute?{...timeline,duration:Math.min(60,timeline.duration)}:timeline,audioTracks};const blob=await encodeStudioVideo({canvas,timeline:clip.timeline,audioBuffer,audioTracks:clip.audioTracks,audioGain:state.manifest.audio?.gain??1,maxBytes:librarySize?100*1024*1024:undefined,signal:controller.signal,onAudioCodec:value=>{codec=value;status(`Rendering H.264 + ${value.toUpperCase()} audio…`);},onProgress:p=>{if(!disposed)$('[data-vs-progress]').value=p.progress;},drawFrame:(t,signal)=>renderer.draw(t+clip.startSeconds,{exporting:true,allowPlaceholders:placeholderConsent.checked,signal})});if(!disposed){const name=(state.manifest.title||'video').replace(/[^\p{L}\p{N}_-]/gu,'_')+(selectedScene?(sceneCount>1?'-scenes-':'-scene-')+(timeline.scenes.findIndex(s=>s.startSeconds===clip.startSeconds)+1)+(sceneCount>1?'-'+(timeline.scenes.findIndex(s=>s.startSeconds===clip.startSeconds)+sceneCount):''):reviewMinute?'-review-first-minute':'')+'.mp4';if(lastExportUrl)URL.revokeObjectURL(lastExportUrl);lastExportBlob=blob;lastExportName=name;lastExportUrl=URL.createObjectURL(blob);lastExport.href=lastExportUrl;lastExport.download=name;lastExport.hidden=false;saveLastExport.hidden=false;cloudExport.hidden=true;download(blob,name);status(audioBuffer||audioTracks.length?`MP4 exported with synchronized ${codec.toUpperCase()} voiceover and audio. Download it now or save it to your private library.${codec==='opus'?' Opus MP4 needs a compatible player.':''}`:(audioWarning.hidden?'MP4 exported without audio.':'MP4 exported with unavailable audio muted.')+' Download it now or save it to your private library.');}return blob;}finally{if(controller?.signal.aborted)invalidate();controller=null;$('[data-vs=cancel]').disabled=true;root.dataset.exporting='false';if(!disposed)await draw();}
+  stop();controller=new AbortController();$('[data-vs=cancel]').disabled=false;root.dataset.exporting='true';let codec=null;try{await prepare();if(renderer.shortClipWarnings.length)throw Error(renderer.shortClipWarnings[0]);if(!placeholderConsent.checked&&(!audioWarning.hidden||renderer.missingAssets.length))throw Error('Resolve unavailable media or enable Allow placeholders before exporting.');status('Rendering MP4…');const clip=selectedScene?sceneExportWindow(timeline,reviewScene?.id||state.selected||timeline.scenes[0]?.id,audioTracks,sceneCount):{startSeconds:0,timeline:reviewMinute?{...timeline,duration:Math.min(60,timeline.duration)}:timeline,audioTracks};const webMeta={title:state.manifest.title,clip:{startSeconds:clip.startSeconds,timeline:{duration:clip.timeline.duration,scenes:clip.timeline.scenes.map(({startSeconds})=>({startSeconds}))}},expected:Boolean(audioBuffer||audioTracks.length)};const blob=await encodeStudioVideo({canvas,timeline:clip.timeline,audioBuffer,audioTracks:clip.audioTracks,audioGain:state.manifest.audio?.gain??1,maxBytes:librarySize?100*1024*1024:undefined,signal:controller.signal,onAudioCodec:value=>{codec=value;status(`Rendering H.264 + ${value.toUpperCase()} audio…`);},onProgress:p=>{if(!disposed)$('[data-vs-progress]').value=p.progress;},drawFrame:(t,signal)=>renderer.draw(t+clip.startSeconds,{exporting:true,allowPlaceholders:placeholderConsent.checked,signal})});if(!disposed){const name=(state.manifest.title||'video').replace(/[^\p{L}\p{N}_-]/gu,'_')+(selectedScene?(sceneCount>1?'-scenes-':'-scene-')+(timeline.scenes.findIndex(s=>s.startSeconds===clip.startSeconds)+1)+(sceneCount>1?'-'+(timeline.scenes.findIndex(s=>s.startSeconds===clip.startSeconds)+sceneCount):''):reviewMinute?'-review-first-minute':'')+'.mp4';if(lastExportUrl)URL.revokeObjectURL(lastExportUrl);webSnapshot=webMeta;webButton.hidden=false;webReport.hidden=true;lastExportBlob=blob;lastExportName=name;lastExportUrl=URL.createObjectURL(blob);lastExport.href=lastExportUrl;lastExport.download=name;lastExport.hidden=false;saveLastExport.hidden=false;cloudExport.hidden=true;download(blob,name);status(audioBuffer||audioTracks.length?`MP4 exported with synchronized ${codec.toUpperCase()} voiceover and audio. Download it now or save it to your private library.${codec==='opus'?' Opus MP4 needs a compatible player.':''}`:(audioWarning.hidden?'MP4 exported without audio.':'MP4 exported with unavailable audio muted.')+' Download it now or save it to your private library.');}return blob;}finally{if(controller?.signal.aborted)invalidate();controller=null;$('[data-vs=cancel]').disabled=true;root.dataset.exporting='false';if(!disposed)await draw();}
  }
  async function renderJpgPreviews(){
   stop();await prepare();if(!renderer||!timeline?.scenes?.length)throw Error('Add or apply a video scene before generating previews.');
@@ -542,6 +550,18 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   if(action==='play'&&quickReview&&playing){stop();return;}
   if(action==='cancel'){controller?.abort(new DOMException('Export cancelled','AbortError'));return;}
   run(async()=>{
+   if(action==='web-export'){
+    const {webChapters,checkAudio,webFile}=await import('./web-export.mjs');
+    const {title,clip,expected}=webSnapshot;
+    const times=webChapters(clip);
+    webReport.hidden=false;webReport.textContent='Checking the exported audio…';
+    const result=await checkAudio(lastExportBlob,clip.timeline.duration,expected);
+    if(disposed)return;
+    webReport.textContent=result+' The page includes the full exported clip and title. Review before sharing.';
+    const page=await webFile(lastExportBlob,{title,times});
+    if(!disposed)download(page,lastExportName.replace(/\.mp4$/,'.html'));
+    return;
+   }
    if(action==='save')await save();
    if(action==='cloud-retry'||action==='cloud-sync'){await refreshCloudDraft();if(currentProject()){sync();await draw();}}
    if(action==='cloud-download'&&rejectedCloudDraft&&currentProject()){
