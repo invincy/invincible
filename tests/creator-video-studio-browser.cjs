@@ -28,6 +28,21 @@ function wav(){const rate=48000,frames=rate,b=Buffer.alloc(44+frames*2);b.write(
   await page.locator('.vs-settings-menu > summary').click();
   await page.locator('[data-vs=example]').click();
   await page.locator('.vs-settings-menu > summary').click();
+  const screen=page.locator('canvas[aria-keyshortcuts]');
+  for(const quickPreview of [false,true]){
+   if(quickPreview)await page.evaluate(()=>workbench.open({area:'Video Studio',quickPreview:true}));
+   await screen.waitFor();
+   await page.locator('[data-vs=play]').click();
+   await page.waitForSelector('.vs-transport[data-playing=true]');
+   await screen.click();
+   await page.waitForSelector('.vs-transport[data-playing=false]');
+   await screen.press('Space');
+   await page.waitForSelector('.vs-transport[data-playing=true]');
+   await screen.click();
+   await page.waitForSelector('.vs-transport[data-playing=false]');
+  }
+  await page.evaluate(()=>workbench.open({area:'Video Studio'}));
+  await waitReady(page);
   await page.locator('[data-vs-scene-id]').first().click();
   const tracks=page.locator('.vs-editing-timeline [data-objects-panel]');
   await tracks.locator('[data-object-select]').first().click();
@@ -35,7 +50,7 @@ function wav(){const rate=48000,frames=rate,b=Buffer.alloc(44+frames*2);b.write(
   const size=tracks.getByRole('spinbutton',{name:'Scale',exact:true});
   const initial=Number(await size.inputValue());
   await tracks.getByRole('button',{name:'Enlarge selected object'}).click();
-  await page.waitForFunction(expected=>Number(document.querySelector('[data-object-field=scale]')?.value)===expected,initial+.05);
+  await page.waitForFunction(expected=>Number(document.querySelector('[data-object-field=scale]')?.value)===expected,initial*1.1);
   const styleSettings=page.locator('.vs-styles-menu');
   assert.equal(await styleSettings.evaluate(element=>element.open),false);
   assert.ok(await tracks.isVisible());
