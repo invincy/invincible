@@ -368,7 +368,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
  const images=mountConnectedImageGenerator(imageRoot,{getAccountId,callRelay:callImageRelay,draftPrompt:draftRemoteImagePrompt,getProjectId:()=>getProject()?.id,onReveal:()=>selectAssetTool('images'),onAttach:async file=>{if(disposed||getAccountId()!==account||getProject()?.id!==projectId||getProject()?.ownerUid!==account)throw Error('Only the current project owner can attach generated artwork.');await uploadFiles([file]);}});
 
  const brand=()=>state.brands.find(b=>b.id===state.manifest.brandPresetId)||state.brands[0];
- function stop(){playing=false;quickReview?.setPlaying(false);cancelAnimationFrame(raf);stopTracks?.();stopTracks=null;if(source){try{source.stop();}catch{}source.disconnect();source=null;}gainNode?.disconnect();gainNode=null;}
+ function stop(){playing=false;playbackState(false);cancelAnimationFrame(raf);stopTracks?.();stopTracks=null;if(source){try{source.stop();}catch{}source.disconnect();source=null;}gainNode?.disconnect();gainNode=null;}
  function invalidate(){stop();renderer?.destroy();renderer=null;audioBuffer=null;audioTracks=[];pending=null;showClipWarnings([]);$('[data-vs=apply]').disabled=true;}
  function sync(){
   const m=state.manifest;$('[data-vs-title]').value=m.title;$('[data-vs-ratio]').value=m.aspectRatio;
@@ -462,7 +462,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
   context??=new AudioContext();await context.resume();clock=context.currentTime;clockTime=time;
   if(audioBuffer){const offset=Math.max(0,time-timeline.audioStart);if(offset<audioBuffer.duration){source=context.createBufferSource();source.buffer=audioBuffer;gainNode=context.createGain();gainNode.gain.value=state.manifest.audio.gain;source.connect(gainNode);gainNode.connect(context.destination);source.start(clock+Math.max(0,timeline.audioStart-time),offset);}}
   stopTracks=scheduleAudioTracks(context,audioTracks,time);
-  lastPreviewFrameAt=-Infinity;playing=true;quickReview?.setPlaying(true);raf=requestAnimationFrame(tick);
+  lastPreviewFrameAt=-Infinity;playing=true;playbackState(true);raf=requestAnimationFrame(tick);
  }
  async function save(manifest=state.manifest,{preview=true,applying=false}={}){
   if(assembly?.pending&&!applying)throw Error('Apply or discard the pending scene change before saving.');
@@ -662,6 +662,7 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
    validateManifest(next,{mapAssets:mapAssets()});await applyManifest(next);
   });
  });
+ const seekControl=$('[data-vs-seek]'),clockOutput=$('[data-vs-time]');
  if(quickPreview){
   quickReview=mountQuickReview(root,{
    canvas,seek:$('[data-vs-seek]'),timeOutput:$('[data-vs-time]'),play:$('[data-vs=play]'),jpg:jpgSceneButton,
@@ -679,6 +680,70 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
  styleGallery=mountStyleGallery(styleRoot,{getManifest:()=>state.manifest,getSelectedSceneId:()=>assembly?.selectedId||'',applyManifest,saveManifest:next=>save(next),status});
  shortsPanel=mountShortsPanel(advanced,{getManifest:()=>state.manifest,setManifest:applyManifest,getFile,mapAssets,brand,run,status,pause:stop});
  }
+ // Keep transport in the viewport with the picture. The existing play action owns
+ // audio scheduling, timeline boundaries and the render loop in both modes.
+ const playControl=$('[data-vs=play]'),pauseControl=$('[data-vs=pause]');
+ const transport=document.createElement('div');
+ transport.className='vs-transport';
+ transport.setAttribute('role','group');
+ transport.setAttribute('aria-label','Playback');
+ if(quickReview){
+  $('.vs-review-frame').after(transport);
+  transport.append($('[data-review-prev]'),playControl,$('[data-review-next]'));
+  $('.vs-review-controls label').before($('[data-review-position]'));
+  $('.vs-review-navigation').remove();
+  $('.vs-review-seek').remove();
+ }else{
+  const surface=canvas.closest('.vs-canvas-surface')||canvas;
+  surface.after(transport);
+  transport.append(playControl,pauseControl);
+  playControl.textContent='Play';pauseControl.textContent='Pause';
+  pauseControl.hidden=true;
+ }
+ transport.append(seekControl,clockOutput);
+ canvas.tabIndex=0;
+ canvas.setAttribute('role','button');
+ canvas.setAttribute('aria-keyshortcuts','Space Enter');
+ function playbackState(active){
+  quickReview?.setPlaying(active);
+  if(!quickReview){
+   const moveFocus=document.activeElement===(active?playControl:pauseControl);
+   playControl.hidden=active;pauseControl.hidden=!active;
+   if(moveFocus)(active?pauseControl:playControl).focus({preventScroll:true});
+  }
+  const label=active?'Pause preview':'Play preview';
+  canvas.setAttribute('aria-label',label);canvas.title=label;
+  transport.dataset.playing=String(active);
+ }
+ playbackState(false);
+ const togglePreview=()=>{
+  if(disposed||busy||root.classList.contains('vs-focusing'))return;
+  if(playing)stop();else playControl.click();
+ };
+ // Capture playing taps before object-editor's pointerdown pauses or selects
+ // a layer. When paused, captured object drags end on the surface, not canvas.
+ let tap=null;
+ root.addEventListener('pointerdown',event=>{
+  tap=null;
+  if(event.target!==canvas||event.button!==0||!event.isPrimary)return;
+  tap={x:event.clientX,y:event.clientY,event};
+  if(playing||busy)event.stopPropagation();
+ },true);
+ canvas.addEventListener('pointercancel',()=>{tap=null;});
+ canvas.addEventListener('click',event=>{
+  const start=tap;tap=null;
+  if(event.detail&&(!start||start.event.defaultPrevented||
+    Math.hypot(start.x-event.clientX,start.y-event.clientY)>7))return;
+  togglePreview();
+ });
+ root.addEventListener('keydown',event=>{
+  if(event.altKey||event.metaKey||event.ctrlKey||event.isComposing)return;
+  if(event.target!==canvas&&(event.target.isContentEditable||
+   event.target.closest('input,textarea,button,select,summary,a,[role=button],[role=slider]')))return;
+  if(event.code!=='Space'&&!(event.key==='Enter'&&event.target===canvas))return;
+  if(!canvas.getClientRects().length||root.classList.contains('vs-focusing'))return;
+  event.preventDefault();if(!event.repeat)togglePreview();
+ });
  const libraryReady = refreshLibrary();
  const ready=run(async()=>{
   if(!state.loaded){
