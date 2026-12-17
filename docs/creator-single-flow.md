@@ -420,3 +420,50 @@ External agents can use the visible controls with the signed-in owner session.
 No new public HTTP write endpoint is exposed. The existing authenticated callable
 remains the persistence transport; client validation is not a security boundary,
 and its server ownership/revision enforcement is unchanged.
+
+## AI-free scene templates — 17 December 2026
+
+Motion Studio → Scenes → **Scene templates** creates editable native scenes from
+short user-supplied text. Choose Editorial / AdiChimp, Campaign / NGO or Learn /
+Science styling. Templates include a sourced news headline, verified impact
+figure, call to action, causal explanation, question/answer reveal, framed real
+photo and a caption/credit overlay for existing footage. For the photo template,
+select a source image scene first; for the footage caption, select an image or
+video. Imported media remains in the existing private asset library.
+
+The recipes use existing bundled fonts, rounded local plates, image borders,
+frame corners, timed motion and native portrait/landscape layouts. They neither
+call an LLM nor create a new renderer, media upload, or paid API request. New
+scenes append after the existing visual timeline without moving earlier scene
+starts or narration; the footage template adds only new overlay layers to the
+selected scene. Review the resulting composition and edit the duration to match
+speech. Source/credit fields are mandatory where applicable, but user-supplied
+claims and rights still need verification. Private NGO footage must be approved
+for the intended use; a frame/label is not anonymization.
+
+The public Geography library and Monsoon lesson now link back to the public
+Geography library rather than the owner-only Company to Crown entry. The existing
+private history routes remain compatible. The public site and repository still
+serve client code, not private originals; this is navigation separation, not a
+new security boundary or a separately hosted Learn product.
+
+Run `node --test tests/creator-scene-templates.mjs tests/creator-video-studio.mjs
+tests/creator-studio-composition.mjs` and
+`node tests/creator-scene-templates-browser.cjs` for focused checks.
+The templates are an initial reusable layer library; automatic script-to-template
+selection, batch campaign packs, interactive Learn publishing and a larger curated
+artwork library are separate next steps.
+
+The public Geography library also uses one reviewed topic-card template and
+a data-only catalog (`learn/geography/catalog.js`). Adding a public lesson only
+requires its catalog metadata and already-published lesson/cover. The renderer
+rejects private/remote paths, escapes display content, and keeps planned topics
+non-clickable. It does not publish private Creator assets automatically.
+
+Verification: 72 focused Creator unit cases, two public-catalog cases, actual
+Studio browser template add/save/reload and preview (390px and 1440px),
+public catalog navigation/no Firebase requests, site references and whitespace
+checks passed. Browser tests use isolated fake media/auth responses, not a
+production account. Five existing Learn science/audio tests also failed on the
+unchanged base commit (16 of 21 passed); this release does not alter those
+models or recordings. No new end-to-end MP4 or live-account export is claimed.

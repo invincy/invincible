@@ -8,7 +8,7 @@ import {upgradeVideo,arrangeScenes} from './composition.js?v=2026120607';
 import {emptyVideo,PRESETS,validateManifest,validateBrand,compileTimeline,exportDimensions,assetsForBrand} from './model.js?v=2026120607';
 import {createStudioRenderer} from './adapters.js?v=2026121203';
 import {decodeVoiceover,loadAudioTracks,scheduleAudioTracks,audioClipsForManifest} from './audio.js?v=2026112201';
-import {mountAssembly} from './assembly.js?v=2026121301';
+import {mountAssembly} from './assembly.js?v=2026121701';
 import {encodeStudioVideo,sceneExportWindow} from './export.js?v=2026120605';
 import {openStudioStore} from './storage.js';
 import {compileAiStoryboardManifest} from '../ai-preview.js?v=2026120607';
@@ -228,9 +228,14 @@ export function mountVideoStudio(root,{getProject,getAccountId=()=>null,session=
 
   const empty=document.createElement('div');
   empty.className='vs-editing-empty';
-  empty.innerHTML='<p>No scenes yet</p><div class="vs-actions"><button type="button" data-empty-add>+ Add scene</button><button type="button" data-empty-create>Create or import</button></div>';
+  empty.innerHTML='<p>No scenes yet</p><div class="vs-actions"><button type="button" data-empty-add>+ Add scene</button><button type="button" data-empty-template>Use template</button><button type="button" data-empty-create>Create or import</button></div>';
   preview.append(empty);
   empty.querySelector('[data-empty-add]').onclick=()=>assemblyRoot.querySelector('[data-compose=add]')?.click();
+  empty.querySelector('[data-empty-template]').onclick=()=>{
+   mobile.querySelector('[data-mobile-panel=scenes]').click();
+   const panel=assemblyRoot.querySelector('[data-template-panel]');
+   if(panel){panel.open=true;panel.scrollIntoView({block:'nearest'});panel.querySelector('select').focus();}
+  };
   empty.querySelector('[data-empty-create]').onclick=()=>{create.open=true;create.querySelector('summary').focus();};
  }
  if(!remotePanel.parentNode){const remoteMenu=document.createElement('details');remoteMenu.innerHTML='<summary>Cloud export</summary>';remoteMenu.append(remotePanel);header.querySelector('[data-studio-actions]').append(remoteMenu);}
