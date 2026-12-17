@@ -1193,3 +1193,588 @@ main {
   width: min(calc(100% - 16px), 520px);
   border-radius: 18px;
 }
+
+/* Counter workspace */
+#dock {
+  --overviewH: clamp(47px, 7.8dvh, 68px);
+}
+#sessionOverview {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  height: var(--overviewH);
+  padding: 6px 12px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+}
+#sessionOverview > span:not(.drawerChevron) {
+  display: grid;
+  gap: 3px;
+}
+#sessionOverview small {
+  font-size: 0.7em;
+  font-weight: 600;
+  line-height: 1;
+}
+#sessionOverview strong {
+  font-size: clamp(15px, 4.5vw, 23px);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.drawerChevron {
+  color: var(--accent);
+  font-size: 1.4em;
+}
+#dock:not(.typing) :is(#add, #returnCash) {
+  height: calc(var(--digits) + var(--quick) - var(--overviewH));
+  padding: 10px 12px;
+  justify-content: center;
+  gap: 4px;
+}
+#dock.typing #sessionOverview {
+  display: none;
+}
+#dock:not(.typing) #add:after {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  font-size: 1.05em;
+}
+#add {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+#add.ready {
+  outline: none;
+}
+#collectLabel,
+#returnCash > span {
+  font-size: 0.78em;
+  font-weight: 650;
+}
+#dueAmount,
+#returnAmount {
+  font-size: clamp(19px, 5.4vw, 32px);
+}
+#premiumList {
+  font-size: 0.72em;
+  max-width: 100%;
+}
+#returnStatus {
+  font-size: 0.73em;
+}
+#nextTransaction {
+  border-radius: 12px;
+}
+#notes .step {
+  border: 1px solid color-mix(in srgb, var(--t) 20%, transparent);
+}
+#notes .step button {
+  border-radius: 8px;
+}
+#notes .step input {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--canvas) 20%, transparent);
+  min-height: 27px;
+}
+#notes .step.active input {
+  background: var(--surface);
+}
+#status {
+  opacity: 0.9;
+}
+
+/* Consistent opaque, rounded sheets */
+#sheet,
+#pad {
+  background: var(--canvas);
+  width: min(calc(100% - 20px), 520px);
+  border-radius: 20px;
+  margin-bottom: max(14px, env(safe-area-inset-bottom));
+  padding: 14px;
+  max-height: calc(100dvh - 43px);
+  box-shadow: 0 18px 60px #0003;
+}
+#sheet > header,
+#pad > header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 3px;
+}
+#sheet > header h2,
+#pad > header h2 {
+  font-size: 1.23em;
+  letter-spacing: -0.025em;
+}
+#sheet > header button,
+#pad > header button {
+  width: 36px;
+  min-height: 36px;
+  border-radius: 12px;
+  font-size: 1.1em;
+  color: var(--muted);
+}
+#sheet .primary,
+#pad .primary {
+  background: var(--action);
+  color: white;
+}
+#sheet .primary:disabled,
+#pad .primary:disabled {
+  background: var(--raised);
+  color: var(--muted);
+}
+
+/* Drawer and reconciliation */
+.drawerReport {
+  display: grid;
+  gap: 10px;
+}
+.reportHero {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--soft);
+  color: var(--accent);
+  display: grid;
+  gap: 6px;
+}
+.reportHero > small {
+  color: inherit;
+  font-weight: 650;
+}
+.reportHero > strong {
+  font-size: clamp(26px, 8vw, 38px);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.reportHeroFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.73em;
+  margin-top: 5px;
+}
+.drawerAmount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  background: var(--raised);
+  border-radius: 13px;
+}
+.drawerAmount > span {
+  display: grid;
+  gap: 4px;
+}
+.drawerAmount strong {
+  font-size: 1.28em;
+  letter-spacing: -0.035em;
+}
+.varianceBanner {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+  color: var(--tone);
+}
+.varianceBanner.ok {
+  --tone: var(--success);
+}
+.varianceBanner.short {
+  --tone: var(--error);
+}
+.varianceBanner.excess {
+  --tone: var(--amber);
+}
+.varianceBanner .varianceIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 29px;
+  width: 29px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 15%, transparent);
+  font-weight: 700;
+}
+.varianceBanner > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+.varianceBanner small {
+  color: inherit;
+  opacity: 0.86;
+  font-size: 0.75em;
+}
+.reportSectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 2px 0;
+}
+.noteTable {
+  display: grid;
+  gap: 3px;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 7px;
+  border: 1px solid var(--line);
+}
+.noteTableHead,
+.reportNote {
+  display: grid;
+  grid-template-columns: minmax(54px, 0.7fr) minmax(48px, 0.76fr) minmax(70px, 1.25fr);
+  gap: 5px;
+  align-items: center;
+  padding: 7px 9px;
+}
+.noteTableHead {
+  color: var(--muted);
+  font-size: 0.73em;
+}
+.reportNote {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--note) 22%, var(--surface));
+  font-size: 0.83em;
+}
+.reportNote strong {
+  border-left: 3px solid color-mix(in srgb, var(--note) 75%, white);
+  padding-left: 6px;
+}
+.noteTableHead > :last-child,
+.reportNote b {
+  text-align: right;
+}
+.noteTableHead > :nth-child(2),
+.reportNote > span {
+  text-align: center;
+}
+.reportLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 0.83em;
+}
+.reportLine span {
+  color: var(--muted);
+}
+.reportLine strong {
+  text-align: right;
+}
+.reportDetails {
+  background: var(--raised);
+  border-radius: 12px;
+  padding: 7px 11px;
+}
+.reportDetails summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  font-weight: 650;
+  font-size: 0.86em;
+  list-style: none;
+  cursor: pointer;
+}
+.reportDetails summary::-webkit-details-marker {
+  display: none;
+}
+.reportActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.reportActions button {
+  padding: 4px 7px;
+  min-height: 43px;
+  border-radius: 11px;
+  font-size: 0.9em;
+}
+.printOnly {
+  display: none;
+}
+
+/* Tally: large editable money fields and a live variance. */
+.tallyIntro,
+.entryTotal {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 13px;
+}
+.tallyIntro small,
+.entryTotal small {
+  color: inherit;
+  opacity: 0.86;
+  font-weight: 600;
+}
+.tallyIntro strong,
+.entryTotal strong {
+  font-size: 1.55em;
+  letter-spacing: -0.035em;
+}
+#sheet .tallyField {
+  gap: 5px;
+  font-size: 0.83em;
+  font-weight: 650;
+}
+.moneyField {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--raised);
+  border-radius: 12px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+}
+.moneyField > span {
+  font-size: 1.35em;
+  color: var(--accent);
+  font-weight: 700;
+}
+#sheet .moneyField input {
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  outline: 0;
+  min-height: 40px;
+  font-size: 1.4em;
+  letter-spacing: -0.035em;
+}
+.moneyField:focus-within {
+  border-color: var(--accent);
+}
+#sheet .tallyToggle {
+  min-height: 41px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 0.88em;
+  background: var(--surface);
+}
+#sheet .tallyToggle input {
+  accent-color: var(--action);
+}
+#tallyResult {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 8px;
+  gap: 2px;
+}
+#tallyResult > small {
+  padding: 7px;
+  line-height: 1.4;
+}
+#tallyResult .varianceBanner {
+  margin-bottom: 4px;
+}
+#applyTally {
+  min-height: 46px;
+  border-radius: 12px;
+}
+.tallyFinePrint {
+  text-align: center;
+  font-size: 0.74em;
+}
+#tallyHint {
+  font-size: 0.76em;
+}
+
+/* Counter settings and history */
+.settingsPanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 6px 10px 9px;
+  display: grid;
+  gap: 3px;
+}
+.settingsTitle {
+  text-transform: uppercase;
+  font-size: 0.69em;
+  font-weight: 750;
+  color: var(--muted);
+  letter-spacing: 0.065em;
+  padding: 9px 5px 6px;
+}
+#sheet .settingsRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 5px 8px;
+  text-align: left;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9em;
+}
+#sheet .settingsRow:hover {
+  background: var(--raised);
+}
+.settingIcon {
+  color: var(--accent);
+  background: var(--soft);
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 1.05em;
+}
+.settingArrow {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 1.35em;
+  font-weight: 500;
+}
+#sheet .dangerRow,
+#sheet .dangerRow .settingIcon {
+  color: var(--error);
+}
+.settingsHistory {
+  display: grid;
+  gap: 5px;
+  padding: 7px 7px 2px;
+  color: var(--muted);
+  font-size: 0.8em;
+}
+.settingsHistory select {
+  width: 100%;
+  color: var(--ink);
+  font-size: 0.95em;
+  background: var(--raised);
+}
+.settingsHint {
+  padding: 4px 7px;
+}
+.themeOptions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 0 4px 4px;
+}
+.themeOptions button {
+  min-height: 40px;
+  background: var(--raised);
+  color: var(--muted);
+}
+.themeOptions button[aria-pressed='true'] {
+  color: var(--accent);
+  outline: 1px solid var(--accent);
+  background: var(--soft);
+}
+.accountIdentity {
+  display: grid;
+  gap: 4px;
+  padding: 5px 8px 9px;
+  font-size: 0.87em;
+  overflow-wrap: anywhere;
+}
+#sheet .entryRow {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 11px;
+  padding: 7px 10px;
+}
+.entryRow summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  list-style: none;
+  cursor: pointer;
+  min-height: 42px;
+}
+.entryRow summary::-webkit-details-marker {
+  display: none;
+}
+.entryRow summary > span {
+  display: grid;
+  gap: 3px;
+}
+.entryRow summary > b {
+  font-size: 1.02em;
+  color: var(--accent);
+}
+.entryRow summary small {
+  font-size: 0.71em;
+}
+.entryRow p {
+  font-size: 0.82em;
+  color: var(--muted);
+}
+@media (max-height: 710px) {
+  #dock {
+    --overviewH: 46px;
+  }
+  #sessionOverview {
+    padding: 5px 9px;
+  }
+  #dock:not(.typing) :is(#add, #returnCash) {
+    padding: 7px 10px;
+    gap: 2px;
+  }
+  #dock:not(.typing) #premiumList {
+    max-height: 2em;
+    overflow: hidden;
+  }
+}
+@media print {
+  #sheet .drawerReport,
+  #pad:has(pre.printOnly) .drawerReport,
+  #sheet .reportActions {
+    display: none !important;
+  }
+  #sheet pre.printOnly,
+  #pad pre.printOnly {
+    display: block;
+    white-space: pre-wrap;
+    color: black;
+  }
+  #sheet,
+  #pad {
+    color: black;
+    background: white;
+    border: 0;
+    box-shadow: none;
+  }
+}
+/* A modal is always opaque, even on the first animation frame. */
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+  }
+}
+.reportHero {
+  padding: 12px 14px;
+}
+.drawerAmount {
+  padding: 9px 12px;
+}
+.drawerReport {
+  gap: 8px;
+}
+.noteTable {
+  gap: 2px;
+}
+.noteTableHead,
+.reportNote {
+  padding: 5px 8px;
+}
+.reportLine {
+  padding: 6px 8px;
+}

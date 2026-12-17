@@ -219,3 +219,9 @@ export function reconcileDrawer(c, expectedRevision, { licCollected, actual, cou
     lastTally: { ...tally, atMs, countedDenominations: !!countedCash },
   };
 }
+
+// The LIC tally is the collection baseline; subsequent recorded movements of
+// customer collections change it without creating any synthetic entry.
+export function collectionTotal(c) {
+  return c.collected + (c.lastTally ? c.lastTally.licCollected - c.lastTally.recorded : 0);
+}

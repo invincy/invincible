@@ -16,7 +16,8 @@ import {
   drawerTotal,
   drawerMovements,
   tallyDetails,
-} from './model.mjs?v=tally15';
+  collectionTotal,
+} from './model.mjs?v=polish16';
 const standalone = document.body.hasAttribute('data-public');
 const preference = 'invincible.cashier.mode';
 function remember(mode) {
@@ -138,15 +139,17 @@ const stock = () => {
 function status() {
   if (stale) return;
   $('tally').disabled = !open() || !!dirty() || !!queue.length || locked || storageIssue;
+  $('sessionCollected').textContent = ru(collectionTotal(session));
+  $('sessionDrawer').textContent = ru(drawerTotal(session));
   $('status').textContent = storageIssue
     ? 'Device storage full or unavailable. Save paused.'
     : problem ||
       (guest
-        ? `Guest · ${session.transactionCount} ${session.transactionCount === 1 ? 'entry' : 'entries'} · Saved on device`
+        ? `Guest · Saved on device`
         : queue.length
           ? `${queue.length} saved on device · ${navigator.onLine ? 'Syncing…' : 'Offline'}`
           : navigator.onLine
-            ? `${session.transactionCount} entries · ${open() ? 'Counter open' : 'Closed'}`
+            ? `${open() ? 'Counter open' : 'Closed'} · Saved`
             : 'Offline · Drafts on device');
   $('retry').hidden = !(problem || storageIssue);
 }
@@ -226,7 +229,7 @@ function render() {
     if (premiumEditor.open) premiumEditor.close();
     $('closed').innerHTML =
       '<h2>Counter closed</h2><b>' +
-      ru(session.collected) +
+      ru(collectionTotal(session)) +
       ' collected</b><button id="report">Day-end report</button><button class="primary" id="new">New counter</button>';
     if (active?.status === 'open') $('new').textContent = 'Back to open counter';
     $('report').onclick = () => report(session.actual);
@@ -940,7 +943,7 @@ $('entriesButton').onclick = () => {
     sessions
       .map(
         (c, i) =>
-          `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status === 'open' ? 'Open' : 'Closed'} · ${ru(c.collected)}</option>`,
+          `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status === 'open' ? 'Open' : 'Closed'} · ${ru(collectionTotal(c))}</option>`,
       )
       .join('') +
     '</select>';
@@ -948,14 +951,21 @@ $('entriesButton').onclick = () => {
     (
       e,
       i,
-    ) => `<details><summary>#${e.sequence} · ${when(e.atMs)} · ${e.voided ? 'Void' : e.kind || 'Premium'} ${ru(e.due || e.received || e.returned)}</summary>
+    ) => `<details class="entryRow"><summary><span><strong>${e.voided ? 'Voided' : e.kind || 'Premium'}</strong><small>#${e.sequence} · ${when(e.atMs)}</small></span><b>${ru(e.due || e.received || e.returned)}</b></summary>
     ${breakdown(e)}${(e.history || []).map((h) => `<details><summary>${esc(h.reason)} · ${when(h.atMs)}</summary>${breakdown(h)}</details>`).join('')}
     ${open() && !queue.length && !dirty() && !e.voided && e.due ? `<div class="line"><button data-edit="${i}">Edit</button><button data-void="${i}">Void</button></div>` : ''}</details>`,
   );
   dialog(
     sheet,
     'Cash entries',
-    history +
+    '<div class="entryTotal"><small>Amount collected</small><strong>' +
+      ru(collectionTotal(session)) +
+      '</strong><small>' +
+      session.transactionCount +
+      ' recorded entries' +
+      (session.lastTally ? ' · Includes tally difference' : '') +
+      '</small></div>' +
+      history +
       queue.map((e) => '<b>Pending · ' + (e.kind || ru(sum(e.received) - sum(e.returned))) + '</b>').join('') +
       (dirty() ? '<small>Finish or clear this draft to edit past entries.</small>' : '') +
       (rows.join('') || 'No synced entries'),
@@ -1082,15 +1092,15 @@ function tally() {
     sheet,
     'Tally cash',
     `
-    <small>Use LIC's net cash collected for this counter session. Opening cash and drawer movements are included automatically.</small>
-    <label class="tallyField">LIC cash collected <input id="licTotal" inputmode="decimal" placeholder="₹0" autocomplete="off"></label>
-    <label class="tallyField">Current physical cash <input id="physicalTotal" inputmode="decimal" placeholder="₹0" autocomplete="off"></label>
-    <label class="tallyToggle"><input type="checkbox" id="tallyUseNotes"> Count notes / coins instead</label>
+    <div class="tallyIntro"><small>Current collection</small><strong>${ru(collectionTotal(c))}</strong></div>
+    <label class="tallyField">LIC cash collected <span class="moneyField"><span>₹</span><input id="licTotal" inputmode="decimal" placeholder="0" autocomplete="off"></span></label>
+    <label class="tallyField">Physical cash in drawer <span class="moneyField"><span>₹</span><input id="physicalTotal" inputmode="decimal" placeholder="0" autocomplete="off"></span></label>
+    <label class="tallyToggle"><input type="checkbox" id="tallyUseNotes"> Count by denomination</label>
     <div id="tallyNotes" hidden>${counts}</div>
     <div id="tallyResult" aria-live="polite"></div>
-    <small id="tallyHint">Total only updates drawer cash; denomination stock remains estimated.</small>
-    <button class="primary" id="applyTally" disabled>Apply to drawer</button>
-    <small>Does not add a customer entry.</small>`,
+    <small id="tallyHint">Cash total only · note counts remain estimated.</small>
+    <button class="primary" id="applyTally" disabled>Apply tally</button>
+    <small class="tallyFinePrint">Updates collection and drawer totals. Keeps your entries intact.</small>`,
   );
   let data = null;
   const refresh = () => {
@@ -1099,8 +1109,8 @@ function tally() {
     $('tallyNotes').hidden = !useNotes;
     $('physicalTotal').readOnly = useNotes;
     $('tallyHint').textContent = useNotes
-      ? 'Actual note counts will replace tracked stock.'
-      : 'Total only updates drawer cash; denomination stock remains estimated.';
+      ? 'Actual counts will replace estimated stock.'
+      : 'Cash total only · note counts remain estimated.';
     try {
       const lic = money($('licTotal').value);
       let countedCash = null,
@@ -1120,21 +1130,15 @@ function tally() {
         $('physicalTotal').value = String(actual / 100);
       } else actual = money($('physicalTotal').value);
       const t = tallyDetails(c, lic, actual);
-      const label =
-        t.variance === 0
-          ? '✓ Cash tallies'
-          : t.variance < 0
-            ? 'Short by ' + ru(-t.variance)
-            : 'Excess ' + ru(t.variance);
       $('tallyResult').innerHTML =
-        `<div class="line"><span>Recorded in Cashier</span><b>${ru(t.recorded)}</b></div>
-        <div class="line"><span>LIC vs recorded</span><b>${ru(t.licCollected - t.recorded)}</b></div>
-        <div class="line"><span>Expected drawer</span><b>${ru(t.expected)}</b></div>
-        <strong class="tallyVariance ${t.variance ? 'bad' : 'good'}">${label}</strong>
-        <div class="line"><span>Drawer adjustment</span><b>${ru(t.adjustment)}</b></div>`;
+        varianceMarkup(t.variance, 'LIC cash vs physical cash') +
+        reportLine('Expected drawer', ru(t.expected)) +
+        reportLine('Physical drawer', ru(t.actual)) +
+        reportLine('LIC vs recorded entries', ru(t.licCollected - t.recorded));
       data = { licCollected: lic, actual, countedCash, atMs: Date.now() };
     } catch {
-      $('tallyResult').textContent = 'Enter both cash amounts to check the difference.';
+      $('tallyResult').innerHTML =
+        '<small>Enter both amounts to see your cash variance. Opening float and drawer movements are included automatically.</small>';
     }
     $('applyTally').disabled = !data;
   };
@@ -1176,7 +1180,8 @@ function summary(c, actual) {
   return [
     'Cashier · ' + when(c.createdAtMs || Date.now()),
     'Opening ' + ru(sum(c.opening)),
-    'Collected ' + ru(c.collected) + ' · ' + valid + ' valid · ' + (c.voidCount || 0) + ' void',
+    'Collected ' + ru(collectionTotal(c)),
+    'Recorded transactions ' + ru(c.collected) + ' · ' + valid + ' valid · ' + (c.voidCount || 0) + ' void',
     'Drawer adjustments (net) ' + ru(drawerMovements(c)),
     c.lastTally
       ? 'LIC cash at last tally ' + ru(c.lastTally.licCollected) + ' · Recorded ' + ru(c.lastTally.recorded)
@@ -1212,14 +1217,57 @@ function summary(c, actual) {
     .filter(Boolean)
     .join('\n');
 }
+
+const reportLine = (name, value) => `<div class="reportLine"><span>${name}</span><strong>${value}</strong></div>`;
+function varianceMarkup(delta, caption) {
+  const tone = delta === 0 ? 'ok' : delta < 0 ? 'short' : 'excess';
+  const title = delta === 0 ? 'Cash tallies' : delta < 0 ? 'Short by ' + ru(-delta) : 'Excess ' + ru(delta);
+  return `<div class="varianceBanner ${tone}"><span class="varianceIcon">${delta === 0 ? '✓' : '!'}</span><span><strong>${title}</strong><small>${caption}</small></span></div>`;
+}
+function reportMarkup(c, actual) {
+  const tally = c.lastTally,
+    collected = collectionTotal(c),
+    count = c.transactionCount - (c.voidCount || 0) - (c.movements || 0);
+  const breakdown = units
+    .filter((n) => n >= 10 || c.balance.counts[n] || actual?.counts[n])
+    .map(
+      (n, i) => `<div class="reportNote" style="--note:${colors[units.indexOf(n)]}">
+    <strong>₹${n}</strong><span>${c.balance.counts[n]}${actual ? ' / ' + actual.counts[n] : ''}</span><b>${ru(n * 100 * (actual ? actual.counts[n] : c.balance.counts[n]))}</b></div>`,
+    )
+    .join('');
+  return `<section class="drawerReport">
+    <div class="reportHero">
+      <small>Amount collected</small><strong data-report-collected>${ru(collected)}</strong>
+      <div class="reportHeroFoot"><span>${c.status === 'open' ? 'Open counter' : 'Closed counter'}</span><span>${when(c.createdAtMs || Date.now())}</span></div>
+    </div>
+    <div class="drawerAmount"><span><small>${actual ? 'Actual drawer' : 'Cash in drawer'}</small><strong data-report-drawer>${ru(actual ? sum(actual) : drawerTotal(c))}</strong></span>${actual ? '<span><small>Expected drawer</small><b>' + ru(drawerTotal(c)) + '</b></span>' : ''}</div>
+    ${actual ? varianceMarkup(sum(actual) - drawerTotal(c), 'Closing variance') : ''}
+    ${tally ? varianceMarkup(tally.variance, 'Last LIC tally · ' + when(tally.atMs)) : ''}
+    <div class="reportSectionTitle"><b>Denominations</b><small>${c.denominationsUnverified ? 'Estimated' : actual ? 'Expected / actual' : 'Notes & coins'}</small></div>
+    <div class="noteTable"><div class="noteTableHead"><span>Value</span><span>Count</span><span>Amount</span></div>
+      ${breakdown}${![5, 2, 1].some((n) => c.balance.counts[n] || actual?.counts[n]) ? reportLine('Coins', ru(0)) : ''}${reportLine('Misc', ru(actual ? actual.loose : c.balance.loose))}
+      ${c.unallocatedCash ? reportLine('Unallocated', ru(c.unallocatedCash)) : ''}</div>
+    ${c.denominationsUnverified ? '<small>Count denominations at the next tally to verify stock.</small>' : ''}
+    ${deficit(c.balance) ? '<small>Untracked stock used. Verify the note counts.</small>' : ''}
+    <details class="reportDetails"><summary>Reconciliation details <span>⌄</span></summary>
+      ${reportLine('Recorded collections', ru(c.collected))}
+      ${tally ? reportLine('Tally difference', ru(tally.licCollected - tally.recorded)) : ''}
+      ${reportLine('Customer entries', count + ' valid · ' + (c.voidCount || 0) + ' void')}
+      ${reportLine('Opening cash', ru(sum(c.opening)))}
+      ${reportLine('Drawer movements', ru(drawerMovements(c)))}
+      ${tally ? reportLine('LIC at last tally', ru(tally.licCollected)) + reportLine('Expected at tally', ru(tally.expected)) + reportLine('Actual at tally', ru(tally.actual)) : ''}
+    </details></section>`;
+}
 function report(actual) {
   const text = summary(session, actual);
   dialog(
     sheet,
     actual ? 'Expected / Actual' : 'Live drawer',
-    '<pre>' +
+    reportMarkup(session, actual) +
+      '<div class="reportActions"><button id="print">Print / PDF</button><button id="share" class="primary">Share summary</button></div>' +
+      '<pre class="printOnly">' +
       esc(text) +
-      '</pre><button id="print">Print / Save PDF</button><button id="share">Share summary</button>',
+      '</pre>',
   );
   $('print').onclick = () => window.print();
   $('share').onclick = async () => {
@@ -1234,6 +1282,12 @@ function report(actual) {
     }
   };
 }
+$('sessionOverview').onclick = () => {
+  if (session && !stale) {
+    finishCount();
+    report(session.actual);
+  }
+};
 function settle() {
   const c = session,
     token = epoch;
@@ -1251,14 +1305,21 @@ function settle() {
   );
   $('preview').onclick = () => {
     const text = summary(c, actual);
-    dialog(pad, 'Day-end report', '<pre>' + esc(text) + '</pre><button id="pdf">Print / Save PDF</button>');
+    dialog(
+      pad,
+      'Day-end report',
+      reportMarkup(c, actual) +
+        '<pre class="printOnly">' +
+        esc(text) +
+        '</pre><button id="pdf">Print / Save PDF</button>',
+    );
     $('pdf').onclick = () => window.print();
   };
   $('go').onclick = () => {
     dialog(
       pad,
       'Archive counter?',
-      '<pre>' + esc(summary(c, actual)) + '</pre><button class="primary" id="confirm">Close counter</button>',
+      reportMarkup(c, actual) + '<button class="primary" id="confirm">Close counter</button>',
     );
     $('confirm').onclick = async () => {
       $('confirm').disabled = true;
@@ -1289,33 +1350,50 @@ $('openMenu').onclick = () => {
   ];
   const all = counters.map((c) => (c.id === active?.id ? active : c));
   if (active && !all.some((c) => c.id === active.id)) all.unshift(active);
+  const menuRows = options
+    .map(([label], i) => {
+      const symbols = {
+        'Live drawer': '▤',
+        Opening: '＋',
+        'Drawer in': '＋',
+        'Drawer out': '−',
+        Exchange: '⇄',
+        'Close counter': '×',
+      };
+      const disabled = queue.length || (i && (!open() || dirty()));
+      return `<button class="settingsRow ${label === 'Close counter' ? 'dangerRow' : ''}" data-action="${i}" ${disabled ? 'disabled' : ''}><span class="settingIcon">${symbols[label]}</span><span>${label}</span><span class="settingArrow">›</span></button>`;
+    })
+    .join('');
   dialog(
     sheet,
-    'Counter',
-    (!guest && user
-      ? '<small class="identity">Google · ' + esc(api.auth.currentUser?.email || 'Signed in') + '</small>'
-      : '') +
+    'Counter settings',
+    '<section class="settingsPanel"><div class="settingsTitle">Drawer & session</div>' +
       (session
-        ? options
-            .map(
-              ([label], i) =>
-                `<button data-action="${i}" ${queue.length || (i && (!open() || dirty())) ? 'disabled' : ''}>${label}</button>`,
-            )
-            .join('') +
+        ? menuRows +
           (queue.length
-            ? 'Sync pending entries first.'
+            ? '<small class="settingsHint">Sync pending entries first.</small>'
             : dirty()
-              ? 'Finish or clear the current entry first.'
+              ? '<small class="settingsHint">Finish or clear the current entry first.</small>'
               : '') +
-          `<select id="picker" aria-label="Counter history" ${queue.length ? 'disabled' : ''}>${all.map((c, i) => `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status}</option>`).join('')}</select>`
-        : '') +
-      '<div class="line"><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div>' +
+          `<label class="settingsHistory">Session history<select id="picker" aria-label="Counter history" ${queue.length ? 'disabled' : ''}>${all.map((c, i) => `<option value="${i}" ${c.id === session.id ? 'selected' : ''}>${when(c.createdAtMs)} · ${c.status}</option>`).join('')}</select></label>`
+        : '<small class="settingsHint">Sign in or use guest mode to start.</small>') +
+      '</section>' +
+      '<section class="settingsPanel"><div class="settingsTitle">Appearance</div><div class="themeOptions"><button data-theme="light">☀︎ Light</button><button data-theme="dark">☾ Dark</button></div></section>' +
+      '<section class="settingsPanel"><div class="settingsTitle">Account & backup</div>' +
       (guest
-        ? '<small>Anyone using this browser can see guest history. Clearing site data removes it.</small><button id="cloud">Google account & backup</button>'
-        : '<button id="guestMode">Use guest mode</button>' +
-          (user ? '<button id="signOut">Sign out of Google</button>' : '') +
-          (session ? '<button id="backup">Copy guest history to Google account</button>' : '') +
-          (standalone ? '' : '<a href="../../">Dashboard</a>')),
+        ? '<div class="accountIdentity"><strong>Guest</strong><small>History saved on this device</small></div><button id="cloud" class="settingsRow"><span class="settingIcon">↗</span><span>Google account & backup</span><span class="settingArrow">›</span></button>'
+        : '<div class="accountIdentity"><strong>Google account</strong><small>' +
+          esc(api.auth?.currentUser?.email || 'Signed in') +
+          '</small></div>' +
+          '<button id="guestMode" class="settingsRow">Use guest mode <span class="settingArrow">›</span></button>' +
+          (session
+            ? '<button id="backup" class="settingsRow">Copy guest history <span class="settingArrow">›</span></button>'
+            : '') +
+          (user
+            ? '<button id="signOut" class="settingsRow dangerRow">Sign out of Google <span class="settingArrow">›</span></button>'
+            : '') +
+          (standalone ? '' : '<a class="settingsRow" href="../../">Dashboard</a>')) +
+      '</section>',
   );
   if ($('cloud')) $('cloud').onclick = () => location.assign('?mode=google');
   if ($('guestMode')) $('guestMode').onclick = useGuest;
@@ -1359,7 +1437,7 @@ $('openMenu').onclick = () => {
                       '"> ' +
                       when(c.createdAtMs) +
                       ' · ' +
-                      ru(c.collected) +
+                      ru(collectionTotal(c)) +
                       ' · ' +
                       c.transactionCount +
                       ' entries</label>',

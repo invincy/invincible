@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
     <title>Cashier · Cash counter</title>
     <meta name="theme-color" content="#ffffff" />
-    <script src="../lic/cashier/theme.js?v=tally15"></script>
+    <script src="../lic/cashier/theme.js?v=polish16"></script>
     <link rel="icon" href="../favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=tally15" />
+    <link rel="stylesheet" href="../lic/cashier/cashier.css?v=polish16" />
   </head>
   <body class="cashier-page" data-public>
     <main>
@@ -52,6 +52,11 @@
               <div class="grid" id="digits"></div>
             </div>
             <footer>
+              <button id="sessionOverview" aria-label="Open live drawer">
+                <span><small>Collected</small><strong id="sessionCollected">₹0</strong></span>
+                <span><small>In drawer</small><strong id="sessionDrawer">₹0</strong></span>
+                <span class="drawerChevron" aria-hidden="true">›</span>
+              </button>
               <button id="add">
                 <span id="collectLabel">To collect</span><strong id="dueAmount"></strong
                 ><span id="premiumList"></span>
@@ -93,6 +98,6 @@
     </dialog>
     <dialog id="sheet"></dialog>
     <dialog id="pad"></dialog>
-    <script type="module" src="../lic/cashier/cashier.js?v=tally15"></script>
+    <script type="module" src="../lic/cashier/cashier.js?v=polish16"></script>
   </body>
 </html>
