@@ -4,6 +4,7 @@ const {getFirestore}=require('firebase-admin/firestore');
 const OpenAI=require('openai');
 const {toFile}=require('openai/uploads');
 const {assertAccess}=require('./access');
+const {usage,AccessError}=require('../ai/quota');
 const {plannerSchemaForRequest,normalizeSemanticPlan,buildSemanticPlannerPrompt,semanticCanvasScene,compileSemanticMap,geographyLocations}=require('./semantic-plan');
 
 const openAiApiKey=defineSecret('OPENAI_API_KEY');
@@ -42,7 +43,14 @@ function normalizeCloudTranscript(result={}){
 async function access(request){
  if(!request.auth)throw new HttpsError('unauthenticated','Sign in first.');
  const snap=await getFirestore().collection('creatorProjects').doc(id(request.data?.projectId)).get();
- const project=snap.exists?snap.data():null;assertAccess(request.auth,project);return project;
+ const project=snap.exists?snap.data():null;assertAccess(request.auth,project);
+ // Editing a project is independent of permission to spend on AI.
+ try{await usage(getFirestore(),request.auth,process.env.INVINCIBLE_AI_OWNER_UID,true);}
+ catch(error){
+  if(error instanceof AccessError)throw new HttpsError(error.code,error.message);
+  throw new HttpsError('unavailable','AI access could not be verified.');
+ }
+ return project;
 }
 function guarded(fn){return async request=>{try{const project=await access(request);return await fn(request.data||{},{project});}catch(error){if(error instanceof HttpsError)throw error;throw new HttpsError('failed-precondition',error.message||'Creator AI operation failed.');}};}
 function projectCatalog(project={}){
@@ -62,7 +70,7 @@ function buildPlan(plan,transcript,title,catalog={assets:[],locations:[],routes:
   return{id:`scene-${index+1}`,startSeconds:segment.start,endSeconds:segment.end,durationSeconds:duration,voiceover:segment.text,voiceoverTimestamp:`${segment.start.toFixed(3)}-${segment.end.toFixed(3)}s`,visual:idea.visualIntent,animation:idea.cameraIntent,assets:'',assetIds:idea.assetIds,assetReferences:idea.assetIds.join('; '),sourceSegmentIds:[segment.id],missingInfo,mapAnimation,contextCard:false,canvasScene,semanticPlan:idea};
  });
  const analysis={format:'invincible-voiceover-analysis',version:1,transcript,scenes,errors:[],valid:true};
- return{analysis,creatorStudio:{schemaVersion:1,title:title||'Voiceover sync plan',aspectRatio:'9:16',assets:[],audio:null,scenes:scenes.map(scene=>({id:scene.id,timeline:`${scene.startSeconds.toFixed(3)}-${scene.endSeconds.toFixed(3)}s`,startSeconds:scene.startSeconds,endSeconds:scene.endSeconds,durationSeconds:scene.durationSeconds,voiceover:scene.voiceover,voiceoverTimestamp:scene.voiceoverTimestamp,visual:scene.visual,assets:scene.assets,assetReferences:scene.assetReferences,mapAnimation:scene.mapAnimation,contextCard:false,canvasScene:scene.canvasScene,semanticPlan:scene.semanticPlan,technicalNotes:`${scene.semanticPlan.engine} · ${scene.semanticPlan.presetId} · ${scene.semanticPlan.cameraIntent}`}))},mapAnimations:scenes.filter(scene=>scene.mapAnimation).map(scene=>({sceneId:scene.id,voiceoverTimestamp:scene.voiceoverTimestamp,plan:scene.mapAnimation,missingInfo:scene.missingInfo}))};
+ return{analysis,creatorStudio:{schemaVersion:1,title:title||'Voiceover sync plan',aspectRatio:'9:16',assets:[],audio:null,scenes:scenes.map(scene=>({id:scene.id,timeline:`${scene.startSeconds.toFixed(3)}-${scene.endSeconds.toFixed(3)}s`,startSeconds:scene.startSeconds,endSeconds:scene.endSeconds,durationSeconds:scene.durationSeconds,voiceover:scene.voiceover,voiceoverTimestamp:scene.voiceoverTimestamp,visual:scene.visual,assets:scene.assets,assetReferences:scene.assetReferences,mapAnimation:scene.mapAnimation,contextCard:false,canvasScene:scene.canvasScene,semanticPlan:scene.semanticPlan,technicalNotes:`${scene.semanticPlan.engine} Â· ${scene.semanticPlan.presetId} Â· ${scene.semanticPlan.cameraIntent}`}))},mapAnimations:scenes.filter(scene=>scene.mapAnimation).map(scene=>({sceneId:scene.id,voiceoverTimestamp:scene.voiceoverTimestamp,plan:scene.mapAnimation,missingInfo:scene.missingInfo}))};
 }
 
 exports.creatorOpenAiVideo=onCall(options,guarded(async(data,{project})=>{

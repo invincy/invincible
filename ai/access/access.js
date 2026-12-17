@@ -23,7 +23,7 @@ async function run(payload){
   el('feedback').textContent='';
   if(payload.action==='status'){
    el('quota').hidden=false;
-   el('usage').textContent=data.role+' · '+data.used+' / '+data.limit+' messages today';
+   el('usage').textContent=data.role+' · '+data.used+' / '+data.limit+' requests today';
    el('meter').max=data.limit||1;el('meter').value=data.used;
    el('admin').hidden=data.role!=='admin';
    el('total').textContent=data.role==='admin'?'All accounts · '+data.total+' / '+data.totalLimit:'';

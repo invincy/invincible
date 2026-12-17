@@ -1,7 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {usage,manage,dayKey}=require('../src/ai/quota');
-const auth=uid=>({uid,token:{email_verified:true,firebase:{sign_in_provider:'google.com'}}});
+process.env.INVINCIBLE_AI_SECOND_EMAIL='a@example.com';
+const auth=uid=>({uid,token:{email:uid+'@example.com',email_verified:true,firebase:{sign_in_provider:'google.com'}}});
 function fixture(){
  const store=new Map();
  let tail=Promise.resolve();
@@ -13,7 +14,7 @@ function fixture(){
    tail=result.catch(()=>{});
    return result;
  }};
- const set=(uid,limit=10,role='trusted',actor='owner')=>manage(db,auth(actor),'owner',{action:'save',email:uid+'@example.com',role,limit},async()=>({uid}));
+ const set=(uid,limit=10,role='trusted',actor='owner')=>manage(db,auth(actor),'owner',{action:'save',email:uid+'@example.com',role,limit},async email=>({uid,email}));
  const use=(uid,time)=>usage(db,auth(uid),'owner',true,time);
  return {db,set,use,store};
 }
@@ -35,10 +36,10 @@ test('only owner can grant or revoke and no one can grant admin',async()=>{
  await set('a',1);await assert.rejects(use('a'),{code:'resource-exhausted'});
 });
 test('parallel attempts share a daily counter across conversations',async()=>{
- const {set,use}=fixture();await set('a',3);await set('b',1);
+ const {set,use}=fixture();await set('a',3);await assert.rejects(set('b',1),{code:'permission-denied'});
  const all=await Promise.allSettled(Array.from({length:20},()=>use('a')));
  assert.equal(all.filter(x=>x.status==='fulfilled').length,3);
- assert.equal((await use('b')).used,1);
+ await assert.rejects(use('b'),{code:'permission-denied'});
 });
 test('IST reset and aggregate ceiling',async()=>{
  const {set,use}=fixture();await set('a',100);
@@ -55,4 +56,21 @@ test('quota runs before history, tool and AI work and counters are outside user 
  const call=src.slice(src.indexOf('exports.invincibleAiChat='));
  const gate=call.indexOf('await usage(');
  assert.ok(gate>0&&gate<call.indexOf('recentMessages(')&&gate<call.indexOf('provider.run('));
+});
+
+test('only the second verified Google account can spend alongside owner',async()=>{
+ const {store,db,use,set}=fixture();
+ store.set('/invincibleAiAccess/b',{role:'trusted',limit:100});
+ await assert.rejects(use('b'),{code:'permission-denied'});
+ assert.equal((await use('a')).limit,10);
+ for(const token of [{email_verified:false},{firebase:{sign_in_provider:'password'}},{email:''}]){
+   await assert.rejects(usage(db,{uid:'a',token:{...auth('a').token,...token}},'owner',true),{code:'permission-denied'});
+ }
+ await set('a',0,'regular');await assert.rejects(use('a'),{code:'permission-denied'});
+ assert.equal((await use('owner')).limit,100);
+});
+test('video reserves the same quota before using OpenAI',()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../src/creator/openai-video-callables'),'utf8');
+ assert.ok(src.indexOf('await usage(')>src.indexOf('assertAccess(request.auth'));
+ assert.ok(src.indexOf('new OpenAI(')>src.indexOf('await usage('));
 });

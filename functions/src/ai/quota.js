@@ -12,6 +12,17 @@ function account(auth,owner){
     throw new AccessError('permission-denied','Use your verified Google account.');
   return {uid:auth.uid,admin:auth.uid===owner.trim()};
 }
+// Only one verified Google email may join the configured owner. A stale
+// trusted profile, arbitrary request data or project access cannot add a seat.
+function secondSeat(email){
+  const allowed=(process.env.INVINCIBLE_AI_SECOND_EMAIL||'').trim().toLowerCase();
+  return !!allowed && typeof email==='string' && email.trim().toLowerCase()===allowed;
+}
+function seatLimits(profile,admin,email){
+  if(admin)return limits(null,true);
+  if(!secondSeat(email))return limits(null,false);
+  return limits(profile===undefined?{role:'trusted'}:profile,false);
+}
 function limits(profile,isOwner){
   if(isOwner)return {role:'admin',limit:DEFAULTS.admin};
   if(profile?.role!=='trusted')return {role:'regular',limit:0};
@@ -30,7 +41,7 @@ async function usage(db,auth,owner,reserve=false,now=Date.now()){
   const personal=global.collection('accounts').doc(uid);
   const profile=db.collection('invincibleAiAccess').doc(uid);
   return db.runTransaction(async tx=>{
-    const {role,limit}=limits(admin?null:(await tx.get(profile)).data(),admin);
+    const {role,limit}=seatLimits(admin?null:(await tx.get(profile)).data(),admin,auth.token.email);
     if(reserve&&!limit)throw new AccessError('permission-denied','Cloud chat is off for this account. Ask the owner for access.');
     const used=checkedCount(await tx.get(personal)), total=checkedCount(await tx.get(global));
     if(reserve){
@@ -47,6 +58,8 @@ async function manage(db,auth,owner,input,lookup){
   if(!who.admin)throw new AccessError('permission-denied','Only the owner can manage cloud chat.');
   const email=String(input?.email||'').trim().toLowerCase();
   if(!['lookup','save'].includes(input?.action)||!email||email.length>254)throw new AccessError('invalid-argument','Enter a member email.');
+  if(input.action==='save'&&input.role==='trusted'&&!secondSeat(email))
+    throw new AccessError('permission-denied','Only the configured second account can be approved.');
   const target=await lookup(email);
   if(target.uid===who.uid)throw new AccessError('invalid-argument','Owner access is fixed.');
   const ref=db.collection('invincibleAiAccess').doc(target.uid);
@@ -54,10 +67,10 @@ async function manage(db,auth,owner,input,lookup){
     const {role,limit}=input;
     if(!['trusted','regular'].includes(role)||role==='trusted'&&(!Number.isInteger(limit)||limit<1||limit>100))
       throw new AccessError('invalid-argument','Select Regular or Trusted with a limit of 1 to 100.');
-    if(role==='regular')await ref.delete();
+    if(role==='regular')await ref.set({role:'regular',limit:0});
     else await ref.set({role,limit});
   }
-  const quota=limits((await ref.get()).data(),false);
+  const quota=seatLimits((await ref.get()).data(),false,target.email);
   const day=dayKey(Date.now());
   const used=checkedCount(await db.collection('invincibleAiDays').doc(day).collection('accounts').doc(target.uid).get());
   return {...quota,used,day};
