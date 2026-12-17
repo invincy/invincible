@@ -16,3 +16,12 @@ test('missing audio and large exports are never reported as verified',async()=>{
  assert.match(await checkAudio({},1,false),/No audio/);
  assert.match(await checkAudio({},181,true),/skipped/);
 });
+test('interactive controls and history are included in the offline file',()=>{
+ const html=playerPage({title:'Review',times:[0,3,12]},'data:video/mp4;base64,AA==');
+ for(const id of ['back','toggle','prev','next','open','share','download','list']){
+  assert.equal(html.split('id="'+id+'"').length,2);
+ }
+ assert.match(html,/window.onpopstate/);
+ assert.doesNotMatch(html,/<script src=|<link rel="stylesheet"/);
+ assert.doesNotThrow(()=>new Function(html.match(/<script>([\s\S]+)<\/script>/)[1]));
+});
