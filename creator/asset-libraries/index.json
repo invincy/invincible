@@ -7,6 +7,12 @@
       "title": "Historical Army & Commanders (v1)",
       "description": "19 existing commander and military images, with their source and rights notes.",
       "path": "./historical-army-commanders-v1.json"
+    },
+    {
+      "id": "people-v1",
+      "title": "People & infantry",
+      "description": "Four explainer poses and three illustrative infantry poses, facing left and right.",
+      "path": "./people-v1.json"
     }
   ]
 }

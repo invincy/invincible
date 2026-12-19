@@ -45,3 +45,11 @@ See [the integrity/provenance manifest](historical-army-commanders-v1-manifest.j
 Future map projects: inspect this catalog before generating duplicate artwork. Keep new collections in this directory using the native `invincible-map-assets` version 1 format. Use clear category/person/equipment names and preserve original provenance and stable references.
 
 Verification: all 19 image files were read and hashed; native library import and repeated-import deduplication passed; existing layers and the source map stayed unchanged; the renamed initial project passed visual schema validation. No runtime code or cloud records were changed.
+
+## People and infantry v1
+
+Load People & infantry under Reusable artwork or import people-v1.json in Map Editor.
+Four explainer gestures and three stylized military figures each face both ways.
+These 576 × 768 transparent illustrations are generic and do not document uniforms,
+dynasties, troop strength or historical deployment. Each pose is a static cutout.
+Rebuild with node scripts/people-art.cjs using Playwright Chromium.

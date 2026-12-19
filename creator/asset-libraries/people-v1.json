@@ -1,0 +1,105 @@
+{
+  "format": "invincible-map-assets",
+  "version": 1,
+  "name": "People and infantry",
+  "assets": [
+    {
+      "id": "people-observe-right",
+      "name": "observe · facing right",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-observe-right.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-observe-left",
+      "name": "observe · facing left",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-observe-left.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-point-right",
+      "name": "point · facing right",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-point-right.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-point-left",
+      "name": "point · facing left",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-point-left.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-walk-right",
+      "name": "walk · facing right",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-walk-right.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-walk-left",
+      "name": "walk · facing left",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-walk-left.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-guide-right",
+      "name": "guide · facing right",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-guide-right.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-guide-left",
+      "name": "guide · facing left",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-guide-left.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-spear-right",
+      "name": "spear · facing right",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-spear-right.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-spear-left",
+      "name": "spear · facing left",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-spear-left.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-standard-right",
+      "name": "standard · facing right",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-standard-right.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-standard-left",
+      "name": "standard · facing left",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-standard-left.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-shield-right",
+      "name": "shield · facing right",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-shield-right.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    },
+    {
+      "id": "people-shield-left",
+      "name": "shield · facing left",
+      "type": "image",
+      "url": "https://invincy.github.io/invincible/creator/asset-libraries/artwork/people-shield-left.png",
+      "credit": "Original Invincible illustration. Generic educational symbol. Clothing, equipment and colors do not establish time period or affiliation."
+    }
+  ]
+}
