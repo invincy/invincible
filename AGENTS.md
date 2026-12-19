@@ -27,6 +27,17 @@ that listing asset metadata downloads the recording. See the toolkit guide for
 current access boundaries. Keep private originals out of public Actions inputs,
 logs and artifacts. Use the browser for unsupported UI work or visual review.
 
+## Visual benchmark lookup — new scenes and assets
+
+Before designing new visual artwork, a scene, Learn chapter, LIC presentation
+or campaign composition, select the closest entry in the
+[visual reference manifest](docs/visual-references/README.md). Inspect its four
+actual source frames and notes; use an optional second reference only when it
+adds something. Follow the minimal production loop there. For existing films,
+preserve approved choices. If visual access is unavailable, explicitly mark
+the reference uninspected rather than inventing what it shows. Reference
+lookup is a lightweight step, not an automatic media-generation or paid API call.
+
 ## Documentary motion — standing standard for every video and guided presentation
 
 For any Invincible/AdiChimp documentary, Short, explainer, narrated Learn lesson

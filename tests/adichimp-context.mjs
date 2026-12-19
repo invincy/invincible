@@ -14,6 +14,7 @@ test('AdiChimp handoff includes versioned direction without mutating the locked 
  const before=structuredClone(manifest),brief=studioBrief(manifest);
  assert.ok(brief.includes(adichimpContextHash));
  assert.match(brief,/ADICHIMP EDITORIAL DIRECTION/);
+ assert.match(brief,/github\.com\/invincy\/invincible\/tree\/master\/docs\/visual-references/);
  assert.match(brief,/Preserve approved narration and measured timing/);
  assert.match(brief,/editorial sidecar/);
  assert.match(brief,/exact supplied voiceover cues/);
@@ -28,6 +29,7 @@ test('other brands receive the universal motion direction but not AdiChimp edito
  const brief=studioBrief({schemaVersion:2,brandPresetId:'other',scenes:[],assets:[],audioClips:[]});
  assert.ok(!brief.includes('ADICHIMP EDITORIAL DIRECTION'));
  assert.ok(brief.includes(invincibleMotionDirection));
+ assert.match(brief,/github\.com\/invincy\/invincible\/tree\/master\/docs\/visual-references/);
  assert.ok(brief.includes(adichimpContextHash));
  assert.match(brief,/schemaVersion 2/);
 });

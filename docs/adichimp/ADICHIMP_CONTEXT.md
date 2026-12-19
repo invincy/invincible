@@ -1,6 +1,6 @@
 # AdiChimp shared context
-Version: v1.1 | Updated: 2026-12-13
-Source SHA-256: ca4a23a7b6b713a718a9661d7f8ef8c0984a97ea3d11ed6395dbb44ffcc061c7
+Version: v1.1 | Updated: 2026-12-19
+Source SHA-256: 35983bcec846415e08b96fdfd1c5fc040000ed567e002b1a78af569a0eab7397
 
 Generated from four canonical files; replace old Project uploads when this changes.
 The embedded schema is editorial planning data, not a Studio import format.
@@ -140,7 +140,7 @@ native manifests or pretend it replaces either existing contract.
 <!-- Source: docs/adichimp/DIRECTION.md -->
 
 # AdiChimp production direction
-Version: v1.1 | Updated: 2026-12-13
+Version: v1.1 | Updated: 2026-12-19
 
 ## Scope and precedence
 Apply the PLAYBOOK to the approved script and project brief. Preserve existing
@@ -167,6 +167,13 @@ require a particular project, brand, existing preset or user reminder to use it.
 The current film brief, factual correctness, accessibility and existing native
 renderer contracts remain authoritative. This is the motion direction, not a rule
 for unrelated app UI or static documents.
+
+Before new visual design, select one close benchmark in our
+[annotated visual reference manifest](https://github.com/invincy/invincible/tree/master/docs/visual-references).
+Inspect the actual frames and notes when accessible, then adapt their visual
+logic to the new spoken subject. Never claim to have seen an inaccessible
+reference. Sample and review one shot before scaling to repeated assets; avoid
+loading all references or commissioning new assets for routine variants.
 
 ### Narration drives the picture
 

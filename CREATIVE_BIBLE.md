@@ -63,9 +63,11 @@ examples as direction. Generate only the assets needed for the current spoken
 beat or interaction. Existing catalog entries are optional ingredients. The
 first People pack is a rough layout aid, not an approved visual quality target.
 
-Choose the closest reference by purpose. These are owner preferences and
-creative cues. Inspect the actual example when available before claiming
-visual fidelity. Keep private sources in authorized storage.
+Start with the [visual reference manifest](docs/visual-references/README.md).
+Choose the closest reference by purpose and inspect its actual sampled frames
+and notes; use a second only if needed. These are owner preferences and
+creative cues, not blanket approval of every scene or source claim. Keep
+private original media in authorized storage.
 
 - Tejas airborne short — for a moving subject, keep its silhouette readable,
   establish direction, and use changing foreground, terrain and cloud depth to

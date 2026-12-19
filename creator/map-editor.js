@@ -1,4 +1,4 @@
-import {invincibleMotionDirection} from './video-studio/adichimp-context.js?v=2026121301';
+import {invincibleMotionDirection} from './video-studio/adichimp-context.js?v=2026121901';
 import {styleControls,labelControls,informationControls} from './map-documentary-ui.js?v=2026120607';
 import {applyPresentationPreset} from './map-defaults.js?v=2026110903';
 import {initializeMapProject,imagePlacementCorners} from './map-defaults.js?v=2026110903';

@@ -1,5 +1,5 @@
 # AdiChimp production direction
-Version: v1.1 | Updated: 2026-12-13
+Version: v1.1 | Updated: 2026-12-19
 
 ## Scope and precedence
 Apply the PLAYBOOK to the approved script and project brief. Preserve existing
@@ -26,6 +26,13 @@ require a particular project, brand, existing preset or user reminder to use it.
 The current film brief, factual correctness, accessibility and existing native
 renderer contracts remain authoritative. This is the motion direction, not a rule
 for unrelated app UI or static documents.
+
+Before new visual design, select one close benchmark in our
+[annotated visual reference manifest](https://github.com/invincy/invincible/tree/master/docs/visual-references).
+Inspect the actual frames and notes when accessible, then adapt their visual
+logic to the new spoken subject. Never claim to have seen an inaccessible
+reference. Sample and review one shot before scaling to repeated assets; avoid
+loading all references or commissioning new assets for routine variants.
 
 ### Narration drives the picture
 
