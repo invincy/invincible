@@ -1,3 +1,5 @@
+import {directions,subjectOf} from './creative-direction.js';
+import {getStylePreset} from './style-presets.js';
 import {studies,composeStudy} from './motion-studies.js';
 // Native, deterministic scene recipes. No model call or external media fetch.
 // All output is ordinary editable Studio layers, not a separate renderer.
@@ -25,8 +27,9 @@ export const TEMPLATE_THEMES=Object.freeze(Object.entries(THEMES).map(([id,t])=>
 function chooseTheme(templateId,manifest,selected){
  const preset=manifest.visualStylePresetId||selected?.visualStylePresetId;
  if(!manifest.visualStylePresetId&&selected?.overlays?.some(l=>l.styleOverrides?.palette?.accent===THEMES.campaign.accent))return 'campaign';
+ if(manifest.visualStylePresets?.some(p=>p.id===preset))return preset;
  const match=Object.keys(THEMES).find(k=>k!=='campaign'&&THEMES[k].id===preset);
- return match||(/lic/i.test(manifest.brandPresetId||'')?'finance':
+ return match||directions[subjectOf(manifest,selected)]?.[2]||(/lic/i.test(manifest.brandPresetId||'')?'finance':
   ['concept','recap'].includes(templateId)?'learn':
   ['impact','action'].includes(templateId)?'campaign':'editorial');
 }
@@ -34,7 +37,10 @@ function chooseTheme(templateId,manifest,selected){
 export function applySceneTemplate(manifest,{templateId,themeId='auto',useCover=true,values={},duration,selectedId,mapAssets=[]}={}){
  const recipe=SCENE_TEMPLATES.find(t=>t.id===templateId);
  const chosen=themeId==='auto'?chooseTheme(templateId,manifest,manifest.scenes.find(s=>s.id===selectedId)):themeId;
- const theme=Object.hasOwn(THEMES,chosen)&&THEMES[chosen];
+ const saved=manifest.visualStylePresets?.some(p=>p.id===chosen)?getStylePreset(manifest,chosen):null;
+ const t=saved?.tokens;
+ const theme=t?{id:chosen,kind:t.ornament.kind,bg:t.palette.background,fg:t.palette.foreground,muted:t.palette.muted,
+   accent:t.palette.accent,plate:t.palette.plate}:Object.hasOwn(THEMES,chosen)&&THEMES[chosen];
  if(!recipe||!theme)throw Error('Choose a valid template and visual theme.');
  const content={};
  for(const [key,label,max,fallback] of recipe.fields){
@@ -62,7 +68,7 @@ export function applySceneTemplate(manifest,{templateId,themeId='auto',useCover=
  };
  function text(value,y,size,role,delay,{x=.5,width=.78,color=theme.fg,plate=false,rows=2}={}){
   const family=/\p{Script=Devanagari}/u.test(value)?'Invincible Hindi':
-   chosen==='editorial'&&role!=='date'?'serif':'Invincible Sans';
+   t?.typography.fontFamily||(chosen==='editorial'&&role!=='date'?'serif':'Invincible Sans');
   const weight=role==='date'?550:role==='title'||role==='number'?800:650;
   const context=globalThis.document?.createElement('canvas').getContext('2d');
   const limit=width*(portrait?1080:1920);
@@ -89,7 +95,7 @@ export function applySceneTemplate(manifest,{templateId,themeId='auto',useCover=
  }
  if(templateId==='headline'){
   text(content.headline,cover?(chosen==='finance'?.642:.565):.495,portrait?90:96,'title',.055,{rows:portrait?4:3});
-  text(content.source,cover&&chosen==='finance'?.815:.734,40,'date',.25,{color:theme.accent,width:.72});
+  text(content.source,cover&&(chosen==='finance'||saved?.baseId===THEMES.finance.id)?.815:.734,40,'date',.25,{color:theme.accent,width:.72});
  }else if(templateId==='impact'){
   text(content.figure,portrait?.451:.415,portrait?184:155,'number',.05,{color:theme.accent,rows:1});
   text(content.meaning,.591,54,'body',.16,{rows:2});

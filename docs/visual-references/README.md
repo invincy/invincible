@@ -54,3 +54,12 @@ The references supplement [AGENTS.md](../../AGENTS.md),
 No additional approval ceremony is required; ask when a material choice is
 unclear. Updating an example requires actual output, source version, frame times
 and concise rationale, not a generated imitation or a screenshot of a mockup.
+
+## Reusing a look in Video Studio
+
+In Scenes, open **Art direction & assets**. Inspect the four frames and change the suggested reference when the project title is ambiguous. The campaign option borrows human framing from Anniversary. It does not imply NGO approval.
+
+- **Prepare asset brief** creates a local text request for a subject. Select transparent PNG, separated depth layers or GLB. A brief spends no generation credits and does not create the requested illustration or model.
+- **Download scene label** draws the supplied label into a transparent PNG using the selected scene’s styling. The text remains editable in Studio when used as a native text layer.
+- **Save scene theme** records the selected styling and one lesson in the video draft. Save the video. Under **Scene templates**, choose any of the seven editable layouts and select the saved visual theme. The orbit and historical comparison studies retain their own art direction.
+- **Move themes between videos** exports or imports a theme JSON file. Check the note for private details before sharing. Existing scenes keep their timing and artwork. Add high-quality new frames to the shared benchmark set only after review.

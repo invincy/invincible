@@ -1,4 +1,5 @@
-import {SCENE_TEMPLATES,TEMPLATE_THEMES,applySceneTemplate} from './scene-templates.js?v=2026121904';
+import {directions,subjectOf,frameURL,directionBrief,labelPNG,saveLook,importLook} from './creative-direction.js';
+import {SCENE_TEMPLATES,TEMPLATE_THEMES,applySceneTemplate} from './scene-templates.js?v=2026121906';
 import {BUILTIN_MODELS, CAMERA_FIELDS, MODEL_FIELDS, MAX_MODELS, modelMotion, trainStage} from './three-scene.js';
 import {DEFAULT_PARALLAX,trainTemplate} from './parallax.js';
 import {mountObjectEditor} from './object-editor.js?v=2026120607';
@@ -16,8 +17,34 @@ const number=(name,key,value,min=0,max=600,step=.1)=>`<label>${name}<input type=
 function templateFields(recipe){
  return recipe.fields.map(([key,label,max,initial])=>`<label>${esc(label)}<input data-template-value="${key}" maxlength="${max}" value="${esc(initial||'')}" autocomplete="off"></label>`).join('')+(recipe.media?'':`<label>Scene duration (seconds)<input data-template-duration type="number" min="2" max="60" step=".1" value="${recipe.seconds}"></label>`);
 }
-function templatePanel(selectedScene){
- return `<details data-template-panel><summary>Scene templates</summary><label>Composition<select data-template-kind>${SCENE_TEMPLATES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label><label style="display:none">Visual theme<select data-template-theme><option value="auto">Auto · match project or scene type</option>${TEMPLATE_THEMES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>${selectedScene?.engineType==='image'?'<label style="display:none" data-template-cover><input type="checkbox" data-use-cover checked> Use selected image as background</label>':''}<div data-template-fields class="vs-grid">${templateFields(SCENE_TEMPLATES[0])}</div><p class="vs-help" data-template-note>Append an editable scene without changing existing timing. Match its duration to narration when needed.</p><button data-compose="add-template">Add template</button></details>`;
+function downloadArt(blob,name){
+ const link=document.createElement('a');link.download=name;link.href=URL.createObjectURL(blob);link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+function creativePanel(m,s){
+ const key=subjectOf(m,s)||'science';
+ return `<details data-creative><summary>Art direction & assets</summary>
+ <label>Reference<select data-direction>${Object.entries(directions).map(([id,[name]])=>`<option value="${id}" ${id===key?'selected':''}>${name}</option>`).join('')}</select></label>
+ <a data-ref-link target="_blank" rel="noopener" href="${frameURL(key)}"><img loading="lazy" style="width:100%" alt="Open four reference frames" src="${frameURL(key)}"></a>
+ <p class="vs-help" data-rule>${esc(directions[key][3])}</p>
+ <label>Subject or label<input data-object maxlength="180" placeholder="e.g. Kingdom of Mysore"></label>
+ <label>Asset format<select data-format><option value="auto">Suggest a medium</option><option value="png">Transparent PNG</option><option value="depth">2.5D layers</option><option value="model">3D model · GLB</option></select></label>
+ <button data-compose="brief-asset">Prepare asset brief</button>
+ <textarea data-asset-text hidden readonly rows="8" style="width:100%"></textarea>
+ ${s?`<button data-compose="label-png">Download scene label · PNG</button>
+ <p class="vs-help">Save the selected scene’s styling for other templates in this video. Save the video to keep it.</p>
+ <label>Theme name<input data-look maxlength="80"></label>
+ <label>What worked<input data-lesson maxlength="300" placeholder="e.g. Hold on the crest before the route appears"></label>
+ <label>Optional accent override<input data-accent maxlength="7" placeholder="#e7bf64"></label>
+ <button data-compose="save-look">Save scene theme</button>`:''}
+ <details><summary>Move themes between videos</summary>
+ ${m.visualStylePresets?.length?`<label>Saved theme<select data-move-theme>${m.visualStylePresets.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></label>
+ <button data-compose="export-look">Download theme</button>`:''}
+ <label>Import theme<input type="file" accept=".json" data-theme-file></label>
+ <button data-compose="import-look">Add to this video</button></details></details>`;
+}
+function templatePanel(selectedScene,m){
+ return `<details data-template-panel><summary>Scene templates</summary><label>Composition<select data-template-kind>${SCENE_TEMPLATES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label><label style="display:none">Visual theme<select data-template-theme><option value="auto">Auto · match project or scene type</option>${[...TEMPLATE_THEMES,...(m.visualStylePresets||[])].map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></label>${selectedScene?.engineType==='image'?'<label style="display:none" data-template-cover><input type="checkbox" data-use-cover checked> Use selected image as background</label>':''}<div data-template-fields class="vs-grid">${templateFields(SCENE_TEMPLATES[0])}</div><p class="vs-help" data-template-note>Append an editable scene without changing existing timing. Match its duration to narration when needed.</p><button data-compose="add-template">Add template</button></details>`;
 }
 function stageControls(stage,assets,modelId){
  const selected=stage.models.find(model=>model.id===modelId)??stage.models[0];
@@ -78,9 +105,9 @@ export function mountAssembly(root,api){
  function render(){if(closed||focused)return;const openDetails=new Set([...root.querySelectorAll('details[open]')].map(n=>n.querySelector('summary')?.textContent));const m=getManifest(),s=scene(),audioOwner=findAudioClip(m,audioSelected),a=audioOwner?.clip;api.session.selected=selected;
   root.innerHTML=`<div class="vs-assembly-header"><strong>Scenes</strong><label>Add scene<select data-add-kind><option value="graphic">Canvas / explainer</option><option value="parallax">2.5D · Train template</option><option value="three">3D · Train stage</option><option value="map">Map</option><option value="battlefield">Battlefield</option></select></label><button data-compose="add">Add scene</button></div><div class="vs-actions"><button data-compose="maps">Use project maps</button><label class="vs-upload">Add image / video<input data-compose-media type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"></label></div><div class="vs-scene-list">${m.scenes.map((s,i)=>`<button data-compose-select="${esc(s.id)}" aria-label="Clip ${i+1}: ${esc(s.name||s.engineType)}, ${s.startSeconds.toFixed(1)} to ${(s.startSeconds+s.durationSeconds).toFixed(1)} seconds, ${esc(s.engineType)}" aria-pressed="${selected===s.id}"><span class="vs-scene-code">C${i+1}</span><span class="vs-scene-copy"><strong>${esc(s.name||s.engineType)}</strong><small>${s.startSeconds.toFixed(1)}–${(s.startSeconds+s.durationSeconds).toFixed(1)}s · ${esc(s.engineType)}</small></span></button>`).join('')||'<p class="vs-help">Add a scene or copy maps from this project to begin.</p>'}</div>
   ${s?`<section class="vs-inspector"><h3>Selected scene</h3><label>Name<input data-assembly-prop="name" value="${esc(s.name||s.engineType)}" maxlength="200"></label><div class="vs-actions"><button data-compose="up">Move up</button><button data-compose="down">Move down</button><button data-compose="duplicate">Duplicate</button><button data-compose="remove">Remove</button>${s.engineType==='graphic'?'<button data-compose="convert-map">Convert to Map</button>':s.engineType==='map'?'<button data-compose="convert-graphic">Convert to Canvas</button>':''}</div><div class="vs-grid">${number('Duration (seconds)','duration',s.durationSeconds,1/30)}<label>Transition<select data-assembly-prop="transition"><option value="cut" ${s.transition?.type!=='fade'?'selected':''}>Cut</option><option value="fade" ${s.transition?.type==='fade'?'selected':''}>Fade through background</option></select></label>${number('Fade seconds','fade',s.transition?.durationSeconds||0,0,s.durationSeconds/2)}${s.engineType==='video'?number('Source trim start','trim',s.engineData.trimStart):''}${s.engineData.project||s.engineData.sourceId?number('Map source start','sourceStart',s.engineData.sourceStart):''}${['image','video'].includes(s.engineType)?`<label>Framing<select data-assembly-prop="fit"><option ${s.engineData.fit==='contain'?'selected':''}>contain</option><option ${s.engineData.fit==='cover'?'selected':''}>cover</option></select></label>`:''}</div>${s.engineType==='graphic'?`<label>Title text<textarea data-assembly-prop="text">${esc(s.overlays.find(o=>o.type==='text')?.text||'')}</textarea></label>`:''}${['map','battlefield'].includes(s.engineType)?'<button data-compose="edit">Edit scene</button>':''}${s.engineType==='three'?stageControls(s.engineData,m.assets,modelId):''}<div class="vs-actions"><label>Overlay artwork<select data-overlay-art>${m.assets.filter(a=>a.kind!=='glb').map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></label><button data-compose="add-overlay">Add image overlay</button></div><p class="vs-help">Overlay placement and motion can be refined in the complete video JSON. Timing changes are reviewed below before applying. Voiceover keeps its position; scene sounds move with the scene.</p></section>`:''}
-  ${templatePanel(s)}<details><summary>Audio</summary><div class="vs-grid"><label>Type<select data-audio-role><option value="voiceover">Voice</option><option value="music">Music</option><option value="effect">Sound effect</option></select></label><label class="vs-upload">Add recording<input data-compose-audio type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" multiple></label></div><div class="vs-audio-list">${audioClipsForManifest(m).map(a=>`<button data-compose-audio-select="${esc(a.id)}" aria-pressed="${a.id===audioSelected}">${esc(a.name)}<small>${esc(a.role)} · ${a.startSeconds.toFixed(1)}–${(a.startSeconds+a.durationSeconds).toFixed(1)}s</small></button>`).join('')}${m.audio?'<p class="vs-help">An existing voiceover is loaded. Adding audio retains it as the first voice track.</p>':''}</div>${a?`<h4>${esc(a.name)}</h4><div class="vs-grid">${number(audioOwner.scene?'Start in scene':'Timeline start','audio.startSeconds',a.startSeconds)}${number('Source trim start','audio.trimStart',a.trimStart)}${number('Duration','audio.durationSeconds',a.durationSeconds,1/48000)}${number('Volume','audio.gain',a.gain,0,2,.05)}${a.role!=='voiceover'?`<label>Repeat sound<select data-assembly-prop="audio.loop"><option value="false" ${!a.loop?'selected':''}>Off</option><option value="true" ${a.loop?'selected':''}>Loop</option></select></label>${a.loop?number('Loop source length','audio.sourceDurationSeconds',a.sourceDurationSeconds,1/48000):''}`:''}${number('Fade in','audio.fadeIn',a.fadeIn)}${number('Fade out','audio.fadeOut',a.fadeOut)}</div><button data-compose="remove-audio-clip">Remove recording</button>`:''}</details><details><summary>Reusable artwork</summary><div class="vs-actions"><select data-asset-library aria-label="Reusable artwork library"><option value="">Loading libraries…</option></select><button data-compose="load-asset-library">Load artwork library</button></div><p class="vs-help" data-asset-library-note>Choose a reusable artwork library, with source and rights notes. Choose formation artwork inside Edit scene.</p></details><div data-compose-review></div>`;
+  ${templatePanel(s,m)}${creativePanel(m,s)}<details><summary>Audio</summary><div class="vs-grid"><label>Type<select data-audio-role><option value="voiceover">Voice</option><option value="music">Music</option><option value="effect">Sound effect</option></select></label><label class="vs-upload">Add recording<input data-compose-audio type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" multiple></label></div><div class="vs-audio-list">${audioClipsForManifest(m).map(a=>`<button data-compose-audio-select="${esc(a.id)}" aria-pressed="${a.id===audioSelected}">${esc(a.name)}<small>${esc(a.role)} · ${a.startSeconds.toFixed(1)}–${(a.startSeconds+a.durationSeconds).toFixed(1)}s</small></button>`).join('')}${m.audio?'<p class="vs-help">An existing voiceover is loaded. Adding audio retains it as the first voice track.</p>':''}</div>${a?`<h4>${esc(a.name)}</h4><div class="vs-grid">${number(audioOwner.scene?'Start in scene':'Timeline start','audio.startSeconds',a.startSeconds)}${number('Source trim start','audio.trimStart',a.trimStart)}${number('Duration','audio.durationSeconds',a.durationSeconds,1/48000)}${number('Volume','audio.gain',a.gain,0,2,.05)}${a.role!=='voiceover'?`<label>Repeat sound<select data-assembly-prop="audio.loop"><option value="false" ${!a.loop?'selected':''}>Off</option><option value="true" ${a.loop?'selected':''}>Loop</option></select></label>${a.loop?number('Loop source length','audio.sourceDurationSeconds',a.sourceDurationSeconds,1/48000):''}`:''}${number('Fade in','audio.fadeIn',a.fadeIn)}${number('Fade out','audio.fadeOut',a.fadeOut)}</div><button data-compose="remove-audio-clip">Remove recording</button>`:''}</details><details><summary>Reusable artwork</summary><div class="vs-actions"><select data-asset-library aria-label="Reusable artwork library"><option value="">Loading libraries…</option></select><button data-compose="load-asset-library">Load artwork library</button></div><p class="vs-help" data-asset-library-note>Choose a reusable artwork library, with source and rights notes. Choose formation artwork inside Edit scene.</p></details><div data-compose-review></div>`;
   const templatePanelNode=root.querySelector('[data-template-panel]');
-  root.querySelector('.vs-scene-list').before(templatePanelNode);
+  root.querySelector('.vs-scene-list').before(templatePanelNode,root.querySelector('[data-creative]'));
   if(pending)root.querySelector('[data-compose-review]').innerHTML=reviewMarkup;
   if(root.closest('.vs-editing-first')){
    const addTools=document.createElement('details');
@@ -162,6 +189,24 @@ export function mountAssembly(root,api){
    if(action==='apply-change'&&pending){const next=pending;await saveMapDraft(next);await apply(getManifest());return;}if(action==='discard-change'){pending=null;render();return;}
    if(action==='finish-edit'||action==='cancel-edit'){await closeEditor(action==='finish-edit');return;}
    if(pending){revealReview();throw Error('Apply or discard the pending change first.');}
+   if(action==='export-look'){
+    const preset=getManifest().visualStylePresets.find(t=>t.id===root.querySelector('[data-move-theme]').value);
+    downloadArt(new Blob([JSON.stringify(preset)],{type:'application/json'}),'Studio-theme.json');return;
+   }
+   if(action==='brief-asset'||action==='label-png'){
+    const object=root.querySelector('[data-object]').value;
+    if(action==='export-look'){
+    const preset=getManifest().visualStylePresets.find(t=>t.id===root.querySelector('[data-move-theme]').value);
+    downloadArt(new Blob([JSON.stringify(preset)],{type:'application/json'}),'Studio-theme.json');return;
+   }
+   if(action==='brief-asset'){
+     const area=root.querySelector('[data-asset-text]');
+     area.value=directionBrief(getManifest(),{subject:root.querySelector('[data-direction]').value,format:root.querySelector('[data-format]').value,object});
+     area.hidden=false;area.focus();area.select();return;
+    }
+    const blob=await labelPNG(getManifest(),scene(),object);
+    downloadArt(blob,'Scene-label.png');return;
+   }
    if(action==='edit'){await openEditor();return;}const m=await upgrade(),s=m.scenes.find(s=>s.id===selected),i=m.scenes.indexOf(s);
    if(action==='load-asset-library'){
     const libraries=await ensureCatalog(),chosenId=root.querySelector('[data-asset-library]')?.value||libraries[0]?.id;
@@ -170,6 +215,16 @@ export function mountAssembly(root,api){
     const library=await response.json();if(library?.format!=='invincible-map-assets'||!Array.isArray(library.assets))throw Error('Invalid asset library file format.');
     for(const asset of library.assets)if(!m.assets.some(a=>a.url===asset.url))m.assets.push({id:m.assets.some(a=>a.id===asset.id)?crypto.randomUUID():asset.id,name:asset.name,url:asset.url,credit:asset.credit||entry.title||'Reusable artwork library.'});
     await apply(m);return;
+   }
+   if(action==='import-look'){
+    const file=root.querySelector('[data-theme-file]').files[0];
+    if(!file||file.size>32768)throw Error('Choose a Studio theme JSON file up to 32 KB.');
+    await apply(importLook(m,await file.text()));status('Theme imported. Save your video to keep it.');return;
+   }
+   if(action==='save-look'){
+    const read=id=>root.querySelector('[data-'+id+']').value.trim();
+    await apply(saveLook(m,s,read('look'),read('lesson'),read('accent')));
+    status('Theme added to Scene templates. Save your video to keep it.');return;
    }
    if(action==='add-template'){
     const templateId=root.querySelector('[data-template-kind]').value;
@@ -220,6 +275,12 @@ export function mountAssembly(root,api){
   });
  });
  root.addEventListener('change',e=>{if(e.target.closest('[data-focused-editor]'))return;const target=e.target,key=target.dataset.assemblyProp;
+  if(target.matches('[data-direction]')){
+   const link=root.querySelector('[data-ref-link]');
+   link.href=link.querySelector('img').src=frameURL(target.value);
+   root.querySelector('[data-rule]').textContent=directions[target.value][3];
+   root.querySelector('[data-asset-text]').hidden=true;return;
+  }
   if(target.matches('[data-template-kind]')){
    const recipe=SCENE_TEMPLATES.find(t=>t.id===target.value);
    const cover=root.querySelector('[data-template-cover]');
