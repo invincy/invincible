@@ -290,3 +290,15 @@ For authored city reveals, `markerStyle:"city", markerEmblem:"fort"` uses the na
 City nameplates can use authored `fontFamily` and `labelFrame:"cartouche"` for a double-line frame with red end accents. Choose `markerStyle:"none"` to keep the geographic pointer without a building icon. These explicit layer choices override the broad style preset and keep fixed-size text and anchor offsets during camera travel. All earlier marker treatments remain available.
 
 `labelFlag:"union-1606"` or `"union-1801"` embeds a British identity flag before a city name. It reserves constant space without changing the text size or authored placement. Optional `labelFlagKeyframes:[{timeSeconds,flag}]` use absolute native-map source time to switch dated designs during a comparison; `none` remains available. These label flags identify the British faction editorially, rather than asserting a flag flown at a specific building or on a Company vessel. Choose the design for the depicted date; the Royal Family's [flag history](https://www.royal.uk/union-jack) dates the first design to 1606 and the present design to 1801.
+
+## Historical paper
+
+For a new historical sequence choose **Map library → Historical paper** or set `"basemap":"paper","terrain":false` in the animation brief. Frame the region that explains the narration. Keep leaders, verified emblems or period flags with faction names. Place troop symbols at force locations. Check the crop, credits and label clearance in each aspect ratio. Existing projects keep their selections.
+
+The native preview and export share the same grain, frame and projected geography. This is an illustrative atlas. For evidence of period boundaries, use dated, reviewed overlay geometry or an appropriately licensed archival map. The bundled physical data describes modern generalized features and includes river centerlines through lakes.
+
+Source files from Natural Earth, public domain, 1:50 million
+- [Land](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_land.geojson) → creator/history-data/paper-shore.geojson
+- [Rivers and lake centerlines](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_rivers_lake_centerlines.geojson) → creator/history-data/paper-water.geojson
+
+Simplified with ogr2ogr at 0.025° and 0.015° respectively, rounded to three decimal places and grouped into multipart geometries without feature attributes. Use more detailed sources for close city views.

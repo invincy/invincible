@@ -1,3 +1,4 @@
+import {drawPaper,paperPresentation} from './paper-map.js';
 import {drawDocumentary,presentationAt} from './map-documentary.js?v=2026120607';
 import {ensureDocumentaryFonts} from './map-fonts.js?v=2026110903';
 import {drawDefaultLabels,drawDefaultCredits} from './map-labels.js?v=2026120607';
@@ -62,9 +63,11 @@ export async function createHistoryPlayer(host,project,spec,{onTime=()=>{},onErr
  const loaded=new Promise((resolve,reject)=>{map.once('load',async()=>{ready=true;historyLayers();try{await visual.setSpec(spec,policy);await activePlugin?.preload?.(project,spec);if(disposed)return;seek(0);resolve();}catch(e){reject(e);}});map.on('error',e=>{renderError='Map: '+(e.error?.message||'render error');onError(renderError);if(!ready)reject(e.error||Error('Map failed to load.'));});});
  function overlay(target,w,h,frame=mapFrame(project,spec,time)){
   const sx=w/host.clientWidth,sy=h/host.clientHeight;target.save();target.scale(sx,sy);const width=host.clientWidth,height=host.clientHeight;
+  const paper=spec.basemap?.id==='paper'&&visual.native;
+  if(paper)drawPaper(target,width,height);
   target.globalAlpha=1;for(const f of frame.features.features.filter(f=>f.geometry.type==='LineString')){const layer=spec.visual?.layers.find(l=>l.kind==='feature'&&l.ref===f.properties.id);if(layer?.visible===false||layer?.arrowhead===false)continue;const c=f.geometry.coordinates;if(c.length<2)continue;const alpha=layer?layerAlpha(project,layer,time):1;if(alpha<=0.01)continue;if(!locationVisible(map,c.at(-1),spec.projection)||!locationVisible(map,c.at(-2),spec.projection))continue;const a=map.project(c.at(-2)),b=map.project(c.at(-1));target.save();target.globalAlpha=alpha;target.translate(b.x,b.y);target.rotate(Math.atan2(b.y-a.y,b.x-a.x));target.fillStyle=layer?.color||'#ae4b33';target.beginPath();target.moveTo(0,0);target.lineTo(-12,-5);target.lineTo(-12,5);target.closePath();target.fill();target.restore();}
   visual.overlay(target,time,{width,height});
-  const presentation=presentationAt(project,spec,time),paintSpec=presentation?{...spec,presentation}:spec;
+  const original=presentationAt(project,spec,time),presentation=paper?paperPresentation(original):original,paintSpec=presentation?{...spec,presentation}:spec;
   if(presentation){if(policy.events.visible!==false){if(presentation.presetVersion===2)drawDocumentary(target,{map,project,spec:paintSpec,time,width,height,events:frame.events});else drawDefaultLabels(target,{map,project,spec:paintSpec,time,width,height});}activePlugin?.render?.(target,{project,spec,map,time,width,height,isPortrait:h>w,night,policy});drawDefaultCredits(target,{spec:paintSpec,width,height,credit:[styleFor(spec)?.credit||'Natural Earth',policy.attribution.sourceCredit].filter(Boolean).join(' · '),date:frame.events.at(-1)?.date});target.restore();return;}
   const virtualScale=policy.scaling==='shortEdge1080'?Math.max(0.05,Math.min(width,height)/1080):1;
   const vw=width/virtualScale,vh=height/virtualScale;
