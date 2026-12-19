@@ -1,4 +1,4 @@
-import {drawSceneArt,drawPlate} from './scene-art.js';
+import {drawSceneArt,drawPlate,drawOrbitGuide} from './scene-art.js';
 import {DEFAULT_PRESENTATION} from '../map-defaults.js?v=2026110903';
 import {tintedArtwork} from '../image-tint.js?v=2026111813';
 
@@ -89,6 +89,10 @@ export function drawStyledLayer(ctx,layer,pose,style,images,drawBase,time=0,cove
  if(!style)return drawBase();const role=inferStyleRole(layer),t=style.tokens,{width,height}=ctx.canvas,unit=Math.min(width,height)/1080,w=(pose.width??.8)*width,h=(pose.height??.3)*height;
  ctx.save();ctx.globalAlpha*=pose.opacity;ctx.translate(pose.x*width,pose.y*height);ctx.rotate(pose.rotation*Math.PI/180);ctx.scale(pose.scale,pose.scale);
  const designed=layer.styleOverrides?.ornament?.kind!==undefined;
+ if(designed&&role==='ornament'&&layer.type==='circle'&&t.ornament.kind==='technical-corners'){
+  drawOrbitGuide(ctx,w/2,unit,pose.rotation);
+  ctx.restore();return;
+ }
  if(designed&&role==='ornament'&&layer.type==='rectangle'){
   drawSceneArt(ctx,w,h,t.palette,t.ornament.kind,time,cover,focus);
   ctx.restore();return;

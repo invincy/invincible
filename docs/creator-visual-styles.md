@@ -75,3 +75,22 @@ match standard defaults. Portrait retains 56/48/34/26. Explicit layer sizes
 take priority. Historical Archive adds cartouches to unframed primary and
 secondary map cards. Changes apply to the render copy. Check dense frames,
 fixed placements and collisions with non-map artwork in the final composition.
+
+## History and science motion templates
+
+In Scene templates choose History · India in 1765 and 1805 or Science ·
+Circular orbit. Each has editable wording, duration and native layers with a
+fixed visual theme. Both use bundled artwork and local timeline evaluation.
+The archive comparison crossfades between dates on a phone and opens into
+two panels on a wide screen. The orbital diagram uses a circular path,
+a tangential velocity vector and an inward gravity vector. It is schematic.
+Change its three moving layers together to keep their geometry aligned.
+These examples use their own subject artwork. Changing the heading alone
+does not adapt the geography or physics to a different subject.
+
+The two atlas panels in creator/scene-media are cropped from the public
+domain 1907 Imperial Gazetteer scan documented in
+[the source notes](../creator/history-data/README.md). The historical
+territories are the atlas author's retrospective depiction. The panels
+are illustrations, unsuitable as georeferenced boundaries. Earth and
+satellite artwork come from the existing Learn orbit chapter.

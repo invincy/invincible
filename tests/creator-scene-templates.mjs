@@ -5,7 +5,7 @@ import {newStudioVideo} from '../creator/video-studio/composition.js';
 import {layerFrame,validateManifest} from '../creator/video-studio/model.js';
 const values={headline:'A meaningful headline',source:'Reviewed report, 2026',figure:'250',meaning:'People receiving support',action:'Find out how to help',cause:'Land heats quickly',effect:'Warm air rises',question:'Why does air rise?',answer:'Warm air becomes less dense'};
 const base=()=>({...newStudioVideo(),scenes:[{id:'existing',name:'Existing',startSeconds:2,durationSeconds:3,engineType:'graphic',engineData:{},overlays:[]}],audioClips:[{id:'voice',fileId:'audio',name:'Narration',role:'voiceover',startSeconds:0,durationSeconds:13,trimStart:0,gain:1,fadeIn:0,fadeOut:0}]});
-for(const aspectRatio of ['9:16','16:9'])for(const {id:themeId} of TEMPLATE_THEMES)for(const t of SCENE_TEMPLATES.filter(t=>!t.media&&!t.photo))test(`${aspectRatio} ${themeId} ${t.id} preserves prior scenes/audio and renders native motion`,()=>{
+for(const aspectRatio of ['9:16','16:9'])for(const {id:themeId} of TEMPLATE_THEMES)for(const t of SCENE_TEMPLATES.filter(t=>!t.media&&!t.photo&&!t.study))test(`${aspectRatio} ${themeId} ${t.id} preserves prior scenes/audio and renders native motion`,()=>{
  const m={...base(),aspectRatio},result=applySceneTemplate(m,{templateId:t.id,themeId,values});
  assert.deepEqual(result.scenes[0],m.scenes[0]);assert.deepEqual(result.audioClips,m.audioClips);
  assert.equal(m.scenes.length,1);const s=result.scenes.at(-1);assert.equal(s.startSeconds,5);
@@ -49,3 +49,29 @@ test('auto selects by purpose and reuses only the chosen image as a cover',()=>{
  }
  assert.equal(m.scenes.length,1);
 });
+
+for(const aspectRatio of ['9:16','16:9'])for(const recipe of SCENE_TEMPLATES.filter(t=>t.study)){
+ test(recipe.id+' '+aspectRatio+' has editable, repeatable motion and shares bundled media',()=>{
+  const original={...base(),aspectRatio};
+  const opts={templateId:recipe.id,duration:7};
+  const m=applySceneTemplate(original,opts),scene=m.scenes.at(-1);
+  assert.deepEqual(m.scenes[0],original.scenes[0]);
+  assert.deepEqual(m.audioClips,original.audioClips);
+  assert.equal(m.assets.length,2);
+  assert.deepEqual(applySceneTemplate(m,opts).assets,m.assets);
+  assert.equal(scene.startSeconds,5);
+  assert.deepEqual(validateManifest(m),m);
+  const images=scene.overlays.filter(l=>l.type==='image');
+  assert.equal(images.length,2);
+  if(recipe.id==='orbit-model'){
+   const [velocity,gravity]=scene.overlays.filter(l=>l.type==='arrow').map(l=>layerFrame(l,4));
+   assert.ok(Math.abs(gravity.rotation-velocity.rotation-90)<.001);
+   const pos=layerFrame(images[1],3.5);
+   const distance=Math.hypot((pos.x-images[0].x)*(aspectRatio==='9:16'?1080:1920),(pos.y-images[0].y)*(aspectRatio==='9:16'?1920:1080));
+   assert.ok(Math.abs(distance-(aspectRatio==='9:16'?352:370))<.01);
+  }else{
+   assert.equal(layerFrame(images[1],6).opacity,1);
+   assert.equal(layerFrame(images[0],6).opacity,aspectRatio==='9:16'?0:1);
+  }
+ });
+}

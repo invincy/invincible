@@ -129,3 +129,25 @@ export function drawPlate(c,w,h,unit,t){
  }
  c.restore();
 }
+
+export function drawOrbitGuide(c,r,unit,rotation){
+ c.save();c.rotate(-rotation*Math.PI/180);
+ light(c,0,0,r*1.66,'#1465a45c');
+ for(let i=1;i<=390;i++){
+  const x=((i*.618034)%1-.5)*c.canvas.width*2;
+  const y=((i*i*.34771)%1-.5)*c.canvas.height*2;
+  ellipse(c,x,y,unit*(.9+i%3*.52),unit*(.9+i%3*.52),'#bedfff9c',0);
+ }
+ light(c,0,0,r*.87,'#3696fba0');
+ ellipse(c,0,0,r,r,'#95dcffa6',2*unit);
+ for(let i=0;i<72;i++){
+  c.rotate(tau/72);
+  path(c,[[r+6*unit,0],[r+(i%6?11:18)*unit,0]],null,'#88c9ec7c',unit*1.5);
+ }
+ c.restore();
+ const arc=Math.min(1.52,Math.max(0,(rotation+155)*Math.PI/180));
+ for(let i=0;i<60;i++){
+  c.beginPath();c.arc(0,0,r,-arc*(60-i)/60,-arc*(59-i)/60+.002);
+  c.lineWidth=unit*(2+4*i/60);c.strokeStyle='rgba(79,218,255,'+i/60+')';c.stroke();
+ }
+}

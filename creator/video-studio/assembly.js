@@ -1,4 +1,4 @@
-import {SCENE_TEMPLATES,TEMPLATE_THEMES,applySceneTemplate} from './scene-templates.js?v=2026121903';
+import {SCENE_TEMPLATES,TEMPLATE_THEMES,applySceneTemplate} from './scene-templates.js?v=2026121904';
 import {BUILTIN_MODELS, CAMERA_FIELDS, MODEL_FIELDS, MAX_MODELS, modelMotion, trainStage} from './three-scene.js';
 import {DEFAULT_PARALLAX,trainTemplate} from './parallax.js';
 import {mountObjectEditor} from './object-editor.js?v=2026120607';
@@ -14,10 +14,10 @@ import {mountBattlefieldEditor} from './battlefield-editor.js?v=2026111014';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=(name,key,value,min=0,max=600,step=.1)=>`<label>${name}<input type="number" data-assembly-prop="${key}" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;
 function templateFields(recipe){
- return recipe.fields.map(([key,label,max])=>`<label>${esc(label)}<input data-template-value="${key}" maxlength="${max}" autocomplete="off"></label>`).join('')+(recipe.media?'':`<label>Scene duration (seconds)<input data-template-duration type="number" min="2" max="60" step=".1" value="${recipe.seconds}"></label>`);
+ return recipe.fields.map(([key,label,max,initial])=>`<label>${esc(label)}<input data-template-value="${key}" maxlength="${max}" value="${esc(initial||'')}" autocomplete="off"></label>`).join('')+(recipe.media?'':`<label>Scene duration (seconds)<input data-template-duration type="number" min="2" max="60" step=".1" value="${recipe.seconds}"></label>`);
 }
 function templatePanel(selectedScene){
- return `<details data-template-panel><summary>Scene templates</summary><label>Composition<select data-template-kind>${SCENE_TEMPLATES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label><label>Visual theme<select data-template-theme><option value="auto">Auto · match project or scene type</option>${TEMPLATE_THEMES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>${selectedScene?.engineType==='image'?'<label data-template-cover><input type="checkbox" data-use-cover checked> Use selected image as background</label>':''}<div data-template-fields class="vs-grid">${templateFields(SCENE_TEMPLATES[0])}</div><p class="vs-help" data-template-note>Append an editable scene without changing existing timing. Match its duration to narration when needed.</p><button data-compose="add-template">Add template</button></details>`;
+ return `<details data-template-panel><summary>Scene templates</summary><label>Composition<select data-template-kind>${SCENE_TEMPLATES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label><label style="display:none">Visual theme<select data-template-theme><option value="auto">Auto · match project or scene type</option>${TEMPLATE_THEMES.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>${selectedScene?.engineType==='image'?'<label style="display:none" data-template-cover><input type="checkbox" data-use-cover checked> Use selected image as background</label>':''}<div data-template-fields class="vs-grid">${templateFields(SCENE_TEMPLATES[0])}</div><p class="vs-help" data-template-note>Append an editable scene without changing existing timing. Match its duration to narration when needed.</p><button data-compose="add-template">Add template</button></details>`;
 }
 function stageControls(stage,assets,modelId){
  const selected=stage.models.find(model=>model.id===modelId)??stage.models[0];
@@ -223,7 +223,8 @@ export function mountAssembly(root,api){
   if(target.matches('[data-template-kind]')){
    const recipe=SCENE_TEMPLATES.find(t=>t.id===target.value);
    const cover=root.querySelector('[data-template-cover]');
-   if(cover)cover.hidden=!!(recipe.media||recipe.photo);
+   if(cover)cover.style.display=recipe.media||recipe.photo||recipe.study?'none':'';
+   root.querySelector('[data-template-theme]').closest('label').style.display=recipe.study?'none':'';
    root.querySelector('[data-template-fields]').innerHTML=templateFields(recipe);
    root.querySelector('[data-template-note]').textContent=recipe.photo?'Reuses the selected image in a new framed scene. Use only approved artwork.':recipe.media?'Adds labels to the selected photo or video. Use only approved media and credits.':'Append an editable scene without changing existing timing. Match its duration to narration when needed.';
    return;

@@ -1,8 +1,10 @@
+import {studies,composeStudy} from './motion-studies.js';
 // Native, deterministic scene recipes. No model call or external media fetch.
 // All output is ordinary editable Studio layers, not a separate renderer.
 import {validateManifest} from './model.js?v=2026120607';
 
 export const SCENE_TEMPLATES=Object.freeze([
+ ...studies,
  {id:'headline',name:'News / headline',group:'Editorial',fields:[['headline','Headline',84],['source','Source / date',70]],seconds:5},
  {id:'impact',name:'Impact / key figure',group:'Campaign',fields:[['figure','Verified figure',22],['meaning','What it measures',80],['source','Source / reporting period',70]],seconds:5},
  {id:'action',name:'Awareness / call to action',group:'Campaign',fields:[['headline','Message',84],['action','Action / contact',78]],seconds:5},
@@ -35,8 +37,8 @@ export function applySceneTemplate(manifest,{templateId,themeId='auto',useCover=
  const theme=Object.hasOwn(THEMES,chosen)&&THEMES[chosen];
  if(!recipe||!theme)throw Error('Choose a valid template and visual theme.');
  const content={};
- for(const [key,label,max] of recipe.fields){
-  const value=String(values[key]??'').trim().replace(/[\r\n]+/g,' ');
+ for(const [key,label,max,fallback] of recipe.fields){
+  const value=String(values[key]??fallback??'').trim().replace(/[\r\n]+/g,' ');
   if(!value||value.length>max)throw Error(label+' must be 1–'+max+' characters.');
   content[key]=value;
  }
@@ -45,6 +47,7 @@ export function applySceneTemplate(manifest,{templateId,themeId='auto',useCover=
  if(recipe.photo&&selected?.engineType!=='image')throw Error('Select an existing image scene to reuse its artwork.');
  const d=recipe.media?selected.durationSeconds:Number(duration??recipe.seconds);
  if(!recipe.media&&(!Number.isFinite(d)||d<2||d>60))throw Error('Template duration must be 2–60 seconds.');
+ if(recipe.study){composeStudy(next,recipe,content,d);return validateManifest(next,{mapAssets});}
  const layers=[],portrait=next.aspectRatio==='9:16';
  const key=()=>crypto.randomUUID();
  const cover=useCover&&!recipe.photo&&!recipe.media&&selected?.engineType==='image';
