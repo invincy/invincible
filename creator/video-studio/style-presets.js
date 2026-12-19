@@ -1,3 +1,4 @@
+import {drawSceneArt,drawPlate} from './scene-art.js';
 import {DEFAULT_PRESENTATION} from '../map-defaults.js?v=2026110903';
 import {tintedArtwork} from '../image-tint.js?v=2026111813';
 
@@ -84,18 +85,42 @@ const roundRect=(ctx,x,y,w,h,r)=>{const radius=Math.min(r,w/2,h/2);ctx.beginPath
 export function inferStyleRole(layer){if(layer.styleRole&&layer.styleRole!=='auto')return layer.styleRole;if(layer.type==='image')return 'portrait';if(layer.type==='line'||layer.type==='arrow')return 'divider';if(layer.type!=='text')return 'body';const id=String(layer.id||'').toLowerCase();if(/date|year|time/.test(id))return 'date';if(/sub|deck|kicker/.test(id))return 'subtitle';if(/title|headline|heading/.test(id)||Number(layer.fontSize)>=72)return 'title';if(/number|stat|amount/.test(id)||/^\s*[₹$€£]?\d/.test(layer.text||''))return 'number';return Number(layer.fontSize)>=42?'label':'body';}
 export function styledLayerFrame(layer,pose,time,style){if(!style||layer.keyframes?.length)return pose;const motion=style.tokens.motion,start=layer.startSeconds??0,duration=motion.duration||0;if(!duration||motion.entrance==='none')return pose;let u=Math.max(0,Math.min(1,(time-start)/duration));if(motion.easing==='smooth')u=u*u*(3-2*u);const next={...pose,opacity:pose.opacity*u};if(motion.entrance==='fade-rise')next.y+=(1-u)*.018;return next;}
 export function drawStyleFrame(ctx,style){if(!style)return;const {width:w,height:h}=ctx.canvas,unit=Math.min(w,h)/1080,{palette,ornament}=style.tokens;if(ornament.kind==='none')return;const inset=ornament.inset*unit,length=ornament.length*unit;ctx.save();ctx.strokeStyle=ornament.color;ctx.globalAlpha=ornament.opacity;ctx.lineWidth=ornament.lineWidth*unit;ctx.lineCap='square';ctx.lineJoin='miter';const corners=[[inset,inset,1,1],[w-inset,inset,-1,1],[inset,h-inset,1,-1],[w-inset,h-inset,-1,-1]];for(const [x,y,sx,sy]of corners){ctx.beginPath();ctx.moveTo(x+sx*length,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*length);ctx.stroke();}ctx.globalAlpha=.16;const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.2,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,palette.shadow);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.restore();}
-export function drawStyledLayer(ctx,layer,pose,style,images,drawBase){
+export function drawStyledLayer(ctx,layer,pose,style,images,drawBase,time=0,cover=false,focus=null){
  if(!style)return drawBase();const role=inferStyleRole(layer),t=style.tokens,{width,height}=ctx.canvas,unit=Math.min(width,height)/1080,w=(pose.width??.8)*width,h=(pose.height??.3)*height;
  ctx.save();ctx.globalAlpha*=pose.opacity;ctx.translate(pose.x*width,pose.y*height);ctx.rotate(pose.rotation*Math.PI/180);ctx.scale(pose.scale,pose.scale);
+ const designed=layer.styleOverrides?.ornament?.kind!==undefined;
+ if(designed&&role==='ornament'&&layer.type==='rectangle'){
+  drawSceneArt(ctx,w,h,t.palette,t.ornament.kind,time,cover,focus);
+  ctx.restore();return;
+ }
  if(layer.type==='text'){
   const type=t.typography,size=(layer.fontSize??({title:type.titleSize,subtitle:type.subtitleSize,label:type.labelSize,date:type.dateSize,number:type.titleSize}[role]||type.labelSize))*unit,family=layer.fontFamily||(type.fontFamily==='Invincible Sans'?'"Invincible Sans"':type.fontFamily),weight=layer.fontWeight??(role==='title'||role==='number'?type.titleWeight:type.bodyWeight),align=layer.textAlign||'center',text=type.uppercaseTitles&&role==='title'?String(layer.text).toUpperCase():String(layer.text),lines=text.split('\n'),lineHeight=size*1.28;
-  ctx.font=`${weight} ${size}px ${family}`;const measured=Math.min(w,Math.max(...lines.map(line=>ctx.measureText(line).width),1)),plate=t.plate;if(plate.enabled&&['title','subtitle','date','label','number'].includes(role)){const pw=measured+plate.paddingX*2*unit,ph=lines.length*lineHeight+plate.paddingY*2*unit;roundRect(ctx,-pw/2,-ph/2,pw,ph,plate.radius*unit);ctx.fillStyle=rgba(t.palette.plate,plate.opacity);ctx.fill();if(plate.borderWidth){ctx.strokeStyle=plate.borderColor;ctx.lineWidth=plate.borderWidth*unit;ctx.stroke();}}
+  ctx.font=`${weight} ${size}px ${family}`;const measured=Math.min(w,Math.max(...lines.map(line=>ctx.measureText(line).width),1)),plate=t.plate;if(plate.enabled&&['title','subtitle','date','label','number'].includes(role)){const pw=measured+plate.paddingX*2*unit,ph=lines.length*lineHeight+plate.paddingY*2*unit;if(designed)drawPlate(ctx,pw,ph,unit,t);else{roundRect(ctx,-pw/2,-ph/2,pw,ph,plate.radius*unit);ctx.fillStyle=rgba(t.palette.plate,plate.opacity);ctx.fill();if(plate.borderWidth){ctx.strokeStyle=plate.borderColor;ctx.lineWidth=plate.borderWidth*unit;ctx.stroke();}}}
   ctx.fillStyle=layer.color||t.palette.foreground;ctx.textAlign=align;ctx.textBaseline='middle';const x=align==='left'?-w/2:align==='right'?w/2:0;lines.forEach((line,index)=>ctx.fillText(line,x,(index-(lines.length-1)/2)*lineHeight,w));ctx.restore();return;
  }
  if(layer.type==='image'){
   const image=images.get(layer.assetId);if(!image){ctx.restore();throw Error('Overlay artwork did not load.');}const treatment=t.image,scale=Math.min(w/image.width,h/image.height),dw=image.width*scale,dh=image.height*scale;if(treatment.kind==='grounded-portrait'){ctx.save();ctx.globalAlpha*=treatment.groundOpacity;ctx.fillStyle=t.palette.shadow;ctx.filter=`blur(${Math.max(1,treatment.shadowBlur*.5*unit)}px)`;ctx.beginPath();ctx.ellipse(0,dh*.42,dw*.42,Math.max(5,dh*.055),0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  if(designed&&treatment.kind==='framed'){
+   const mat=15*unit;
+   ctx.save();ctx.shadowColor=t.palette.shadow;ctx.shadowBlur=32*unit;ctx.shadowOffsetY=12*unit;
+   ctx.fillStyle=t.palette.plate;ctx.fillRect(-dw/2-mat,-dh/2-mat,dw+2*mat,dh+2*mat);ctx.restore();
+   ctx.strokeStyle=treatment.borderColor;ctx.lineWidth=1.6*unit;
+   ctx.strokeRect(-dw/2-mat,-dh/2-mat,dw+2*mat,dh+2*mat);
+  }
   ctx.save();ctx.shadowColor=rgba(t.palette.shadow,.72);ctx.shadowBlur=treatment.shadowBlur*unit;roundRect(ctx,-dw/2,-dh/2,dw,dh,treatment.radius*unit);ctx.clip();ctx.drawImage(tintedArtwork(image,layer.tintColor),-dw/2,-dh/2,dw,dh);ctx.restore();if(treatment.borderWidth){roundRect(ctx,-dw/2,-dh/2,dw,dh,treatment.radius*unit);ctx.strokeStyle=treatment.borderColor;ctx.lineWidth=treatment.borderWidth*unit;ctx.stroke();}ctx.restore();return;
  }
  ctx.restore();drawBase();
 }
-export function applyStyleToMapProject(project,style){if(!style)return project;const next=clone(project),map=next.historicalMap,t=style.tokens;map.basemap={...(map.basemap||{}),saturation:t.map.saturation,contrast:t.map.contrast};const p={...DEFAULT_PRESENTATION,...(map.presentation||{}),presetId:'documentary-terrain',presetVersion:2,fontFamily:'"Invincible Sans", "Invincible Hindi", sans-serif',textColor:t.map.textColor,cardColor:t.map.cardColor,accentColor:t.map.accentColor,labelStyle:t.map.labelStyle,reliefStrength:t.map.reliefStrength,reliefAccent:t.map.terrainTint};map.presentation=p;map.cameraDefaults={...(map.cameraDefaults||{}),easing:t.map.cameraEasing};return next;}
+export function applyStyleToMapProject(project,style,landscape=false){if(!style)return project;const next=clone(project),map=next.historicalMap,t=style.tokens;map.basemap={...(map.basemap||{}),saturation:t.map.saturation,contrast:t.map.contrast};const p={...DEFAULT_PRESENTATION,...(map.presentation||{}),presetId:'documentary-terrain',presetVersion:2,fontFamily:'"Invincible Sans", "Invincible Hindi", sans-serif',textColor:t.map.textColor,cardColor:t.map.cardColor,accentColor:t.map.accentColor,labelStyle:t.map.labelStyle,reliefStrength:t.map.reliefStrength,reliefAccent:t.map.terrainTint};
+ if(style.id==='history-archive-gold'){
+  for(const layer of map.visual?.layers||[]){
+   if(!['label','event'].includes(layer.kind)||['regional','info'].includes(layer.role))continue;
+   if(!layer.labelFrame&&(layer.labelStyle||p.labelStyle)==='card')layer.labelFrame='cartouche';
+  }
+ }
+ if(landscape){
+  for(const [key,value] of Object.entries({labelSize:40,secondaryLabelSize:34,regionalLabelSize:29,infoLabelSize:26,padding:10,cardRadius:9})){
+   if(p[key]===DEFAULT_PRESENTATION[key])p[key]=value;
+  }
+ }
+ map.presentation=p;map.cameraDefaults={...(map.cameraDefaults||{}),easing:t.map.cameraEasing};return next;}

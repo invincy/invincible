@@ -13,14 +13,26 @@ export const SCENE_TEMPLATES=Object.freeze([
 ].map(t=>Object.freeze({...t,fields:Object.freeze(t.fields.map(Object.freeze))})));
 
 const THEMES={
- editorial:{id:'history-archive-gold',bg:'#10151E',fg:'#F6F1E7',muted:'#B8C4D0',accent:'#E2BC73'},
- campaign:{id:'geography-field-atlas',bg:'#0A2025',fg:'#EFFAF6',muted:'#B7D1CE',accent:'#68DAC1'},
- learn:{id:'science-signal-blueprint',bg:'#081B2F',fg:'#F0F7FF',muted:'#B3CBDE',accent:'#5DDCE5'}
+ editorial:{name:'History / Archive',id:'history-archive-gold',kind:'corner-brackets',bg:'#09182b',fg:'#fff2d5',muted:'#e6d9bb',accent:'#efbe68',plate:'#17335b'},
+ campaign:{name:'Campaign / NGO',id:'geography-field-atlas',kind:'none',bg:'#0a302e',fg:'#fff8e8',muted:'#cbe7dc',accent:'#ffb366',plate:'#113e39'},
+ learn:{name:'Learn / Science',id:'science-signal-blueprint',kind:'technical-corners',bg:'#06152d',fg:'#effaff',muted:'#b9d9ee',accent:'#5ee8ff',plate:'#0d304b'},
+ atlas:{name:'Geography / Atlas',id:'geography-field-atlas',kind:'survey-corners',bg:'#102932',fg:'#f6fff9',muted:'#c9dedc',accent:'#86ddcd',plate:'#113141'},
+ finance:{name:'LIC / Finance',id:'finance-ledger-green',kind:'ledger-corners',bg:'#08241f',fg:'#fffdf3',muted:'#d2e3d5',accent:'#efcc81',plate:'#153933'}
 };
-export const TEMPLATE_THEMES=Object.freeze([{id:'editorial',name:'Editorial / AdiChimp'},{id:'campaign',name:'Campaign / NGO'},{id:'learn',name:'Learn / Science'}].map(Object.freeze));
+export const TEMPLATE_THEMES=Object.freeze(Object.entries(THEMES).map(([id,t])=>Object.freeze({id,name:t.name})));
+function chooseTheme(templateId,manifest,selected){
+ const preset=manifest.visualStylePresetId||selected?.visualStylePresetId;
+ if(!manifest.visualStylePresetId&&selected?.overlays?.some(l=>l.styleOverrides?.palette?.accent===THEMES.campaign.accent))return 'campaign';
+ const match=Object.keys(THEMES).find(k=>k!=='campaign'&&THEMES[k].id===preset);
+ return match||(/lic/i.test(manifest.brandPresetId||'')?'finance':
+  ['concept','recap'].includes(templateId)?'learn':
+  ['impact','action'].includes(templateId)?'campaign':'editorial');
+}
 
-export function applySceneTemplate(manifest,{templateId,themeId='editorial',values={},duration,selectedId,mapAssets=[]}={}){
- const recipe=SCENE_TEMPLATES.find(t=>t.id===templateId),theme=THEMES[themeId];
+export function applySceneTemplate(manifest,{templateId,themeId='auto',useCover=true,values={},duration,selectedId,mapAssets=[]}={}){
+ const recipe=SCENE_TEMPLATES.find(t=>t.id===templateId);
+ const chosen=themeId==='auto'?chooseTheme(templateId,manifest,manifest.scenes.find(s=>s.id===selectedId)):themeId;
+ const theme=Object.hasOwn(THEMES,chosen)&&THEMES[chosen];
  if(!recipe||!theme)throw Error('Choose a valid template and visual theme.');
  const content={};
  for(const [key,label,max] of recipe.fields){
@@ -35,58 +47,76 @@ export function applySceneTemplate(manifest,{templateId,themeId='editorial',valu
  if(!recipe.media&&(!Number.isFinite(d)||d<2||d>60))throw Error('Template duration must be 2–60 seconds.');
  const layers=[],portrait=next.aspectRatio==='9:16';
  const key=()=>crypto.randomUUID();
- const lineBreak=(s,max)=>{let out=[],line='';for(const word of s.split(/\s+/)){if(line&&(line+' '+word).length>max){out.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)out.push(line);return out.join('\n');};
+ const cover=useCover&&!recipe.photo&&!recipe.media&&selected?.engineType==='image';
+ const style={visualStylePresetId:theme.id};
+ const ornament={kind:theme.kind};
+ const palette={background:theme.bg,foreground:theme.fg,accent:theme.accent,plate:theme.plate};
  const add=(data,delay=0)=>{
-  const at=Math.min(delay*d,d*.8),end=Math.min(at+.35,d);
-  layers.push({id:key(),...data,startSeconds:at,keyframes:[{timeSeconds:at,opacity:0,y:(data.y??.5)+.012,easing:'smooth'},{timeSeconds:end,opacity:1,y:data.y??.5}]});
+  const at=delay*d,end=Math.min(at+Math.min(.46,d*.24),d),y=data.y;
+  layers.push({id:key(),...data,startSeconds:at,keyframes:[
+   {timeSeconds:at,opacity:0,y:y+(data.styleRole==='ornament'?0:.018),easing:'smooth'},
+   {timeSeconds:end,opacity:1,y}]});
  };
- const text=(value,x,y,size,role,delay=0,{plate=false,width=.78,color=theme.fg,max=portrait?27:45,weight=650}={})=>add({
-  type:'text',text:lineBreak(value,max),x,y,width,fontSize:size,fontFamily:/\p{Script=Devanagari}/u.test(value)?'Invincible Hindi':'Invincible Sans',fontWeight:weight,color,styleRole:role,visualStylePresetId:theme.id,
-  styleOverrides:{palette:{plate:theme.bg},plate:{enabled:plate,borderColor:theme.accent,borderWidth:1.5,radius:18},typography:{uppercaseTitles:false}}
- },delay);
- const bar=(x,y,w,h,delay=0,color=theme.accent)=>add({type:'rectangle',x,y,width:w,height:h,color},delay);
- if(templateId==='headline'){
-  bar(.5,.32,.14,.006);
-  text(content.headline,.5,.46,portrait?76:88,'title',.06,{max:portrait?23:40,weight:800});
-  text(content.source,.5,.69,34,'date',.3,{plate:true,color:theme.muted,max:portrait?34:60});
- }else if(templateId==='impact'){
-  text(content.figure,.5,.36,portrait?166:180,'number',0,{color:theme.accent,max:22,weight:800});
-  bar(.5,.45,.22,.005,.16);
-  text(content.meaning,.5,.53,52,'body',.2,{max:portrait?28:48});
-  text(content.source,.5,.70,36,'date',.4,{plate:true,color:theme.muted,max:portrait?36:65});
- }else if(templateId==='action'){
-  text(content.headline,.5,.38,portrait?70:84,'title',0,{weight:800,max:portrait?25:42});
-  text(content.action,.5,.66,42,'label',.33,{plate:true,color:theme.accent,max:portrait?32:52});
- }else if(templateId==='concept'){
-  text(content.headline,.5,.23,58,'title',0,{max:portrait?28:50,weight:800});
-  if(portrait){
-   text(content.cause,.5,.42,46,'label',.12,{plate:true,max:24});
-   add({type:'arrow',x:.5,y:.53,width:.12,lineWidth:6,rotation:90,color:theme.accent},.36);
-   text(content.effect,.5,.65,46,'label',.5,{plate:true,max:24});
-  }else{
-   text(content.cause,.25,.55,46,'label',.12,{plate:true,width:.34,max:23});
-   add({type:'arrow',x:.5,y:.55,width:.11,lineWidth:6,color:theme.accent},.36);
-   text(content.effect,.75,.55,46,'label',.5,{plate:true,width:.34,max:23});
+ function text(value,y,size,role,delay,{x=.5,width=.78,color=theme.fg,plate=false,rows=2}={}){
+  const family=/\p{Script=Devanagari}/u.test(value)?'Invincible Hindi':
+   chosen==='editorial'&&role!=='date'?'serif':'Invincible Sans';
+  const weight=role==='date'?550:role==='title'||role==='number'?800:650;
+  const context=globalThis.document?.createElement('canvas').getContext('2d');
+  const limit=width*(portrait?1080:1920);
+  function wrap(px){
+   if(context)context.font=weight+' '+px+'px '+(family==='serif'?'serif':'"'+family+'", sans-serif');
+   const measure=str=>context?context.measureText(str).width:str.length*px*.59;
+   const lines=[];let line='';
+   for(const word of value.split(' ')){
+    const next=line?line+' '+word:word;
+    if(measure(next)>limit&&line){lines.push(line);line=word;}else line=next;
+   }
+   if(line)lines.push(line);
+   return {lines,width:Math.max(...lines.map(measure))};
   }
+  let block=wrap(size);
+  const height=(portrait?1920:1080)*({title:recipe.photo?.14:templateId==='concept'?.145:.25,number:.16,body:.145,label:.15,date:.116}[role]||.2);
+  while(size>32&&(block.lines.length>rows||block.width>limit||block.lines.length*size*1.28>height)){size-=2;block=wrap(size);}
+  if(block.lines.length>rows||block.width>limit*1.1)throw Error('Shorten the '+role+' for a readable fit.');
+  add({...style,type:'text',text:block.lines.join('\n'),x,y,width,fontSize:size,fontFamily:family,fontWeight:weight,color,styleRole:role,
+   styleOverrides:{palette,ornament:role==='date'?{kind:'none'}:ornament,plate:{enabled:plate,borderColor:theme.accent,borderWidth:2,radius:6,paddingX:36,paddingY:16,opacity:.97},typography:{uppercaseTitles:false}}},delay);
+ }
+ if(!recipe.photo&&!recipe.media){
+  add({...style,type:'rectangle',styleRole:'ornament',x:.5,y:.5,width:1,height:1,color:theme.bg,styleOverrides:{ornament,palette}});
+ }
+ if(templateId==='headline'){
+  text(content.headline,cover?(chosen==='finance'?.642:.565):.495,portrait?90:96,'title',.055,{rows:portrait?4:3});
+  text(content.source,cover&&chosen==='finance'?.815:.734,40,'date',.25,{color:theme.accent,width:.72});
+ }else if(templateId==='impact'){
+  text(content.figure,portrait?.451:.415,portrait?184:155,'number',.05,{color:theme.accent,rows:1});
+  text(content.meaning,.591,54,'body',.16,{rows:2});
+  text(content.source,.752,38,'date',.32,{color:theme.muted,plate:false});
+ }else if(templateId==='action'){
+  text(content.headline,.49,portrait?88:94,'title',.05,{rows:portrait?4:3});
+  text(content.action,.714,48,'label',.28,{color:theme.accent,plate:true,rows:3});
+ }else if(templateId==='concept'){
+  text(content.headline,portrait?.397:.427,62,'title',.045,{rows:2});
+  const options={plate:true,width:portrait?.71:.32,rows:2};
+  text(content.cause,portrait?.535:.665,48,'label',.14,{...options,x:portrait?.5:.272});
+  add({type:'arrow',x:.5,y:portrait?.621:.665,width:portrait?.088:.075,lineWidth:5,rotation:portrait?90:0,color:theme.accent},.33);
+  text(content.effect,portrait?.707:.665,48,'label',.47,{...options,x:portrait?.5:.728,color:theme.accent});
  }else if(templateId==='recap'){
-  text(content.question,.5,.34,portrait?62:76,'title',0,{max:portrait?26:44,weight:800});
-  bar(.5,.51,.14,.005,.43);
-  text(content.answer,.5,.67,46,'label',.48,{plate:true,max:portrait?29:48});
+  text(content.question,.466,portrait?74:72,'title',.04,{rows:portrait?4:3});
+  text(content.answer,.702,50,'label',.46,{plate:true,color:theme.accent,rows:3});
  }else if(recipe.photo){
-  // The selected source artwork is reused at its existing private asset ID.
-  const y=portrait?.45:.48;
-  add({type:'image',assetId:selected.engineData.assetId,x:portrait?.5:.32,y,width:portrait?.83:.52,height:portrait?.42:.69,styleRole:'portrait',visualStylePresetId:theme.id,styleOverrides:{image:{kind:'framed',borderColor:theme.accent,radius:24,shadowBlur:26}}});
-  text(content.headline,portrait?.5:.76,portrait?.18:.36,portrait?58:60,'title',.08,{width:portrait?.78:.4,max:portrait?29:23,weight:800});
-  text(content.source,portrait?.5:.76,portrait?.74:.68,32,'date',.36,{plate:true,width:portrait?.8:.39,color:theme.muted,max:portrait?36:26});
+  add({...style,type:'image',assetId:selected.engineData.assetId,x:portrait?.5:.306,y:portrait?.37:.5,width:portrait?.82:.486,height:portrait?.48:.75,styleRole:'portrait',
+   styleOverrides:{ornament,image:{kind:'framed',borderColor:theme.accent,borderWidth:4,radius:7,shadowBlur:28}}});
+  const info={x:portrait?.5:.756,width:portrait?.77:.346,rows:3};
+  text(content.headline,portrait?.676:.398,64,'title',.085,info);
+  text(content.source,portrait?.805:.665,36,'date',.29,{...info,color:theme.accent});
  }else{
-  // Additive: original media, trim, overlays and audio remain untouched.
-  text(content.headline,.5,portrait?.69:.74,portrait?43:52,'label',0,{plate:true,max:portrait?29:55});
-  text(content.source,.5,portrait?.81:.88,30,'date',.2,{plate:true,color:theme.muted,max:portrait?35:62});
+  text(content.headline,portrait?.663:.65,54,'label',0,{plate:true,width:.728,rows:3});
+  text(content.source,portrait?.771:.812,36,'date',.18,{plate:true,color:theme.muted,width:.72});
  }
  if(recipe.media)selected.overlays.push(...layers);
  else{
   const start=Math.max(0,...next.scenes.map(s=>s.startSeconds+s.durationSeconds));
-  next.scenes.push({id:key(),name:recipe.name,startSeconds:start,durationSeconds:d,engineType:'graphic',engineData:{background:theme.bg},overlays:layers,visualStylePresetId:theme.id,styleOverrides:{ornament:{opacity:.42},plate:{enabled:false}}});
+  next.scenes.push({id:key(),name:recipe.name,startSeconds:start,durationSeconds:d,engineType:'graphic',engineData:{background:theme.bg,...(cover?{backgroundStyle:'image',backgroundAssetId:selected.engineData.assetId,backgroundFit:'cover'}:{})},overlays:layers,visualStylePresetId:theme.id,styleOverrides:{ornament:{kind:'none'},plate:{enabled:false}}});
  }
  return validateManifest(next,{mapAssets});
 }

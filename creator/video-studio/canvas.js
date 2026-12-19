@@ -35,8 +35,8 @@ export function drawCanvasBackground(ctx,data,images){
   ctx.stroke();ctx.globalAlpha/=(major?.35:.15);
  }ctx.restore();
 }
-export function drawCanvasLayer(ctx,l,brand,images,style=null){
- if(style)return drawStyledLayer(ctx,l,l,style,images,()=>drawCanvasLayer(ctx,l,brand,images));
+export function drawCanvasLayer(ctx,l,brand,images,style=null,time=0,cover=false,focus=null){
+ if(style)return drawStyledLayer(ctx,l,l,style,images,()=>drawCanvasLayer(ctx,l,brand,images),time,cover,focus);
  const {width,height}=ctx.canvas,unit=Math.min(width,height)/1080;
  ctx.save();ctx.globalAlpha*=l.opacity;ctx.translate(l.x*width,l.y*height);ctx.rotate(l.rotation*Math.PI/180);ctx.scale(l.scale,l.scale);ctx.fillStyle=l.color||brand.foreground;ctx.strokeStyle=l.color||brand.foreground;
  const w=(l.width??.8)*width,h=(l.height??.3)*height;

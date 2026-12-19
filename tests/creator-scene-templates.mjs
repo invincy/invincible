@@ -34,3 +34,18 @@ test('framed photo reuses existing real asset without replacing the source',()=>
   assert.equal(r.scenes[1].overlays[0].styleOverrides.image.kind,'framed');
  }
 });
+
+test('auto selects by purpose and reuses only the chosen image as a cover',()=>{
+ const m=base();
+ m.assets=[{id:'photo',fileId:'file',name:'Landscape'}];
+ m.scenes[0]={...m.scenes[0],engineType:'image',engineData:{assetId:'photo',fit:'cover'}};
+ for(const [templateId,id] of [['headline','history-archive-gold'],['concept','science-signal-blueprint'],['action','geography-field-atlas']]){
+  const opts={values,templateId,selectedId:'existing'};
+  const s=applySceneTemplate(m,opts).scenes.at(-1);
+  assert.equal(s.visualStylePresetId,id);
+  assert.equal(s.engineData.backgroundAssetId,'photo');
+  assert.equal(s.overlays[0].styleRole,'ornament');
+  assert.equal(applySceneTemplate(m,{...opts,useCover:false}).scenes.at(-1).engineData.backgroundAssetId,undefined);
+ }
+ assert.equal(m.scenes.length,1);
+});

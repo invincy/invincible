@@ -37,3 +37,15 @@ test('historical map treatment removes muddy contrast without changing geography
 test('legacy manifests need no migration and render exactly as before until a preset is applied',()=>{
  const value=manifest();assert.equal(value.visualStylePresetId,undefined);assert.equal(resolveSceneStyle(value,value.scenes[0]),null);assert.doesNotThrow(()=>validateManifest(value));
 });
+
+test('styled map adapts landscape hierarchy without overwriting authored sizes or regional treatment',()=>{
+ const style=getStylePreset({},'history-archive-gold');
+ const source={historicalMap:{presentation:{secondaryLabelSize:37},visual:{layers:[{kind:'label',fontSize:46},{kind:'label',role:'regional'},{kind:'event',labelStyle:'halo'}]}}};
+ const map=applyStyleToMapProject(source,style,true).historicalMap;
+ assert.equal(map.presentation.labelSize,40);
+ assert.equal(map.presentation.secondaryLabelSize,37);
+ assert.equal(map.visual.layers[0].fontSize,46);
+ assert.deepEqual(map.visual.layers.map(l=>l.labelFrame),['cartouche',undefined,undefined]);
+ assert.equal(source.historicalMap.visual.layers[0].labelFrame,undefined);
+ assert.equal(applyStyleToMapProject(source,style).historicalMap.presentation.labelSize,56);
+});

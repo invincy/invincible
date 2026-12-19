@@ -60,7 +60,7 @@ export async function createStudioRenderer(canvas,manifest,timeline,brand,{getFi
   if(maps.has(scene.id))return maps.get(scene.id);
   for(const {player,host} of maps.values()){player.destroy();host.remove();}maps.clear();
   const sourceProject=scene.engineData.project||manifest.mapSources?.find(s=>s.id===scene.engineData.sourceId)?.project;
-  const sourceDraft=sourceProject?structuredClone(sourceProject):mapDraft(scene.engineData.animation,scene.engineData.geometryReviewed===true,mapAssets),draft=applyStyleToMapProject(sourceDraft,resolveSceneStyle(manifest,scene)),host=document.createElement('div');
+  const sourceDraft=sourceProject?structuredClone(sourceProject):mapDraft(scene.engineData.animation,scene.engineData.geometryReviewed===true,mapAssets),draft=applyStyleToMapProject(sourceDraft,resolveSceneStyle(manifest,scene),width>height),host=document.createElement('div');
   host.className='vs-map-host';Object.assign(host.style,{position:'fixed',left:'-20000px',top:'0',width:width+'px',height:height+'px',pointerEvents:'none'});document.body.append(host);hosts.push(host);
   const errors=[];let player;
   try{player=await createHistoryPlayer(host,draft,draft.historicalMap,{onError:e=>errors.push(e)});frameSignal?.throwIfAborted();if(disposed)throw new DOMException('Renderer closed','AbortError');const entry={player,host,errors};maps.set(scene.id,entry);await abortable(player.loaded,frameSignal);frameSignal?.throwIfAborted();if(disposed)throw new DOMException('Renderer closed','AbortError');player.map.setPixelRatio?.(1);player.map.resize();await abortable(player.setSpec(draft.historicalMap),frameSignal);return entry;}catch(e){player?.destroy();host.remove();maps.delete(scene.id);throw e;}
@@ -100,7 +100,7 @@ export async function createStudioRenderer(canvas,manifest,timeline,brand,{getFi
    ctx.globalAlpha*=projected.opacity;
    placeholder(missing,-(projected.width??.8)*width/2,-(projected.height??.3)*height/2,(projected.width??.8)*width,(projected.height??.3)*height);
    ctx.restore();
-  }else drawCanvasLayer(ctx,projected,brand,images,style);
+  }else drawCanvasLayer(ctx,projected,brand,images,style,time,scene.engineData.backgroundStyle==='image',layer.styleRole==='ornament'?scene.overlays.find(l=>l.styleRole==='number'):null);
  }}
  function placeholder(asset,x,y,w,h,label=`Missing: ${asset.name} (${asset.id})`){
   ctx.save();

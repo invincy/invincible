@@ -52,3 +52,26 @@ Apply/update require the current draft revision. Scene application preserves the
 Automated coverage validates schema bounds, legacy no-op behavior, inheritance, custom-preset persistence, revision conflicts, map non-mutation and plugin metadata. The actual Motion Studio browser regression applies Historical Archive, saves/reloads it, captures the renderer, exports 1080×1920 H.264/AAC MP4 and decodes the full output.
 
 The library improves existing labels and imagery but does not perform semantic collision detection, identify a PNG's face automatically, create missing boundary sources or repair a poor source crop. Element roles can be set explicitly when inference is insufficient. Live production Firebase permissions and physical-device/Safari rendering remain separate checks.
+
+## Scene templates and map sizing
+
+Scene templates support History, Geography, Science, Campaign and Finance.
+Auto uses an existing built-in project or selected scene style when available,
+then the LIC brand or recipe purpose. Choose a specific theme for mixed subjects.
+An image selected before adding a title, figure, action, concept or question
+can supply the background. Clear the cover checkbox for procedural artwork.
+Check the centre crop against faces and the actual phone layout. The framed
+photo keeps the full image. Media captions preserve the original clip timing.
+
+Templates use editable native layers. A rectangle with the ornament role and
+an explicit ornament kind in its overrides draws timed vector artwork.
+Text layers with explicit ornament kinds use themed plates. Verify longer
+copy in the loaded font and shorten it if fitting would harm readability.
+The campaign theme uses Field Atlas with its own palette and plate overrides.
+
+Styled Studio landscape maps use 40/34/29/26 reference pixels for primary,
+secondary, regional and information labels where presentation sizes still
+match standard defaults. Portrait retains 56/48/34/26. Explicit layer sizes
+take priority. Historical Archive adds cartouches to unframed primary and
+secondary map cards. Changes apply to the render copy. Check dense frames,
+fixed placements and collisions with non-map artwork in the final composition.
