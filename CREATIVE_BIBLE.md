@@ -55,3 +55,39 @@ A successful passage answers the narration visually, uses accurate geography, re
 Every future history film must include date-appropriate kingdom/polity overlays for the powers relevant to the narration. Plan their reveal, terrain transparency, boundary treatment and camera framing as part of the map sequence. Use sourced historical extents with dates and precision notes; label schematic influence/extent in metadata and never present it as a surveyed frontier. Do not substitute modern borders or invent exact boundaries. Current user instructions remain authoritative.
 
 The current Panipat geography v7 revision is explicitly unchanged in this respect: the user asked to save this rule for future videos, not add kingdom overlays to that export.
+
+## Create assets from references on demand
+
+For new AdiChimp, Learn, campaign and LIC work, use a small set of approved
+examples as direction. Generate only the assets needed for the current spoken
+beat or interaction. Existing catalog entries are optional ingredients. The
+first People pack is a rough layout aid, not an approved visual quality target.
+
+Choose the closest reference by purpose. These are owner preferences and
+creative cues. Inspect the actual example when available before claiming
+visual fidelity. Keep private sources in authorized storage.
+
+- Tejas airborne short — for a moving subject, keep its silhouette readable,
+  establish direction, and use changing foreground, terrain and cloud depth to
+  show speed. For a new aircraft, verify its own geometry and markings.
+- Dhoop / skin colour short — for a science explainer, connect an everyday
+  question to a visible mechanism. Choreograph the change with the phrase
+  that explains it. Check the scientific explanation independently.
+- LIC Bima Platinum Anniversary — for a personal story, establish the people
+  and their shared moment through gesture and setting before showing policy
+  numbers. See lic/bima-platinum/anniversary-video.mjs for the film handoff.
+  Reuse the current plan's own approved calculations and recordings.
+- Historical formations — for wide views, prioritize readable silhouettes,
+  direction and spacing. Use period-reviewed artwork for close shots. Mark
+  illustrative positions and quantities as such.
+
+For the first new subject, record a short note in the existing project handoff:
+reference and accessible source, what to borrow, what must change, subject
+and action, camera and crop, lighting and palette, required views or moving
+parts, spoken cue, rights and factual constraints. If the original cannot be
+opened, mark the reference uninspected and use the written direction.
+Build one representative shot in the native workflow and review it at phone
+size with the real audio when available. Correct the shot before producing
+variations. Keep the successful recipe and source with the project. Promote
+assets to the shared catalog only where there is a recurring need. Never put
+private footage, customer information or signed URLs in public project docs.
