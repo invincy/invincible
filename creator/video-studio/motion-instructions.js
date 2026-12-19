@@ -1,6 +1,6 @@
 // The repository is canonical. This wrapper adds generated guidance to each
 // planning request, without changing its saved user-authored instructions.
-import {invinciblePlannerDirection} from './adichimp-context.js?v=2026121901';
+import {invinciblePlannerDirection} from './adichimp-context.js?v=2026121902';
 
 export function withMotionDefaults(instructions=''){
  const explicit=String(instructions??'').trim();

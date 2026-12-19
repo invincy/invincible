@@ -25,6 +25,16 @@ Don't treat the numbers, dates or overlays in this old cut as verified for a
 new film. Historical formation silhouettes must be readable from a wide view,
 period-appropriate, and clearly illustrative rather than invented evidence.
 
+**Owner correction (1769 Madras shot, separate from the sampled opening):**
+the blue Mysore and red British Company plates are good. Keep their designs,
+but replace troop illustrations above the names with political identity art:
+Hyder Ali plus a historically checked Mysore emblem on the Mysore side, and
+the East India Company's own date-appropriate flag or seal on its side.
+The formations remain on the map. This is a semantic distinction, not a
+style rejection; do not use soldier groups as faction identities. The
+exact source and date of either symbol must be verified before production.
+See the [permanent identity-plate rule](../../map-editor-production-standard.md#faction-identity-plates-are-not-troop-formations).
+
 **Use with:** [Company to Crown's existing presentation](../../company-to-crown-presentation.md)
 and [Map Editor production standard](../../map-editor-production-standard.md).
 Do not rebuild or replace the saved film to apply this reference.

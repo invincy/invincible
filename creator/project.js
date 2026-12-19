@@ -1,4 +1,4 @@
-import {invincibleMotionDirection} from './video-studio/adichimp-context.js?v=2026121901';
+import {invincibleMotionDirection} from './video-studio/adichimp-context.js?v=2026121902';
 import {mountAgentPanel} from './agent-panel.js?v=2026112201';
 import{makeScene}from'./storyboard-model.js?v=3';
 import{createProductionWorkbench}from'./production-workbench.js?v=2026121701';

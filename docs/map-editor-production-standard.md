@@ -40,6 +40,40 @@ Use one project-owned faction registry across extent fills, borders, military ar
 - Avoid a collection of unrelated gold pills or giant text across the terrain. Use compact faction-aware plates or local halos; keep the map readable. Remove stale automatic plates when explicit layout overrides move their text.
 - Apply these choices through the supported native style/element settings. If per-faction geographic card backgrounds or font treatments are unsupported, extend and verify the shared renderer/schema once; a generic visual preset or unused JSON is not a completed implementation.
 
+### Faction identity plates are not troop formations
+
+This is a standing semantic and composition requirement whenever a historical
+shot identifies opposing powers, kingdoms, dynasties, or chartered companies.
+Keep the existing approved nameplate typography and colour. The picture
+above or beside that plate must identify the **power**, not merely its army.
+
+| Visual role | What belongs there |
+| --- | --- |
+| Kingdom, dynasty or political power identity | The relevant leader for the depicted year and a distinct, source-reviewed emblem, standard or seal. |
+| Chartered company or institution identity | Its own period-appropriate flag, seal or company mark; a named individual only when the narration is about that person. |
+| Troop formation or army strength | Soldiers, cavalry, artillery, or unit markers at the appropriate map position or in an explicitly comparative force diagram. |
+| Place | A geographic label and relevant place marker; do not confuse a city with a faction or force. |
+
+A soldier group above a political nameplate is a role error, even if its
+uniform and faction colour are correct. Keep formation imagery on the
+deployment/comparison layer. A unit marker can carry a small faction symbol
+for identification without becoming the faction's main identity plate.
+Use a clearly labelled, sourced historical likeness or an explicitly artistic
+reconstruction. Verify that an emblem or flag belongs to that power and date;
+do not invent heraldry, substitute a modern flag, or confuse a company's
+insignia with the national flag. When a historical symbol cannot be established,
+use a truthful text/leader identity without the unverified mark, flag the
+missing asset in the handoff, and do not substitute a soldier cluster.
+
+Owner correction — the 1769 Madras scene supplied for Company to Crown:
+retain the blue Mysore and red British Company nameplate designs. Above Mysore,
+show Hyder Ali as the named leader and a date-appropriate, verified Mysore
+emblem; above British Company, show the East India Company's own verified
+period flag or seal. Keep military formations and their movement on the map,
+separate from these two political identities. The screenshot is a composition
+correction, not verification of its historical geography or a licence to
+invent either emblem. Apply the same semantic separation in other films.
+
 ### Leaders, armies and historical storytelling
 
 - Look for a relevant ruler or commander whenever the narration explains a political decision, alliance, battle, succession or annexation. Use their portrait/cutout when it improves that explanation; do not use decorative leaders in every shot.
@@ -73,7 +107,7 @@ References teach animation and composition; they are not instructions to install
 
 Extend the existing audio-derived cue sheet with: polity/control-status reference, dated extent reference, relevant leader/asset IDs, camera start/arrival/hold-drift/exit, layer reveal/action/exit, and review status. Store it with the existing project handoff so the next agent resumes the same direction.
 
-Before a longer render, review one continuous representative minute with the actual narration. Check the busy frame and transitions at output size and a smaller viewing size. Reject overlapping labels, conspicuous static stretches without an editorial reason, repeated aimless camera moves, missing required political extents, wrong-period leaders, empty decorative plates, or static icons standing in for a necessary explanatory action.
+Before a longer render, review one continuous representative minute with the actual narration. Check the busy frame and transitions at output size and a smaller viewing size. Reject overlapping labels, conspicuous static stretches without an editorial reason, repeated aimless camera moves, missing required political extents, wrong-period leaders, unverified faction symbols, soldier clusters substituting for political identity plates, empty decorative plates, or static icons standing in for a necessary explanatory action.
 
 All-stream decode, frame count, lack of black frames and a successful save are technical checks. They do not establish that the animation is good, the historical map is accurate or the speech/visual cues are aligned. Describe an unfinished sample as a review cut and list its actual remaining work.
 

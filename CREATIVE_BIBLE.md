@@ -52,6 +52,8 @@ A successful passage answers the narration visually, uses accurate geography, re
 
 ## History films: kingdom and polity overlays
 
+Use the [faction identity plate rule](docs/map-editor-production-standard.md#faction-identity-plates-are-not-troop-formations): a political nameplate identifies a power through its relevant leader and verified emblem, or an institution through its own period-appropriate symbol. Soldiers represent forces or comparisons on their own layer, not the political identity above a nameplate. Preserve approved plate styling and verify the dated symbols rather than inventing them.
+
 Every future history film must include date-appropriate kingdom/polity overlays for the powers relevant to the narration. Plan their reveal, terrain transparency, boundary treatment and camera framing as part of the map sequence. Use sourced historical extents with dates and precision notes; label schematic influence/extent in metadata and never present it as a surveyed frontier. Do not substitute modern borders or invent exact boundaries. Current user instructions remain authoritative.
 
 The current Panipat geography v7 revision is explicitly unchanged in this respect: the user asked to save this rule for future videos, not add kingdom overlays to that export.

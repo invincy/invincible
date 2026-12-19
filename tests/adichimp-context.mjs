@@ -37,6 +37,8 @@ test('other brands receive the universal motion direction but not AdiChimp edito
 test('same versioned reference is in every handoff and automatic planning defaults stay subordinate',()=>{
  assert.equal(adichimpContextVersion,'v1.1');
  assert.match(invincibleMotionDirection,/phrase-level visual beats/);
+ assert.match(invincibleMotionDirection,/Soldiers belong in force\/deployment/);
+ assert.match(invinciblePlannerDirection,/never use soldier clusters as a substitute for polity identity/);
  assert.match(invincibleMotionDirection,/Avoid long static frames/);
  assert.match(invincibleMotionDirection,/oversized fact-card blocks/);
  assert.match(invincibleMotionDirection,/quality gate/i);

@@ -107,6 +107,11 @@ loading all references or commissioning new assets for routine variants.
   highlights only at the corresponding cue, and keep camera/overlay projection
   synchronized. Use the separate permanent map standard for historical accuracy,
   faction identities and native supported label/keyframe behavior.
+  Above a political faction nameplate, use the relevant dated leader and
+  verified emblem for a kingdom, or the institution's own period-correct
+  flag/seal for a company. Soldiers belong in force/deployment or explicitly
+  comparative diagrams, not as faction identity artwork. Preserve the
+  approved plate style; do not invent missing emblems.
 - For science, compare or animate the actual process, including its intermediate
   states, scale, direction and resulting effects. Clearly distinguish schematic
   demonstrations, plausible hypotheses, and measured facts. A diagram, photographic
@@ -138,6 +143,8 @@ repetitive spins. Keep subtle meaningful motion through readable holds, with
 one primary focus, restrained support/ambient motion and clean coherent easing.
 Use minimal essential labels, short masked/scale/fade entrances, anchored
 readable typography, and no repeated large text cards or automatic transcripts.
+Use dated leaders and verified faction emblems/flags/seals above political
+nameplates; never use soldier clusters as a substitute for polity identity.
 Use the actual geography, assets, recorded timing and supported native
 capabilities. Mark missing resources or uncertain timing; never invent them.
 Inspect rendered cue arrivals, motion, text and audio before approving a film.
